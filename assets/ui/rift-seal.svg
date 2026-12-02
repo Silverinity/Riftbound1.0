@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs><radialGradient id="r"><stop stop-color="#8d65bd" stop-opacity=".3"/><stop offset=".7" stop-color="#8d65bd" stop-opacity=".04"/><stop offset="1" stop-color="#8d65bd" stop-opacity="0"/></radialGradient></defs>
+<circle cx="120" cy="120" r="116" fill="url(#r)"/>
+<circle cx="120" cy="120" r="102" fill="none" stroke="#c5a467" stroke-width="1.5" opacity=".55"/>
+<circle cx="120" cy="120" r="88" fill="none" stroke="#8d65bd" stroke-width="1.5" stroke-dasharray="3 7"/>
+<circle cx="120" cy="120" r="68" fill="none" stroke="#c5a467" stroke-width="1"/>
+<path d="M120 28 132 91 188 52 149 108 212 120 149 132 188 188 132 149 120 212 108 149 52 188 91 132 28 120 91 108 52 52 108 91Z" fill="none" stroke="#b48bce" stroke-width="1.5" opacity=".8"/>
+<path d="M120 74 132 108 166 120 132 132 120 166 108 132 74 120 108 108Z" fill="none" stroke="#e1c98e" stroke-width="2"/>
+<path d="M120 92 139 120 120 148 101 120Z" fill="#8d65bd" fill-opacity=".4" stroke="#d4b8e8" stroke-width="2"/>
+<g fill="#e1c98e"><circle cx="120" cy="18" r="3"/><circle cx="222" cy="120" r="3"/><circle cx="120" cy="222" r="3"/><circle cx="18" cy="120" r="3"/></g>
+</svg>
