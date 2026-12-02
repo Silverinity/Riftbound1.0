@@ -492,3 +492,67 @@ button:not(:disabled):active{transform:translateY(1px)}
   .settings-footer{grid-template-columns:1fr}
   .settings-footer button:last-child{grid-column:auto}
 }
+
+/* Heraldry and decorative art assets — second visual pass */
+.main-menu{
+  background-image:
+    url("../assets/ui/rift-seal.svg"),
+    radial-gradient(ellipse at 78% 48%,rgba(115,83,125,.2),transparent 38%),
+    radial-gradient(ellipse at 82% 55%,rgba(197,164,103,.09),transparent 48%),
+    linear-gradient(90deg,rgba(7,8,11,.99) 0%,rgba(12,12,17,.94) 47%,rgba(10,9,13,.72) 100%);
+  background-repeat:no-repeat;
+  background-position: right 9% center,center,center,center;
+  background-size:min(43vw,560px) auto,auto,auto,auto;
+}
+.menu-content h1{
+  position:relative;
+}
+.menu-content h1::before{
+  content:"";display:block;width:76px;height:88px;margin:0 0 17px -5px;
+  background:url("../assets/ui/kingdom-crest.svg") center/contain no-repeat;
+  filter:drop-shadow(0 5px 16px rgba(197,164,103,.2));
+}
+.hub-brand-mark{
+  background-image:url("../assets/ui/kingdom-crest.svg"),linear-gradient(145deg,#393027,#151419);
+  background-repeat:no-repeat;background-position:center;background-size:29px 34px,cover;
+  font-size:0!important;
+}
+.hub-feature{
+  overflow:hidden;
+  background-image:url("../assets/ui/ornate-corner.svg"),linear-gradient(145deg,rgba(49,43,39,.84),rgba(20,19,23,.98));
+  background-repeat:no-repeat;background-position:top left;background-size:46px 46px,cover;
+}
+.hub-feature::after,.settings-panel::after,.card-screen::after,.overlay-panel::after{
+  content:"";position:absolute;right:7px;bottom:7px;width:42px;height:42px;
+  background:url("../assets/ui/ornate-corner.svg") center/contain no-repeat;
+  transform:rotate(180deg);opacity:.52;pointer-events:none;
+}
+.prep-column,.tower-info-panel,.weather-codex-list,.weather-codex-details,.trait-roll-panel{
+  background-image:url("../assets/ui/ornate-corner.svg"),linear-gradient(145deg,rgba(37,34,37,.97),rgba(17,17,22,.98));
+  background-repeat:no-repeat;background-position:top left;background-size:34px 34px,cover;
+}
+.trait-summon-stage{
+  background-image:url("../assets/ui/rift-seal.svg"),radial-gradient(ellipse at 50% 58%,rgba(141,101,189,.17),transparent 54%),linear-gradient(150deg,#28232b,#111116);
+  background-repeat:no-repeat;background-position:center;background-size:min(65%,360px) auto,cover,cover;
+}
+.settings-panel,.card-screen,.overlay-panel{
+  overflow:hidden;
+}
+.settings-panel::before,.card-screen::before,.overlay-panel::before{
+  inset:8px;background:
+    url("../assets/ui/ornate-corner.svg") left top/42px 42px no-repeat,
+    url("../assets/ui/ornate-corner.svg") right bottom/42px 42px no-repeat;
+  border:1px solid rgba(197,164,103,.11);
+}
+@media(max-width:680px){
+  .main-menu{background-size:0,auto,auto,auto}
+  .menu-content h1::before{width:58px;height:68px;margin-bottom:12px}
+  .hub-feature{background-size:32px 32px,cover}
+}
+@media(prefers-reduced-motion:no-preference){
+  .menu-content h1::before{animation:royal-crest-arrive .9s ease-out both}
+  @keyframes royal-crest-arrive{
+    from{opacity:0;transform:translateY(8px) scale(.94);filter:drop-shadow(0 0 0 transparent)}
+    to{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 5px 16px rgba(197,164,103,.2))}
+  }
+}
