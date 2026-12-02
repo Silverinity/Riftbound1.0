@@ -556,3 +556,157 @@ button:not(:disabled):active{transform:translateY(1px)}
     to{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 5px 16px rgba(197,164,103,.2))}
   }
 }
+
+/* RIFTBOUND — THIRD PASS: reshape the menu screens, not just their skins */
+.hub-screen{min-height:100svh}
+.hub-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between}
+.hub-layout{min-height:calc(100svh - 78px);grid-template-columns:250px minmax(0,1fr)}
+.hub-sidebar{position:sticky;top:78px;height:calc(100svh - 78px);align-self:start;display:flex;flex-direction:column;gap:7px}
+.hub-sidebar:before{
+ content:"";display:block;width:100%;height:100px;margin:0 0 16px;
+ background:url("../assets/ui/kingdom-crest.svg") center/contain no-repeat;
+ filter:drop-shadow(0 5px 16px rgba(197,164,103,.12));opacity:.85
+}
+.hub-side-label{padding-bottom:10px;border-bottom:1px solid rgba(197,164,103,.22)}
+.hub-nav-button{display:flex;align-items:center;gap:14px;padding:0 13px;text-align:left;position:relative}
+.hub-nav-button span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(197,164,103,.28);font-size:8px}
+.hub-nav-button.active span{color:#1b160d;background:linear-gradient(145deg,#e0c58c,#a7834d);border-color:#e0c58c}
+.hub-sidebar-bottom{margin-top:auto;padding:16px 10px 4px;display:flex;align-items:center;gap:9px;font-size:8px;letter-spacing:1.6px}
+.hub-main{width:100%;max-width:none;padding:clamp(24px,4vw,62px) clamp(22px,4vw,68px)}
+#hub-home-view{max-width:1450px;margin:0 auto}
+#hub-home-view>.hub-eyebrow{display:flex;align-items:center;gap:12px}
+#hub-home-view>.hub-eyebrow:before{content:"";width:34px;height:1px;background:var(--rk-gold)}
+#hub-home-view>h1{font-size:clamp(38px,5vw,66px);max-width:760px;margin:14px 0}
+.hub-intro{font-size:15px;max-width:590px}
+.hub-feature-grid{
+ display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.85fr);
+ grid-template-rows:repeat(2,minmax(190px,auto));gap:16px;margin-top:38px
+}
+.hub-feature{min-height:190px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden}
+.hub-feature-play{grid-row:span 2;min-height:410px;justify-content:flex-end;padding:clamp(28px,4vw,48px);background:
+ linear-gradient(0deg,rgba(8,8,12,.98),rgba(8,8,12,.6) 52%,rgba(8,8,12,.12)),
+ url("../assets/ui/kingdom-crest.svg") 85% 22%/min(48%,360px) auto no-repeat,
+ radial-gradient(ellipse at 75% 30%,rgba(141,101,189,.22),transparent 52%),
+ linear-gradient(145deg,#3b3028,#17151b 72%)}
+.hub-feature-play:after{content:"";position:absolute;inset:12px;border:1px solid rgba(225,201,142,.22);pointer-events:none}
+.hub-feature-play .hub-feature-kicker{color:#e0c58c}
+.hub-feature-play h2{font-size:clamp(27px,3vw,42px);max-width:420px;line-height:1.08;letter-spacing:2px}
+.hub-feature-play p{max-width:410px;font-size:13px}
+.hub-feature-play button{margin-top:16px;min-width:190px;min-height:48px}
+.hub-feature-commander,.hub-feature-skills{min-height:195px;justify-content:center;padding-left:112px}
+.hub-feature-commander .hub-feature-icon,.hub-feature-skills .hub-feature-icon{
+ position:absolute;left:25px;top:50%;transform:translateY(-50%);width:66px;height:76px;
+ display:grid;place-items:center;border:1px solid var(--rk-line-strong);
+ background:linear-gradient(145deg,#383027,#17151b);font-size:32px;color:var(--rk-gold-bright)
+}
+.hub-feature-commander h2,.hub-feature-skills h2{font-size:18px}
+.hub-feature-commander p,.hub-feature-skills p{font-size:11px;margin:6px 0 10px}
+.hub-feature-commander button,.hub-feature-skills button{padding:9px 12px}
+.hub-bottom-note{margin-top:30px;padding:15px 0;display:flex;justify-content:space-between;gap:14px}
+.hub-view:not(#hub-home-view){max-width:1400px;margin:0 auto}
+.hub-return{display:inline-flex;align-items:center;gap:10px;margin-bottom:24px;padding:11px 15px}
+.hub-return:before{content:"";width:18px;height:1px;background:var(--rk-gold)}
+/* Commander selection: illustrated roster with a selected-command emphasis */
+#commander-selection{padding:0;background:transparent;border:0;box-shadow:none}
+.commander-section-heading{align-items:flex-end;padding:0 0 22px;border-bottom:1px solid var(--rk-line);margin-bottom:22px}
+.commander-section-heading h2{font-size:clamp(28px,4vw,42px);letter-spacing:1.5px}
+.commander-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.commander-card{
+ position:relative;min-height:430px;overflow:hidden;padding:0 18px 18px;
+ display:flex;flex-direction:column;isolation:isolate;
+ background:linear-gradient(180deg,rgba(12,11,15,.05) 0%,rgba(12,11,15,.78) 34%,#111116 62%);
+ border:1px solid rgba(197,164,103,.22);box-shadow:0 15px 35px rgba(0,0,0,.24);
+}
+.commander-card:before{
+ content:"";position:absolute;z-index:-2;inset:0 0 auto;height:220px;
+ background-position:center 25%;background-size:auto 205px;background-repeat:no-repeat;
+ opacity:.92;filter:drop-shadow(0 10px 15px rgba(0,0,0,.45));
+}
+.commander-card[data-commander-id="warden"]:before{background-image:url("../assets/commanders/warden.svg")}
+.commander-card[data-commander-id="arcanist"]:before{background-image:url("../assets/commanders/arcanist.svg")}
+.commander-card[data-commander-id="huntmaster"]:before{background-image:url("../assets/commanders/huntmaster.svg")}
+.commander-card[data-commander-id="treasurer"]:before{background-image:url("../assets/commanders/treasurer.svg")}
+.commander-card[data-commander-id="pyromancer"]:before{background-image:url("../assets/commanders/pyromancer.svg")}
+.commander-card[data-commander-id="necromancer"]:before{background-image:url("../assets/commanders/necromancer.svg")}
+.commander-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 0,rgba(10,9,13,.08) 25%,#111116 53%)}
+.commander-card-top{margin:175px -2px 9px;align-items:center}
+.commander-emblem{width:36px;height:36px;background:rgba(20,17,23,.9);border-color:var(--rk-line-strong);color:var(--rk-gold-bright)}
+.commander-speciality{padding:6px 8px;background:rgba(10,9,13,.8);border:1px solid var(--rk-line);font-size:8px}
+.commander-card h3{font-size:21px;margin:0 0 12px;color:#f0e5d1}
+.commander-class-progress{margin-bottom:14px}
+.commander-detail{padding-top:10px;border-top:1px solid rgba(197,164,103,.12)}
+.commander-detail span{color:#c6a66f;font-size:8px;letter-spacing:1.3px}
+.commander-detail p{font-size:11px}
+.commander-playstyle{font-size:10px;min-height:0}
+.commander-tradeoff{font-size:10px;padding:8px 0}
+.commander-card button{margin-top:auto;min-height:42px}
+.commander-card-selected{border-color:#e0c58c;box-shadow:inset 0 0 0 1px rgba(225,201,142,.26),0 0 26px rgba(197,164,103,.1)}
+.commander-card-selected:before{filter:drop-shadow(0 0 15px rgba(225,201,142,.18))}
+#commander-skill-tree{padding:0}
+.skill-tree-heading{padding:22px 24px;background:linear-gradient(110deg,#2c2622,#17151a);border:1px solid var(--rk-line);margin-bottom:18px}
+.skill-path-grid{gap:15px}
+.skill-path-card{padding:23px;background:linear-gradient(155deg,#29252a,#141318);border:1px solid var(--rk-line)}
+/* Weather index: list / exhibit / intelligence dossier */
+.weather-codex-layout{display:grid;grid-template-columns:minmax(180px,.72fr) minmax(180px,.82fr) minmax(280px,1.3fr);gap:14px;align-items:stretch;margin-top:28px}
+.weather-codex-list{padding:10px;display:flex;flex-direction:column;gap:5px}
+.weather-codex-list button{min-height:43px;padding:8px 11px;text-align:left;display:flex;align-items:center;gap:10px}
+.weather-codex-emblem{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden}
+.weather-codex-emblem:before{content:"";position:absolute;width:85%;aspect-ratio:1;background:url("../assets/ui/rift-seal.svg") center/contain no-repeat;opacity:.72}
+.weather-codex-emblem span,.weather-codex-emblem small{position:relative;z-index:1}
+.weather-codex-emblem span{font-size:76px;text-shadow:0 0 30px rgba(197,164,103,.25)}
+.weather-codex-emblem small{font-size:8px;letter-spacing:2px;color:var(--rk-gold)}
+.weather-codex-details{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;justify-content:center;min-height:280px}
+.weather-codex-footnote{margin-top:14px;font-size:10px;line-height:1.7}
+/* Trait hall gets a proper split workbench */
+#trait-collection{width:100%}
+.trait-layout,.trait-hall-layout,.trait-main-layout{gap:18px}
+.trait-summon-stage{min-height:360px}
+.trait-roll-panel{position:relative;overflow:hidden}
+.trait-roll-panel:before{content:"";position:absolute;right:-60px;top:-60px;width:210px;height:210px;background:url("../assets/ui/rift-seal.svg") center/contain no-repeat;opacity:.2;pointer-events:none}
+.trait-index-panel{margin-top:18px}
+.trait-index-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+/* Settings becomes a command dossier with two purposeful columns */
+.settings-panel{width:min(760px,calc(100vw - 28px));padding:clamp(22px,3vw,36px)}
+.settings-header{display:flex;align-items:center;justify-content:space-between}
+.settings-header h2{font-size:30px;letter-spacing:3px}
+.settings-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+.settings-header,.settings-footer{grid-column:1/-1}
+.setting-group{align-self:start}
+.setting-group:first-of-type{grid-column:1}
+.setting-group.code-menu-group{grid-column:2;grid-row:2}
+.setting-group:nth-of-type(3){grid-column:1/-1}
+.settings-footer{display:flex;justify-content:flex-end;flex-wrap:wrap}
+/* Responsive layout: turn the sidebar into a compact command rail */
+@media(max-width:1050px){
+ .commander-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weather-codex-layout{grid-template-columns:190px minmax(0,1fr)}
+ .weather-codex-emblem{grid-column:2;grid-row:1;min-height:190px}
+ .weather-codex-details{grid-column:1/-1;min-height:190px}
+}
+@media(max-width:760px){
+ .hub-layout{display:block}
+ .hub-sidebar{position:sticky;top:78px;height:auto;display:flex;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;z-index:15;border-right:0;border-bottom:1px solid var(--rk-line)}
+ .hub-sidebar:before,.hub-side-label,.hub-sidebar-bottom{display:none}
+ .hub-nav-button{flex:0 0 auto;min-height:40px;padding:0 10px;white-space:nowrap;font-size:8px}
+ .hub-nav-button span{width:20px;height:20px}
+ .hub-main{padding:22px 14px 34px}
+ .hub-feature-grid{grid-template-columns:1fr;grid-template-rows:auto}
+ .hub-feature-play{grid-row:auto;min-height:340px}
+ .hub-feature-commander,.hub-feature-skills{min-height:155px}
+ .hub-bottom-note{flex-direction:column}
+ .commander-grid{grid-template-columns:1fr}
+ .commander-card{min-height:400px}
+ .weather-codex-layout{grid-template-columns:1fr}
+ .weather-codex-emblem,.weather-codex-details{grid-column:auto;grid-row:auto}
+ .weather-codex-emblem{min-height:210px}
+ .settings-panel{display:block}
+ .settings-footer{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hub-feature{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+ .hub-feature:hover{transform:translateY(-3px);border-color:rgba(225,201,142,.58);box-shadow:0 20px 48px rgba(0,0,0,.38)}
+ .commander-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+ .commander-card:hover{transform:translateY(-4px);border-color:rgba(225,201,142,.62)}
+ .hub-nav-button{transition:background .18s ease,color .18s ease,padding .18s ease}
+ .hub-nav-button:hover{padding-left:18px}
+}
