@@ -61,6 +61,16 @@
       ));
     });
     if (volume <= 0) Object.values(musicTracks).forEach(track => track.pause());
+    else startActiveMusic();
+  }
+
+  function startActiveMusic() {
+    const selected = musicTracks[activeMusicName];
+    if (!selected || selected.volume <= 0 || !audioUnlocked || !selected.paused) return;
+    selected.play().catch(error => {
+      // Browsers may suspend media after tab changes or device interruptions.
+      console.info("Riftbound music will resume when the browser allows playback:", error);
+    });
   }
 
   function setMusicTrack(name) {
@@ -70,11 +80,7 @@
     Object.entries(musicTracks).forEach(([key, track]) => {
       if (key !== name) track.pause();
     });
-    const selected = musicTracks[name];
-    if (selected.volume <= 0) return;
-    if (selected.paused) selected.play().catch(error => {
-      console.info("Riftbound music awaits a browser interaction:", error);
-    });
+    startActiveMusic();
   }
 
   function playMenuMusic() { setMusicTrack("menu"); }
@@ -94,13 +100,22 @@
     sound.play().catch(() => {});
   };
 
-  // Browsers require a user gesture before starting audio.
-  const unlockAudio = () => {
+  // Try autoplay on load. Browsers that block it will start music on the
+  // first normal interaction, then keep it running without further clicks.
+  function unlockAudio() {
     audioUnlocked = true;
-    setMusicTrack(activeMusicName);
-  };
+    startActiveMusic();
+  }
+  startActiveMusic();
   document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
   document.addEventListener("keydown", unlockAudio, { once: true, capture: true });
+
+  // Recover playback after a tab switch, device wake, or browser suspension.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) startActiveMusic();
+  });
+  window.addEventListener("focus", startActiveMusic);
+  window.addEventListener("pageshow", startActiveMusic);
   document.addEventListener("click", event => {
     if (event.target.closest("button")) window.riftboundPlaySfx("click");
   });
