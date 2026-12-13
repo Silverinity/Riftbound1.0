@@ -36,7 +36,7 @@ For a Render Web Service, use:
 - Runtime: Node
 
 Set all variables from `.env.example` in the hosting provider's environment
-settings. Set `PLAYTIME_ADMIN_DISCORD_ID` to your Discord user ID (`1364019294614323250`). This value stays on the backend and is never placed in frontend code. Redeploy the Render service after setting it. Set `NODE_ENV=production`, use the deployed HTTPS frontend origin,
+settings. Set `PLAYTIME_ADMIN_DISCORD_ID` to your Discord user ID. This value stays on the backend and is never placed in frontend code. Redeploy the Render service after setting it. Set `NODE_ENV=production`, use the deployed HTTPS frontend origin,
 and set `DISCORD_REDIRECT_URI` to the backend's HTTPS callback URL. Add that
 same callback URL in the Discord Developer Portal.
 
