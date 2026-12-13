@@ -13,6 +13,9 @@ const catalogue=[
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t])),starter=["archer","arcane","cannon"];
 const rarityOrder={MYTHIC:0,LEGENDARY:1,EPIC:2,RARE:3};
 const rarityOdds=[{rarity:"RARE",chance:70},{rarity:"EPIC",chance:22},{rarity:"LEGENDARY",chance:7},{rarity:"MYTHIC",chance:1}];
+const towerTraits=[{"id":"keen-edge","name":"Keen Edge","rarity":"COMMON","icon":"⚔","desc":"Improves the unit's core specialty.","effects":{"archer":{"damage":0.06},"arcane":{"damage":0.06},"cannon":{"damage":0.06},"bank":{"income":0.06},"skyscraper":{"income":0.06},"goblin-camp":{"goblinDamage":0.06}}},{"id":"long-sight","name":"Long Sight","rarity":"COMMON","icon":"⌖","desc":"Sharpens range, planning, and distant operations.","effects":{"archer":{"range":0.07},"arcane":{"range":0.07},"cannon":{"range":0.07},"bank":{"income":0.05},"skyscraper":{"income":0.05},"goblin-camp":{"summonSpeed":0.05}}},{"id":"swift-mechanism","name":"Swift Mechanism","rarity":"COMMON","icon":"⟳","desc":"Speeds up attacks, dividends, and camp deployments.","effects":{"archer":{"attackSpeed":0.05},"arcane":{"attackSpeed":0.05},"cannon":{"attackSpeed":0.05},"bank":{"income":0.05},"skyscraper":{"income":0.05},"goblin-camp":{"summonSpeed":0.07}}},{"id":"reinforced-craft","name":"Reinforced Craft","rarity":"COMMON","icon":"⬡","desc":"Strengthens construction and reliable output.","effects":{"archer":{"damage":0.04,"range":0.04},"arcane":{"damage":0.04,"range":0.04},"cannon":{"damage":0.04,"range":0.04},"bank":{"income":0.08},"skyscraper":{"income":0.08},"goblin-camp":{"goblinHealth":0.08}}},{"id":"prosperity","name":"Prosperity","rarity":"COMMON","icon":"◈","desc":"A modest royal blessing improves each tower's role.","effects":{"archer":{"damage":0.04,"attackSpeed":0.03},"arcane":{"damage":0.04,"attackSpeed":0.03},"cannon":{"damage":0.04,"attackSpeed":0.03},"bank":{"income":0.08},"skyscraper":{"income":0.08},"goblin-camp":{"goblinDamage":0.05,"goblinHealth":0.05}}},{"id":"piercing-volley","name":"Piercing Volley","rarity":"RARE","icon":"➶","desc":"A precise doctrine empowers ranged and siege attacks.","effects":{"archer":{"damage":0.14,"range":0.04},"arcane":{"damage":0.08},"cannon":{"damage":0.08},"bank":{"income":0.1},"skyscraper":{"income":0.1},"goblin-camp":{"goblinDamage":0.1}}},{"id":"arcane-resonance","name":"Arcane Resonance","rarity":"RARE","icon":"✧","desc":"Rift energy sharpens magical force and improves output.","effects":{"archer":{"damage":0.07},"arcane":{"damage":0.15,"range":0.08},"cannon":{"damage":0.07},"bank":{"income":0.1},"skyscraper":{"income":0.1},"goblin-camp":{"goblinDamage":0.1}}},{"id":"siegecraft","name":"Siegecraft","rarity":"RARE","icon":"◆","desc":"A siege master's seal strengthens heavy impacts.","effects":{"archer":{"damage":0.07},"arcane":{"damage":0.07},"cannon":{"damage":0.18,"range":0.05},"bank":{"income":0.12},"skyscraper":{"income":0.12},"goblin-camp":{"goblinDamage":0.12}}},{"id":"royal-ledger","name":"Royal Ledger","rarity":"RARE","icon":"♜","desc":"A royal accounting mark increases treasury output.","effects":{"archer":{"damage":0.08},"arcane":{"damage":0.08},"cannon":{"damage":0.08},"bank":{"income":0.18},"skyscraper":{"income":0.18},"goblin-camp":{"goblinDamage":0.1,"goblinHealth":0.08}}},{"id":"overclocked","name":"Overclocked","rarity":"EPIC","icon":"⟳","desc":"A powerful rhythm accelerates every tower's specialty.","effects":{"archer":{"attackSpeed":0.14},"arcane":{"attackSpeed":0.14},"cannon":{"attackSpeed":0.14},"bank":{"income":0.18},"skyscraper":{"income":0.18},"goblin-camp":{"summonSpeed":0.18}}},{"id":"kings-tribute","name":"King's Tribute","rarity":"EPIC","icon":"♛","desc":"A royal seal grants substantial power to every tower.","effects":{"archer":{"damage":0.14},"arcane":{"damage":0.14},"cannon":{"damage":0.14},"bank":{"income":0.22},"skyscraper":{"income":0.22},"goblin-camp":{"goblinDamage":0.18,"goblinHealth":0.1}}},{"id":"rift-infusion","name":"Rift Infusion","rarity":"EPIC","icon":"✦","desc":"A rift current amplifies combat, income, and summoned allies.","effects":{"archer":{"damage":0.16,"range":0.06},"arcane":{"damage":0.16,"range":0.06},"cannon":{"damage":0.16,"range":0.06},"bank":{"income":0.22},"skyscraper":{"income":0.22},"goblin-camp":{"goblinDamage":0.2,"goblinHealth":0.12}}},{"id":"sovereign-might","name":"Sovereign Might","rarity":"LEGENDARY","icon":"♜","desc":"A sovereign command raises the strength of the whole formation.","effects":{"archer":{"damage":0.25,"attackSpeed":0.08},"arcane":{"damage":0.25,"attackSpeed":0.08},"cannon":{"damage":0.25,"attackSpeed":0.08},"bank":{"income":0.3},"skyscraper":{"income":0.3},"goblin-camp":{"goblinDamage":0.25,"summonSpeed":0.15}}},{"id":"endless-fortune","name":"Endless Fortune","rarity":"LEGENDARY","icon":"◈","desc":"A legendary fortune greatly increases treasury output.","effects":{"archer":{"damage":0.16,"range":0.08},"arcane":{"damage":0.16,"range":0.08},"cannon":{"damage":0.16,"range":0.08},"bank":{"income":0.4},"skyscraper":{"income":0.4},"goblin-camp":{"goblinDamage":0.2,"goblinHealth":0.15}}},{"id":"rift-ascendant","name":"Rift Ascendant","rarity":"MYTHIC","icon":"✥","desc":"A mythic bond awakens the full potential of each tower.","effects":{"archer":{"damage":0.35,"range":0.15,"attackSpeed":0.1},"arcane":{"damage":0.35,"range":0.15,"attackSpeed":0.1},"cannon":{"damage":0.35,"range":0.15,"attackSpeed":0.1},"bank":{"income":0.5},"skyscraper":{"income":0.5},"goblin-camp":{"goblinDamage":0.35,"goblinHealth":0.25,"summonSpeed":0.25,"summonCountBonus":1}}}];
+const towerTraitById=Object.fromEntries(towerTraits.map(t=>[t.id,t]));
+
 let state,selectedUid=null,searchText="",rarityFilter="ALL",sortMode="rarity",lastResults=[];
 function normalize(raw){
  const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
@@ -24,7 +27,7 @@ function normalize(raw){
   let uid=typeof item==="object"&&item?.uid?String(item.uid):"";
   if(!uid||owned.some(x=>x.uid===uid)){uid="unit-"+next;next++;}
   const match=uid.match(/^unit-(\d+)$/);if(match)next=Math.max(next,Number(match[1])+1);
-  owned.push({uid,towerId:id});
+  owned.push({uid,towerId:id,traitId:typeof item==="object"&&towerTraitById[item?.traitId]?item.traitId:null});
  });
  starter.forEach(id=>{if(!owned.some(x=>x.towerId===id)){owned.push({uid:"unit-"+next++,towerId:id});}});
  const teamSource=Array.isArray(s.team)?s.team:starter;
@@ -78,6 +81,9 @@ function renderUnitGrid(){
  if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
  const equipped=state.team.includes(u.uid),full=state.team.length>=TEAM_LIMIT;
  detail.innerHTML='<div class="inventory-detail-art rarity-'+t.rarity.toLowerCase()+'">'+getIconMarkup(t)+'</div><p class="prep-eyebrow">'+t.rarity+' · '+t.role+'</p><h3>'+t.name+'</h3><p class="inventory-detail-description">'+t.description+'</p><div class="inventory-detail-meta"><span>UNIT ID</span><strong>#'+u.uid.replace("unit-","").padStart(3,"0")+'</strong></div><div class="inventory-detail-meta"><span>LOADOUT STATUS</span><strong>'+(equipped?"EQUIPPED":"IN INVENTORY")+'</strong></div><button type="button" class="inventory-equip-action" data-detail-equip '+(equipped||full?"disabled":"")+'>'+(equipped?"ALREADY EQUIPPED":full?"ALL SIX SLOTS FILLED":"EQUIP TO TEAM")+'</button>'+(equipped?'<button type="button" class="inventory-unequip-action" data-detail-unequip>REMOVE FROM TEAM</button>':"");
+ const activeTrait=towerTraitById[u.traitId]||null,rollState=window.getRiftboundTraitRollState?.()||{rolls:0};
+ detail.insertAdjacentHTML("beforeend",'<section class="unit-trait-panel"><div class="unit-trait-heading"><span>UNIT TRAIT</span><strong>'+(activeTrait?activeTrait.rarity:"NONE")+'</strong></div><div class="unit-trait-current">'+(activeTrait?'<b>'+activeTrait.icon+' '+activeTrait.name+'</b><small>'+activeTrait.desc+'</small>':'<b>NO TRAIT ASSIGNED</b><small>Roll a trait to give this individual unit a permanent bonus.</small>')+'</div><button type="button" class="unit-trait-roll" data-roll-unit-trait '+(rollState.rolls<1?"disabled":"")+'>ROLL TRAIT · 1 TOKEN <small>AVAILABLE: '+rollState.rolls+'</small></button></section>');
+ detail.querySelector("[data-roll-unit-trait]")?.addEventListener("click",()=>requestUnitTraitRoll(u.uid));
  detail.querySelector("[data-detail-equip]")?.addEventListener("click",()=>equipUnit(u.uid));
  detail.querySelector("[data-detail-unequip]")?.addEventListener("click",()=>unequipUnit(u.uid));
 }
@@ -109,6 +115,35 @@ function awardRunCurrencies(stats,victory){
  const gold=60+waves*12+kills*2+bosses*30+(victory?120:0);
  state.gems+=gems;state.walletGold+=gold;save();return{gems,gold,totalGems:state.gems,totalGold:state.walletGold};
 }
+function traitRarityForRoll(){
+ const p=window.getRiftboundTraitRollState?.()||{};
+ if((p.pityMythic||0)>=1499)return"MYTHIC";
+ const n=Math.random()*100;let r=n<.5?"MYTHIC":n<3.5?"LEGENDARY":n<15.5?"EPIC":n<45?"RARE":"COMMON";
+ if((p.pityLegendary||0)>=49&&r!=="MYTHIC"&&r!=="LEGENDARY")r="LEGENDARY";
+ return r;
+}
+function performUnitTraitRoll(uid){
+ const u=unit(uid);if(!u||!window.consumeRiftboundTraitRoll?.())return false;
+ const rarity=traitRarityForRoll(),pool=towerTraits.filter(t=>t.rarity===rarity),trait=pool[Math.floor(Math.random()*pool.length)];
+ u.traitId=trait.id;window.recordRiftboundTraitRarity?.(rarity);save();renderInventory();renderTowerTraitHall();return true;
+}
+function requestUnitTraitRoll(uid){
+ const u=unit(uid);if(!u||window.isRiftboundRunActive?.())return;
+ const current=towerTraitById[u.traitId];
+ if(current&&(current.rarity==="LEGENDARY"||current.rarity==="MYTHIC")){
+  const overlay=document.createElement("div");overlay.className="trait-confirm-overlay";
+  overlay.innerHTML='<div class="trait-confirm-card"><p class="prep-eyebrow">IMPORTANT · RARE TRAIT PROTECTED</p><h2>REPLACE '+current.name.toUpperCase()+'?</h2><p>Rolling again may replace this '+current.rarity.toLowerCase()+' trait with a lower rarity. One trait token will be spent.</p><div class="trait-confirm-actions"><button type="button" class="trait-confirm-keep">KEEP TRAIT</button><button type="button" class="trait-confirm-equip">CONFIRM ROLL</button></div></div>';
+  document.body.appendChild(overlay);overlay.querySelector(".trait-confirm-keep").addEventListener("click",()=>overlay.remove());
+  overlay.querySelector(".trait-confirm-equip").addEventListener("click",()=>{overlay.remove();performUnitTraitRoll(uid);});return;
+ }
+ performUnitTraitRoll(uid);
+}
+function renderTowerTraitHall(){
+ const root=document.getElementById("trait-collection");if(!root)return;
+ const p=window.getRiftboundTraitRollState?.()||{rolls:0,pityLegendary:0,pityMythic:0,totalRolls:0};
+ root.innerHTML='<div class="trait-heading"><div><p class="prep-eyebrow">THE RIFTBOUND TRAIT HALL</p><h2>TOWER TRAITS</h2><p>Traits now belong to individual unit copies. Open Inventory, select a unit, and spend one trait token to roll its personal bonus.</p></div><span>15 TRAITS · PER-UNIT BONUSES</span></div><div class="tower-trait-overview"><div><strong>'+p.rolls+'</strong><span>TRAIT TOKENS</span></div><div><strong>'+p.pityLegendary+' / 50</strong><span>LEGENDARY PITY</span></div><div><strong>'+p.pityMythic.toLocaleString()+' / 1,500</strong><span>MYTHIC PITY</span></div></div><div class="tower-trait-index">'+towerTraits.map(t=>'<article class="tower-trait-index-card rarity-'+t.rarity.toLowerCase()+'"><span>'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.rarity+'</small><p>'+t.desc+'</p></div></article>').join("")+'</div>';
+}
+window.renderRiftboundTowerTraitHall=renderTowerTraitHall;
 function renderInventory(){
  const root=document.getElementById("tower-inventory");if(!root)return;
  root.innerHTML='<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · UNIT MANAGEMENT</p><h2>YOUR UNITS</h2><p>Manage your collection and prepare the six defenders for your next expedition.</p></div><div class="inventory-heading-count"><strong id="inventory-total-count">'+state.owned.length+' UNITS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-search" type="search" placeholder="Search your units..." value="'+searchText.replace(/"/g,"&quot;")+'"></label><label class="inventory-filter"><span>RARITY</span><select id="inventory-rarity"><option value="ALL">ALL RARITIES</option><option>MYTHIC</option><option>LEGENDARY</option><option>EPIC</option><option>RARE</option></select></label><label class="inventory-filter"><span>SORT BY</span><select id="inventory-sort"><option value="rarity">RARITY</option><option value="recent">RECENT</option><option value="name">NAME</option></select></label></div><div class="inventory-workspace"><div id="inventory-unit-grid" class="inventory-unit-grid"></div><aside id="inventory-unit-detail" class="inventory-unit-detail"></aside></div><section class="inventory-loadout"><div class="inventory-loadout-heading"><div><p class="prep-eyebrow">EXPEDITION LOADOUT</p><h3>YOUR EQUIPPED TEAM</h3></div><strong id="inventory-team-count">'+state.team.length+' / '+TEAM_LIMIT+' EQUIPPED</strong></div><p class="inventory-loadout-hint">Select a unit above and equip it. Select an occupied slot below to remove it. Duplicate units can each occupy their own slot.</p><div id="inventory-team-slots" class="inventory-team-slots"></div></section>';
@@ -147,6 +182,9 @@ function renderSummoning(){
 }
 window.renderRiftboundTowerInventory=renderInventory;window.renderRiftboundTowerSummoning=renderSummoning;
 window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
+window.getRiftboundTowerTraitCatalogue=()=>towerTraits.map(t=>({...t}));
+window.getRiftboundUnitTrait=function(uid){const u=unit(uid);return u?({...towerTraitById[u.traitId]||{id:null,name:"No Trait",rarity:"NONE",icon:"—",desc:"No trait assigned."}}):null;};
+window.getRiftboundUnitTraitEffects=function(uid,towerId){const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?{...(trait.effects[towerId]||{})}:{};};
 window.getRiftboundWallet=()=>({gems:state.gems,gold:state.walletGold});
 window.awardRiftboundRunCurrencies=awardRunCurrencies;
 window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.floor(Number(amount)||0));if(kind==="gems")state.gems+=n;else if(kind==="gold")state.walletGold+=n;else return false;save();return window.getRiftboundWallet();};

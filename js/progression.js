@@ -112,8 +112,12 @@
   function xpForNext(level){return Math.round(120+level*45+level*level*2);}
   const NO_TRAIT={id:null,name:"No Trait Equipped",rarity:"NONE",icon:"—",description:"No trait is equipped. Your expedition receives no trait bonuses.",synergy:"None",good:[],stats:["No additional stat bonuses"],effects:{}};
   function getTrait(id=profile.equippedTrait){return traitList.find(t=>t.id===id)||NO_TRAIT;}
-  function getTraitEffects(id=profile.equippedTrait){return {...getTrait(id).effects};}
+  function getTraitEffects(){return {}; }
   window.getRiftboundTraitEffects=getTraitEffects;
+  window.getRiftboundTraitRollState=()=>({rolls:profile.traits.rolls,pityLegendary:profile.traits.pityLegendary,pityMythic:profile.traits.pityMythic,totalRolls:profile.traits.totalRolls});
+  window.consumeRiftboundTraitRoll=function(){if(profile.traits.rolls<1)return false;profile.traits.rolls--;profile.traits.totalRolls++;save();return true;};
+  window.recordRiftboundTraitRarity=function(rarity){profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(1499,profile.traits.pityMythic+1);profile.traits.pityLegendary=(rarity==="MYTHIC"||rarity==="LEGENDARY")?0:Math.min(49,profile.traits.pityLegendary+1);save();return window.getRiftboundTraitRollState();};
+  window.devRiftboundGrantTraitRolls=function(amount){profile.traits.rolls+=Math.max(0,Math.floor(Number(amount)||0));save();return profile.traits.rolls;};
   window.getRiftboundTrait=function(){return {...getTrait()};};
   window.getRiftboundClassProfile=function(id){const c=classData(id);return JSON.parse(JSON.stringify(c));};
   window.getRiftboundProgressionExport=()=>JSON.parse(JSON.stringify(profile));
@@ -129,7 +133,7 @@
   window.getRiftboundSkillBonuses=function(id=window.riftboundCommanderId||"warden"){
     const old=typeof baseBonus==="function"?baseBonus(id):{};
     const e=window.getRiftboundClassSkillEffects(id);
-    return {...old,fortressHp:(old.fortressHp||0)+(e.fortressHp||0)+(getTraitEffects().fortressHp||0),cooldown:Math.max(0,(old.cooldown||0)+(e.cooldown||0)),damage:(old.damage||0)+(e.damage||0),range:(old.range||0)+(e.range||0),damageReduction:e.damageReduction||0,towerSpeed:e.towerSpeed||0,arcaneDamage:e.arcaneDamage||0,slowPower:e.slowPower||0,abilityDamage:e.abilityDamage||0,eliteDamage:e.eliteDamage||0,eliteGold:e.eliteGold||0,goldBonus:e.goldBonus||0,costReduction:e.costReduction||0,startingGold:e.startingGold||0,archerDamage:e.archerDamage||0,cannonDamage:e.cannonDamage||0,burnDamage:e.burnDamage||0,burnChance:e.burnChance||0,areaDamage:e.areaDamage||0,summonChance:e.summonChance||0,summonDamage:e.summonDamage||0,summonDuration:e.summonDuration||0,bossDamage:e.bossDamage||0,slowDuration:e.slowDuration||0,stageHeal:e.stageHeal||0,flatHealth:e.flatHealth||0,healthyDamage:e.healthyDamage||0,lowHealthSpeed:e.lowHealthSpeed||0,bossReduction:e.bossReduction||0,arcaneRange:e.arcaneRange||0,markedDamage:e.markedDamage||0,stageGold:e.stageGold||0,startingGoldBonus:e.startingGold||0,abilityGold:e.abilityGold||0,bossGold:e.bossGold||0,bossGoldFlat:e.bossGoldFlat||0,instantGold:e.instantGold||0,burnDamageBonus:e.burnDamageBonus||0,burnDuration:e.burnDuration||0,burnSlow:e.burnSlow||0,extraWraith:e.extraWraith||0,summonDamageBonus:e.summonDamageBonus||0,summonBossDamage:e.summonBossDamage||0,everyFifthSoul:!!e.everyFifthSoul,wraithSlow:e.wraithSlow||0,slowedDamage:e.slowedDamage||0,freshDamage:e.freshDamage||0,lowDamage:e.lowDamage||0,cannonSplash:e.cannonSplash||0,abilityEcho:e.abilityEcho||0,burnSpread:!!e.burnSpread};
+    return {...old,fortressHp:(old.fortressHp||0)+(e.fortressHp||0),cooldown:Math.max(0,(old.cooldown||0)+(e.cooldown||0)),damage:(old.damage||0)+(e.damage||0),range:(old.range||0)+(e.range||0),damageReduction:e.damageReduction||0,towerSpeed:e.towerSpeed||0,arcaneDamage:e.arcaneDamage||0,slowPower:e.slowPower||0,abilityDamage:e.abilityDamage||0,eliteDamage:e.eliteDamage||0,eliteGold:e.eliteGold||0,goldBonus:e.goldBonus||0,costReduction:e.costReduction||0,startingGold:e.startingGold||0,archerDamage:e.archerDamage||0,cannonDamage:e.cannonDamage||0,burnDamage:e.burnDamage||0,burnChance:e.burnChance||0,areaDamage:e.areaDamage||0,summonChance:e.summonChance||0,summonDamage:e.summonDamage||0,summonDuration:e.summonDuration||0,bossDamage:e.bossDamage||0,slowDuration:e.slowDuration||0,stageHeal:e.stageHeal||0,flatHealth:e.flatHealth||0,healthyDamage:e.healthyDamage||0,lowHealthSpeed:e.lowHealthSpeed||0,bossReduction:e.bossReduction||0,arcaneRange:e.arcaneRange||0,markedDamage:e.markedDamage||0,stageGold:e.stageGold||0,startingGoldBonus:e.startingGold||0,abilityGold:e.abilityGold||0,bossGold:e.bossGold||0,bossGoldFlat:e.bossGoldFlat||0,instantGold:e.instantGold||0,burnDamageBonus:e.burnDamageBonus||0,burnDuration:e.burnDuration||0,burnSlow:e.burnSlow||0,extraWraith:e.extraWraith||0,summonDamageBonus:e.summonDamageBonus||0,summonBossDamage:e.summonBossDamage||0,everyFifthSoul:!!e.everyFifthSoul,wraithSlow:e.wraithSlow||0,slowedDamage:e.slowedDamage||0,freshDamage:e.freshDamage||0,lowDamage:e.lowDamage||0,cannonSplash:e.cannonSplash||0,abilityEcho:e.abilityEcho||0,burnSpread:!!e.burnSpread};
   };
   window.awardRiftboundClassXP=function(id,amount){
     if(!CLASS_IDS.includes(id))id="warden";
@@ -250,6 +254,7 @@
     }
   };
   function renderTraits(showLastRoll=false){
+    if(typeof window.renderRiftboundTowerTraitHall==="function"){window.renderRiftboundTowerTraitHall();return;}
     const root=document.getElementById("trait-collection");if(!root)return;
     const equipped=getTrait(),locked=!!window.isRiftboundRunActive?.(),state=profile.traits;
     const result=showLastRoll?(window._riftboundLastTraitRoll||null):null;
