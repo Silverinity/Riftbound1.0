@@ -301,7 +301,7 @@ function createNewRun(){
   };
 }
 function startNewRun(){
-  stopGameLoop();currentRun=createNewRun();selectedTower=null;selectedTowerEntity=null;
+  stopGameLoop();currentRun=createNewRun();selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   persistRunCheckpoint("battle");
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
   updateAreaLabels();
@@ -1807,7 +1807,7 @@ function canvasPoint(e){
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
   const hit=[...currentRun.towers].reverse().find(t=>Math.abs(p.x-t.x)<=20&&Math.abs(p.y-t.y)<=20);
-  if(hit){selectedTowerEntity=hit;selectedTower=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
+  if(hit){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   const type=towerTypes[selectedTower];
   if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower)+"/"+getTowerLimit(selectedTower));updateTowerButtons();return;}
@@ -1882,7 +1882,7 @@ function updateTowerPanel(){
 canvas.addEventListener("pointermove",e=>{if(!gameScreenIsHidden())pointerWorld=canvasPoint(e);});
 canvas.addEventListener("pointerleave",()=>pointerWorld=null);
 canvas.addEventListener("pointerdown",e=>{if(!currentRun||currentRun.gameOver||gameScreenIsHidden())return;e.preventDefault();if(e.pointerType!=="mouse"&&canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId);}catch(_error){}}handleBattlefieldClick(e);});
-canvas.addEventListener("contextmenu",e=>{e.preventDefault();selectedTowerEntity=null;selectedTower=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();});
+canvas.addEventListener("contextmenu",e=>{e.preventDefault();selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();});
 function gameScreenIsHidden(){const s=document.getElementById("game-screen");return !s||s.hidden;}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&& !gameScreenIsHidden()){selectedTowerEntity=null;selectedTower=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();}});
 document.getElementById("start-wave").addEventListener("click",()=>startWave(false));

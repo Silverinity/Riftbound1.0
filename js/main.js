@@ -422,7 +422,7 @@
   });
   byId("tower-options")?.addEventListener("click", event => {
     const button=event.target.closest(".tower-button");
-    if(button&&!button.disabled)selectTower(button.dataset.tower);
+    if(button&&!button.disabled)selectTower(button.dataset.tower,button.dataset.unitUid);
   });
   byId("leave-battle").addEventListener("click", () => {
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {
