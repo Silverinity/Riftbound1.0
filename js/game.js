@@ -59,7 +59,10 @@ const commanderCastFrames=commanderSprites.castFrames;
 const towerSpritePaths = {
   archer: "assets/towers/archer.png",
   arcane: "assets/towers/arcane.png",
-  cannon: "assets/towers/cannon.png"
+  cannon: "assets/towers/cannon.png",
+  bank: "assets/towers/bank/bank_preview.png",
+  skyscraper: "assets/towers/skyscraper/skyscraper_preview.png",
+  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.png"
 };
 const towerSprites = {};
 Object.entries(towerSpritePaths).forEach(([type, source]) => {
@@ -73,9 +76,9 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
 
 const newTowerAnimations={};
 [
-  ["bank","assets/towers/bank/bank_idle_sheet.svg"],
-  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.svg"],
-  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.svg"]
+  ["bank","assets/towers/bank/bank_idle_sheet.png"],
+  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png"],
+  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.png"]
 ].forEach(([type,src])=>{
   const image=new Image();
   image.onload=()=>{if(currentRun)drawBattlefield();};
@@ -665,24 +668,39 @@ function drawCastle(){
   ctx.textAlign="left";
 }
 function drawSpecialTower(t,selected){
-  const x=t.x,y=t.y,level=t.level||1;ctx.save();ctx.fillStyle="rgba(0,0,0,.26)";ctx.beginPath();ctx.ellipse(x,y+15,t.type==="skyscraper"?28:25,8,0,0,Math.PI*2);ctx.fill();
-  if(t.type==="bank"){
-    ctx.fillStyle="#45354B";ctx.fillRect(x-23,y-29,46,43);ctx.fillStyle="#B99A66";ctx.fillRect(x-26,y-33,52,7);
-    ctx.fillStyle="#D9C18A";ctx.beginPath();ctx.moveTo(x-28,y-33);ctx.lineTo(x,y-48);ctx.lineTo(x+28,y-33);ctx.closePath();ctx.fill();
-    for(let i=0;i<4;i++){ctx.fillStyle="#E6D6A9";ctx.fillRect(x-17+i*11,y-20,5,27);}
-    ctx.fillStyle="#F1D58D";ctx.beginPath();ctx.arc(x,y-7,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#80602F";ctx.font="bold 9px Georgia";ctx.textAlign="center";ctx.fillText("G",x,y-4);
-  }else if(t.type==="skyscraper"){
-    ctx.fillStyle="#293344";ctx.fillRect(x-19,y-67,38,81);ctx.fillStyle="#D4B66F";ctx.fillRect(x-22,y-70,44,5);ctx.fillStyle="#6E6682";ctx.fillRect(x-14,y-78,28,11);ctx.fillStyle="#E9D28E";ctx.fillRect(x-2,y-87,4,10);
-    for(let row=0;row<6;row++)for(let col=0;col<2;col++){ctx.fillStyle=(row+col+level)%3===0?"#FFE6A0":"#83A9B8";ctx.fillRect(x-13+col*15,y-59+row*12,8,7);}
-    ctx.fillStyle="#D9B66D";ctx.fillRect(x-20,y+12,40,4);
+  const x=t.x,y=t.y,level=t.level||1;
+  const animation=newTowerAnimations[t.type];
+  const sheet=animation?.image;
+  const sheetReady=!!(sheet&&sheet.complete&&sheet.naturalWidth>0);
+  const fallback=towerSprites[t.type];
+  const fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
+  ctx.save();
+  ctx.fillStyle="rgba(0,0,0,.28)";
+  ctx.beginPath();ctx.ellipse(x,y+14,29,8,0,0,Math.PI*2);ctx.fill();
+  if(sheetReady){
+    const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,y-84,76,88);
+  }else if(fallbackReady){
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(fallback,x-38,y-84,76,88);
   }else{
-    ctx.fillStyle="#4A3B2A";ctx.fillRect(x-25,y+3,50,5);ctx.fillStyle="#76533A";ctx.beginPath();ctx.moveTo(x-24,y+2);ctx.lineTo(x,y-39);ctx.lineTo(x+24,y+2);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#9B7650";ctx.beginPath();ctx.moveTo(x-17,y);ctx.lineTo(x,y-31);ctx.lineTo(x+17,y);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#241B18";ctx.fillRect(x-5,y-14,10,17);ctx.fillStyle="#91A85C";ctx.fillRect(x-3,y-29,6,5);ctx.fillStyle="#D5B46C";ctx.fillRect(x+12,y-27,3,12);
-    ctx.strokeStyle="#B8A06A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-29,y+2);ctx.lineTo(x-29,y-9);ctx.lineTo(x-22,y-9);ctx.moveTo(x+29,y+2);ctx.lineTo(x+29,y-9);ctx.lineTo(x+22,y-9);ctx.stroke();
+    // Keep a simple fallback visible if an image asset fails to load.
+    ctx.fillStyle="#332A3D";ctx.fillRect(x-20,y-34,40,48);
+    ctx.fillStyle="#B99A66";ctx.fillRect(x-24,y-39,48,6);
+    ctx.fillStyle=t.type==="goblin-camp"?"#B66A3D":"#9A7BC4";
+    ctx.beginPath();ctx.moveTo(x-23,y-39);ctx.lineTo(x,y-58);ctx.lineTo(x+23,y-39);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#F0D58A";ctx.fillRect(x-4,y-17,8,18);
   }
-  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-(t.type==="skyscraper"?24:29),y-(t.type==="skyscraper"?91:51),t.type==="skyscraper"?48:58,t.type==="skyscraper"?108:68);}
-  if(level>1){ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";ctx.fillText("+"+(level-1),x+27,y-42);}ctx.restore();
+  if(selected){
+    ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;
+    ctx.strokeRect(x-43,y-91,86,101);
+  }
+  if(level>1){
+    ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";
+    ctx.fillText("+"+(level-1),x+34,y-78);
+  }
+  ctx.restore();
 }
 function drawTowers(){
   if(!currentRun)return;

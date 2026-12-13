@@ -9,17 +9,20 @@
     "bank": {
       "idle": "bank/bank_idle_sheet.svg",
       "loop": true,
-      "description": "Subtle coin glint and treasury window shimmer."
+      "description": "Detailed royal treasury with subtle animated coin glints.",
+      "preview": "bank/bank_preview.png"
     },
     "skyscraper": {
       "idle": "skyscraper/skyscraper_idle_sheet.svg",
       "loop": true,
-      "description": "Royal banner movement and staggered window glints."
+      "description": "Layered royal spire with crystal shimmer and illuminated windows.",
+      "preview": "skyscraper/skyscraper_preview.png"
     },
     "goblin-camp": {
       "idle": "goblin-camp/goblin_camp_idle_sheet.svg",
       "loop": true,
-      "description": "Animated campfire, smoke and goblin lookout."
+      "description": "Wooden raider outpost with flickering firelight and a lookout.",
+      "preview": "goblin-camp/goblin_camp_preview.png"
     }
   }
 }
