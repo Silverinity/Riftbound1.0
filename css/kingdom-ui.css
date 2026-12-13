@@ -783,3 +783,51 @@ button:not(:disabled):active{transform:translateY(1px)}
 .tower-button .tower-unit-serial{display:block;color:#a99cb4;font-size:7px;letter-spacing:1px;line-height:1.2}
 
 .tower-button .tower-icon img{display:block;width:34px;height:40px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+
+/* Unit selling and auto-sell exchange */
+.inventory-sell-action{width:100%;margin-top:8px;padding:12px;border:1px solid rgba(204,93,82,.65);background:linear-gradient(135deg,#5b2528,#32191e);color:#ffe0d5;font-weight:900;letter-spacing:1px}
+.inventory-sell-action:not(:disabled):hover{background:linear-gradient(135deg,#85383a,#4c2025);box-shadow:0 0 18px rgba(190,72,65,.2)}
+.inventory-sell-note{display:block;margin:5px 0 10px;color:#a99e98;font-size:10px;line-height:1.45}
+.auto-sell-panel,.sell-value-guide{margin:18px 0;padding:clamp(16px,2.4vw,28px);border:1px solid var(--rk-line-strong);background:var(--rk-panel);box-shadow:var(--rk-shadow)}
+.auto-sell-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.auto-sell-header h3,.sell-value-guide h3{margin:3px 0 8px;color:var(--rk-gold-bright);font-size:clamp(20px,2.5vw,28px)}
+.auto-sell-header p:not(.prep-eyebrow){max-width:680px;color:var(--rk-muted);font-size:13px;line-height:1.6}
+.auto-sell-toggle{display:flex;align-items:center;gap:10px;min-width:145px;padding:12px;border:1px solid var(--rk-line);background:rgba(0,0,0,.24);cursor:pointer}
+.auto-sell-toggle input{accent-color:#b99ae8;width:17px;height:17px}
+.auto-sell-toggle strong{font-size:10px;letter-spacing:1px;color:var(--rk-gold-bright)}
+.auto-sell-rarities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0}
+.auto-sell-rarity{display:flex;align-items:center;gap:10px;padding:13px 10px;border:1px solid var(--rk-line);background:rgba(0,0,0,.2);cursor:pointer}
+.auto-sell-rarity input{accent-color:#b99ae8;width:16px;height:16px;flex:none}
+.auto-sell-rarity b,.auto-sell-rarity small{display:block}
+.auto-sell-rarity b{font-size:11px;letter-spacing:.7px}
+.auto-sell-rarity small{margin-top:5px;color:var(--rk-muted);font-size:9px}
+.auto-sell-rarity.rarity-common b{color:#c9c4b8}.auto-sell-rarity.rarity-rare b{color:#73aee8}.auto-sell-rarity.rarity-epic b{color:#bc8ae8}.auto-sell-rarity.rarity-legendary b{color:#e2b45e}.auto-sell-rarity.rarity-mythic b{color:#e27783}
+.auto-sell-footer{display:flex;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid var(--rk-line);color:var(--rk-muted);font-size:11px}
+.auto-sell-footer strong{color:var(--rk-gold)}
+.sell-value-guide h3{font-size:18px}
+.sell-value-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(197,164,103,.12);font-size:12px}
+.sell-value-row:last-child{border-bottom:0}
+.sell-value-row strong{color:var(--rk-gold-bright)}
+.sell-value-row.rarity-common span{color:#c9c4b8}.sell-value-row.rarity-rare span{color:#73aee8}.sell-value-row.rarity-epic span{color:#bc8ae8}.sell-value-row.rarity-legendary span{color:#e2b45e}.sell-value-row.rarity-mythic span{color:#e27783}
+/* Full-screen summon reveal */
+.summon-animation-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(5,4,12,.94);backdrop-filter:blur(8px);animation:summon-overlay-in .35s ease both}
+.summon-animation-backdrop{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(127,76,191,.32),transparent 44%),radial-gradient(ellipse at 50% 100%,rgba(194,143,77,.12),transparent 48%)}
+.summon-animation-content{position:relative;width:min(100%,1000px);text-align:center;z-index:1}
+.summon-animation-title{margin:6px 0 0;color:#ead6a4;font-size:clamp(25px,4vw,42px);letter-spacing:3px;text-shadow:0 0 22px rgba(185,154,232,.55)}
+.summon-animation-portal{position:relative;width:min(48vw,260px);aspect-ratio:1;margin:24px auto 16px;display:grid;place-items:center}
+.summon-portal-ring{position:absolute;inset:8%;border:2px solid rgba(194,154,239,.8);border-radius:50%;box-shadow:0 0 20px rgba(159,101,224,.55),inset 0 0 22px rgba(159,101,224,.35)}
+.ring-one{transform:rotateX(66deg) rotateZ(0deg);animation:summon-ring-spin 2.8s linear infinite}
+.ring-two{inset:19%;transform:rotateX(66deg) rotateZ(50deg);border-color:rgba(235,202,130,.75);animation:summon-ring-reverse 2.2s linear infinite}
+.summon-portal-core{width:37%;height:37%;display:grid;place-items:center;border-radius:50%;border:1px solid #e1c98e;background:radial-gradient(circle,#d5b7ff 0,#7546a9 42%,#140d22 74%);color:#fff;font-family:Georgia,serif;font-size:clamp(34px,6vw,58px);box-shadow:0 0 30px 12px rgba(158,95,232,.42);animation:summon-core-pulse 1.15s ease-in-out infinite alternate}
+.summon-portal-sparks{position:absolute;inset:0;display:grid;place-items:center;color:#f5dca0;font-size:22px;letter-spacing:24px;text-shadow:0 0 12px #c19aff;animation:summon-sparks 1.2s ease-in-out infinite alternate}
+.summon-animation-status{color:#c8b0e8;letter-spacing:2px;font-size:11px;font-weight:900}
+.summon-animation-reveals{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px auto;max-height:42vh;overflow:auto}
+.summon-reveal-card{width:clamp(110px,13vw,145px);padding:10px 8px;border:1px solid var(--rk-line-strong);background:linear-gradient(160deg,#292333,#100f18);opacity:0;transform:translateY(25px) scale(.8)}
+.summon-animation-revealed .summon-reveal-card{animation:summon-card-reveal .48s cubic-bezier(.2,.8,.2,1) var(--reveal-delay) both}
+.summon-reveal-card.rarity-rare{border-color:#6e9bd7;box-shadow:0 0 14px rgba(83,144,222,.2)}.summon-reveal-card.rarity-epic{border-color:#a47acb;box-shadow:0 0 14px rgba(163,104,224,.25)}.summon-reveal-card.rarity-legendary{border-color:#d4a84e;box-shadow:0 0 14px rgba(226,177,76,.25)}.summon-reveal-card.rarity-mythic{border-color:#bb596a;box-shadow:0 0 16px rgba(206,66,103,.3)}
+.summon-reveal-art{height:92px;display:grid;place-items:center;margin-bottom:8px}.summon-reveal-art img{max-width:100%;max-height:90px;object-fit:contain;image-rendering:pixelated}
+.summon-reveal-card strong,.summon-reveal-card span,.summon-reveal-card small{display:block}.summon-reveal-card strong{font-size:12px;color:#eee2cb}.summon-reveal-card span{font-size:9px;color:var(--rk-rift-bright);margin:4px 0}.summon-reveal-card small{font-size:8px;color:var(--rk-muted)}
+.summon-animation-skip{min-width:160px;padding:12px 24px;border:1px solid var(--rk-gold);background:linear-gradient(135deg,#4a3a2a,#211b1a);color:var(--rk-gold-bright);font-weight:900;letter-spacing:1px}
+@keyframes summon-overlay-in{from{opacity:0}to{opacity:1}}@keyframes summon-ring-spin{to{transform:rotateX(66deg) rotateZ(360deg)}}@keyframes summon-ring-reverse{to{transform:rotateX(66deg) rotateZ(-310deg)}}@keyframes summon-core-pulse{to{transform:scale(1.13);filter:brightness(1.4)}}@keyframes summon-sparks{to{transform:rotate(12deg) scale(1.18);opacity:.55}}@keyframes summon-card-reveal{to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.auto-sell-rarities{grid-template-columns:repeat(2,minmax(0,1fr))}.auto-sell-header,.auto-sell-footer{flex-direction:column}.summon-animation-reveals{max-height:35vh}.summon-animation-portal{width:min(55vw,200px)}}
+@media(prefers-reduced-motion:reduce){.summon-animation-overlay,.summon-portal-ring,.summon-portal-core,.summon-portal-sparks,.summon-animation-revealed .summon-reveal-card{animation:none!important}.summon-reveal-card{opacity:1;transform:none}}
