@@ -487,12 +487,12 @@ app.post("/api/playtime/pulse", async (req, res) => {
 
       const sessionId = crypto.randomUUID();
       await client.query(
-        "INSERT INTO playtime_sessions (id, discord_user_id, username, started_at, last_heartbeat_at, total_seconds) VALUES ($1, $2, $3, NOW(), NOW(), 0)",
-        [sessionId, userId, username]
-      );
-      await client.query(
         "INSERT INTO player_playtime_stats (discord_user_id, username, total_seconds, session_count, last_seen_at) VALUES ($1, $2, 0, 1, NOW()) ON CONFLICT (discord_user_id) DO UPDATE SET username = EXCLUDED.username, session_count = player_playtime_stats.session_count + 1, last_seen_at = NOW()",
         [userId, username]
+      );
+      await client.query(
+        "INSERT INTO playtime_sessions (id, discord_user_id, username, started_at, last_heartbeat_at, total_seconds) VALUES ($1, $2, $3, NOW(), NOW(), 0)",
+        [sessionId, userId, username]
       );
       await client.query("COMMIT");
       return res.json({ ok: true, sessionId, reused: false });
