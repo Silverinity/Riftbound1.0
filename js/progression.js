@@ -82,10 +82,10 @@
   function blankClass(){return {xp:0,level:1,skillPoints:0,spentPoints:0,nodes:{},choices:{},totalXp:0};}
   function normalizeProfile(raw){
     const oldTraits=raw?.traits&&typeof raw.traits==="object"?raw.traits:{};
-    const owned=oldTraits.owned&&typeof oldTraits.owned==="object"?{...oldTraits.owned}:{};
+    const owned={};
     Object.keys(owned).forEach(id=>{if(!traitList.some(t=>t.id===id)||Number(owned[id])<=0)delete owned[id];else owned[id]=Math.max(1,Math.floor(Number(owned[id])||1));});
     const totalRolls=Math.max(0,Math.floor(Number(oldTraits.totalRolls)||0));
-    let equippedTrait=traitList.some(t=>t.id===raw?.equippedTrait)?raw.equippedTrait:null;
+    let equippedTrait=null;
     // Older profiles automatically received Bulwark's Oath. Remove that free starter trait during migration.
     if(equippedTrait==="bulwarks-oath"&&totalRolls===0&&Object.keys(owned).every(id=>id==="bulwarks-oath")){
       equippedTrait=null;
