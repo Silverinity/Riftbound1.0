@@ -3,15 +3,23 @@
   "frame_height": 112,
   "frames": 8,
   "fps": 8,
+  "pixel_art": true,
+  "pixel_scale": 2,
   "animations": {
     "bank": {
-      "idle": "bank/bank_idle_sheet.svg"
+      "idle": "bank/bank_idle_sheet.svg",
+      "loop": true,
+      "description": "Subtle coin glint and treasury window shimmer."
     },
     "skyscraper": {
-      "idle": "skyscraper/skyscraper_idle_sheet.svg"
+      "idle": "skyscraper/skyscraper_idle_sheet.svg",
+      "loop": true,
+      "description": "Royal banner movement and staggered window glints."
     },
     "goblin-camp": {
-      "idle": "goblin-camp/goblin_camp_idle_sheet.svg"
+      "idle": "goblin-camp/goblin_camp_idle_sheet.svg",
+      "loop": true,
+      "description": "Animated campfire, smoke and goblin lookout."
     }
   }
 }
