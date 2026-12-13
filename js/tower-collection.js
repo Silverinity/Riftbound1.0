@@ -39,13 +39,13 @@ function normalize(raw){
  if(!Array.isArray(s.team)||!s.team.length){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
- return{owned,team,nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0))};
+ return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0))};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
 function save(){
  state=normalize(state);
  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
- window.riftboundCloudSaveProfile?.();
+ renderWallet();window.riftboundCloudSaveProfile?.();
 }
 const oldExport=window.getRiftboundProgressionExport;
 if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=JSON.parse(JSON.stringify(state));return data;};
@@ -97,6 +97,18 @@ function equipUnit(uid){
 function unequipUnit(uid){
  state.team=state.team.filter(x=>x!==uid);save();renderInventory();
 }
+function renderWallet(){
+ let tray=document.getElementById("riftbound-wallet");
+ const host=document.querySelector(".hub-topbar-right");
+ if(!tray&&host){tray=document.createElement("div");tray.id="riftbound-wallet";tray.className="riftbound-wallet";host.insertBefore(tray,host.firstChild);}
+ if(tray)tray.innerHTML='<div class="wallet-currency gems"><span class="wallet-gem-icon">◆</span><span><small>GEMS</small><strong>'+state.gems.toLocaleString()+'</strong></span></div><div class="wallet-currency gold"><span class="wallet-gold-icon">◈</span><span><small>GOLD</small><strong>'+state.walletGold.toLocaleString()+'</strong></span></div>';
+}
+function awardRunCurrencies(stats,victory){
+ const s=stats||{},waves=Math.max(0,Math.floor(Number(s.wavesCompleted)||0)),kills=Math.max(0,Math.floor(Number(s.enemiesKilled)||0)),bosses=Math.max(0,Math.floor(Number(s.bossesDefeated)||0));
+ const gems=10+waves*3+Math.floor(kills/20)+bosses*12+(victory?50:0);
+ const gold=60+waves*12+kills*2+bosses*30+(victory?120:0);
+ state.gems+=gems;state.walletGold+=gold;save();return{gems,gold,totalGems:state.gems,totalGold:state.walletGold};
+}
 function renderInventory(){
  const root=document.getElementById("tower-inventory");if(!root)return;
  root.innerHTML='<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · UNIT MANAGEMENT</p><h2>YOUR UNITS</h2><p>Manage your collection and prepare the six defenders for your next expedition.</p></div><div class="inventory-heading-count"><strong id="inventory-total-count">'+state.owned.length+' UNITS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-search" type="search" placeholder="Search your units..." value="'+searchText.replace(/"/g,"&quot;")+'"></label><label class="inventory-filter"><span>RARITY</span><select id="inventory-rarity"><option value="ALL">ALL RARITIES</option><option>MYTHIC</option><option>LEGENDARY</option><option>EPIC</option><option>RARE</option></select></label><label class="inventory-filter"><span>SORT BY</span><select id="inventory-sort"><option value="rarity">RARITY</option><option value="recent">RECENT</option><option value="name">NAME</option></select></label></div><div class="inventory-workspace"><div id="inventory-unit-grid" class="inventory-unit-grid"></div><aside id="inventory-unit-detail" class="inventory-unit-detail"></aside></div><section class="inventory-loadout"><div class="inventory-loadout-heading"><div><p class="prep-eyebrow">EXPEDITION LOADOUT</p><h3>YOUR EQUIPPED TEAM</h3></div><strong id="inventory-team-count">'+state.team.length+' / '+TEAM_LIMIT+' EQUIPPED</strong></div><p class="inventory-loadout-hint">Select a unit above and equip it. Select an occupied slot below to remove it. Duplicate units can each occupy their own slot.</p><div id="inventory-team-slots" class="inventory-team-slots"></div></section>';
@@ -121,21 +133,27 @@ function summonOne(){
 }
 function summon(count){
  if(window.isRiftboundRunActive?.())return;
+ const cost=count===10?500:50;
+ if(state.gems<cost)return;
+ state.gems-=cost;
  lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();
 }
 function renderSummoning(){
  const root=document.getElementById("tower-summoning");if(!root)return;
  const results=lastResults.length?'<section class="summon-results"><div class="summon-results-heading"><div><p class="prep-eyebrow">RIFT PORTAL · RESULTS</p><h3>'+lastResults.length+' UNIT COPIES ADDED</h3></div><button type="button" data-dismiss-results>DISMISS</button></div><div class="summon-result-grid">'+lastResults.map(({tower,unit:u})=>'<article class="summon-result rarity-'+tower.rarity.toLowerCase()+'"><span class="summon-result-rarity">'+tower.rarity+'</span><div class="summon-result-art">'+getIconMarkup(tower)+'</div><strong>'+tower.name+'</strong><small>NEW COPY · UNIT #'+u.uid.replace("unit-","")+'</small></article>').join("")+'</div></section>':"";
- root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner"><div class="summon-banner-art"><div class="summon-orbit orbit-a"></div><div class="summon-orbit orbit-b"></div><div class="summon-gate"><span>R</span></div><span class="summon-star star-a">✦</span><span class="summon-star star-b">✧</span><span class="summon-star star-c">✦</span></div><div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p>Summon new towers to defend the last fortress. These are free test summons for now; a dedicated summoning currency will be added later.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>FREE TEST PULL</small></button><button type="button" data-summon="10">SUMMON ×10 <small>FREE TEST PULLS</small></button></div><small class="summon-disclaimer">No currency is spent yet. Every summon adds a separate unit copy to your inventory.</small></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 400</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/400*100)+'%"></i></div><small>A Mythic is guaranteed on summon 400. Only a Mythic resets this counter.</small></article></section><section class="summon-rates"><h3>SUMMON RATES</h3>'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong><small>'+catalogue.filter(t=>t.rarity===o.rarity).map(t=>t.name).join(" · ")+'</small></div>').join("")+'</section>'+results;
- root.querySelectorAll("[data-summon]").forEach(b=>b.addEventListener("click",()=>summon(Number(b.dataset.summon))));
+ root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner"><div class="summon-banner-art"><div class="summon-orbit orbit-a"></div><div class="summon-orbit orbit-b"></div><div class="summon-gate"><span>R</span></div><span class="summon-star star-a">✦</span><span class="summon-star star-b">✧</span><span class="summon-star star-c">✦</span></div><div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p>Summon new towers to defend the last fortress. Spend gems to call new defenders. Each pull costs 50 gems, and a ten-pull costs 500 gems.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>50 GEMS</small></button><button type="button" data-summon="10">SUMMON ×10 <small>500 GEMS</small></button></div><small class="summon-disclaimer">Every summon adds a separate unit copy. Gems are permanent and are earned by playing expeditions, even when you lose.</small></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 400</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/400*100)+'%"></i></div><small>A Mythic is guaranteed on summon 400. Only a Mythic resets this counter.</small></article></section><section class="summon-rates"><h3>SUMMON RATES</h3>'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong><small>'+catalogue.filter(t=>t.rarity===o.rarity).map(t=>t.name).join(" · ")+'</small></div>').join("")+'</section>'+results;
+ root.querySelectorAll("[data-summon]").forEach(b=>{const n=Number(b.dataset.summon),cost=n===10?500:50;b.disabled=state.gems<cost;b.title=state.gems<cost?"You need "+cost+" gems.":"Spend "+cost+" gems.";b.addEventListener("click",()=>summon(n));});
  root.querySelector("[data-dismiss-results]")?.addEventListener("click",()=>{lastResults=[];renderSummoning();});
 }
 window.renderRiftboundTowerInventory=renderInventory;window.renderRiftboundTowerSummoning=renderSummoning;
 window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
+window.getRiftboundWallet=()=>({gems:state.gems,gold:state.walletGold});
+window.awardRiftboundRunCurrencies=awardRunCurrencies;
+window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.floor(Number(amount)||0));if(kind==="gems")state.gems+=n;else if(kind==="gold")state.walletGold+=n;else return false;save();return window.getRiftboundWallet();};
 window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,owned:state.owned.some(u=>u.towerId===t.id),ownedCount:state.owned.filter(u=>u.towerId===t.id).length,equippedCount:state.team.filter(uid=>unit(uid)?.towerId===t.id).length}));
 window.getRiftboundTowerTeam=()=>[...new Set(state.team.map(uid=>unit(uid)?.towerId).filter(Boolean))];
 window.getRiftboundTowerTeamInstances=()=>state.team.map(uid=>{const u=unit(uid);return u?{...u,tower:{...towerFor(u)}}:null;}).filter(Boolean);
 window.isRiftboundTowerOwned=id=>state.owned.some(u=>u.towerId===id);
-function init(){renderInventory();renderSummoning();}
+function init(){renderWallet();renderInventory();renderSummoning();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

@@ -1586,6 +1586,7 @@ function finalizeRun(victory){
   if(!currentRun||currentRun.finalized)return;
   currentRun.finalized=true;
   const stats=currentRun.stats||{},classId=currentRun.commanderId||"warden";
+  const currencyReward=window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0};
   const xp=typeof window.calculateRiftboundRunXP==="function"?window.calculateRiftboundRunXP(stats,victory):stats.wavesCompleted*18+stats.enemiesKilled*2+(victory?220:0);
   const result=typeof window.awardRiftboundClassXP==="function"?window.awardRiftboundClassXP(classId,xp):{level:1,levelsGained:0,skillPointsGained:0};
   currentRun.xpAwarded=xp;
@@ -1599,6 +1600,8 @@ function finalizeRun(victory){
     ["DAMAGE TAKEN",Math.floor(stats.damageTaken||0).toLocaleString()],
     ["GOLD SPENT",Math.floor(stats.goldSpent||0).toLocaleString()],
     ["GOLD REMAINING",Math.floor(currentRun.gold||0).toLocaleString()],
+    ["GEMS EARNED", "+"+currencyReward.gems.toLocaleString()],
+    ["PERMANENT GOLD EARNED", "+"+currencyReward.gold.toLocaleString()],
     ["ENEMIES DEFEATED",Math.floor(stats.enemiesKilled||0).toLocaleString()],
     ["WAVES COMPLETED",Math.floor(stats.wavesCompleted||0).toLocaleString()],
     ["BOSSES DEFEATED",Math.floor(stats.bossesDefeated||0).toLocaleString()]
@@ -1606,6 +1609,7 @@ function finalizeRun(victory){
   document.getElementById("result-stats").innerHTML=rows.map(([label,value])=>'<div class="result-stat-row"><span>'+label+'</span><strong>'+value+'</strong></div>').join("");
   document.getElementById("result-stats").hidden=true;
   document.getElementById("result-stats-toggle").textContent="VIEW RUN STATISTICS";
+  const rewardLine=document.getElementById("result-currency-reward");if(rewardLine)rewardLine.textContent="+"+currencyReward.gems+" GEMS  ·  +"+currencyReward.gold+" GOLD";
 }
 function endGame(){
   if(currentRun.gameOver)return;currentRun.gameOver=true;currentRun.waveActive=false;stopGameLoop();setWaveStatus("DEFEAT");showBattleMessage("THE CASTLE HAS FALLEN");
