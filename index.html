@@ -45,33 +45,51 @@
 
     <!-- MODE SELECTOR -->
     <section id="mode-screen" class="mode-screen" hidden>
-        <header class="mode-topbar">
-            <div class="hub-brand"><span class="hub-brand-mark">R</span><div><strong>RIFTBOUND</strong><small>CHOOSE YOUR PATH</small></div></div>
-            <button id="mode-back" type="button">MAIN MENU</button>
-        </header>
-        <main class="mode-content">
-            <p class="hub-eyebrow">THE REALMS AWAIT</p><h1>SELECT A GAME MODE</h1>
-            <p class="mode-intro">Choose where your expedition begins.</p>
-            <div class="mode-grid">
-                <button class="mode-card selected" data-mode="main" type="button"><span class="mode-card-number">01</span><span class="mode-card-icon">♜</span><strong>MAIN</strong><small>THE FRONTIER</small><span class="mode-card-description">Defend the fortress, progress through regions and earn rewards.</span><span class="mode-card-status">AVAILABLE</span></button>
-                <button class="mode-card mode-locked" data-mode="raids" type="button" aria-disabled="true"><span class="mode-card-number">02</span><span class="mode-card-icon">⚔</span><strong>RAIDS</strong><small>GROUP ENCOUNTERS</small><span class="mode-card-description">Face powerful encounters and earn exclusive rewards.</span><span class="mode-card-status">COMING SOON</span></button>
-                <button class="mode-card mode-locked" data-mode="rifts" type="button" aria-disabled="true"><span class="mode-card-number">03</span><span class="mode-card-icon">✧</span><strong>RIFTS</strong><small>UNSTABLE REALMS</small><span class="mode-card-description">Enter unpredictable challenges shaped by the Rift.</span><span class="mode-card-status">COMING SOON</span></button>
-            </div>
-            <section class="mode-detail" id="main-mode-detail">
-                <aside class="mode-detail-sidebar"><p class="hub-side-label">MAIN MODE</p><div class="mode-side-entry active"><span>01</span><div><strong>MAIN GAME</strong><small>THE FRONTIER</small></div></div><div class="mode-side-entry"><span>02</span><div><strong>REWARDS</strong><small>EXPEDITION LOOT</small></div></div></aside>
-                <div class="mode-detail-main">
-                    <p class="hub-eyebrow">THE ORIGINAL EXPEDITION</p><h2>THE MAIN GAME</h2>
-                    <p>Defend the last fortress across hostile regions. Build your tower formation, survive enemy waves, overcome bosses and advance through the frontier.</p>
-                    <div class="mode-rewards"><h3>EXPEDITION REWARDS</h3><div class="mode-reward-grid">
-                        <article><span class="mode-reward-icon">◈</span><strong>GOLD</strong><small>Earn currency through expedition progress.</small></article>
-                        <article><span class="mode-reward-icon">✧</span><strong>GEMS</strong><small>Earn valuable currency through game progression and rewards.</small></article>
-                        <article><span class="mode-reward-icon">♜</span><strong>PROGRESSION</strong><small>Develop your commander and strengthen your account.</small></article>
-                        <article><span class="mode-reward-icon">⚔</span><strong>STAGE REWARDS</strong><small>Claim rewards as you advance through stages and defeat bosses.</small></article>
-                    </div></div>
-                    <div class="mode-enter-row"><span>AVAILABLE NOW · SOLO EXPEDITION</span><button id="enter-main-mode" type="button">ENTER MAIN GAME</button></div>
+        <div class="mode-shell">
+            <header class="mode-topbar">
+                <div class="mode-brand"><span class="mode-brand-mark">R</span><div><strong>RIFTBOUND</strong><small>EXPEDITION SELECT</small></div></div>
+                <button id="mode-back" class="mode-back-button" type="button"><span aria-hidden="true">←</span> BACK TO MENU</button>
+            </header>
+            <main class="mode-content">
+                <div class="mode-heading">
+                    <div><p class="hub-eyebrow">CHOOSE YOUR DESTINATION</p><h1>GAME MODES</h1></div>
+                    <p class="mode-intro">Select an expedition to continue.</p>
                 </div>
-            </section>
-        </main>
+                <div class="mode-grid" aria-label="Available game modes">
+                    <button class="mode-card selected" data-mode="main" type="button" aria-pressed="true">
+                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">♜</span><span class="mode-card-status">AVAILABLE</span></span>
+                        <strong>MAIN</strong><small>THE FRONTIER</small>
+                        <span class="mode-card-description">Defend the fortress, advance through regions and earn rewards.</span>
+                        <span class="mode-card-bottom">SELECTED <span aria-hidden="true">◆</span></span>
+                    </button>
+                    <button class="mode-card mode-locked" data-mode="raids" type="button" disabled aria-disabled="true">
+                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">COMING SOON</span></span>
+                        <strong>RAIDS</strong><small>GROUP ENCOUNTERS</small>
+                        <span class="mode-card-description">Take on powerful encounters and earn exclusive rewards.</span>
+                        <span class="mode-card-bottom">IN DEVELOPMENT</span>
+                    </button>
+                    <button class="mode-card mode-locked" data-mode="rifts" type="button" disabled aria-disabled="true">
+                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">✧</span><span class="mode-card-status">COMING SOON</span></span>
+                        <strong>RIFTS</strong><small>UNSTABLE REALMS</small>
+                        <span class="mode-card-description">Enter unpredictable challenges shaped by the Rift.</span>
+                        <span class="mode-card-bottom">IN DEVELOPMENT</span>
+                    </button>
+                </div>
+                <section class="mode-detail" id="main-mode-detail" aria-labelledby="main-mode-title">
+                    <div class="mode-detail-copy">
+                        <p class="hub-eyebrow">YOUR ADVENTURE CONTINUES</p>
+                        <h2 id="main-mode-title">THE MAIN GAME</h2>
+                        <p>Build your tower formation, survive enemy waves, overcome bosses and push deeper into the frontier.</p>
+                    </div>
+                    <div class="mode-detail-footer">
+                        <div class="mode-reward-tags" aria-label="Expedition rewards">
+                            <span><b>◈</b> Gold</span><span><b>✧</b> Gems</span><span><b>♜</b> Progression</span><span><b>⚔</b> Stage rewards</span>
+                        </div>
+                        <button id="enter-main-mode" type="button">ENTER MAIN GAME <span aria-hidden="true">→</span></button>
+                    </div>
+                </section>
+            </main>
+        </div>
     </section>
 
     <!-- COMMAND HUB -->
@@ -415,7 +433,7 @@
     <script src="js/progression.js"></script>
     <script src="js/tower-collection.js"></script>
     <script src="js/game.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/main.js?v=mode-refresh-2"></script>
     <script src="js/commander-audio.js"></script>
     <script src="js/devpanel.js"></script>
 </body>
