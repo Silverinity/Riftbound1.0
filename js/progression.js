@@ -246,6 +246,10 @@
       if(response.status===400)return {ok:false,message:"INVALID CODE"};
       if(!response.ok)throw new Error(data.error||"Code redemption failed.");
       profile.traits.rolls+=Math.max(0,Math.floor(Number(data.rollsGranted)||0));
+      if(Number(data.gemsGranted)>0){
+        if(typeof window.devRiftboundGrantCurrency!=="function")throw new Error("Gem wallet is unavailable.");
+        window.devRiftboundGrantCurrency("gems",Math.floor(Number(data.gemsGranted)));
+      }
       if(!profile.traits.redeemedCodes.includes(normalized))profile.traits.redeemedCodes.push(normalized);
       save();
       return {ok:true,message:data.message||"CODE ACCEPTED"};

@@ -342,6 +342,34 @@ function cleanSave(body) {
       nodes, choices
     };
   }
+  const sourceCollection = input.towerCollection && typeof input.towerCollection === "object" ? input.towerCollection : null;
+  let towerCollection;
+  if (sourceCollection) {
+    const validRarities = ["COMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
+    const validTowerIds = ["archer", "arcane", "cannon", "bank", "skyscraper", "goblin-camp"];
+    const ownedUnits = Array.isArray(sourceCollection.owned) ? sourceCollection.owned.slice(0, 1000).flatMap(unit => {
+      const towerId = typeof unit === "string" ? unit : unit?.towerId || unit?.id;
+      if (!validTowerIds.includes(towerId)) return [];
+      const uid = typeof unit === "object" && typeof unit.uid === "string" ? unit.uid.slice(0, 40) : "";
+      const traitId = typeof unit === "object" && typeof unit.traitId === "string" && /^[a-z-]{2,40}$/.test(unit.traitId) ? unit.traitId : null;
+      return [{ uid, towerId, traitId }];
+    }) : [];
+    towerCollection = {
+      owned: ownedUnits,
+      team: Array.isArray(sourceCollection.team) ? sourceCollection.team.filter(x => typeof x === "string").slice(0, 6) : [],
+      gems: Number.isFinite(Number(sourceCollection.gems)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.gems)))) : 150,
+      walletGold: Number.isFinite(Number(sourceCollection.walletGold)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.walletGold)))) : 500,
+      nextUnitId: Number.isFinite(Number(sourceCollection.nextUnitId)) ? Math.max(1, Math.min(10000000, Math.floor(Number(sourceCollection.nextUnitId)))) : 1,
+      pityLegendary: Number.isFinite(Number(sourceCollection.pityLegendary)) ? Math.max(0, Math.min(49, Math.floor(Number(sourceCollection.pityLegendary)))) : 0,
+      pityMythic: Number.isFinite(Number(sourceCollection.pityMythic)) ? Math.max(0, Math.min(399, Math.floor(Number(sourceCollection.pityMythic)))) : 0,
+      totalSummons: Number.isFinite(Number(sourceCollection.totalSummons)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.totalSummons)))) : 0,
+      autoSell: {
+        enabled: !!sourceCollection.autoSell?.enabled,
+        rarities: Array.isArray(sourceCollection.autoSell?.rarities) ? [...new Set(sourceCollection.autoSell.rarities.filter(r => validRarities.includes(r)))].slice(0, 5) : []
+      }
+    };
+  }
+  if (towerCollection) progression.towerCollection = towerCollection;
   return { version: 1, run: cleanRun, settings, progression };
 }
 
@@ -380,7 +408,7 @@ app.post("/api/traits/redeem", async (req, res) => {
   const auth = await verifiedSaveUser(req);
   if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
   const code = typeof req.body?.code === "string" ? req.body.code.trim().toUpperCase() : "";
-  const rewards = { "RIFTBOUND-ROLLTEST": 100, "TESTING": 25 };
+  const rewards = { "RIFTBOUND-ROLLTEST": { type: "rolls", amount: 100 }, "TESTING": { type: "rolls", amount: 25 }, "RICH": { type: "gems", amount: 10000 } };
   if (!Object.hasOwn(rewards, code)) return res.status(400).json({ ok: false, error: "invalid-code" });
   let client;
   try {
@@ -401,14 +429,26 @@ app.post("/api/traits/redeem", async (req, res) => {
     }
     const stored = existingSave;
     const progression = stored.progression && typeof stored.progression === "object" ? stored.progression : {};
+    const reward = rewards[code];
+    let response;
+    if (reward.type === "rolls") {
+      const traits = progression.traits && typeof progression.traits === "object" ? progression.traits : {};
+      traits.rolls = Math.max(0, Math.floor(Number(traits.rolls) || 0)) + reward.amount;
+      progression.traits = traits;
+      response = { rollsGranted: reward.amount, message: "CODE ACCEPTED · +" + reward.amount + " TRAIT ROLLS" };
+    } else if (reward.type === "gems") {
+      const collection = progression.towerCollection && typeof progression.towerCollection === "object" ? progression.towerCollection : {};
+      collection.gems = Math.max(0, Math.floor(Number(collection.gems ?? 150)) || 0) + reward.amount;
+      progression.towerCollection = collection;
+      response = { gemsGranted: reward.amount, message: "CODE ACCEPTED · +" + reward.amount.toLocaleString("en-US") + " GEMS" };
+    }
     const traits = progression.traits && typeof progression.traits === "object" ? progression.traits : {};
-    traits.rolls = Math.max(0, Math.floor(Number(traits.rolls) || 0)) + rewards[code];
     traits.redeemedCodes = [...new Set([...(Array.isArray(traits.redeemedCodes) ? traits.redeemedCodes : []), code])];
     progression.traits = traits;
     stored.progression = progression;
     await client.query("UPDATE player_saves SET save_data = $2::jsonb, updated_at = NOW() WHERE discord_user_id = $1", [auth.userId, JSON.stringify(stored)]);
     await client.query("COMMIT");
-    return res.json({ ok: true, rollsGranted: rewards[code], message: "CODE ACCEPTED · +" + rewards[code] + " TRAIT ROLLS" });
+    return res.json({ ok: true, ...response });
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     console.error("Could not redeem trait code:", error.message);
