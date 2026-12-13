@@ -49,8 +49,7 @@ button:disabled{filter:saturate(.45);cursor:not-allowed!important}
 
 /* Shared royal panel language */
 .settings-panel,.tower-info-panel,.prep-column,.preparation-footer,.commander-selection,
-.class-fork,.trait-summon-stage,.trait-roll-panel,.weather-codex-details,
-.weather-codex-list,.developer-panel,.card-screen,.overlay-panel,.destination-option,
+.class-fork,.trait-summon-stage,.trait-roll-panel,.developer-panel,.card-screen,.overlay-panel,.destination-option,
 .hub-feature{
   background:var(--rk-panel);
   border:1px solid var(--rk-line);
@@ -63,7 +62,7 @@ button:disabled{filter:saturate(.45);cursor:not-allowed!important}
   content:"";position:absolute;inset:6px;pointer-events:none;border:1px solid rgba(197,164,103,.075);
 }
 .subtitle,.hub-eyebrow,.prep-eyebrow,.dev-eyebrow,.hub-side-label,
-.tower-selection-title,.weather-announcement-kicker{
+.tower-selection-title{
   color:var(--rk-gold);font-family:Georgia,serif;text-transform:uppercase;
   letter-spacing:2.5px;font-weight:700;
 }
@@ -249,13 +248,6 @@ p{ text-wrap:pretty }
 .battle-region h1{color:#e5d8bd;font-size:19px;letter-spacing:2px}
 .wave-counter strong{color:var(--rk-gold-bright);font-family:Georgia,serif}
 .wave-counter small{color:#968d80;font-size:9px;letter-spacing:1px}
-.weather-display{
-  margin-top:8px;padding:7px 10px;background:rgba(8,8,12,.55);
-  border:1px solid rgba(197,164,103,.18);border-radius:2px;
-}
-.weather-icon{color:var(--rk-gold-bright)}
-.weather-display strong{color:#e6d7b8;font-size:9px;letter-spacing:1.5px}
-.weather-display small{color:#a49a8a;font-size:9px}
 .battlefield-area{gap:14px;padding:16px;max-width:1600px}
 .tower-info-panel{
   padding:18px;background:
@@ -310,11 +302,6 @@ p{ text-wrap:pretty }
 .tower-button strong{color:#e4c98e}
 .leave-battle-button{color:#d8a2a0!important;border-color:rgba(169,76,76,.45)!important}
 .battle-message{color:#b8a98f}
-.weather-announcement-panel{
-  background:linear-gradient(145deg,#29232a,#111116);border:1px solid var(--rk-line-strong);
-  box-shadow:0 18px 65px rgba(0,0,0,.65);
-}
-
 /* Campsite, rewards, route choices and result panels */
 .preparation-screen{
   color:var(--rk-text);
@@ -407,12 +394,6 @@ p{ text-wrap:pretty }
   color:#e7dac2;background:linear-gradient(180deg,#38302a,#1b191b);border-color:var(--rk-line-strong);
 }
 .trait-roll-panel{background:linear-gradient(160deg,#2d282b,#151419);border-color:var(--rk-line-strong)}
-.weather-codex-title{color:var(--rk-parchment)}
-.weather-codex-intro,.weather-codex-footnote{color:#aaa092}
-.weather-codex-list,.weather-codex-details{background:var(--rk-panel);border-color:var(--rk-line)}
-.weather-codex-list button{color:#c9bda9;border-color:rgba(197,164,103,.12)}
-.weather-codex-list button.active,.weather-codex-list button:hover{background:rgba(197,164,103,.12);border-color:var(--rk-line-strong);color:#f1e5ce}
-.weather-codex-emblem{background:radial-gradient(circle,#423329,#151419 72%);border-color:var(--rk-gold-dim)}
 
 /* Developer tools remain legible but visually subordinate */
 .developer-panel{background:linear-gradient(145deg,#27242a,#111116);border-color:var(--rk-line)}
@@ -527,7 +508,7 @@ button:not(:disabled):active{transform:translateY(1px)}
   background:url("../assets/ui/ornate-corner.svg") center/contain no-repeat;
   transform:rotate(180deg);opacity:.52;pointer-events:none;
 }
-.prep-column,.tower-info-panel,.weather-codex-list,.weather-codex-details,.trait-roll-panel{
+.prep-column,.tower-info-panel,.trait-roll-panel{
   background-image:url("../assets/ui/ornate-corner.svg"),linear-gradient(145deg,rgba(37,34,37,.97),rgba(17,17,22,.98));
   background-repeat:no-repeat;background-position:top left;background-size:34px 34px,cover;
 }
@@ -646,17 +627,6 @@ button:not(:disabled):active{transform:translateY(1px)}
 .skill-tree-heading{padding:22px 24px;background:linear-gradient(110deg,#2c2622,#17151a);border:1px solid var(--rk-line);margin-bottom:18px}
 .skill-path-grid{gap:15px}
 .skill-path-card{padding:23px;background:linear-gradient(155deg,#29252a,#141318);border:1px solid var(--rk-line)}
-/* Weather index: list / exhibit / intelligence dossier */
-.weather-codex-layout{display:grid;grid-template-columns:minmax(180px,.72fr) minmax(180px,.82fr) minmax(280px,1.3fr);gap:14px;align-items:stretch;margin-top:28px}
-.weather-codex-list{padding:10px;display:flex;flex-direction:column;gap:5px}
-.weather-codex-list button{min-height:43px;padding:8px 11px;text-align:left;display:flex;align-items:center;gap:10px}
-.weather-codex-emblem{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden}
-.weather-codex-emblem:before{content:"";position:absolute;width:85%;aspect-ratio:1;background:url("../assets/ui/rift-seal.svg") center/contain no-repeat;opacity:.72}
-.weather-codex-emblem span,.weather-codex-emblem small{position:relative;z-index:1}
-.weather-codex-emblem span{font-size:76px;text-shadow:0 0 30px rgba(197,164,103,.25)}
-.weather-codex-emblem small{font-size:8px;letter-spacing:2px;color:var(--rk-gold)}
-.weather-codex-details{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;justify-content:center;min-height:280px}
-.weather-codex-footnote{margin-top:14px;font-size:10px;line-height:1.7}
 /* Trait hall gets a proper split workbench */
 #trait-collection{width:100%}
 .trait-layout,.trait-hall-layout,.trait-main-layout{gap:18px}
@@ -679,9 +649,6 @@ button:not(:disabled):active{transform:translateY(1px)}
 /* Responsive layout: turn the sidebar into a compact command rail */
 @media(max-width:1050px){
  .commander-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .weather-codex-layout{grid-template-columns:190px minmax(0,1fr)}
- .weather-codex-emblem{grid-column:2;grid-row:1;min-height:190px}
- .weather-codex-details{grid-column:1/-1;min-height:190px}
 }
 @media(max-width:760px){
  .hub-layout{display:block}
@@ -696,9 +663,6 @@ button:not(:disabled):active{transform:translateY(1px)}
  .hub-bottom-note{flex-direction:column}
  .commander-grid{grid-template-columns:1fr}
  .commander-card{min-height:400px}
- .weather-codex-layout{grid-template-columns:1fr}
- .weather-codex-emblem,.weather-codex-details{grid-column:auto;grid-row:auto}
- .weather-codex-emblem{min-height:210px}
  .settings-panel{display:block}
  .settings-footer{display:grid;grid-template-columns:1fr 1fr}
 }
