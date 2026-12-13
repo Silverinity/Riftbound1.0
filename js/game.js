@@ -362,7 +362,6 @@ function updateTowerButtons(){
     const counter=b.querySelector("[data-tower-count]"),label=b.querySelector("[data-tower-limit]");
     if(counter)counter.textContent=count+"/"+limit;if(label)label.hidden=!maxed;
     b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower&&selectedTowerUnitUid===b.dataset.unitUid);
-    b.onclick=()=>selectTower(b.dataset.tower,b.dataset.unitUid);
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
