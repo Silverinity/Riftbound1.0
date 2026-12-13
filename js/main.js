@@ -129,6 +129,10 @@
   const settingsOverlay = byId("settings-overlay");
   const API_BASE = (window.RIFTBOUND_API_BASE || "http://localhost:3000").replace(/\/$/, "");
   let discordAuthenticated = false;
+  let playtimeSessionId = null;
+  let playtimeTimer = null;
+  let lastPlaytimeActivity = Date.now();
+  let playtimeAnalytics = null;
   // Serialize profile writes so a slower, older request can never overwrite a newer save.
   let cloudSaveQueue = Promise.resolve();
   async function loadCloudSave() {
@@ -184,6 +188,132 @@
 
   window.riftboundCloudSaveProfile = async () => window.riftboundCloudSave();
 
+
+  function sendPlaytimePulse(action, sessionId) {
+    return fetch(API_BASE + "/api/playtime/pulse", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ action, ...(sessionId ? { sessionId } : {}) })
+    });
+  }
+
+  async function updatePlaytimeTracking() {
+    if (!discordAuthenticated || document.hidden || Date.now() - lastPlaytimeActivity > 120000) {
+      playtimeSessionId = null;
+      return;
+    }
+    try {
+      if (!playtimeSessionId) {
+        const response = await sendPlaytimePulse("start");
+        if (response.ok) {
+          const data = await response.json();
+          playtimeSessionId = data.sessionId || null;
+        }
+        return;
+      }
+      const response = await sendPlaytimePulse("heartbeat", playtimeSessionId);
+      if (response.status === 409) playtimeSessionId = null;
+    } catch (error) {
+      console.warn("Playtime heartbeat unavailable:", error);
+    }
+  }
+
+  function startPlaytimeTracking() {
+    if (playtimeTimer) clearInterval(playtimeTimer);
+    lastPlaytimeActivity = Date.now();
+    updatePlaytimeTracking();
+    playtimeTimer = setInterval(updatePlaytimeTracking, 30000);
+  }
+
+  function formatPlaytime(seconds) {
+    const value = Math.max(0, Number(seconds) || 0);
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    return hours ? hours + "h " + minutes + "m" : minutes + "m";
+  }
+
+  function escapePlaytimeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function renderPlaytimeUsers() {
+    const body = byId("playtime-users-body");
+    if (!body || !playtimeAnalytics) return;
+    const query = (byId("playtime-search")?.value || "").trim().toLowerCase();
+    const users = playtimeAnalytics.users.filter(user =>
+      String(user.username || "").toLowerCase().includes(query) ||
+      String(user.discord_user_id || "").includes(query)
+    );
+    body.innerHTML = users.length ? users.map(user => `
+      <tr>
+        <td><strong>${escapePlaytimeText(user.username)}</strong><small>${escapePlaytimeText(user.discord_user_id)}</small></td>
+        <td>${formatPlaytime(user.total_seconds)}</td>
+        <td>${Number(user.session_count) || 0}</td>
+        <td>${formatPlaytime(user.average_session_seconds)}</td>
+        <td>${user.last_seen_at ? new Date(user.last_seen_at).toLocaleString() : "—"}</td>
+        <td>${formatPlaytime(user.daily_seconds)}</td>
+        <td>${formatPlaytime(user.weekly_seconds)}</td>
+      </tr>`).join("") : '<tr><td colspan="7">No matching players.</td></tr>';
+  }
+
+  async function loadPlaytimeDashboard() {
+    const status = byId("playtime-dashboard-status");
+    status.textContent = "LOADING ANALYTICS...";
+    try {
+      const response = await fetch(API_BASE + "/api/admin/playtime", {
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error(response.status === 403 ? "ADMIN ACCESS DENIED" : "ANALYTICS SERVICE UNAVAILABLE");
+      playtimeAnalytics = await response.json();
+      const summary = playtimeAnalytics.summary || {};
+      byId("playtime-total-users").textContent = Number(summary.tracked_users) || 0;
+      byId("playtime-total-time").textContent = formatPlaytime(summary.total_seconds);
+      byId("playtime-total-sessions").textContent = Number(summary.total_sessions) || 0;
+      renderPlaytimeUsers();
+      byId("playtime-sessions-body").innerHTML = playtimeAnalytics.sessions.length
+        ? playtimeAnalytics.sessions.map(session => `
+          <tr>
+            <td><strong>${escapePlaytimeText(session.username)}</strong><small>${escapePlaytimeText(session.discord_user_id)}</small></td>
+            <td>${session.started_at ? new Date(session.started_at).toLocaleString() : "—"}</td>
+            <td>${formatPlaytime(session.total_seconds)}</td>
+            <td>${session.ended_at ? "ENDED" : "ACTIVE"}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="4">No sessions recorded yet.</td></tr>';
+      status.textContent = "ANALYTICS UPDATED · " + new Date().toLocaleTimeString();
+    } catch (error) {
+      status.textContent = error.message || "ANALYTICS SERVICE UNAVAILABLE";
+    }
+  }
+
+  async function checkPlaytimeAdminAccess() {
+    try {
+      const response = await fetch(API_BASE + "/api/admin/playtime", {
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+      });
+      if (response.ok) byId("playtime-admin-nav").hidden = false;
+    } catch (error) {
+      console.info("Private playtime dashboard is unavailable:", error);
+    }
+  }
+
+  ["pointerdown", "keydown", "mousemove", "touchstart", "wheel", "scroll"].forEach(eventName => {
+    document.addEventListener(eventName, () => {
+      lastPlaytimeActivity = Date.now();
+    }, { passive: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      lastPlaytimeActivity = Date.now();
+      updatePlaytimeTracking();
+    }
+  });
+  byId("playtime-search").addEventListener("input", renderPlaytimeUsers);
+
   async function checkDiscordSession() {
     const status = byId("auth-status");
     const login = byId("discord-login");
@@ -206,6 +336,8 @@
       const data = await response.json();
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
+        startPlaytimeTracking();
+        checkPlaytimeAdminAccess();
         status.textContent = "CLOUD PROFILE CONNECTED";
         userLabel.textContent = "SIGNED IN AS " + (data.user?.username || "DISCORD USER");
         userLabel.hidden = false;
@@ -241,6 +373,9 @@
 
   byId("discord-logout").addEventListener("click", async () => {
     try {
+      if (playtimeSessionId) await sendPlaytimePulse("end", playtimeSessionId).catch(() => {});
+      if (playtimeTimer) clearInterval(playtimeTimer);
+      playtimeSessionId = null;
       await fetch(API_BASE + "/auth/logout", {
         method: "POST",
         credentials: "include"
@@ -325,6 +460,7 @@
     if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
+    if(view==="playtime")loadPlaytimeDashboard();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
     });

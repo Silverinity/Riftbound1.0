@@ -22,7 +22,7 @@ publicly playable and does not require Discord sign-in or a beta role.
 8. Set `DATABASE_URL` to your PostgreSQL connection string.
 9. Run `npm run dev`.
 
-The backend creates the `player_saves` and `redeemed_trait_codes` tables automatically on first startup.
+The backend creates the `player_saves`, `redeemed_trait_codes`, `player_playtime_stats`, and `playtime_sessions` tables automatically on first startup.
 
 The only Discord OAuth scope requested is `identify`. No server membership or role is checked.
 
@@ -36,7 +36,7 @@ For a Render Web Service, use:
 - Runtime: Node
 
 Set all variables from `.env.example` in the hosting provider's environment
-settings. Set `NODE_ENV=production`, use the deployed HTTPS frontend origin,
+settings. Set `PLAYTIME_ADMIN_DISCORD_ID` to your Discord user ID (`1364019294614323250`). This value stays on the backend and is never placed in frontend code. Redeploy the Render service after setting it. Set `NODE_ENV=production`, use the deployed HTTPS frontend origin,
 and set `DISCORD_REDIRECT_URI` to the backend's HTTPS callback URL. Add that
 same callback URL in the Discord Developer Portal.
 
@@ -55,8 +55,15 @@ HttpOnly cookie. Discord is optional; the game remains playable if the backend i
 - `GET /api/save` — load the signed-in player's cloud save
 - `PUT /api/save` — validate and update the signed-in player's cloud save
 - `DELETE /api/save` — delete the signed-in player's cloud save
+- `POST /api/playtime/pulse` — start, heartbeat, or end a server-timed playtime session for a Discord-authenticated player
+- `GET /api/admin/playtime` — private playtime analytics; returns data only to the configured admin Discord account
 
 Saves are stored in PostgreSQL and keyed by the authenticated Discord user ID. Trait ownership, equipped trait, remaining rolls, pity counters, total rolls, and redeemed-code history are included in the validated progression save. A separate database uniqueness constraint prevents the same Discord account from redeeming the same code more than once. Active expedition state is intentionally excluded from cloud saves; only permanent progression and settings persist between sessions.
 
 The frontend must call the API with credentials enabled when checking the
 session and logging out.
+
+
+## Playtime tracking
+
+Playtime is recorded only while a player is signed in with Discord and the game tab is visible and recently active. The browser sends a heartbeat every 30 seconds; the server calculates credited time and caps each heartbeat interval so client-supplied durations are never trusted. Inactive or hidden tabs stop sending heartbeats. All Discord-authenticated players are included regardless of Discord server membership or roles. The dashboard and its API are protected by a server-side comparison against `PLAYTIME_ADMIN_DISCORD_ID`; hiding the dashboard in the frontend is not the security boundary. The stored analytics include Discord user ID, display name, session count, total and recent playtime, and session timestamps.

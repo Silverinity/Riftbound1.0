@@ -17,7 +17,8 @@ const {
   DISCORD_REDIRECT_URI,
   FRONTEND_ORIGIN,
   SESSION_SECRET,
-  DATABASE_URL
+  DATABASE_URL,
+  PLAYTIME_ADMIN_DISCORD_ID
 } = process.env;
 
 const required = {
@@ -224,6 +225,7 @@ app.get("/auth/discord/callback", async (req, res) => {
     setSessionCookie(res, {
       accessToken: tokenData.access_token,
       userId: user.id,
+      username: user.global_name || user.username,
       expiresAt: Date.now() + remainingTokenMs
     }, cookieMaxAge);
 
@@ -428,6 +430,151 @@ app.delete("/api/save", async (req, res) => {
   }
 });
 
+
+function getPlaytimeSession(req) {
+  const raw = getCookie(req, SESSION_COOKIE);
+  const session = raw ? decryptSession(raw) : null;
+  if (!session?.accessToken || !session?.userId || Date.now() >= session.expiresAt) return null;
+  return session;
+}
+
+function isPlaytimeAdmin(req) {
+  const session = getPlaytimeSession(req);
+  return !!(session && PLAYTIME_ADMIN_DISCORD_ID &&
+    session.userId === PLAYTIME_ADMIN_DISCORD_ID);
+}
+
+app.post("/api/playtime/pulse", async (req, res) => {
+  const session = getPlaytimeSession(req);
+  if (!session) return res.status(401).json({ error: "not-authenticated" });
+  const action = req.body?.action;
+  if (!["start", "heartbeat", "end"].includes(action)) {
+    return res.status(400).json({ error: "invalid-playtime-action" });
+  }
+
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+    const userId = session.userId;
+    const username = String(session.username || "Discord player").slice(0, 80);
+
+    if (action === "start") {
+      const current = await client.query(
+        "SELECT id, last_heartbeat_at FROM playtime_sessions WHERE discord_user_id = $1 AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1 FOR UPDATE",
+        [userId]
+      );
+      if (current.rowCount) {
+        const lastBeat = new Date(current.rows[0].last_heartbeat_at).getTime();
+        if (Date.now() - lastBeat <= 90000) {
+          await client.query(
+            "UPDATE player_playtime_stats SET username = $2, last_seen_at = NOW() WHERE discord_user_id = $1",
+            [userId, username]
+          );
+          await client.query("COMMIT");
+          return res.json({ ok: true, sessionId: current.rows[0].id, reused: true });
+        }
+        const extra = Math.min(45, Math.max(0, Math.floor((Date.now() - lastBeat) / 1000)));
+        await client.query(
+          "UPDATE playtime_sessions SET total_seconds = total_seconds + $2, ended_at = NOW() WHERE id = $1",
+          [current.rows[0].id, extra]
+        );
+        await client.query(
+          "UPDATE player_playtime_stats SET total_seconds = total_seconds + $2 WHERE discord_user_id = $1",
+          [userId, extra]
+        );
+      }
+
+      const sessionId = crypto.randomUUID();
+      await client.query(
+        "INSERT INTO playtime_sessions (id, discord_user_id, username, started_at, last_heartbeat_at, total_seconds) VALUES ($1, $2, $3, NOW(), NOW(), 0)",
+        [sessionId, userId, username]
+      );
+      await client.query(
+        "INSERT INTO player_playtime_stats (discord_user_id, username, total_seconds, session_count, last_seen_at) VALUES ($1, $2, 0, 1, NOW()) ON CONFLICT (discord_user_id) DO UPDATE SET username = EXCLUDED.username, session_count = player_playtime_stats.session_count + 1, last_seen_at = NOW()",
+        [userId, username]
+      );
+      await client.query("COMMIT");
+      return res.json({ ok: true, sessionId, reused: false });
+    }
+
+    const sessionId = typeof req.body?.sessionId === "string" ? req.body.sessionId : "";
+    if (!sessionId || sessionId.length > 80) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "invalid-session" });
+    }
+    const current = await client.query(
+      "SELECT id, last_heartbeat_at FROM playtime_sessions WHERE id = $1 AND discord_user_id = $2 AND ended_at IS NULL FOR UPDATE",
+      [sessionId, userId]
+    );
+    if (!current.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "playtime-session-expired" });
+    }
+    const lastBeat = new Date(current.rows[0].last_heartbeat_at).getTime();
+    const gapSeconds = Math.max(0, Math.floor((Date.now() - lastBeat) / 1000));
+    if (action === "heartbeat" && gapSeconds > 90) {
+      const extra = Math.min(45, gapSeconds);
+      await client.query(
+        "UPDATE playtime_sessions SET total_seconds = total_seconds + $2, ended_at = NOW() WHERE id = $1",
+        [sessionId, extra]
+      );
+      await client.query(
+        "UPDATE player_playtime_stats SET total_seconds = total_seconds + $2 WHERE discord_user_id = $1",
+        [userId, extra]
+      );
+      await client.query("COMMIT");
+      return res.status(409).json({ error: "playtime-session-expired" });
+    }
+
+    const credited = Math.min(45, gapSeconds);
+    await client.query(
+      "UPDATE playtime_sessions SET total_seconds = total_seconds + $2, last_heartbeat_at = NOW(), ended_at = CASE WHEN $3 THEN NOW() ELSE ended_at END WHERE id = $1",
+      [sessionId, credited, action === "end"]
+    );
+    await client.query(
+      "UPDATE player_playtime_stats SET username = $2, total_seconds = total_seconds + $3, last_seen_at = NOW() WHERE discord_user_id = $1",
+      [userId, username, credited]
+    );
+    await client.query("COMMIT");
+    return res.json({ ok: true, creditedSeconds: credited });
+  } catch (error) {
+    if (client) await client.query("ROLLBACK").catch(() => {});
+    console.error("Could not update playtime:", error.message);
+    return res.status(503).json({ error: "playtime-service-unavailable" });
+  } finally {
+    if (client) client.release();
+  }
+});
+
+app.get("/api/admin/playtime", async (req, res) => {
+  if (!PLAYTIME_ADMIN_DISCORD_ID) {
+    return res.status(503).json({ error: "playtime-admin-not-configured" });
+  }
+  if (!isPlaytimeAdmin(req)) return res.status(403).json({ error: "forbidden" });
+  try {
+    const [summary, users, sessions] = await Promise.all([
+      pool.query(
+        "SELECT COUNT(*)::int AS tracked_users, COALESCE(SUM(total_seconds), 0)::bigint AS total_seconds, COALESCE(SUM(session_count), 0)::int AS total_sessions FROM player_playtime_stats"
+      ),
+      pool.query(
+        "SELECT s.discord_user_id, s.username, s.total_seconds::bigint, s.session_count, s.last_seen_at, COALESCE(ROUND(s.total_seconds::numeric / NULLIF(s.session_count, 0)), 0)::bigint AS average_session_seconds, COALESCE((SELECT SUM(p.total_seconds) FROM playtime_sessions p WHERE p.discord_user_id = s.discord_user_id AND p.started_at >= NOW() - INTERVAL '24 hours'), 0)::bigint AS daily_seconds, COALESCE((SELECT SUM(p.total_seconds) FROM playtime_sessions p WHERE p.discord_user_id = s.discord_user_id AND p.started_at >= NOW() - INTERVAL '7 days'), 0)::bigint AS weekly_seconds FROM player_playtime_stats s ORDER BY s.total_seconds DESC, s.last_seen_at DESC"
+      ),
+      pool.query(
+        "SELECT discord_user_id, username, started_at, ended_at, total_seconds::bigint FROM playtime_sessions ORDER BY started_at DESC LIMIT 100"
+      )
+    ]);
+    return res.json({
+      summary: summary.rows[0],
+      users: users.rows,
+      sessions: sessions.rows
+    });
+  } catch (error) {
+    console.error("Could not load playtime analytics:", error.message);
+    return res.status(503).json({ error: "playtime-service-unavailable" });
+  }
+});
+
 app.use((error, _req, res, _next) => {
   console.error("Unhandled server error:", error.message);
   res.status(500).json({ error: "internal-server-error" });
@@ -437,6 +584,9 @@ async function startServer() {
   try {
     await pool.query("CREATE TABLE IF NOT EXISTS player_saves (discord_user_id TEXT PRIMARY KEY, save_data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
     await pool.query("CREATE TABLE IF NOT EXISTS redeemed_trait_codes (discord_user_id TEXT NOT NULL, code TEXT NOT NULL, redeemed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (discord_user_id, code))");
+    await pool.query("CREATE TABLE IF NOT EXISTS player_playtime_stats (discord_user_id TEXT PRIMARY KEY, username TEXT NOT NULL, total_seconds BIGINT NOT NULL DEFAULT 0, session_count INTEGER NOT NULL DEFAULT 0, last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+    await pool.query("CREATE TABLE IF NOT EXISTS playtime_sessions (id TEXT PRIMARY KEY, discord_user_id TEXT NOT NULL REFERENCES player_playtime_stats(discord_user_id) ON DELETE CASCADE, username TEXT NOT NULL, started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_heartbeat_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), ended_at TIMESTAMPTZ, total_seconds BIGINT NOT NULL DEFAULT 0)");
+    await pool.query("CREATE INDEX IF NOT EXISTS playtime_sessions_user_started_idx ON playtime_sessions (discord_user_id, started_at DESC)");
     app.listen(PORT, () => {
       console.log(`Riftbound auth server listening on port ${PORT}`);
       console.log("Player save database is ready.");
