@@ -18,7 +18,6 @@ const s=raw&&typeof raw==="object"?raw:{},owned=Array.isArray(s.owned)?s.owned.f
 starter.forEach(id=>{if(!owned.includes(id))owned.push(id);});
 const unique=[...new Set(owned)];
 let team=Array.isArray(s.team)?[...new Set(s.team.filter(id=>unique.includes(id)))].slice(0,TEAM_LIMIT):starter.slice();
-starter.forEach(id=>{if(team.length<3&&!team.includes(id))team.push(id);});
 if(!team.length)team=starter.slice();
 return{owned:unique,team,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0))};
 }

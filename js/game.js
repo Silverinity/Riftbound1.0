@@ -1823,6 +1823,7 @@ function sellSelectedTower(){
   showBattleMessage("TOWER DISMANTLED · "+refund+" GOLD REFUNDED");
 }
 function getTowerUpgradeCost(t){
+  if(t.level>=4)return 0;
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const reduction=Math.min(.6,(trait.costReduction||0)+(currentRun?.skillBonuses?.costReduction||0));
   const type=towerTypes[t.type],base=type.upgradeCosts?.[t.level-1]??(type.upgradeCost+(t.level-1)*35);
