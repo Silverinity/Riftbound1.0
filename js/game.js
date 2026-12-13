@@ -302,12 +302,8 @@ function createNewRun(){
     abilityCooldown:0,commanderCastTimer:0,bastionTimer:0,markedEnemy:null,markedTimer:0,abilityEffects:[]
   };
 }
-function startNewRun(startArea=1){
-  stopGameLoop();currentRun=createNewRun();
-  currentRun.area=Math.max(1,Math.min(3,Number(startArea)||1));
-  const firstRoute=(destinationPools[currentRun.area-1]||destinationPools[0]).find(node=>node.kind!=="BOSS");
-  if(firstRoute)currentRun.encounter={id:firstRoute.id,name:firstRoute.name,kind:firstRoute.kind,bossId:null};
-  selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
+function startNewRun(){
+  stopGameLoop();currentRun=createNewRun();selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   persistRunCheckpoint("battle");
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
   updateAreaLabels();

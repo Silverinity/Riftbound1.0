@@ -930,5 +930,5 @@ button:not(:disabled):active{transform:translateY(1px)}
 .mode-coming-rewards{display:grid;grid-template-columns:auto auto;gap:8px 18px;margin-top:18px;padding:13px 18px;border:1px solid var(--rk-line);text-align:left}
 .mode-coming-rewards span{color:var(--rk-muted);font:800 8px Arial,sans-serif;letter-spacing:1px}
 .mode-coming-rewards strong{color:var(--rk-gold-bright);font:800 8px Arial,sans-serif;letter-spacing:.8px}
-.mode-stage-panel[hidden],#mode-picker-panel[hidden]{display:none}
+#mode-stage-panel[hidden],#mode-picker-panel[hidden],#mode-stage-main-content[hidden],#mode-coming-soon-content[hidden]{display:none!important}
 @media(max-width:720px){.mode-shell{padding:15px;max-height:95svh}.mode-stage-layout{grid-template-columns:1fr}.mode-stage-detail{padding:14px}.mode-area-list{grid-template-columns:1fr}.mode-stage-heading{gap:5px}.mode-stage-toolbar{align-items:flex-start;flex-direction:column}}

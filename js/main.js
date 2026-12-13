@@ -627,10 +627,6 @@
   }
 
   function closeModeSelector() {
-    if (!byId("mode-stage-panel").hidden) {
-      showModePicker();
-      return;
-    }
     modeScreen.hidden = true;
     byId("hub-play").focus();
   }
