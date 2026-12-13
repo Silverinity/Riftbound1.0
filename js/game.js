@@ -287,14 +287,13 @@ const commanderAbilities={
 };
 function createNewRun(){
   const commanderId=window.riftboundCommanderId||"warden";
-  const startingUnit=(window.getRiftboundTowerTeamInstances?.()||[]).find(u=>!["bank","skyscraper"].includes(u.towerId))||null;
   const skillBonuses=typeof window.getRiftboundSkillBonuses==="function"?window.getRiftboundSkillBonuses(commanderId):{};
   const baseHealth=(commanderId==="warden"?120:100)+(skillBonuses.flatHealth||0);
   const startingHealth=Math.round(baseHealth*(1+(skillBonuses.fortressHp||0)));
   return {
     commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
-    towers:[{type:startingUnit?.towerId||"archer",unitUid:startingUnit?.uid||null,x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}],
+    towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
     towerDamageBonus:0,cards:[],nextWaveTimer:0,waitingForWave:false,runFinished:false,
     encounter:{id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",bossId:null},defeatedBosses:[],
@@ -1693,18 +1692,30 @@ function showDestinationSelection(completedWaves){
   document.getElementById("progress-overlay").hidden=false;
   stopGameLoop();
 }
+function resetTowersForNewStage(){
+  if(!currentRun)return;
+  // Every new stage begins with an empty battlefield. Owned units remain available
+  // in the build menu, but all placed towers and their summoned goblins are cleared.
+  currentRun.towers=[];
+  currentRun.goblinUnits=[];
+  currentRun.projectiles=[];
+  selectedTowerEntity=null;
+  selectedTower=null;
+  selectedTowerUnitUid=null;
+  document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
+  updateTowerPanel();
+}
 function arriveAtCampfire(completedWaves){
   pendingDestinationProgress=nextProgressionAfterStage();
   const areaIndex=pendingDestinationProgress.area-1;
   const normalRoutes=destinationPools[areaIndex].filter(node=>node.kind!=="BOSS");
   const node=normalRoutes[Math.floor(Math.random()*normalRoutes.length)]||normalRoutes[0];
-  const previousArea=currentRun.area;
   currentRun.area=pendingDestinationProgress.area;
   currentRun.campsite=pendingDestinationProgress.campsite;
   currentRun.stage=pendingDestinationProgress.stage;
   
   if(node)currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:null};
-  if(currentRun.area!==previousArea)relocateTowersForCurrentArea();
+  resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];
   currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;
   currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
@@ -1719,12 +1730,11 @@ function arriveAtCampfire(completedWaves){
 function chooseDestination(id,completedWaves){
   const node=pendingDestinationChoices.find(choice=>choice.id===id);
   if(!node||!pendingDestinationProgress)return;
-  const previousArea=currentRun.area;
   currentRun.area=pendingDestinationProgress.area;currentRun.campsite=pendingDestinationProgress.campsite;currentRun.stage=pendingDestinationProgress.stage;
   currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:node.bossId||null};
   if(currentRun.skillBonuses?.stageGold)currentRun.gold+=currentRun.skillBonuses.stageGold;
   if(currentRun.skillBonuses?.stageHeal)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+currentRun.skillBonuses.stageHeal);
-  if(currentRun.area!==previousArea)relocateTowersForCurrentArea();
+  resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
   currentRun.pendingRoute=false;currentRun.pendingCardSelection=false;currentRun.pendingCompletedWaves=0;
   currentRun.campsiteRestUsed=false;selectedTowerEntity=null;selectedTower=null;
