@@ -322,7 +322,7 @@
 
   function showHubView(view) {
     if(view==="commanders")window.renderRiftboundCommanders?.();
-    if(view==="traits")window.renderRiftboundTraits?.();
+    if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
     document.querySelectorAll(".hub-view").forEach(section => {
