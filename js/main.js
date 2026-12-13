@@ -530,26 +530,25 @@
   });
 
   function openModeSelector() {
-    if (typeof stopGameLoop === "function") stopGameLoop();
-    playMenuMusic();
-    hideScreens();
+    // Keep the Command Sanctum visible behind the selector; this is a popup,
+    // not a separate screen in the navigation flow.
     modeScreen.hidden = false;
+    byId("mode-back").focus();
   }
 
-  byId("new-run").addEventListener("click", openModeSelector);
-  byId("mode-back").addEventListener("click", returnToMenu);
-  byId("enter-main-mode").addEventListener("click", openHub);
-  byId("hub-back").addEventListener("click", returnToMenu);
-  document.querySelectorAll("[data-hub-view]").forEach(button => {
-    button.addEventListener("click", () => showHubView(button.dataset.hubView));
-  });
-  byId("hub-play").addEventListener("click", async () => {
+  function closeModeSelector() {
+    modeScreen.hidden = true;
+    byId("hub-play").focus();
+  }
+
+  function startMainExpedition() {
     const activeRun=!!window.isRiftboundRunActive?.();
     if (activeRun && !window.confirm("Starting a new expedition will abandon your current expedition. Continue?")) return;
     try {
       if (typeof window.startRiftboundNewRun !== "function") {
         throw new Error("The game engine did not expose the new-run function.");
       }
+      modeScreen.hidden = true;
       stopMenuMusic();
       setMusicTrack("battle");
       window.startRiftboundNewRun();
@@ -560,10 +559,26 @@
       console.error("Could not start a Riftbound expedition:", error);
       gameScreen.hidden = true;
       hubScreen.hidden = false;
+      modeScreen.hidden = true;
       showHubView("home");
       console.error("Riftbound could not start the expedition.");
     }
+  }
+
+  byId("new-run").addEventListener("click", openHub);
+  byId("mode-back").addEventListener("click", closeModeSelector);
+  byId("mode-screen").addEventListener("click", event => {
+    if (event.target === modeScreen) closeModeSelector();
   });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !modeScreen.hidden) closeModeSelector();
+  });
+  byId("mode-screen").querySelector('[data-mode="main"]').addEventListener("click", startMainExpedition);
+  byId("hub-back").addEventListener("click", returnToMenu);
+  document.querySelectorAll("[data-hub-view]").forEach(button => {
+    button.addEventListener("click", () => showHubView(button.dataset.hubView));
+  });
+  byId("hub-play").addEventListener("click", openModeSelector);
   byId("tower-options")?.addEventListener("click", event => {
     const button=event.target.closest(".tower-button");
     if(button&&!button.disabled)selectTower(button.dataset.tower,button.dataset.unitUid);
