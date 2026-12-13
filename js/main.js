@@ -529,19 +529,113 @@
     }
   });
 
+  const MAIN_STAGE_DATA = [
+    {area:1,name:"Verdant Woods",subtitle:"The Last Fortress",routes:[
+      {name:"Bear Cave",kind:"ENCOUNTER",reward:"More gold from brute enemies"},
+      {name:"Wolf Den",kind:"ENCOUNTER",reward:"Swift enemy packs"},
+      {name:"Goblin Camp",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
+      {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
+      {name:"Fenrir, the Rift Alpha",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+    ]},
+    {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",routes:[
+      {name:"Cinder Quarry",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
+      {name:"Ashen Ruins",kind:"ENCOUNTER",reward:"Fast aerial enemies"},
+      {name:"Scavenger Crossing",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
+      {name:"The Ashen Colossus",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
+      {name:"Goblin Warlord",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+    ]},
+    {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",routes:[
+      {name:"Frozen Hollow",kind:"ENCOUNTER",reward:"Dense enemy waves"},
+      {name:"Wraithwood",kind:"ENCOUNTER",reward:"Elite-heavy formations"},
+      {name:"Shattered Keep",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
+      {name:"The Frost Wyrm",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
+      {name:"The Riftbound Knight",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+    ]}
+  ];
+  let selectedMainArea = 1;
+
   function openModeSelector() {
-    // Keep the Command Sanctum visible behind the selector; this is a popup,
-    // not a separate screen in the navigation flow.
     modeScreen.hidden = false;
+    showModePicker();
     byId("mode-back").focus();
   }
 
+  function showModePicker() {
+    byId("mode-picker-panel").hidden = false;
+    byId("mode-stage-panel").hidden = true;
+    modeScreen.querySelectorAll("[data-mode]").forEach(card => card.setAttribute("aria-pressed","false"));
+  }
+
+  function renderMainAreaList() {
+    const list = byId("mode-area-list");
+    list.innerHTML = MAIN_STAGE_DATA.map(area => `
+      <button class="mode-area-card${selectedMainArea===area.area?" selected":""}" data-area="${area.area}" type="button" aria-pressed="${selectedMainArea===area.area}">
+        <span class="mode-area-number">REGION 0${area.area}</span>
+        <strong>${area.name}</strong>
+        <small>${area.subtitle}</small>
+        <span class="mode-area-meta">30 WAVES · 3 ENCOUNTERS · 2 BOSSES</span>
+      </button>`).join("");
+    list.querySelectorAll("[data-area]").forEach(button => button.addEventListener("click", () => {
+      selectedMainArea = Number(button.dataset.area);
+      renderMainAreaList();
+      renderMainAreaDetail();
+    }));
+  }
+
+  function renderMainAreaDetail() {
+    const area = MAIN_STAGE_DATA.find(item => item.area === selectedMainArea) || MAIN_STAGE_DATA[0];
+    byId("mode-stage-detail").innerHTML = `
+      <p class="hub-eyebrow">REGION 0${area.area} · 30 WAVES</p>
+      <h2>${area.name}</h2>
+      <p class="mode-detail-subtitle">${area.subtitle}</p>
+      <div class="mode-detail-stat"><span>EXPEDITION LENGTH</span><strong>30 WAVES</strong></div>
+      <div class="mode-route-list">
+        <h3>ENCOUNTERS & ROUTE BONUSES</h3>
+        ${area.routes.map(route => `
+          <article class="mode-route-row ${route.kind==="BOSS"?"boss":""}">
+            <span class="mode-route-kind">${route.kind==="BOSS"?"BOSS":"STAGE"}</span>
+            <div><strong>${route.name}</strong><small>${route.reward}</small></div>
+          </article>`).join("")}
+      </div>
+      <p class="mode-reward-note">Route bonuses describe the encounter modifiers shown in the current game. Boss encounters grant bonus gold and class XP.</p>
+      <button id="mode-enter-stage" class="mode-enter-stage" type="button">BEGIN THIS REGION <span>→</span></button>`;
+    byId("mode-enter-stage").addEventListener("click", () => startMainExpedition(selectedMainArea));
+  }
+
+  function openModeDetails(mode) {
+    byId("mode-picker-panel").hidden = true;
+    byId("mode-stage-panel").hidden = false;
+    byId("mode-stage-kicker").textContent = mode.toUpperCase() + " · STAGE SELECT";
+    byId("mode-stage-main-content").hidden = mode !== "main";
+    byId("mode-coming-soon-content").hidden = mode === "main";
+    if (mode === "main") {
+      byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
+      byId("mode-stage-title").textContent = "CHOOSE A REGION";
+      byId("mode-stage-intro").textContent = "Select a region to inspect its encounters and rewards.";
+      renderMainAreaList();
+      renderMainAreaDetail();
+    } else {
+      const title = mode === "raids" ? "RAIDS" : "RIFTS";
+      byId("mode-coming-title").textContent = title;
+      byId("mode-stage-eyebrow").textContent = "MODE DETAILS";
+      byId("mode-stage-title").textContent = title + " · COMING SOON";
+      byId("mode-stage-intro").textContent = "This mode is planned, but does not have playable stages yet.";
+      byId("mode-coming-description").textContent = mode === "raids"
+        ? "Raid stages and their reward pools will appear here when the mode is implemented."
+        : "Rift stages and their reward pools will appear here when the mode is implemented.";
+    }
+  }
+
   function closeModeSelector() {
+    if (!byId("mode-stage-panel").hidden) {
+      showModePicker();
+      return;
+    }
     modeScreen.hidden = true;
     byId("hub-play").focus();
   }
 
-  function startMainExpedition() {
+  function startMainExpedition(area = 1) {
     const activeRun=!!window.isRiftboundRunActive?.();
     if (activeRun && !window.confirm("Starting a new expedition will abandon your current expedition. Continue?")) return;
     try {
@@ -551,7 +645,7 @@
       modeScreen.hidden = true;
       stopMenuMusic();
       setMusicTrack("battle");
-      window.startRiftboundNewRun();
+      window.startRiftboundNewRun(area);
       hideScreens();
       gameScreen.hidden = false;
       initBattlefield();
@@ -573,7 +667,10 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !modeScreen.hidden) closeModeSelector();
   });
-  byId("mode-screen").querySelector('[data-mode="main"]').addEventListener("click", startMainExpedition);
+  modeScreen.querySelectorAll("[data-mode]").forEach(card => {
+    card.addEventListener("click", () => openModeDetails(card.dataset.mode));
+  });
+  byId("mode-stage-back").addEventListener("click", showModePicker);
   byId("hub-back").addEventListener("click", returnToMenu);
   document.querySelectorAll("[data-hub-view]").forEach(button => {
     button.addEventListener("click", () => showHubView(button.dataset.hubView));

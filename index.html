@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="css/commanders.css">
     <link rel="stylesheet" href="css/progression.css">
     <link rel="stylesheet" href="css/traits.css">
-    <link rel="stylesheet" href="css/kingdom-ui.css?v=mode-popup-1">
+    <link rel="stylesheet" href="css/kingdom-ui.css?v=stage-select-1">
 </head>
 <body>
 
@@ -51,30 +51,57 @@
                 <button id="mode-back" class="mode-back-button" type="button"><span aria-hidden="true">×</span> CANCEL</button>
             </header>
             <main class="mode-content">
-                <div class="mode-heading">
-                    <div><p class="hub-eyebrow">YOUR NEXT EXPEDITION</p><h1 id="mode-title">CHOOSE A MODE</h1></div>
-                    <p class="mode-intro">Select the challenge you want to enter.</p>
-                </div>
-                <div class="mode-grid" aria-label="Available game modes">
-                    <button class="mode-card selected" data-mode="main" type="button" aria-pressed="true">
-                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">♜</span><span class="mode-card-status">AVAILABLE</span></span>
-                        <strong>MAIN</strong><small>THE FRONTIER</small>
-                        <span class="mode-card-description">Defend the fortress, advance through regions and earn rewards.</span>
-                        <span class="mode-card-bottom">BEGIN EXPEDITION <span aria-hidden="true">→</span></span>
-                    </button>
-                    <button class="mode-card mode-locked" data-mode="raids" type="button" disabled aria-disabled="true">
-                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">COMING SOON</span></span>
-                        <strong>RAIDS</strong><small>GROUP ENCOUNTERS</small>
-                        <span class="mode-card-description">Take on powerful encounters and earn exclusive rewards.</span>
-                        <span class="mode-card-bottom">IN DEVELOPMENT</span>
-                    </button>
-                    <button class="mode-card mode-locked" data-mode="rifts" type="button" disabled aria-disabled="true">
-                        <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">✧</span><span class="mode-card-status">COMING SOON</span></span>
-                        <strong>RIFTS</strong><small>UNSTABLE REALMS</small>
-                        <span class="mode-card-description">Enter unpredictable challenges shaped by the Rift.</span>
-                        <span class="mode-card-bottom">IN DEVELOPMENT</span>
-                    </button>
-                </div>
+                <section id="mode-picker-panel">
+                    <div class="mode-heading">
+                        <div><p class="hub-eyebrow">YOUR NEXT EXPEDITION</p><h1 id="mode-title">CHOOSE A MODE</h1></div>
+                        <p class="mode-intro">Select a mode to view its stages and rewards.</p>
+                    </div>
+                    <div class="mode-grid" aria-label="Available game modes">
+                        <button class="mode-card" data-mode="main" type="button" aria-pressed="false">
+                            <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">♜</span><span class="mode-card-status">AVAILABLE</span></span>
+                            <strong>MAIN</strong><small>THE FRONTIER</small>
+                            <span class="mode-card-description">Explore three regions, choose your route and defend the fortress.</span>
+                            <span class="mode-card-bottom">VIEW STAGES <span aria-hidden="true">→</span></span>
+                        </button>
+                        <button class="mode-card mode-locked" data-mode="raids" type="button" aria-pressed="false">
+                            <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">COMING SOON</span></span>
+                            <strong>RAIDS</strong><small>GROUP ENCOUNTERS</small>
+                            <span class="mode-card-description">Take on powerful encounters and earn exclusive rewards.</span>
+                            <span class="mode-card-bottom">VIEW DETAILS <span aria-hidden="true">→</span></span>
+                        </button>
+                        <button class="mode-card mode-locked" data-mode="rifts" type="button" aria-pressed="false">
+                            <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">✧</span><span class="mode-card-status">COMING SOON</span></span>
+                            <strong>RIFTS</strong><small>UNSTABLE REALMS</small>
+                            <span class="mode-card-description">Enter unpredictable challenges shaped by the Rift.</span>
+                            <span class="mode-card-bottom">VIEW DETAILS <span aria-hidden="true">→</span></span>
+                        </button>
+                    </div>
+                </section>
+                <section id="mode-stage-panel" hidden>
+                    <div class="mode-stage-toolbar">
+                        <button id="mode-stage-back" class="mode-back-button" type="button">← ALL MODES</button>
+                        <span id="mode-stage-kicker">MAIN · STAGE SELECT</span>
+                    </div>
+                    <div class="mode-heading mode-stage-heading">
+                        <div><p class="hub-eyebrow" id="mode-stage-eyebrow">THE FRONTIER</p><h1 id="mode-stage-title">CHOOSE A REGION</h1></div>
+                        <p class="mode-intro" id="mode-stage-intro">Select a region to inspect its encounters and rewards.</p>
+                    </div>
+                    <div id="mode-stage-main-content" class="mode-stage-layout">
+                        <div id="mode-area-list" class="mode-area-list" aria-label="Main mode regions"></div>
+                        <aside id="mode-stage-detail" class="mode-stage-detail">
+                            <p class="hub-eyebrow">REGION DETAILS</p>
+                            <h2>SELECT A REGION</h2>
+                            <p class="mode-detail-placeholder">Choose a region to see its stages and route rewards.</p>
+                        </aside>
+                    </div>
+                    <div id="mode-coming-soon-content" class="mode-coming-soon" hidden>
+                        <div class="mode-coming-mark">✧</div>
+                        <p class="hub-eyebrow">IN DEVELOPMENT</p>
+                        <h2 id="mode-coming-title">RAIDS</h2>
+                        <p id="mode-coming-description">This mode is not available yet.</p>
+                        <div class="mode-coming-rewards"><span>STAGES</span><strong>COMING SOON</strong><span>REWARDS</span><strong>TO BE ANNOUNCED</strong></div>
+                    </div>
+                </section>
             </main>
         </div>
     </section>
@@ -420,7 +447,7 @@
     <script src="js/progression.js"></script>
     <script src="js/tower-collection.js"></script>
     <script src="js/game.js"></script>
-    <script src="js/main.js?v=mode-popup-1"></script>
+    <script src="js/main.js?v=stage-select-1"></script>
     <script src="js/commander-audio.js"></script>
     <script src="js/devpanel.js"></script>
 </body>
