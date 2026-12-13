@@ -138,10 +138,16 @@ function requestUnitTraitRoll(uid){
  }
  performUnitTraitRoll(uid);
 }
+
+function traitEffectSummary(trait,towerId){
+ const e=trait?.effects?.[towerId]||{},labels={damage:"damage",range:"range",attackSpeed:"attack speed",income:"wave income",goblinDamage:"goblin damage",goblinHealth:"goblin HP",summonSpeed:"summon speed"};
+ return Object.entries(e).map(([key,value])=>key==="summonCountBonus"?"+"+value+" max goblin":(value>=0?"+":"")+Math.round(value*100)+"% "+(labels[key]||key)).join(" · ")||"No additional effect";
+}
+
 function renderTowerTraitHall(){
  const root=document.getElementById("trait-collection");if(!root)return;
  const p=window.getRiftboundTraitRollState?.()||{rolls:0,pityLegendary:0,pityMythic:0,totalRolls:0};
- root.innerHTML='<div class="trait-heading"><div><p class="prep-eyebrow">THE RIFTBOUND TRAIT HALL</p><h2>TOWER TRAITS</h2><p>Traits now belong to individual unit copies. Open Inventory, select a unit, and spend one trait token to roll its personal bonus.</p></div><span>15 TRAITS · PER-UNIT BONUSES</span></div><div class="tower-trait-overview"><div><strong>'+p.rolls+'</strong><span>TRAIT TOKENS</span></div><div><strong>'+p.pityLegendary+' / 50</strong><span>LEGENDARY PITY</span></div><div><strong>'+p.pityMythic.toLocaleString()+' / 1,500</strong><span>MYTHIC PITY</span></div></div><div class="tower-trait-index">'+towerTraits.map(t=>'<article class="tower-trait-index-card rarity-'+t.rarity.toLowerCase()+'"><span>'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.rarity+'</small><p>'+t.desc+'</p></div></article>').join("")+'</div>';
+ root.innerHTML='<div class="trait-heading"><div><p class="prep-eyebrow">THE RIFTBOUND TRAIT HALL</p><h2>TOWER TRAITS</h2><p>Traits now belong to individual unit copies. Open Inventory, select a unit, and spend one trait token to roll its personal bonus.</p></div><span>15 TRAITS · PER-UNIT BONUSES</span></div><div class="tower-trait-overview"><div><strong>'+p.rolls+'</strong><span>TRAIT TOKENS</span></div><div><strong>'+p.pityLegendary+' / 50</strong><span>LEGENDARY PITY</span></div><div><strong>'+p.pityMythic.toLocaleString()+' / 1,500</strong><span>MYTHIC PITY</span></div></div><div class="tower-trait-index">'+towerTraits.map(t=>'<article class="tower-trait-index-card rarity-'+t.rarity.toLowerCase()+'"><span>'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.rarity+'</small><p>'+t.desc+'</p><p class="tower-trait-effects">'+[["archer","Archer"],["arcane","Mage"],["cannon","Cannon"],["bank","Bank"],["skyscraper","Spire"],["goblin-camp","Goblin Camp"]].map(([id,label])=>'<span><b>'+label+':</b> '+traitEffectSummary(t,id)+'</span>').join('')+'</p></div></article>').join("")+'</div>';
 }
 window.renderRiftboundTowerTraitHall=renderTowerTraitHall;
 function renderInventory(){

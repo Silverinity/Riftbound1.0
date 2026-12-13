@@ -774,3 +774,8 @@ button:not(:disabled):active{transform:translateY(1px)}
 .result-currency-reward{margin:10px 0;padding:10px;text-align:center;background:rgba(197,164,103,.12);border:1px solid rgba(197,164,103,.35);color:#f0d58a;font:700 13px Georgia,serif;letter-spacing:1px}
 @media(max-width:760px){.riftbound-wallet{margin:6px 0 6px auto}.hub-topbar-right{flex-wrap:wrap}}
 @media(max-width:520px){.riftbound-wallet{gap:4px;padding:4px}.wallet-currency{min-width:64px}.wallet-currency strong{font-size:10px}}
+
+.unit-trait-effect{display:block;margin-top:5px;color:#e1c98e!important;font-size:8px!important;line-height:1.45}
+.tower-trait-effects{display:grid;gap:4px;margin-top:8px!important;padding-top:7px;border-top:1px solid rgba(185,154,232,.14)}
+.tower-trait-effects span{display:block;color:#a99cb4;font-size:8px;line-height:1.35}
+.tower-trait-effects b{color:#d9b66d;font-weight:800}
