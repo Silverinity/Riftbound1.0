@@ -788,9 +788,9 @@ button:not(:disabled):active{transform:translateY(1px)}
 .inventory-sell-action{width:100%;margin-top:8px;padding:12px;border:1px solid rgba(204,93,82,.65);background:linear-gradient(135deg,#5b2528,#32191e);color:#ffe0d5;font-weight:900;letter-spacing:1px}
 .inventory-sell-action:not(:disabled):hover{background:linear-gradient(135deg,#85383a,#4c2025);box-shadow:0 0 18px rgba(190,72,65,.2)}
 .inventory-sell-note{display:block;margin:5px 0 10px;color:#a99e98;font-size:10px;line-height:1.45}
-.auto-sell-panel,.sell-value-guide{margin:18px 0;padding:clamp(16px,2.4vw,28px);border:1px solid var(--rk-line-strong);background:var(--rk-panel);box-shadow:var(--rk-shadow)}
+.auto-sell-panel,
 .auto-sell-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-.auto-sell-header h3,.sell-value-guide h3{margin:3px 0 8px;color:var(--rk-gold-bright);font-size:clamp(20px,2.5vw,28px)}
+.auto-sell-header h3,
 .auto-sell-header p:not(.prep-eyebrow){max-width:680px;color:var(--rk-muted);font-size:13px;line-height:1.6}
 .auto-sell-toggle{display:flex;align-items:center;gap:10px;min-width:145px;padding:12px;border:1px solid var(--rk-line);background:rgba(0,0,0,.24);cursor:pointer}
 .auto-sell-toggle input{accent-color:#b99ae8;width:17px;height:17px}
@@ -804,7 +804,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 .auto-sell-rarity.rarity-common b{color:#c9c4b8}.auto-sell-rarity.rarity-rare b{color:#73aee8}.auto-sell-rarity.rarity-epic b{color:#bc8ae8}.auto-sell-rarity.rarity-legendary b{color:#e2b45e}.auto-sell-rarity.rarity-mythic b{color:#e27783}
 .auto-sell-footer{display:flex;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid var(--rk-line);color:var(--rk-muted);font-size:11px}
 .auto-sell-footer strong{color:var(--rk-gold)}
-.sell-value-guide h3{font-size:18px}
+
 .sell-value-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(197,164,103,.12);font-size:12px}
 .sell-value-row:last-child{border-bottom:0}
 .sell-value-row strong{color:var(--rk-gold-bright)}
