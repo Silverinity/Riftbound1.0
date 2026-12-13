@@ -54,7 +54,7 @@ function save(){
 const oldExport=window.getRiftboundProgressionExport;
 if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=JSON.parse(JSON.stringify(state));return data;};
 const oldLoad=window.loadRiftboundProgression;
-if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection){state=normalize(data.towerCollection);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}selectedUid=null;renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();renderShop();}};
+if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection){state=normalize(data.towerCollection);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}selectedUid=null;renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();}};
 function unit(uid){return state.owned.find(x=>x.uid===uid)||null;}
 function towerFor(unitData){return unitData?byId[unitData.towerId]:null;}
 function getIconMarkup(t,extra=""){
@@ -197,7 +197,7 @@ function summon(count){
  const cost=count===10?500:50;
  if(state.gems<cost)return;
  state.gems-=cost;
- lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();renderShop();showSummonAnimation(lastResults);
+ lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();showSummonAnimation(lastResults);
 }
 function showSummonAnimation(results){
  if(activeSummonOverlay)activeSummonOverlay.remove();
