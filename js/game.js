@@ -1711,6 +1711,7 @@ function resetTowersForNewStage(){
 }
 function arriveAtCampfire(completedWaves){
   pendingDestinationProgress=nextProgressionAfterStage();
+  const previousArea=currentRun.area;
   const areaIndex=pendingDestinationProgress.area-1;
   const normalRoutes=destinationPools[areaIndex].filter(node=>node.kind!=="BOSS");
   const node=normalRoutes[Math.floor(Math.random()*normalRoutes.length)]||normalRoutes[0];
@@ -1719,7 +1720,7 @@ function arriveAtCampfire(completedWaves){
   currentRun.stage=pendingDestinationProgress.stage;
   
   if(node)currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:null};
-  resetTowersForNewStage();
+  if(currentRun.area!==previousArea)resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];
   currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;
   currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
@@ -1734,11 +1735,12 @@ function arriveAtCampfire(completedWaves){
 function chooseDestination(id,completedWaves){
   const node=pendingDestinationChoices.find(choice=>choice.id===id);
   if(!node||!pendingDestinationProgress)return;
+  const previousArea=currentRun.area;
   currentRun.area=pendingDestinationProgress.area;currentRun.campsite=pendingDestinationProgress.campsite;currentRun.stage=pendingDestinationProgress.stage;
   currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:node.bossId||null};
   if(currentRun.skillBonuses?.stageGold)currentRun.gold+=currentRun.skillBonuses.stageGold;
   if(currentRun.skillBonuses?.stageHeal)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+currentRun.skillBonuses.stageHeal);
-  resetTowersForNewStage();
+  if(currentRun.area!==previousArea)resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
   currentRun.pendingRoute=false;currentRun.pendingCardSelection=false;currentRun.pendingCompletedWaves=0;
   currentRun.campsiteRestUsed=false;selectedTowerEntity=null;selectedTower=null;
