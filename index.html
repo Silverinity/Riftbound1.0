@@ -43,6 +43,37 @@
         </div>
     </main>
 
+    <!-- MODE SELECTOR -->
+    <section id="mode-screen" class="mode-screen" hidden>
+        <header class="mode-topbar">
+            <div class="hub-brand"><span class="hub-brand-mark">R</span><div><strong>RIFTBOUND</strong><small>CHOOSE YOUR PATH</small></div></div>
+            <button id="mode-back" type="button">MAIN MENU</button>
+        </header>
+        <main class="mode-content">
+            <p class="hub-eyebrow">THE REALMS AWAIT</p><h1>SELECT A GAME MODE</h1>
+            <p class="mode-intro">Choose where your expedition begins.</p>
+            <div class="mode-grid">
+                <button class="mode-card selected" data-mode="main" type="button"><span class="mode-card-number">01</span><span class="mode-card-icon">♜</span><strong>MAIN</strong><small>THE FRONTIER</small><span class="mode-card-description">Defend the fortress, progress through regions and earn rewards.</span><span class="mode-card-status">AVAILABLE</span></button>
+                <button class="mode-card mode-locked" data-mode="raids" type="button" aria-disabled="true"><span class="mode-card-number">02</span><span class="mode-card-icon">⚔</span><strong>RAIDS</strong><small>GROUP ENCOUNTERS</small><span class="mode-card-description">Face powerful encounters and earn exclusive rewards.</span><span class="mode-card-status">COMING SOON</span></button>
+                <button class="mode-card mode-locked" data-mode="rifts" type="button" aria-disabled="true"><span class="mode-card-number">03</span><span class="mode-card-icon">✧</span><strong>RIFTS</strong><small>UNSTABLE REALMS</small><span class="mode-card-description">Enter unpredictable challenges shaped by the Rift.</span><span class="mode-card-status">COMING SOON</span></button>
+            </div>
+            <section class="mode-detail" id="main-mode-detail">
+                <aside class="mode-detail-sidebar"><p class="hub-side-label">MAIN MODE</p><div class="mode-side-entry active"><span>01</span><div><strong>MAIN GAME</strong><small>THE FRONTIER</small></div></div><div class="mode-side-entry"><span>02</span><div><strong>REWARDS</strong><small>EXPEDITION LOOT</small></div></div></aside>
+                <div class="mode-detail-main">
+                    <p class="hub-eyebrow">THE ORIGINAL EXPEDITION</p><h2>THE MAIN GAME</h2>
+                    <p>Defend the last fortress across hostile regions. Build your tower formation, survive enemy waves, overcome bosses and advance through the frontier.</p>
+                    <div class="mode-rewards"><h3>EXPEDITION REWARDS</h3><div class="mode-reward-grid">
+                        <article><span class="mode-reward-icon">◈</span><strong>GOLD</strong><small>Earn currency through expedition progress.</small></article>
+                        <article><span class="mode-reward-icon">✧</span><strong>GEMS</strong><small>Earn valuable currency through game progression and rewards.</small></article>
+                        <article><span class="mode-reward-icon">♜</span><strong>PROGRESSION</strong><small>Develop your commander and strengthen your account.</small></article>
+                        <article><span class="mode-reward-icon">⚔</span><strong>STAGE REWARDS</strong><small>Claim rewards as you advance through stages and defeat bosses.</small></article>
+                    </div></div>
+                    <div class="mode-enter-row"><span>AVAILABLE NOW · SOLO EXPEDITION</span><button id="enter-main-mode" type="button">ENTER MAIN GAME</button></div>
+                </div>
+            </section>
+        </main>
+    </section>
+
     <!-- COMMAND HUB -->
     <section id="hub-screen" class="hub-screen" hidden>
         <header class="hub-topbar">

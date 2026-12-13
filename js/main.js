@@ -123,6 +123,7 @@
   const byId = id => document.getElementById(id);
   const mainMenu = byId("main-menu");
   const hubScreen = byId("hub-screen");
+  const modeScreen = byId("mode-screen");
   const gameScreen = byId("game-screen");
   const campsiteScreen = byId("campsite-screen");
   const resultOverlay = byId("result-overlay");
@@ -436,6 +437,7 @@
   function hideScreens() {
     mainMenu.style.display = "none";
     if (hubScreen) hubScreen.hidden = true;
+    if (modeScreen) modeScreen.hidden = true;
     gameScreen.hidden = true;
     if (campsiteScreen) campsiteScreen.hidden = true;
     byId("card-overlay").hidden = true;
@@ -450,6 +452,7 @@
     hideScreens();
     mainMenu.style.display = "flex";
     if (hubScreen) hubScreen.hidden = true;
+    if (modeScreen) modeScreen.hidden = true;
     resultOverlay.hidden = true;
     settingsOverlay.hidden = true;
     byId("card-overlay").hidden = true;
@@ -526,11 +529,16 @@
     }
   });
 
-  byId("new-run").addEventListener("click", () => {
-    // PLAY on the title screen only opens the Command Sanctum.
-    // Replacing an existing expedition is confirmed at BEGIN EXPEDITION instead.
-    openHub();
-  });
+  function openModeSelector() {
+    if (typeof stopGameLoop === "function") stopGameLoop();
+    playMenuMusic();
+    hideScreens();
+    modeScreen.hidden = false;
+  }
+
+  byId("new-run").addEventListener("click", openModeSelector);
+  byId("mode-back").addEventListener("click", returnToMenu);
+  byId("enter-main-mode").addEventListener("click", openHub);
   byId("hub-back").addEventListener("click", returnToMenu);
   document.querySelectorAll("[data-hub-view]").forEach(button => {
     button.addEventListener("click", () => showHubView(button.dataset.hubView));
