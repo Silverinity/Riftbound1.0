@@ -43,24 +43,24 @@
         </div>
     </main>
 
-    <!-- MODE SELECTOR -->
-    <section id="mode-screen" class="mode-screen" hidden>
+    <!-- EXPEDITION MODE POPUP -->
+    <section id="mode-screen" class="mode-screen" hidden role="dialog" aria-modal="true" aria-labelledby="mode-title">
         <div class="mode-shell">
             <header class="mode-topbar">
                 <div class="mode-brand"><span class="mode-brand-mark">R</span><div><strong>RIFTBOUND</strong><small>EXPEDITION SELECT</small></div></div>
-                <button id="mode-back" class="mode-back-button" type="button"><span aria-hidden="true">←</span> BACK TO MENU</button>
+                <button id="mode-back" class="mode-back-button" type="button"><span aria-hidden="true">×</span> CANCEL</button>
             </header>
             <main class="mode-content">
                 <div class="mode-heading">
-                    <div><p class="hub-eyebrow">CHOOSE YOUR DESTINATION</p><h1>GAME MODES</h1></div>
-                    <p class="mode-intro">Select an expedition to continue.</p>
+                    <div><p class="hub-eyebrow">YOUR NEXT EXPEDITION</p><h1 id="mode-title">CHOOSE A MODE</h1></div>
+                    <p class="mode-intro">Select the challenge you want to enter.</p>
                 </div>
                 <div class="mode-grid" aria-label="Available game modes">
                     <button class="mode-card selected" data-mode="main" type="button" aria-pressed="true">
                         <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">♜</span><span class="mode-card-status">AVAILABLE</span></span>
                         <strong>MAIN</strong><small>THE FRONTIER</small>
                         <span class="mode-card-description">Defend the fortress, advance through regions and earn rewards.</span>
-                        <span class="mode-card-bottom">SELECTED <span aria-hidden="true">◆</span></span>
+                        <span class="mode-card-bottom">BEGIN EXPEDITION <span aria-hidden="true">→</span></span>
                     </button>
                     <button class="mode-card mode-locked" data-mode="raids" type="button" disabled aria-disabled="true">
                         <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">COMING SOON</span></span>
@@ -75,19 +75,6 @@
                         <span class="mode-card-bottom">IN DEVELOPMENT</span>
                     </button>
                 </div>
-                <section class="mode-detail" id="main-mode-detail" aria-labelledby="main-mode-title">
-                    <div class="mode-detail-copy">
-                        <p class="hub-eyebrow">YOUR ADVENTURE CONTINUES</p>
-                        <h2 id="main-mode-title">THE MAIN GAME</h2>
-                        <p>Build your tower formation, survive enemy waves, overcome bosses and push deeper into the frontier.</p>
-                    </div>
-                    <div class="mode-detail-footer">
-                        <div class="mode-reward-tags" aria-label="Expedition rewards">
-                            <span><b>◈</b> Gold</span><span><b>✧</b> Gems</span><span><b>♜</b> Progression</span><span><b>⚔</b> Stage rewards</span>
-                        </div>
-                        <button id="enter-main-mode" type="button">ENTER MAIN GAME <span aria-hidden="true">→</span></button>
-                    </div>
-                </section>
             </main>
         </div>
     </section>
