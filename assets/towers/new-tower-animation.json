@@ -1,0 +1,17 @@
+{
+  "frame_width": 96,
+  "frame_height": 112,
+  "frames": 8,
+  "fps": 8,
+  "animations": {
+    "bank": {
+      "idle": "bank/bank_idle_sheet.svg"
+    },
+    "skyscraper": {
+      "idle": "skyscraper/skyscraper_idle_sheet.svg"
+    },
+    "goblin-camp": {
+      "idle": "goblin-camp/goblin_camp_idle_sheet.svg"
+    }
+  }
+}

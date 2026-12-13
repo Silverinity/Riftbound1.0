@@ -69,6 +69,20 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
 });
 
 // Animated enemy sprite sheets. Each sheet contains eight 96x96 walk frames.
+
+const newTowerAnimations={};
+[
+  ["bank","assets/towers/bank/bank_idle_sheet.svg"],
+  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.svg"],
+  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.svg"]
+].forEach(([type,src])=>{
+  const image=new Image();
+  image.onload=()=>{if(currentRun)drawBattlefield();};
+  image.onerror=()=>console.warn("Tower animation failed to load:",src);
+  image.src=src;
+  newTowerAnimations[type]={frameWidth:96,frameHeight:112,frames:8,fps:8,image};
+});
+
 const enemySpriteFamilies = {
   riftling: "riftling",
   brute: "brute",
@@ -681,21 +695,20 @@ function drawTowers(){
     const archerAttack=t.type==="archer"&&t.archerAnimation?.mode==="attack";
     const arcaneAttack=t.type==="arcane"&&t.arcaneAnimation?.mode==="attack";
     const cannonAttack=t.type==="cannon"&&t.cannonAnimation?.mode==="attack";
-    const isAnimatedTower=t.type==="archer"||t.type==="arcane"||t.type==="cannon";
-    const animationConfig=t.type==="archer"?archerAnimation:t.type==="arcane"?arcaneAnimation:cannonAnimation;
+    const newTowerAnimation=newTowerAnimations[t.type];
+    const isAnimatedTower=t.type==="archer"||t.type==="arcane"||t.type==="cannon"||!!newTowerAnimation;
+    const animationConfig=t.type==="archer"?archerAnimation:t.type==="arcane"?arcaneAnimation:t.type==="cannon"?cannonAnimation:null;
     const activeAttack=t.type==="archer"?archerAttack:t.type==="arcane"?arcaneAttack:cannonAttack;
     const towerAnimation=t.type==="archer"?t.archerAnimation:t.type==="arcane"?t.arcaneAnimation:t.cannonAnimation;
-    const animationSheet=activeAttack?animationConfig.attack.image:animationConfig.idle.image;
+    const animationSheet=newTowerAnimation?newTowerAnimation.image:(activeAttack?animationConfig.attack.image:animationConfig.idle.image);
     const animationSheetReady=animationSheet.complete&&animationSheet.naturalWidth>0;
     const sprite=isAnimatedTower?(animationSheetReady?animationSheet:towerSprites[t.type]):towerSprites[t.type];
     if(isAnimatedTower&&animationSheetReady){
-      const frame=activeAttack
-        ?Math.min(animationConfig.attack.frames-1,Math.floor(towerAnimation.elapsed*animationConfig.attack.fps))
-        :Math.floor(performance.now()/1000*animationConfig.idle.fps)%animationConfig.idle.frames;
-      ctx.save();
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(animationSheet,frame*animationConfig.frameWidth,0,
-        animationConfig.frameWidth,animationConfig.frameHeight,t.x-38,t.y-84,76,88);
+      const frame=newTowerAnimation
+        ?Math.floor(performance.now()/1000*newTowerAnimation.fps)%newTowerAnimation.frames
+        :activeAttack?Math.min(animationConfig.attack.frames-1,Math.floor(towerAnimation.elapsed*animationConfig.attack.fps)):Math.floor(performance.now()/1000*animationConfig.idle.fps)%animationConfig.idle.frames;
+      ctx.save();ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(animationSheet,frame*96,0,96,112,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else if(sprite&&sprite.complete&&sprite.naturalWidth>0){
       ctx.save();
