@@ -323,6 +323,8 @@
   function showHubView(view) {
     if(view==="commanders")window.renderRiftboundCommanders?.();
     if(view==="traits")window.renderRiftboundTraits?.();
+    if(view==="inventory")window.renderRiftboundTowerInventory?.();
+    if(view==="summoning")window.renderRiftboundTowerSummoning?.();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
     });
@@ -418,8 +420,9 @@
       console.error("Riftbound could not start the expedition.");
     }
   });
-  document.querySelectorAll(".tower-button").forEach(button => {
-    button.addEventListener("click", () => selectTower(button.dataset.tower));
+  byId("tower-options")?.addEventListener("click", event => {
+    const button=event.target.closest(".tower-button");
+    if(button&&!button.disabled)selectTower(button.dataset.tower);
   });
   byId("leave-battle").addEventListener("click", () => {
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {

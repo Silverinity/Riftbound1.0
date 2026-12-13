@@ -55,6 +55,9 @@
                 <button class="hub-nav-button" data-hub-view="commanders" type="button"><span>02</span> COMMANDERS</button>
                 <button class="hub-nav-button" data-hub-view="skills" type="button"><span>03</span> CLASS SKILL TREE</button>
                 <button class="hub-nav-button" data-hub-view="traits" type="button"><span>04</span> TRAITS</button>
+                <p class="hub-side-label">TOWER ARMOURY</p>
+                <button class="hub-nav-button" data-hub-view="inventory" type="button"><span>05</span> INVENTORY</button>
+                <button class="hub-nav-button" data-hub-view="summoning" type="button"><span>06</span> SUMMONING</button>
                 <div class="hub-sidebar-bottom"><span class="hub-status-dot"></span><span>REALM STATUS · OPEN</span></div>
             </aside>
             <main class="hub-main">
@@ -94,6 +97,14 @@
                     <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
                     <div id="trait-collection"></div>
                     <div id="trait-detail-overlay" class="trait-detail-overlay" hidden></div>
+                </section>
+                <section id="hub-inventory-view" class="hub-view" hidden>
+                    <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
+                    <div id="tower-inventory"></div>
+                </section>
+                <section id="hub-summoning-view" class="hub-view" hidden>
+                    <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
+                    <div id="tower-summoning"></div>
                 </section>
 
             </main>
@@ -258,31 +269,7 @@
 
             <div class="tower-selection">
                 <span class="tower-selection-title">BUILD TOWERS</span>
-                <div class="tower-options">
-                    <button class="tower-button selected" data-tower="archer">
-                        <span class="tower-icon">♜</span>
-                        <span>ARCHER</span>
-                        <strong>50 G</strong>
-                        <span class="tower-count" data-tower-count>1/5</span>
-                        <span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span>
-                    </button>
-
-                    <button class="tower-button" data-tower="arcane">
-                        <span class="tower-icon">✧</span>
-                        <span>ARCANE</span>
-                        <strong>100 G</strong>
-                        <span class="tower-count" data-tower-count>0/5</span>
-                        <span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span>
-                    </button>
-
-                    <button class="tower-button" data-tower="cannon">
-                        <span class="tower-icon">◆</span>
-                        <span>CANNON</span>
-                        <strong>125 G</strong>
-                        <span class="tower-count" data-tower-count>0/5</span>
-                        <span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span>
-                    </button>
-                </div>
+                <div class="tower-options" id="tower-options"></div>
             </div>
 
             <button id="leave-battle" class="leave-battle-button">LEAVE</button>
@@ -375,6 +362,7 @@
     <script src="js/commander-pixel-art.js"></script>
     <script src="js/commanders.js"></script>
     <script src="js/progression.js"></script>
+    <script src="js/tower-collection.js"></script>
     <script src="js/game.js"></script>
     <script src="js/main.js"></script>
     <script src="js/commander-audio.js"></script>

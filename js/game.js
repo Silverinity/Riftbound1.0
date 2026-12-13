@@ -220,9 +220,12 @@ const destinationPools = [
 ];
 
 const towerTypes = {
-  archer:{name:"Archer Tower",cost:50,damage:10,range:120,fireRate:1,color:"#B99AE8",projectileSpeed:330,upgradeCost:65},
-  arcane:{name:"Wizard Tower",cost:100,damage:34,range:112,fireRate:.8,color:"#75B8E8",projectileSpeed:280,upgradeCost:90},
-  cannon:{name:"Cannon Tower",cost:125,damage:48,range:145,fireRate:.4,color:"#D9A56C",projectileSpeed:230,upgradeCost:110}
+  archer:{name:"Archer Tower",rarity:"RARE",cost:50,damage:10,range:120,fireRate:1,color:"#B99AE8",projectileSpeed:330,upgradeCost:65,maxPlaced:5},
+  arcane:{name:"Mage Tower",rarity:"EPIC",cost:100,damage:34,range:112,fireRate:.8,color:"#75B8E8",projectileSpeed:280,upgradeCost:90,maxPlaced:5},
+  cannon:{name:"Cannon Tower",rarity:"LEGENDARY",cost:125,damage:48,range:145,fireRate:.4,color:"#D9A56C",projectileSpeed:230,upgradeCost:110,maxPlaced:5},
+  bank:{name:"Royal Bank",rarity:"EPIC",cost:350,damage:0,range:0,fireRate:0,color:"#D9B66D",upgradeCosts:[250,350,450],maxPlaced:3,economy:true},
+  skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:1800,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
+  "goblin-camp":{name:"Goblin Camp",rarity:"MYTHIC",cost:650,damage:0,range:0,fireRate:0,color:"#91A85C",upgradeCost:500,maxPlaced:1,summoner:true}
 };
 const enemyTypes = {
   riftling:{name:"Riftling",health:40,speed:45,reward:8,damage:8,color:"#B68AE8",size:12},
@@ -273,8 +276,8 @@ function createNewRun(){
   return {
     commanderId,traitId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
-    towers:[{type:"archer",x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}],
-    enemies:[],projectiles:[],spawnBatches:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
+    towers:[{type:(window.getRiftboundTowerTeam?.()||["archer"]).find(id=>!["bank","skyscraper"].includes(id))||"archer",x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}],
+    enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
     towerDamageBonus:0,cards:[],nextWaveTimer:0,waitingForWave:false,runFinished:false,
     encounter:{id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",bossId:null},defeatedBosses:[],
     stats:{damageDealt:0,damageTaken:0,goldSpent:0,enemiesKilled:0,wavesCompleted:0,bossesDefeated:0},
@@ -329,20 +332,21 @@ function updateGameDisplay(){
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
 }
-const TOWER_LIMIT_PER_TYPE=5;
-function getTowerCount(type){
-  return currentRun?.towers?.filter(t=>t.type===type).length||0;
-}
+function getTowerLimit(type){return towerTypes[type]?.maxPlaced||5;}
+function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
 function updateTowerButtons(){
-  document.querySelectorAll(".tower-button").forEach(b=>{
-    const type=towerTypes[b.dataset.tower];
-    const count=getTowerCount(b.dataset.tower);
-    const maxed=count>=TOWER_LIMIT_PER_TYPE;
-    const counter=b.querySelector("[data-tower-count]");
-    const limitLabel=b.querySelector("[data-tower-limit]");
-    if(counter)counter.textContent=count+"/"+TOWER_LIMIT_PER_TYPE;
-    if(limitLabel)limitLabel.hidden=!maxed;
-    b.classList.toggle("tower-button-maxed",maxed);
+  const root=document.getElementById("tower-options");if(!root)return;
+  const team=(window.getRiftboundTowerTeam?.()||["archer","arcane","cannon"]).filter(id=>towerTypes[id]),signature=team.join("|");
+  if(root.dataset.teamSignature!==signature){
+    root.dataset.teamSignature=signature;
+    root.innerHTML=team.map(id=>{const t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟";
+      return '<button class="tower-button" data-tower="'+id+'"><span class="tower-icon">'+icon+'</span><span>'+t.name.toUpperCase()+'</span><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
+    }).join("");
+  }
+  root.querySelectorAll(".tower-button").forEach(b=>{const type=towerTypes[b.dataset.tower],count=getTowerCount(b.dataset.tower),limit=getTowerLimit(b.dataset.tower),maxed=count>=limit;
+    const counter=b.querySelector("[data-tower-count]"),label=b.querySelector("[data-tower-limit]");
+    if(counter)counter.textContent=count+"/"+limit;if(label)label.hidden=!maxed;
+    b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower);
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
@@ -350,6 +354,7 @@ function showBattleMessage(s){document.getElementById("battle-message").textCont
 function setWaveStatus(s){document.getElementById("wave-status").textContent=s;}
 function getTowerStats(t){
   const base=towerTypes[t.type],u=t.upgrades||{damage:0,range:0,speed:0};
+  if(base.economy||base.summoner)return {...base,damage:0,range:0,fireRate:0,cooldown:Infinity};
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
   let range=base.range+(u.range||0)*22;
@@ -406,6 +411,7 @@ function drawBattlefield(){
   drawCommanderModel();
   drawTowers();
   drawEnemies();
+  drawGoblinUnits();
   drawProjectiles();
   drawSpectralAllies();
   drawCommanderEffects();
@@ -646,10 +652,31 @@ function drawCastle(){
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
 }
+function drawSpecialTower(t,selected){
+  const x=t.x,y=t.y,level=t.level||1;ctx.save();ctx.fillStyle="rgba(0,0,0,.26)";ctx.beginPath();ctx.ellipse(x,y+15,t.type==="skyscraper"?28:25,8,0,0,Math.PI*2);ctx.fill();
+  if(t.type==="bank"){
+    ctx.fillStyle="#45354B";ctx.fillRect(x-23,y-29,46,43);ctx.fillStyle="#B99A66";ctx.fillRect(x-26,y-33,52,7);
+    ctx.fillStyle="#D9C18A";ctx.beginPath();ctx.moveTo(x-28,y-33);ctx.lineTo(x,y-48);ctx.lineTo(x+28,y-33);ctx.closePath();ctx.fill();
+    for(let i=0;i<4;i++){ctx.fillStyle="#E6D6A9";ctx.fillRect(x-17+i*11,y-20,5,27);}
+    ctx.fillStyle="#F1D58D";ctx.beginPath();ctx.arc(x,y-7,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#80602F";ctx.font="bold 9px Georgia";ctx.textAlign="center";ctx.fillText("G",x,y-4);
+  }else if(t.type==="skyscraper"){
+    ctx.fillStyle="#293344";ctx.fillRect(x-19,y-67,38,81);ctx.fillStyle="#D4B66F";ctx.fillRect(x-22,y-70,44,5);ctx.fillStyle="#6E6682";ctx.fillRect(x-14,y-78,28,11);ctx.fillStyle="#E9D28E";ctx.fillRect(x-2,y-87,4,10);
+    for(let row=0;row<6;row++)for(let col=0;col<2;col++){ctx.fillStyle=(row+col+level)%3===0?"#FFE6A0":"#83A9B8";ctx.fillRect(x-13+col*15,y-59+row*12,8,7);}
+    ctx.fillStyle="#D9B66D";ctx.fillRect(x-20,y+12,40,4);
+  }else{
+    ctx.fillStyle="#4A3B2A";ctx.fillRect(x-25,y+3,50,5);ctx.fillStyle="#76533A";ctx.beginPath();ctx.moveTo(x-24,y+2);ctx.lineTo(x,y-39);ctx.lineTo(x+24,y+2);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#9B7650";ctx.beginPath();ctx.moveTo(x-17,y);ctx.lineTo(x,y-31);ctx.lineTo(x+17,y);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#241B18";ctx.fillRect(x-5,y-14,10,17);ctx.fillStyle="#91A85C";ctx.fillRect(x-3,y-29,6,5);ctx.fillStyle="#D5B46C";ctx.fillRect(x+12,y-27,3,12);
+    ctx.strokeStyle="#B8A06A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-29,y+2);ctx.lineTo(x-29,y-9);ctx.lineTo(x-22,y-9);ctx.moveTo(x+29,y+2);ctx.lineTo(x+29,y-9);ctx.lineTo(x+22,y-9);ctx.stroke();
+  }
+  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-(t.type==="skyscraper"?24:29),y-(t.type==="skyscraper"?91:51),t.type==="skyscraper"?48:58,t.type==="skyscraper"?108:68);}
+  if(level>1){ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";ctx.fillText("+"+(level-1),x+27,y-42);}ctx.restore();
+}
 function drawTowers(){
   if(!currentRun)return;
   currentRun.towers.forEach(t=>{
     const s=getTowerStats(t),selected=t===selectedTowerEntity;
+    if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     const archerAttack=t.type==="archer"&&t.archerAnimation?.mode==="attack";
     const arcaneAttack=t.type==="arcane"&&t.arcaneAnimation?.mode==="attack";
@@ -742,6 +769,19 @@ function drawEnemies(){
     if(e.isBoss){ctx.font="bold 11px Georgia";ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
   });
   ctx.textAlign="left";
+}
+function drawGoblinUnits(){
+  if(!currentRun?.goblinUnits?.length)return;
+  currentRun.goblinUnits.forEach(u=>{
+    const bob=Math.sin((u.animationTime||0)*8)*2;
+    ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(u.x,u.y+9,12,4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#536B38";ctx.beginPath();ctx.ellipse(u.x,u.y-2+bob,8,10,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#9CB66A";ctx.beginPath();ctx.arc(u.x,u.y-12+bob,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#536B38";ctx.beginPath();ctx.moveTo(u.x-6,u.y-16+bob);ctx.lineTo(u.x-12,u.y-23+bob);ctx.lineTo(u.x-4,u.y-20+bob);ctx.moveTo(u.x+6,u.y-16+bob);ctx.lineTo(u.x+12,u.y-23+bob);ctx.lineTo(u.x+4,u.y-20+bob);ctx.fill();
+    ctx.fillStyle="#241B18";ctx.fillRect(u.x-4,u.y-14+bob,2,2);ctx.fillRect(u.x+3,u.y-14+bob,2,2);
+    ctx.strokeStyle="#B7A27A";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(u.x+7,u.y-3+bob);ctx.lineTo(u.x+14,u.y-13+bob);ctx.stroke();
+    const w=26,p=Math.max(0,u.health/u.maxHealth),barY=u.y-31;ctx.fillStyle="#130F17";ctx.fillRect(u.x-w/2-1,barY-1,w+2,5);ctx.fillStyle="#5D2830";ctx.fillRect(u.x-w/2,barY,w,3);ctx.fillStyle="#7BC66A";ctx.fillRect(u.x-w/2,barY,w*p,3);
+  });
 }
 function drawProjectiles(){
   if(!currentRun)return;
@@ -1054,9 +1094,7 @@ function drawCommanderEffects(){
 function drawPlacementPreview(){
   if(!pointerWorld||!currentRun||!selectedTower)return;
   const s=towerTypes[selectedTower];const valid=canBuild(pointerWorld.x,pointerWorld.y,false);
-  let range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);
-  ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();
-  ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();
+  if(s.range>0){const range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
   ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;
 }
 function getTotalPathLength(){const points=getPathPoints();let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
@@ -1199,6 +1237,13 @@ function getEnemyDamageMultiplier(target){
 }
 function updateTowers(dt){
   currentRun.towers.forEach(t=>{
+    const kind=towerTypes[t.type];
+    if(kind.economy)return;
+    if(kind.summoner){
+      if(currentRun.waveActive){t.goblinTimer=(t.goblinTimer??2)-dt;const alive=currentRun.goblinUnits.filter(u=>u.camp===t).length;
+        if(t.goblinTimer<=0&&alive<3){spawnGoblinUnit(t);t.goblinTimer=Math.max(5.5,9-(t.level-1)*1.1);}}
+      return;
+    }
     // Advance animated attacks and release their projectiles on the authored frame.
     if(t.type==="archer"&&t.archerAnimation?.mode==="attack"){
       const anim=t.archerAnimation;
@@ -1368,6 +1413,23 @@ function updateSpectralAllies(dt){
     return ally.life>0;
   });
 }
+function spawnGoblinUnit(camp){
+  const p=getPathPosition(.94),level=camp.level||1;
+  currentRun.goblinUnits.push({camp,progress:.94,x:p.x,y:p.y,health:90+level*18,maxHealth:90+level*18,damage:20+(level-1)*6,cooldown:.25,hitCooldown:.6,animationTime:0});
+}
+function updateGoblinUnits(dt){
+  if(!currentRun?.goblinUnits?.length)return;const pathLength=getTotalPathLength();
+  currentRun.goblinUnits=currentRun.goblinUnits.filter(u=>{
+    u.animationTime+=dt;u.cooldown=Math.max(0,u.cooldown-dt);u.hitCooldown=Math.max(0,u.hitCooldown-dt);
+    const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
+    if(target){const distance=Math.hypot(target.x-u.x,target.y-u.y);
+      if(distance>27){const step=105*dt/pathLength;u.progress+=Math.sign(target.progress-u.progress)*Math.min(Math.abs(target.progress-u.progress),step);}
+      else if(u.cooldown<=0){damageEnemy(target,u.damage*getEnemyDamageMultiplier(target),true);u.cooldown=.9;}
+      if(distance<29&&u.hitCooldown<=0){u.health-=Math.max(4,(enemyTypes[target.type]?.damage||10)*.28);u.hitCooldown=1.15;}
+    }else{u.progress-=82*dt/pathLength;if(u.progress<=.015)u.progress=.94;}
+    u.progress=Math.max(0,Math.min(1,u.progress));const p=getPathPosition(u.progress);u.x=p.x;u.y=p.y;return u.health>0;
+  });
+}
 function updateCommanderAbilityState(dt){
   if(!currentRun)return;
   currentRun.abilityCooldown=Math.max(0,(currentRun.abilityCooldown||0)-dt);
@@ -1477,7 +1539,11 @@ function updateProjectiles(dt){
 function checkWaveCompletion(){
   if(!currentRun.waveActive||currentRun.spawnBatches.length||currentRun.enemies.length)return;
   currentRun.projectiles=[];
-  if(currentRun._lastCountedWave!==currentRun.currentWave){currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;}
+  if(currentRun._lastCountedWave!==currentRun.currentWave){
+    currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
+    const income=currentRun.towers.reduce((sum,t)=>sum+(t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0),0);
+    if(income>0){currentRun.gold+=income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
+  }
   if(currentRun.currentWave>=5){
     currentRun.waveActive=false;
     currentRun.waveIntervalTimer=0;
@@ -1652,6 +1718,7 @@ function gameLoop(timestamp){
     updateEnemies(dt);
     updateProjectiles(dt);
     updateSpectralAllies(dt);
+    updateGoblinUnits(dt);
     if(currentRun.currentWave<5){
       currentRun.waveIntervalTimer-=dt;
       if(currentRun.waveIntervalTimer<=0){
@@ -1727,7 +1794,7 @@ function handleBattlefieldClick(e){
   if(hit){selectedTowerEntity=hit;selectedTower=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   const type=towerTypes[selectedTower];
-  if(getTowerCount(selectedTower)>=TOWER_LIMIT_PER_TYPE){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · 5/5");updateTowerButtons();return;}
+  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower)+"/"+getTowerLimit(selectedTower));updateTowerButtons();return;}
   if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
   if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;currentRun.towers.push({type:selectedTower,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
@@ -1741,9 +1808,8 @@ function selectTower(type){
 }
 function getTowerInvestment(t){
   if(Number.isFinite(t.investedGold))return Math.max(0,t.investedGold);
-  const base=towerTypes[t.type]?.cost||0;
-  let total=base;
-  for(let level=1;level<t.level;level++)total+=(towerTypes[t.type]?.upgradeCost||0)+(level-1)*35;
+  const type=towerTypes[t.type],base=type?.cost||0;let total=base;
+  for(let level=1;level<t.level;level++)total+=(type?.upgradeCosts?.[level-1]??((type?.upgradeCost||0)+(level-1)*35));
   return total;
 }
 function sellSelectedTower(){
@@ -1759,7 +1825,8 @@ function sellSelectedTower(){
 function getTowerUpgradeCost(t){
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const reduction=Math.min(.6,(trait.costReduction||0)+(currentRun?.skillBonuses?.costReduction||0));
-  return Math.max(1,Math.ceil((towerTypes[t.type].upgradeCost+(t.level-1)*35)*(1-reduction)));
+  const type=towerTypes[t.type],base=type.upgradeCosts?.[t.level-1]??(type.upgradeCost+(t.level-1)*35);
+  return Math.max(1,Math.ceil(base*(1-reduction)));
 }
 function upgradeSelectedTower(stat){
   const t=selectedTowerEntity;if(!t||!currentRun)return;const cost=getTowerUpgradeCost(t);
@@ -1771,6 +1838,16 @@ function updateTowerPanel(){
   const panel=document.getElementById("tower-info-panel");if(!panel)return;
   if(!selectedTowerEntity){panel.innerHTML='<div class="tower-panel-empty"><span class="panel-symbol">✧</span><strong> TOWER DETAILS</strong><p>Select a placed tower to view its statistics and upgrades. Select a tower below to build.</p></div>';return;}
   const t=selectedTowerEntity,s=getTowerStats(t),cost=getTowerUpgradeCost(t),disabled=t.level>=4||currentRun.gold<cost;
+  if(t.type==="bank"||t.type==="skyscraper"){
+    const income=t.type==="bank"?35+(t.level-1)*20:130+(t.level-1)*60,next=income+(t.type==="bank"?20:60);
+    panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="bank"?"♜":"▥")+'</span><div><small>'+t.type.toUpperCase()+' · LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div><div class="tower-stat"><span>Income per cleared wave</span><strong>+'+income+' G</strong></div><div class="tower-stat"><span>Next level income</span><strong>+'+next+' G</strong></div><p class="panel-upgrade-title">ECONOMY UPGRADE · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="income">Improve royal revenue <span>Increase gold per wave</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three upgrades available · Income is paid after each cleared wave.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE TOWER · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
+    panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("income"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
+  }
+  if(t.type==="goblin-camp"){
+    const damage=20+(t.level-1)*6,hp=90+t.level*18,interval=Math.max(5.5,9-(t.level-1)*1.1);
+    panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">♟</span><div><small>MYTHIC · LEVEL '+t.level+'</small><strong>Goblin Camp</strong></div></div><div class="tower-stat"><span>Goblin damage</span><strong>'+damage+'</strong></div><div class="tower-stat"><span>Goblin HP</span><strong>'+hp+'</strong></div><div class="tower-stat"><span>Summon interval</span><strong>'+interval.toFixed(1)+'s</strong></div><p class="panel-upgrade-title">CAMP TRAINING · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="training">Train tougher goblins <span>Improve damage, health and training speed</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three training upgrades available · Up to three goblins can fight at once.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE CAMP · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
+    panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("training"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
+  }
   panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="archer"?"♜":t.type==="arcane"?"✧":"◆")+'</span><div><small>LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div>'+
     '<div class="tower-stat"><span>Damage</span><strong>'+Math.round(s.damage)+'</strong></div>'+
     '<div class="tower-stat"><span>Cooldown</span><strong>'+s.cooldown.toFixed(2)+'s</strong></div>'+
