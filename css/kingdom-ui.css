@@ -781,3 +781,5 @@ button:not(:disabled):active{transform:translateY(1px)}
 .tower-trait-effects b{color:#d9b66d;font-weight:800}
 
 .tower-button .tower-unit-serial{display:block;color:#a99cb4;font-size:7px;letter-spacing:1px;line-height:1.2}
+
+.tower-button .tower-icon img{display:block;width:34px;height:40px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
