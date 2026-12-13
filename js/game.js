@@ -1,6 +1,7 @@
 /* RIFTBOUND - AREA, CARD AND TOWER GAMEPLAY UPDATE */
 let currentRun = null;
 let selectedTower = null;
+let selectedTowerUnitUid = null;
 let selectedTowerEntity = null;
 let gameRunning = false;
 let animationFrame = null;
@@ -272,7 +273,7 @@ window.abandonRiftboundRun=function(){
   stopGameLoop();
   return true;
 };
-function getRunTraitEffects(){return typeof window.getRiftboundTraitEffects==="function"?window.getRiftboundTraitEffects(currentRun?.traitId):{};}
+function getRunTraitEffects(){return {}; }
 const commanderAbilities={
   warden:{name:"IRON BASTION",cooldown:45,description:"Raise a fortress ward for 12 seconds: halve incoming castle damage and make towers fire 25% faster.",requiresEnemies:false},
   arcanist:{name:"RIFT SURGE",cooldown:40,description:"Unleash a rift pulse dealing 120 damage to every enemy and slowing them by 45% for 5 seconds.",requiresEnemies:true},
@@ -283,14 +284,14 @@ const commanderAbilities={
 };
 function createNewRun(){
   const commanderId=window.riftboundCommanderId||"warden";
-  const traitId=typeof window.getRiftboundTrait==="function"?window.getRiftboundTrait().id:"bulwarks-oath";
+  const startingUnit=(window.getRiftboundTowerTeamInstances?.()||[]).find(u=>!["bank","skyscraper"].includes(u.towerId))||null;
   const skillBonuses=typeof window.getRiftboundSkillBonuses==="function"?window.getRiftboundSkillBonuses(commanderId):{};
   const baseHealth=(commanderId==="warden"?120:100)+(skillBonuses.flatHealth||0);
   const startingHealth=Math.round(baseHealth*(1+(skillBonuses.fortressHp||0)));
   return {
-    commanderId,traitId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
+    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
-    towers:[{type:(window.getRiftboundTowerTeam?.()||["archer"]).find(id=>!["bank","skyscraper"].includes(id))||"archer",x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}],
+    towers:[{type:startingUnit?.towerId||"archer",unitUid:startingUnit?.uid||null,x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
     towerDamageBonus:0,cards:[],nextWaveTimer:0,waitingForWave:false,runFinished:false,
     encounter:{id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",bossId:null},defeatedBosses:[],
@@ -350,17 +351,18 @@ function getTowerLimit(type){return towerTypes[type]?.maxPlaced||5;}
 function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
 function updateTowerButtons(){
   const root=document.getElementById("tower-options");if(!root)return;
-  const team=(window.getRiftboundTowerTeam?.()||["archer","arcane","cannon"]).filter(id=>towerTypes[id]),signature=team.join("|");
+  const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=team.map(id=>{const t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟";
-      return '<button class="tower-button" data-tower="'+id+'"><span class="tower-icon">'+icon+'</span><span>'+t.name.toUpperCase()+'</span><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
+    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟";
+      return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+icon+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
   root.querySelectorAll(".tower-button").forEach(b=>{const type=towerTypes[b.dataset.tower],count=getTowerCount(b.dataset.tower),limit=getTowerLimit(b.dataset.tower),maxed=count>=limit;
     const counter=b.querySelector("[data-tower-count]"),label=b.querySelector("[data-tower-limit]");
     if(counter)counter.textContent=count+"/"+limit;if(label)label.hidden=!maxed;
-    b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower);
+    b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower&&selectedTowerUnitUid===b.dataset.unitUid);
+    b.onclick=()=>selectTower(b.dataset.tower,b.dataset.unitUid);
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
@@ -381,12 +383,9 @@ function getTowerStats(t){
   damage*=1+(bonuses.damage||0);
   range*=1+(bonuses.range||0);
   if(t.type==="arcane")range*=1+(bonuses.arcaneRange||0);
-  const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
-  if(t.type==="archer")damage*=1+(trait.archerDamage||0);
-  damage*=1+(trait.towerDamage||0);
-  range*=1+(trait.towerRange||0);
-  fireRate*=1+(trait.towerSpeed||0);
-  if(t.type==="cannon")damage*=1+(trait.cannonDamage||0)+(bonuses.areaDamage||0);
+  const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+  damage*=1+(trait.damage||0);range*=1+(trait.range||0);fireRate*=1+(trait.attackSpeed||0);
+  if(t.type==="cannon")damage*=1+(bonuses.areaDamage||0);
   if(currentRun.castleHealth>currentRun.maxCastleHealth*.5)damage*=1+(bonuses.healthyDamage||0);
   if(currentRun.castleHealth<currentRun.maxCastleHealth*.35)fireRate*=1+(bonuses.lowHealthSpeed||0);
   fireRate*=1+(bonuses.towerSpeed||0);
@@ -1254,7 +1253,7 @@ function updateTowers(dt){
     if(kind.economy)return;
     if(kind.summoner){
       if(currentRun.waveActive){t.goblinTimer=(t.goblinTimer??2)-dt;const alive=currentRun.goblinUnits.filter(u=>u.camp===t).length;
-        if(t.goblinTimer<=0&&alive<3){spawnGoblinUnit(t);t.goblinTimer=Math.max(5.5,9-(t.level-1)*1.1);}}
+        const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};const maxUnits=3+(trait.summonCountBonus||0);if(t.goblinTimer<=0&&alive<maxUnits){spawnGoblinUnit(t);t.goblinTimer=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0)));}}
       return;
     }
     // Advance animated attacks and release their projectiles on the authored frame.
@@ -1427,8 +1426,8 @@ function updateSpectralAllies(dt){
   });
 }
 function spawnGoblinUnit(camp){
-  const p=getPathPosition(.94),level=camp.level||1;
-  currentRun.goblinUnits.push({camp,progress:.94,x:p.x,y:p.y,health:90+level*18,maxHealth:90+level*18,damage:20+(level-1)*6,cooldown:.25,hitCooldown:.6,animationTime:0});
+  const p=getPathPosition(.94),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*(1+(trait.goblinDamage||0)));
+  currentRun.goblinUnits.push({camp,progress:.94,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
   if(!currentRun?.goblinUnits?.length)return;const pathLength=getTotalPathLength();
@@ -1554,7 +1553,7 @@ function checkWaveCompletion(){
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const income=currentRun.towers.reduce((sum,t)=>sum+(t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0),0);
+    const income=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
     if(income>0){currentRun.gold+=income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
   }
   if(currentRun.currentWave>=5){
@@ -1694,7 +1693,7 @@ function arriveAtCampfire(completedWaves){
   currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
   currentRun.pendingCardSelection=false;currentRun.pendingRoute=false;
   currentRun.pendingCompletedWaves=completedWaves;currentRun.campsiteRestUsed=false;
-  selectedTowerEntity=null;selectedTower=null;
+  selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;
   document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
   updateAreaLabels();updateGameDisplay();
   persistRunCheckpoint("campsite");
@@ -1814,13 +1813,13 @@ function handleBattlefieldClick(e){
   if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower)+"/"+getTowerLimit(selectedTower));updateTowerButtons();return;}
   if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
   if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
-  currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;currentRun.towers.push({type:selectedTower,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
+  currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
   window.riftboundPlaySfx?.("build");
   updateGameDisplay();persistRunCheckpoint("battle");showBattleMessage(type.name.toUpperCase()+" BUILT");
 }
-function selectTower(type){
-  if(!towerTypes[type])return;selectedTower=type;selectedTowerEntity=null;
-  document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type));
+function selectTower(type,unitUid){
+  if(!towerTypes[type])return;selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;
+  document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type&&b.dataset.unitUid===selectedTowerUnitUid));
   updateTowerPanel();showBattleMessage(type.toUpperCase()+" SELECTED — CLICK AN OPEN AREA TO BUILD");
 }
 function getTowerInvestment(t){
