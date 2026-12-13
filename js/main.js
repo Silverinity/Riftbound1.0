@@ -325,6 +325,7 @@
     if(view==="traits")window.renderRiftboundTraits?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
+    if(view==="shop")window.renderRiftboundTowerShop?.();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
     });
