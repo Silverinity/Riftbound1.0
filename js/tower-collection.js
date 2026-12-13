@@ -1,58 +1,141 @@
-/* RIFTBOUND — TOWER COLLECTION, TEAM AND SUMMONING */
+/* RIFTBOUND — UNIT INVENTORY, SIX-SLOT LOADOUT AND SUMMONING */
 (() => {
 "use strict";
-const KEY="riftbound-tower-collection-v1",TEAM_LIMIT=5;
+const KEY="riftbound-tower-collection-v1",TEAM_LIMIT=6;
 const catalogue=[
-{id:"archer",name:"Archer Tower",rarity:"RARE",icon:"➶",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
-{id:"arcane",name:"Mage Tower",rarity:"EPIC",icon:"✧",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
-{id:"cannon",name:"Cannon Tower",rarity:"LEGENDARY",icon:"◆",role:"SPLASH DPS",description:"A heavy siege cannon that delivers devastating explosive shots."},
-{id:"bank",name:"Royal Bank",rarity:"EPIC",icon:"♜",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
-{id:"skyscraper",name:"Gilded Spire",rarity:"LEGENDARY",icon:"▥",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
-{id:"goblin-camp",name:"Goblin Camp",rarity:"MYTHIC",icon:"♟",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
+{id:"archer",name:"Archer Tower",short:"Archer",rarity:"RARE",icon:"➶",image:"assets/towers/archer.png",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
+{id:"arcane",name:"Mage Tower",short:"Mage",rarity:"EPIC",icon:"✧",image:"assets/towers/arcane.png",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
+{id:"cannon",name:"Cannon Tower",short:"Cannon",rarity:"LEGENDARY",icon:"◆",image:"assets/towers/cannon.png",role:"SPLASH DPS",description:"A heavy siege cannon that delivers devastating explosive shots."},
+{id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",icon:"♜",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
+{id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",icon:"▥",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
+{id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"♟",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
 ];
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t])),starter=["archer","arcane","cannon"];
+const rarityOrder={MYTHIC:0,LEGENDARY:1,EPIC:2,RARE:3};
 const rarityOdds=[{rarity:"RARE",chance:70},{rarity:"EPIC",chance:22},{rarity:"LEGENDARY",chance:7},{rarity:"MYTHIC",chance:1}];
-let state,inventoryTab="collection",lastResults=[];
+let state,selectedUid=null,searchText="",rarityFilter="ALL",sortMode="rarity",lastResults=[];
 function normalize(raw){
-const s=raw&&typeof raw==="object"?raw:{},owned=Array.isArray(s.owned)?s.owned.filter(id=>byId[id]):starter.slice();
-starter.forEach(id=>{if(!owned.includes(id))owned.push(id);});
-const unique=[...new Set(owned)];
-let team=Array.isArray(s.team)?[...new Set(s.team.filter(id=>unique.includes(id)))].slice(0,TEAM_LIMIT):starter.slice();
-if(!team.length)team=starter.slice();
-return{owned:unique,team,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0))};
+ const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
+ let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
+ const owned=[];
+ source.forEach(item=>{
+  const id=typeof item==="string"?item:item?.towerId||item?.id;
+  if(!byId[id])return;
+  let uid=typeof item==="object"&&item?.uid?String(item.uid):"";
+  if(!uid||owned.some(x=>x.uid===uid)){uid="unit-"+next;next++;}
+  const match=uid.match(/^unit-(\d+)$/);if(match)next=Math.max(next,Number(match[1])+1);
+  owned.push({uid,towerId:id});
+ });
+ starter.forEach(id=>{if(!owned.some(x=>x.towerId===id)){owned.push({uid:"unit-"+next++,towerId:id});}});
+ const teamSource=Array.isArray(s.team)?s.team:starter;
+ const team=[];
+ teamSource.forEach(item=>{
+  if(team.length>=TEAM_LIMIT)return;
+  if(typeof item==="object"&&item?.uid)item=String(item.uid);
+  if(typeof item==="string"&&owned.some(x=>x.uid===item)){if(!team.includes(item))team.push(item);return;}
+  const match=owned.find(x=>x.towerId===item&&!team.includes(x.uid));
+  if(match)team.push(match.uid);
+ });
+ if(!Array.isArray(s.team)||!s.team.length){
+  starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
+ }
+ return{owned,team,nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0))};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
-function save(){state=normalize(state);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}window.riftboundCloudSaveProfile?.();}
+function save(){
+ state=normalize(state);
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
+ window.riftboundCloudSaveProfile?.();
+}
 const oldExport=window.getRiftboundProgressionExport;
 if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=JSON.parse(JSON.stringify(state));return data;};
 const oldLoad=window.loadRiftboundProgression;
-if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection){state=normalize(data.towerCollection);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}renderInventory();renderSummoning();}};
-window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
-window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,owned:state.owned.includes(t.id),equipped:state.team.includes(t.id)}));
-window.getRiftboundTowerTeam=()=>state.team.slice();
-window.isRiftboundTowerOwned=id=>state.owned.includes(id);
-const rc=r=>String(r||"rare").toLowerCase();
-function renderInventory(){
-const root=document.getElementById("tower-inventory");if(!root)return;
-const collection=inventoryTab==="collection";
-root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · TOWER COLLECTION</p><h2>TOWER INVENTORY</h2><p>Every tower you discover is permanently added to your collection.</p></div><div class="tower-collection-count"><strong>'+state.owned.length+' / '+catalogue.length+'</strong><span>DISCOVERED</span></div></div><div class="tower-inventory-tabs"><button type="button" data-inventory-tab="collection" class="'+(collection?"active":"")+'">COLLECTION</button><button type="button" data-inventory-tab="team" class="'+(!collection?"active":"")+'">YOUR TEAM <span>'+state.team.length+'/'+TEAM_LIMIT+'</span></button></div>'+
-(collection?'<div class="tower-collection-grid">'+catalogue.map(t=>'<article class="unit-card rarity-'+rc(t.rarity)+' '+(state.owned.includes(t.id)?"unit-owned":"unit-locked")+'"><div class="unit-card-top"><span>'+t.rarity+'</span><span>'+(state.owned.includes(t.id)?(state.team.includes(t.id)?"ON TEAM":"OWNED"):"LOCKED")+'</span></div><div class="unit-art unit-art-'+t.id+'"><span>'+t.icon+'</span></div><h3>'+t.name+'</h3><p class="unit-role">'+t.role+'</p><p class="unit-description">'+t.description+'</p><div class="unit-card-footer"><span>'+(state.owned.includes(t.id)?"COLLECTED":"NOT DISCOVERED")+'</span><strong>'+(state.owned.includes(t.id)?"✓":"?")+'</strong></div></article>').join("")+'</div>':
-'<section class="team-screen"><div class="team-screen-heading"><div><p class="prep-eyebrow">EXPEDITION FORMATION</p><h3>YOUR ACTIVE TEAM</h3><p>Choose up to five tower types to bring into each expedition. You can only build towers that are on this team.</p></div><strong>'+state.team.length+' / '+TEAM_LIMIT+' SLOTS</strong></div><div class="team-slots">'+Array.from({length:TEAM_LIMIT},(_,i)=>{const t=catalogue.find(x=>x.id===state.team[i]);return '<div class="team-slot '+(t?"filled rarity-"+rc(t.rarity):"empty")+'"><span class="team-slot-number">SLOT 0'+(i+1)+'</span>'+(t?'<span class="team-slot-icon">'+t.icon+'</span><strong>'+t.name+'</strong><small>'+t.rarity+'</small><button type="button" data-unequip="'+t.id+'">REMOVE</button>':'<strong>EMPTY SLOT</strong><small>Choose a tower below</small>')+'</div>';}).join("")+'</div><h3 class="team-available-title">AVAILABLE TOWERS</h3><div class="team-available-grid">'+catalogue.filter(t=>state.owned.includes(t.id)).map(t=>'<article class="team-choice rarity-'+rc(t.rarity)+'"><span class="team-choice-icon">'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.rarity+' · '+t.role+'</small></div><button type="button" data-equip="'+t.id+'" '+(state.team.includes(t.id)||state.team.length>=TEAM_LIMIT?"disabled":"")+'>'+(state.team.includes(t.id)?"EQUIPPED":state.team.length>=TEAM_LIMIT?"TEAM FULL":"EQUIP")+'</button></article>').join("")+'</div></section>');
-root.querySelectorAll("[data-inventory-tab]").forEach(b=>b.addEventListener("click",()=>{inventoryTab=b.dataset.inventoryTab;renderInventory();}));
-root.querySelectorAll("[data-equip]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.equip;if(!state.owned.includes(id)||state.team.length>=TEAM_LIMIT||state.team.includes(id))return;state.team.push(id);save();renderInventory();}));
-root.querySelectorAll("[data-unequip]").forEach(b=>b.addEventListener("click",()=>{state.team=state.team.filter(id=>id!==b.dataset.unequip);save();renderInventory();}));
+if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection){state=normalize(data.towerCollection);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}selectedUid=null;renderInventory();renderSummoning();}};
+function unit(uid){return state.owned.find(x=>x.uid===uid)||null;}
+function towerFor(unitData){return unitData?byId[unitData.towerId]:null;}
+function getIconMarkup(t,extra=""){
+ return t.image?'<img class="unit-art-image '+extra+'" src="'+t.image+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="unit-art-fallback" hidden>'+t.icon+'</span>':'<span class="unit-art-fallback '+extra+'">'+t.icon+'</span>';
 }
-function chooseRarity(){if(state.pityMythic>=399)return"MYTHIC";if(state.pityLegendary>=49)return"LEGENDARY";const n=Math.random()*100;return n<1?"MYTHIC":n<8?"LEGENDARY":n<30?"EPIC":"RARE";}
-function summonOne(){const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity),tower=pool[Math.floor(Math.random()*pool.length)],duplicate=state.owned.includes(tower.id);if(!duplicate)state.owned.push(tower.id);state.totalSummons++;state.pityMythic=rarity==="MYTHIC"?0:Math.min(399,state.pityMythic+1);state.pityLegendary=(rarity==="LEGENDARY"||rarity==="MYTHIC")?0:Math.min(49,state.pityLegendary+1);return{tower,duplicate};}
-function summon(count){if(window.isRiftboundRunActive?.())return;lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();}
+function getUnitCardMarkup(u){
+ const t=towerFor(u),equipped=state.team.includes(u.uid);
+ return '<button type="button" class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+'" data-select-unit="'+u.uid+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t)+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+t.role+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button>';
+}
+function filteredUnits(){
+ let list=state.owned.filter(u=>{const t=towerFor(u),q=searchText.trim().toLowerCase();return(!q||t.name.toLowerCase().includes(q)||t.role.toLowerCase().includes(q))&&(rarityFilter==="ALL"||t.rarity===rarityFilter);});
+ if(sortMode==="rarity")list.sort((a,b)=>rarityOrder[towerFor(a).rarity]-rarityOrder[towerFor(b).rarity]||a.uid.localeCompare(b.uid));
+ else if(sortMode==="name")list.sort((a,b)=>towerFor(a).name.localeCompare(towerFor(b).name));
+ else list.sort((a,b)=>Number(b.uid.replace("unit-",""))-Number(a.uid.replace("unit-","")));
+ return list;
+}
+function renderUnitGrid(){
+ const grid=document.getElementById("inventory-unit-grid"),detail=document.getElementById("inventory-unit-detail"),count=document.getElementById("inventory-total-count");
+ if(!grid||!detail)return;
+ const units=filteredUnits();if(!unit(selectedUid)||!units.some(x=>x.uid===selectedUid))selectedUid=units[0]?.uid||null;
+ if(count)count.textContent=state.owned.length+" UNITS";
+ grid.innerHTML=units.length?units.map(getUnitCardMarkup).join(""):'<div class="inventory-empty"><span>✧</span><strong>NO UNITS FOUND</strong><p>Try changing your search or rarity filter.</p></div>';
+ grid.querySelectorAll("[data-select-unit]").forEach(b=>b.addEventListener("click",()=>{selectedUid=b.dataset.selectUnit;renderUnitGrid();}));
+ const u=unit(selectedUid),t=towerFor(u);
+ if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
+ const equipped=state.team.includes(u.uid),full=state.team.length>=TEAM_LIMIT;
+ detail.innerHTML='<div class="inventory-detail-art rarity-'+t.rarity.toLowerCase()+'">'+getIconMarkup(t)+'</div><p class="prep-eyebrow">'+t.rarity+' · '+t.role+'</p><h3>'+t.name+'</h3><p class="inventory-detail-description">'+t.description+'</p><div class="inventory-detail-meta"><span>UNIT ID</span><strong>#'+u.uid.replace("unit-","").padStart(3,"0")+'</strong></div><div class="inventory-detail-meta"><span>LOADOUT STATUS</span><strong>'+(equipped?"EQUIPPED":"IN INVENTORY")+'</strong></div><button type="button" class="inventory-equip-action" data-detail-equip '+(equipped||full?"disabled":"")+'>'+(equipped?"ALREADY EQUIPPED":full?"ALL SIX SLOTS FILLED":"EQUIP TO TEAM")+'</button>'+(equipped?'<button type="button" class="inventory-unequip-action" data-detail-unequip>REMOVE FROM TEAM</button>':"");
+ detail.querySelector("[data-detail-equip]")?.addEventListener("click",()=>equipUnit(u.uid));
+ detail.querySelector("[data-detail-unequip]")?.addEventListener("click",()=>unequipUnit(u.uid));
+}
+function renderTeamBar(){
+ const bar=document.getElementById("inventory-team-slots");if(!bar)return;
+ bar.innerHTML=Array.from({length:TEAM_LIMIT},(_,i)=>{
+  const u=unit(state.team[i]),t=towerFor(u);
+  return '<button type="button" class="inventory-team-slot '+(u?"filled rarity-"+t.rarity.toLowerCase():"empty")+'" '+(u?'data-team-remove="'+u.uid+'"':'disabled')+'><span class="inventory-team-index">0'+(i+1)+'</span>'+(u?'<span class="inventory-team-art">'+getIconMarkup(t)+'</span><strong>'+t.short+'</strong><small>'+t.rarity+'</small><span class="inventory-team-remove">×</span>':'<span class="inventory-team-plus">+</span><strong>EMPTY</strong><small>OPEN SLOT</small>')+'</button>';
+ }).join("");
+ bar.querySelectorAll("[data-team-remove]").forEach(b=>b.addEventListener("click",()=>unequipUnit(b.dataset.teamRemove)));
+ const summary=document.getElementById("inventory-team-count");if(summary)summary.textContent=state.team.length+" / "+TEAM_LIMIT+" EQUIPPED";
+}
+function equipUnit(uid){
+ if(!unit(uid)||state.team.includes(uid)||state.team.length>=TEAM_LIMIT)return;
+ state.team.push(uid);save();renderInventory();
+}
+function unequipUnit(uid){
+ state.team=state.team.filter(x=>x!==uid);save();renderInventory();
+}
+function renderInventory(){
+ const root=document.getElementById("tower-inventory");if(!root)return;
+ root.innerHTML='<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · UNIT MANAGEMENT</p><h2>YOUR UNITS</h2><p>Manage your collection and prepare the six defenders for your next expedition.</p></div><div class="inventory-heading-count"><strong id="inventory-total-count">'+state.owned.length+' UNITS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-search" type="search" placeholder="Search your units..." value="'+searchText.replace(/"/g,"&quot;")+'"></label><label class="inventory-filter"><span>RARITY</span><select id="inventory-rarity"><option value="ALL">ALL RARITIES</option><option>MYTHIC</option><option>LEGENDARY</option><option>EPIC</option><option>RARE</option></select></label><label class="inventory-filter"><span>SORT BY</span><select id="inventory-sort"><option value="rarity">RARITY</option><option value="recent">RECENT</option><option value="name">NAME</option></select></label></div><div class="inventory-workspace"><div id="inventory-unit-grid" class="inventory-unit-grid"></div><aside id="inventory-unit-detail" class="inventory-unit-detail"></aside></div><section class="inventory-loadout"><div class="inventory-loadout-heading"><div><p class="prep-eyebrow">EXPEDITION LOADOUT</p><h3>YOUR EQUIPPED TEAM</h3></div><strong id="inventory-team-count">'+state.team.length+' / '+TEAM_LIMIT+' EQUIPPED</strong></div><p class="inventory-loadout-hint">Select a unit above and equip it. Select an occupied slot below to remove it. Duplicate units can each occupy their own slot.</p><div id="inventory-team-slots" class="inventory-team-slots"></div></section>';
+ const rarity=document.getElementById("inventory-rarity"),sort=document.getElementById("inventory-sort");
+ rarity.value=rarityFilter;sort.value=sortMode;
+ document.getElementById("inventory-search").addEventListener("input",e=>{searchText=e.target.value;renderUnitGrid();});
+ rarity.addEventListener("change",e=>{rarityFilter=e.target.value;renderUnitGrid();});
+ sort.addEventListener("change",e=>{sortMode=e.target.value;renderUnitGrid();});
+ renderUnitGrid();renderTeamBar();
+}
+function chooseRarity(){
+ if(state.pityMythic>=399)return"MYTHIC";
+ if(state.pityLegendary>=49)return"LEGENDARY";
+ const n=Math.random()*100;return n<1?"MYTHIC":n<8?"LEGENDARY":n<30?"EPIC":"RARE";
+}
+function summonOne(){
+ const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity),tower=pool[Math.floor(Math.random()*pool.length)];
+ const created={uid:"unit-"+state.nextUnitId++,towerId:tower.id};state.owned.push(created);state.totalSummons++;
+ state.pityMythic=rarity==="MYTHIC"?0:Math.min(399,state.pityMythic+1);
+ state.pityLegendary=(rarity==="LEGENDARY"||rarity==="MYTHIC")?0:Math.min(49,state.pityLegendary+1);
+ return{unit:created,tower};
+}
+function summon(count){
+ if(window.isRiftboundRunActive?.())return;
+ lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();
+}
 function renderSummoning(){
-const root=document.getElementById("tower-summoning");if(!root)return;
-const results=lastResults.length?'<section class="summon-results"><div class="summon-results-heading"><div><p class="prep-eyebrow">RIFT PORTAL · RESULTS</p><h3>'+lastResults.length+' TOWER'+(lastResults.length===1?"":"S")+' DISCOVERED</h3></div><button type="button" data-dismiss-results>DISMISS</button></div><div class="summon-result-grid">'+lastResults.map(({tower,duplicate})=>'<article class="summon-result rarity-'+rc(tower.rarity)+'"><span class="summon-result-rarity">'+tower.rarity+'</span><div class="summon-result-art">'+tower.icon+'</div><strong>'+tower.name+'</strong><small>'+(duplicate?"DUPLICATE · ALREADY OWNED":"NEW TOWER DISCOVERED")+'</small></article>').join("")+'</div></section>':"";
-root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner"><div class="summon-banner-art"><div class="summon-orbit orbit-a"></div><div class="summon-orbit orbit-b"></div><div class="summon-gate"><span>R</span></div><span class="summon-star star-a">✦</span><span class="summon-star star-b">✧</span><span class="summon-star star-c">✦</span></div><div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p>Summon new towers to defend the last fortress. These are free test summons for now; a dedicated summoning currency will be added later.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>FREE TEST PULL</small></button><button type="button" data-summon="10">SUMMON ×10 <small>FREE TEST PULLS</small></button></div><small class="summon-disclaimer">No currency is spent yet. Duplicate towers do not create extra copies.</small></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 400</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/400*100)+'%"></i></div><small>A Mythic is guaranteed on summon 400. Only a Mythic resets this counter.</small></article></section><section class="summon-rates"><h3>SUMMON RATES</h3>'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong><small>'+catalogue.filter(t=>t.rarity===o.rarity).map(t=>t.name).join(" · ")+'</small></div>').join("")+'</section>'+results;
-root.querySelectorAll("[data-summon]").forEach(b=>b.addEventListener("click",()=>summon(Number(b.dataset.summon))));
-root.querySelector("[data-dismiss-results]")?.addEventListener("click",()=>{lastResults=[];renderSummoning();});
+ const root=document.getElementById("tower-summoning");if(!root)return;
+ const results=lastResults.length?'<section class="summon-results"><div class="summon-results-heading"><div><p class="prep-eyebrow">RIFT PORTAL · RESULTS</p><h3>'+lastResults.length+' UNIT COPIES ADDED</h3></div><button type="button" data-dismiss-results>DISMISS</button></div><div class="summon-result-grid">'+lastResults.map(({tower,unit:u})=>'<article class="summon-result rarity-'+tower.rarity.toLowerCase()+'"><span class="summon-result-rarity">'+tower.rarity+'</span><div class="summon-result-art">'+getIconMarkup(tower)+'</div><strong>'+tower.name+'</strong><small>NEW COPY · UNIT #'+u.uid.replace("unit-","")+'</small></article>').join("")+'</div></section>':"";
+ root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner"><div class="summon-banner-art"><div class="summon-orbit orbit-a"></div><div class="summon-orbit orbit-b"></div><div class="summon-gate"><span>R</span></div><span class="summon-star star-a">✦</span><span class="summon-star star-b">✧</span><span class="summon-star star-c">✦</span></div><div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p>Summon new towers to defend the last fortress. These are free test summons for now; a dedicated summoning currency will be added later.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>FREE TEST PULL</small></button><button type="button" data-summon="10">SUMMON ×10 <small>FREE TEST PULLS</small></button></div><small class="summon-disclaimer">No currency is spent yet. Every summon adds a separate unit copy to your inventory.</small></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 400</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/400*100)+'%"></i></div><small>A Mythic is guaranteed on summon 400. Only a Mythic resets this counter.</small></article></section><section class="summon-rates"><h3>SUMMON RATES</h3>'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong><small>'+catalogue.filter(t=>t.rarity===o.rarity).map(t=>t.name).join(" · ")+'</small></div>').join("")+'</section>'+results;
+ root.querySelectorAll("[data-summon]").forEach(b=>b.addEventListener("click",()=>summon(Number(b.dataset.summon))));
+ root.querySelector("[data-dismiss-results]")?.addEventListener("click",()=>{lastResults=[];renderSummoning();});
 }
 window.renderRiftboundTowerInventory=renderInventory;window.renderRiftboundTowerSummoning=renderSummoning;
+window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
+window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,owned:state.owned.some(u=>u.towerId===t.id),ownedCount:state.owned.filter(u=>u.towerId===t.id).length,equippedCount:state.team.filter(uid=>unit(uid)?.towerId===t.id).length}));
+window.getRiftboundTowerTeam=()=>[...new Set(state.team.map(uid=>unit(uid)?.towerId).filter(Boolean))];
+window.getRiftboundTowerTeamInstances=()=>state.team.map(uid=>{const u=unit(uid);return u?{...u,tower:{...towerFor(u)}}:null;}).filter(Boolean);
+window.isRiftboundTowerOwned=id=>state.owned.some(u=>u.towerId===id);
 function init(){renderInventory();renderSummoning();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
