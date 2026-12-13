@@ -15,8 +15,6 @@ const {
   DISCORD_CLIENT_ID,
   DISCORD_CLIENT_SECRET,
   DISCORD_REDIRECT_URI,
-  DISCORD_GUILD_ID,
-  DISCORD_BETA_ROLE_ID,
   FRONTEND_ORIGIN,
   SESSION_SECRET,
   DATABASE_URL
@@ -26,8 +24,6 @@ const required = {
   DISCORD_CLIENT_ID,
   DISCORD_CLIENT_SECRET,
   DISCORD_REDIRECT_URI,
-  DISCORD_GUILD_ID,
-  DISCORD_BETA_ROLE_ID,
   FRONTEND_ORIGIN,
   SESSION_SECRET,
   DATABASE_URL
@@ -144,15 +140,6 @@ async function discordRequest(path, accessToken) {
   return response.json();
 }
 
-async function verifyBetaRole(accessToken) {
-  const member = await discordRequest(
-    `/users/@me/guilds/${DISCORD_GUILD_ID}/member`,
-    accessToken
-  );
-
-  return Array.isArray(member.roles) && member.roles.includes(DISCORD_BETA_ROLE_ID);
-}
-
 function getCookie(req, name) {
   const header = req.headers.cookie || "";
   const entry = header.split(";").map(part => part.trim())
@@ -178,7 +165,7 @@ app.get("/auth/discord", (_req, res) => {
     client_id: DISCORD_CLIENT_ID,
     response_type: "code",
     redirect_uri: DISCORD_REDIRECT_URI,
-    scope: "identify guilds.members.read",
+    scope: "identify",
     state
   });
 
@@ -226,12 +213,6 @@ app.get("/auth/discord/callback", async (req, res) => {
       throw new Error("Discord returned an invalid token response.");
     }
 
-    const hasBetaRole = await verifyBetaRole(tokenData.access_token);
-    if (!hasBetaRole) {
-      clearAuthCookies(res);
-      return frontendRedirect(res, "denied");
-    }
-
     const user = await discordRequest("/users/@me", tokenData.access_token);
     const remainingTokenMs = Math.max(0, tokenData.expires_in * 1000);
     const cookieMaxAge = Math.min(SESSION_MAX_AGE_MS, remainingTokenMs);
@@ -264,13 +245,6 @@ app.get("/api/session", async (req, res) => {
   }
 
   try {
-    // Check the role on every session request so removing the role revokes access.
-    const hasBetaRole = await verifyBetaRole(session.accessToken);
-    if (!hasBetaRole) {
-      clearAuthCookies(res);
-      return res.status(403).json({ authenticated: false, reason: "beta-access-required" });
-    }
-
     const user = await discordRequest("/users/@me", session.accessToken);
     return res.json({
       authenticated: true,
@@ -309,9 +283,6 @@ async function verifiedSaveUser(req) {
     return { ok: false, status: 401, error: "not-authenticated" };
   }
   try {
-    if (!(await verifyBetaRole(session.accessToken))) {
-      return { ok: false, status: 403, error: "beta-access-required" };
-    }
     return { ok: true, userId: session.userId };
   } catch (error) {
     const status = error.status === 401 || error.status === 404 ? 401 : 503;

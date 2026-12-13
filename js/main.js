@@ -113,7 +113,7 @@
   const resultOverlay = byId("result-overlay");
   const settingsOverlay = byId("settings-overlay");
   const API_BASE = (window.RIFTBOUND_API_BASE || "http://localhost:3000").replace(/\/$/, "");
-  let betaAuthenticated = false;
+  let discordAuthenticated = false;
   // Serialize profile writes so a slower, older request can never overwrite a newer save.
   let cloudSaveQueue = Promise.resolve();
   async function loadCloudSave() {
@@ -139,7 +139,7 @@
   };
 
   window.riftboundCloudSave = () => {
-    if (!betaAuthenticated) return Promise.resolve(false);
+    if (!discordAuthenticated) return Promise.resolve(false);
     const payload = JSON.stringify({
       save: {
         version: 1,
@@ -158,29 +158,29 @@
         body: payload
       });
       if (!response.ok) throw new Error("Save request failed (" + response.status + ").");
-      byId("auth-status").textContent = "BETA ACCESS VERIFIED · PROFILE SAVED";
+      byId("auth-status").textContent = "CLOUD PROFILE SAVED";
       return true;
     }).catch(error => {
       console.error("Could not save Riftbound profile:", error);
-      byId("auth-status").textContent = "CLOUD SAVE FAILED · CHECK BACKEND DATABASE";
+      byId("auth-status").textContent = "CLOUD SAVE FAILED · TRY AGAIN LATER";
       return false;
     });
   };
 
   window.riftboundCloudSaveProfile = async () => window.riftboundCloudSave();
 
-  async function checkBetaSession() {
+  async function checkDiscordSession() {
     const status = byId("auth-status");
     const login = byId("discord-login");
     const logout = byId("discord-logout");
     const userLabel = byId("auth-user");
-    const newRun = byId("new-run");
 
-    status.textContent = "CHECKING BETA ACCESS...";
-    login.hidden = true;
+    // Riftbound is public: Discord is optional and is only used for cloud profiles.
+    byId("new-run").disabled = false;
+    login.hidden = false;
     logout.hidden = true;
     userLabel.hidden = true;
-    newRun.disabled = true;
+    status.textContent = "PUBLIC ACCESS · SIGN IN TO SYNC YOUR PROFILE";
 
     try {
       const response = await fetch(API_BASE + "/api/session", {
@@ -189,43 +189,29 @@
         headers: { "Accept": "application/json" }
       });
       const data = await response.json();
-
       if (response.ok && data.authenticated) {
-        betaAuthenticated = true;
-        status.textContent = "BETA ACCESS VERIFIED";
+        discordAuthenticated = true;
+        status.textContent = "CLOUD PROFILE CONNECTED";
         userLabel.textContent = "SIGNED IN AS " + (data.user?.username || "DISCORD USER");
         userLabel.hidden = false;
         logout.hidden = false;
+        login.hidden = true;
         const cloud = await loadCloudSave();
-        newRun.disabled = false;
         if (cloud?.save?.settings) {
           window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
           persistSettings();
           displaySettings();
           if (typeof updateDeveloperModeUI === "function") updateDeveloperModeUI();
         }
-        // Save only after cloud settings have been applied, so migration cannot overwrite them with defaults.
         if (cloud && typeof window.riftboundCloudSaveProfile === "function") window.riftboundCloudSaveProfile();
-        return;
-      }
-
-      betaAuthenticated = false;
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("discord") === "denied" || data.reason === "beta-access-required") {
-        status.textContent = "ACCESS DENIED · BETA TESTER ROLE REQUIRED";
-      } else if (params.get("discord") === "cancelled") {
-        status.textContent = "DISCORD LOGIN CANCELLED";
-      } else if (params.get("discord") === "login-error") {
-        status.textContent = "DISCORD LOGIN FAILED · PLEASE TRY AGAIN";
       } else {
-        status.textContent = "SIGN IN WITH DISCORD TO ACCESS THE CLOSED BETA";
+        discordAuthenticated = false;
       }
-      login.hidden = false;
     } catch (error) {
-      betaAuthenticated = false;
-      status.textContent = "COULD NOT REACH AUTH SERVER · CHECK CONNECTION AND RETRY";
-      login.hidden = false;
-      console.error("Could not check Riftbound beta access:", error);
+      // A login or cloud-save outage must never prevent anyone from playing.
+      discordAuthenticated = false;
+      status.textContent = "PUBLIC ACCESS · CLOUD SAVES TEMPORARILY UNAVAILABLE";
+      console.warn("Optional Discord session check failed:", error);
     } finally {
       if (window.location.search) {
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -234,7 +220,7 @@
   }
 
   byId("discord-login").addEventListener("click", () => {
-    byId("auth-status").textContent = "CONNECTING TO DISCORD...";
+    byId("auth-status").textContent = "CONNECTING TO DISCORD FOR CLOUD SAVES...";
     window.location.href = API_BASE + "/auth/discord";
   });
 
@@ -247,9 +233,9 @@
     } catch (error) {
       console.warn("Could not contact the auth server during logout:", error);
     }
-    betaAuthenticated = false;
-    byId("new-run").disabled = true;
-    byId("auth-status").textContent = "YOU HAVE BEEN LOGGED OUT";
+    discordAuthenticated = false;
+    byId("new-run").disabled = false;
+    byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SYNC YOUR PROFILE";
     byId("auth-user").hidden = true;
     byId("discord-logout").hidden = true;
     byId("discord-login").hidden = false;
@@ -443,10 +429,6 @@
   });
 
   byId("new-run").addEventListener("click", () => {
-    if (!betaAuthenticated) {
-      byId("auth-status").textContent = "PLEASE SIGN IN WITH AN APPROVED BETA TESTER ACCOUNT";
-      return;
-    }
     // PLAY on the title screen only opens the Command Sanctum.
     // Replacing an existing expedition is confirmed at BEGIN EXPEDITION instead.
     openHub();
@@ -473,7 +455,7 @@
       gameScreen.hidden = true;
       hubScreen.hidden = false;
       showHubView("home");
-      byId("auth-status").textContent = "COULD NOT START THE EXPEDITION · CHECK THE CONSOLE";
+      console.error("Riftbound could not start the expedition.");
     }
   });
   document.querySelectorAll(".tower-button").forEach(button => {
@@ -498,5 +480,6 @@
   });
 
   displaySettings();
-  checkBetaSession();
+  byId("new-run").disabled = false;
+  checkDiscordSession();
 })();

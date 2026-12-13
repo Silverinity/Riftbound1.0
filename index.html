@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/commanders.css">
     <link rel="stylesheet" href="css/progression.css">
     <link rel="stylesheet" href="css/traits.css">
+    <link rel="stylesheet" href="css/kingdom-ui.css">
 </head>
 <body>
 
@@ -25,19 +26,19 @@
             <h1>RIFTBOUND</h1>
             <p class="description">DEFEND THE LAST FORTRESS</p>
 
-            <section class="beta-access" aria-label="Beta access">
-                <p id="auth-status" role="status">CHECKING BETA ACCESS...</p>
+            <section class="beta-access" aria-label="Account and cloud saves">
+                <p id="auth-status" role="status">PUBLIC ACCESS · SIGN IN TO SYNC YOUR PROFILE</p>
                 <p id="auth-user" hidden></p>
                 <button id="discord-logout" type="button" hidden>LOG OUT</button>
             </section>
 
             <div class="menu-buttons">
-                <button id="new-run" disabled>PLAY</button>
+                <button id="new-run">PLAY</button>
                 <button id="settings">SETTINGS</button>
-                <button id="discord-login" type="button" hidden>LOGIN WITH DISCORD</button>
+                <button id="discord-login" type="button">SIGN IN FOR CLOUD SAVES</button>
             </div>
 
-            <p class="version">EARLY DEVELOPMENT BUILD</p>
+            <p class="version">OPEN ACCESS · VERSION 0.1</p>
         </div>
     </main>
 
@@ -55,7 +56,7 @@
                 <button class="hub-nav-button" data-hub-view="skills" type="button"><span>03</span> CLASS SKILL TREE</button>
                 <button class="hub-nav-button" data-hub-view="traits" type="button"><span>04</span> TRAITS</button>
                 <button class="hub-nav-button" data-hub-view="weather" type="button"><span>05</span> WEATHER</button>
-                <div class="hub-sidebar-bottom"><span class="hub-status-dot"></span><span>BETA BUILD · 0.1</span></div>
+                <div class="hub-sidebar-bottom"><span class="hub-status-dot"></span><span>REALM STATUS · OPEN</span></div>
             </aside>
             <main class="hub-main">
                 <section id="hub-home-view" class="hub-view">

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 300">
+<defs>
+ <linearGradient id="g" x2="0.8" y2="1"><stop stop-color="#f0d9a1"/><stop offset=".48" stop-color="#b58b4f"/><stop offset="1" stop-color="#61472c"/></linearGradient>
+ <linearGradient id="s" x2="0" y2="1"><stop stop-color="#29232d"/><stop offset="1" stop-color="#0b0b11"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M128 8 238 48 226 183 128 286 30 183 18 48Z" fill="#08080c" stroke="#382b1e" stroke-width="8"/>
+<path d="M128 19 225 55 214 177 128 267 42 177 31 55Z" fill="url(#s)" stroke="url(#g)" stroke-width="4"/>
+<path d="M128 31 210 62 200 169 128 244 56 169 46 62Z" fill="none" stroke="#80633c" stroke-width="1.5"/>
+<path d="M128 52 151 92 197 99 164 132 172 179 128 157 84 179 92 132 59 99 105 92Z" fill="#19151b" stroke="url(#g)" stroke-width="3"/>
+<path d="M128 68 139 105 178 111 149 137 156 169 128 151 100 169 107 137 78 111 117 105Z" fill="none" stroke="#9d7946" stroke-width="2"/>
+<path d="M128 84 139 118 128 139 117 118Z" fill="#8d65bd" stroke="#d7b6f3" stroke-width="2" filter="url(#glow)"/>
+<path d="M128 139 128 208M96 191 128 219 160 191" fill="none" stroke="#c5a467" stroke-width="5" stroke-linecap="square"/>
+<path d="M70 69 84 76 72 88M186 69 172 76 184 88M49 159 65 159M207 159 191 159" fill="none" stroke="#d9bd82" stroke-width="3"/>
+<path d="M83 218 96 233 110 221M173 218 160 233 146 221" fill="none" stroke="#80633c" stroke-width="3"/>
+<circle cx="128" cy="111" r="5" fill="#f1d9a4"/>
+</svg>
