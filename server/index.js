@@ -457,6 +457,7 @@ app.post("/api/playtime/pulse", async (req, res) => {
     client = await pool.connect();
     await client.query("BEGIN");
     const userId = session.userId;
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
     const username = String(session.username || "Discord player").slice(0, 80);
 
     if (action === "start") {
@@ -561,7 +562,7 @@ app.get("/api/admin/playtime", async (req, res) => {
         "SELECT s.discord_user_id, s.username, s.total_seconds::bigint, s.session_count, s.last_seen_at, COALESCE(ROUND(s.total_seconds::numeric / NULLIF(s.session_count, 0)), 0)::bigint AS average_session_seconds, COALESCE((SELECT SUM(p.total_seconds) FROM playtime_sessions p WHERE p.discord_user_id = s.discord_user_id AND p.started_at >= NOW() - INTERVAL '24 hours'), 0)::bigint AS daily_seconds, COALESCE((SELECT SUM(p.total_seconds) FROM playtime_sessions p WHERE p.discord_user_id = s.discord_user_id AND p.started_at >= NOW() - INTERVAL '7 days'), 0)::bigint AS weekly_seconds FROM player_playtime_stats s ORDER BY s.total_seconds DESC, s.last_seen_at DESC"
       ),
       pool.query(
-        "SELECT discord_user_id, username, started_at, ended_at, total_seconds::bigint FROM playtime_sessions ORDER BY started_at DESC LIMIT 100"
+        "SELECT discord_user_id, username, started_at, last_heartbeat_at, ended_at, total_seconds::bigint FROM playtime_sessions ORDER BY started_at DESC LIMIT 100"
       )
     ]);
     return res.json({

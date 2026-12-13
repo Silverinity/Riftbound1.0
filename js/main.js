@@ -280,7 +280,7 @@
             <td><strong>${escapePlaytimeText(session.username)}</strong><small>${escapePlaytimeText(session.discord_user_id)}</small></td>
             <td>${session.started_at ? new Date(session.started_at).toLocaleString() : "—"}</td>
             <td>${formatPlaytime(session.total_seconds)}</td>
-            <td>${session.ended_at ? "ENDED" : "ACTIVE"}</td>
+            <td>${session.ended_at || Date.now() - new Date(session.last_heartbeat_at).getTime() > 90000 ? "ENDED" : "ACTIVE"}</td>
           </tr>`).join("")
         : '<tr><td colspan="4">No sessions recorded yet.</td></tr>';
       status.textContent = "ANALYTICS UPDATED · " + new Date().toLocaleTimeString();
