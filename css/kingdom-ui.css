@@ -779,3 +779,5 @@ button:not(:disabled):active{transform:translateY(1px)}
 .tower-trait-effects{display:grid;gap:4px;margin-top:8px!important;padding-top:7px;border-top:1px solid rgba(185,154,232,.14)}
 .tower-trait-effects span{display:block;color:#a99cb4;font-size:8px;line-height:1.35}
 .tower-trait-effects b{color:#d9b66d;font-weight:800}
+
+.tower-button .tower-unit-serial{display:block;color:#a99cb4;font-size:7px;letter-spacing:1px;line-height:1.2}
