@@ -68,6 +68,30 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
   towerSprites[type] = sprite;
 });
 
+// Animated enemy sprite sheets. Each sheet contains eight 96x96 walk frames.
+const enemySpriteFamilies = {
+  riftling: "riftling",
+  brute: "brute",
+  riftwing: "winged",
+  goblin: "goblin",
+  treant: "treant",
+  "hollow-bear": "beast",
+  "rift-alpha": "beast",
+  "ash-colossus": "brute",
+  "goblin-warlord": "goblin",
+  "frost-wyrm": "winged",
+  "riftbound-knight": "brute"
+};
+const enemySpriteImages = {};
+["riftling","brute","winged","goblin","treant","beast"].forEach(family => {
+  const sprite = new Image();
+  sprite.onload = () => { if (currentRun) drawBattlefield(); };
+  sprite.onerror = () => console.warn("Riftbound enemy sprite could not be loaded:", family);
+  sprite.src = `assets/enemies/${family}_walk.svg`;
+  enemySpriteImages[family] = sprite;
+});
+const enemySpriteFrame = { width: 96, height: 96, frames: 8, fps: 10 };
+
 // Archer animation sheets use the frame layout declared in assets/towers/archer/animation.json.
 // The JSON describes 96x112 frames, 8 frames per horizontal sheet.
 const archerAnimation = {
@@ -845,33 +869,37 @@ function drawTowers(){
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
-    const t=enemyTypes[e.type],size=t.size;ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(e.x-size,e.y+size/2,size*2,5);
-    ctx.fillStyle=t.color;ctx.strokeStyle="rgba(20,12,28,.9)";ctx.lineWidth=3;
-    if(e.isBoss){
-      ctx.beginPath();
-      if(e.type==="hollow-bear"){
-        ctx.ellipse(e.x,e.y,size*.72,size*.82,0,0,Math.PI*2);ctx.fill();
-        ctx.beginPath();ctx.arc(e.x-size*.52,e.y-size*.55,size*.3,0,Math.PI*2);ctx.arc(e.x+size*.52,e.y-size*.55,size*.3,0,Math.PI*2);ctx.fill();
-      }else if(e.type==="rift-alpha"){
-        ctx.moveTo(e.x,e.y-size);ctx.lineTo(e.x+size*.78,e.y-size*.15);ctx.lineTo(e.x+size*.5,e.y+size*.72);ctx.lineTo(e.x-size*.5,e.y+size*.72);ctx.lineTo(e.x-size*.78,e.y-size*.15);ctx.closePath();ctx.fill();
-        ctx.fillRect(e.x-size*.8,e.y-size*1.05,size*.35,size*.5);ctx.fillRect(e.x+size*.45,e.y-size*1.05,size*.35,size*.5);
-      }else if(e.type==="ash-colossus"){
-        ctx.fillRect(e.x-size*.7,e.y-size*.65,size*1.4,size*1.35);
-        ctx.beginPath();ctx.moveTo(e.x-size*.55,e.y-size*.55);ctx.lineTo(e.x-size*.25,e.y-size*1.2);ctx.lineTo(e.x,e.y-size*.55);ctx.lineTo(e.x+size*.28,e.y-size*1.25);ctx.lineTo(e.x+size*.58,e.y-size*.55);ctx.closePath();ctx.fill();
-      }else if(e.type==="goblin-warlord"){
-        ctx.fillRect(e.x-size*.62,e.y-size*.55,size*1.24,size*1.25);
-        ctx.beginPath();ctx.moveTo(e.x-size*.55,e.y-size*.5);ctx.lineTo(e.x-size*.48,e.y-size*1.05);ctx.lineTo(e.x-size*.12,e.y-size*.75);ctx.lineTo(e.x,e.y-size*1.18);ctx.lineTo(e.x+size*.16,e.y-size*.75);ctx.lineTo(e.x+size*.52,e.y-size*1.05);ctx.lineTo(e.x+size*.58,e.y-size*.5);ctx.closePath();ctx.fill();
-      }else if(e.type==="frost-wyrm"){
-        ctx.ellipse(e.x,e.y,size*.95,size*.48,-.18,0,Math.PI*2);ctx.fill();
-        ctx.beginPath();ctx.moveTo(e.x+size*.35,e.y-size*.15);ctx.lineTo(e.x+size*1.05,e.y-size*.8);ctx.lineTo(e.x+size*.78,e.y+size*.15);ctx.closePath();ctx.fill();
-        ctx.beginPath();ctx.moveTo(e.x+size*.7,e.y-size*.45);ctx.lineTo(e.x+size*.55,e.y-size*1.05);ctx.lineTo(e.x+size*.95,e.y-size*.6);ctx.closePath();ctx.fill();
-      }else if(e.type==="riftbound-knight"){
-        ctx.moveTo(e.x,e.y-size);ctx.lineTo(e.x+size*.72,e.y-size*.2);ctx.lineTo(e.x+size*.55,e.y+size*.75);ctx.lineTo(e.x,e.y+size);ctx.lineTo(e.x-size*.55,e.y+size*.75);ctx.lineTo(e.x-size*.72,e.y-size*.2);ctx.closePath();ctx.fill();
-        ctx.fillRect(e.x+size*.55,e.y-size*.1,size*.38,size*.85);
-      }else{ctx.arc(e.x,e.y,size*.8,0,Math.PI*2);ctx.fill();}
-      ctx.stroke();
-    }else{ctx.fillRect(e.x-size/2,e.y-size/2,size,size);}
-    ctx.fillStyle="#241932";ctx.fillRect(e.x-4,e.y-3,3,3);ctx.fillRect(e.x+2,e.y-3,3,3);
+    const t=enemyTypes[e.type],size=t.size;
+    ctx.fillStyle="rgba(0,0,0,.32)";
+    ctx.beginPath();ctx.ellipse(e.x,e.y+size*.72,size*(e.isBoss?1.05:.82),Math.max(3,size*.2),0,0,Math.PI*2);ctx.fill();
+
+    const family=enemySpriteFamilies[e.type];
+    const sprite=enemySpriteImages[family];
+    if(sprite&&sprite.complete&&sprite.naturalWidth>0){
+      const frame=Math.floor((e.animationTime||0)*enemySpriteFrame.fps)%enemySpriteFrame.frames;
+      const scale=e.isBoss?2.75:2.55;
+      const width=size*scale,height=size*scale;
+      ctx.save();
+      ctx.imageSmoothingEnabled=false;
+      if(e.type==="rift-alpha"||e.type==="frost-wyrm")ctx.filter="hue-rotate(155deg) saturate(.9)";
+      else if(e.type==="ash-colossus")ctx.filter="hue-rotate(325deg) saturate(1.25)";
+      else if(e.type==="goblin-warlord")ctx.filter="hue-rotate(12deg) saturate(1.15)";
+      else if(e.type==="riftbound-knight")ctx.filter="hue-rotate(220deg) brightness(.78)";
+      ctx.drawImage(sprite,frame*enemySpriteFrame.width,0,enemySpriteFrame.width,enemySpriteFrame.height,
+        e.x-width/2,e.y-height*.62,width,height);
+      ctx.restore();
+    }else{
+      // Keep enemies visible if an asset fails to load.
+      ctx.fillStyle=t.color;ctx.strokeStyle="rgba(20,12,28,.95)";ctx.lineWidth=3;
+      if(e.isBoss){ctx.beginPath();ctx.ellipse(e.x,e.y,size*.9,size*.85,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+      else{ctx.fillRect(e.x-size/2,e.y-size/2,size,size);}
+      ctx.fillStyle="#241932";ctx.fillRect(e.x-4,e.y-3,3,3);ctx.fillRect(e.x+2,e.y-3,3,3);
+    }
+
+    if(e.slowTimer>0){
+      ctx.save();ctx.strokeStyle="rgba(145,220,255,.8)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(e.x,e.y,size*.95,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
     if(e.burnTimer>0){
       const flame=performance.now()/75;
       for(let f=0;f<3;f++){
@@ -893,7 +921,8 @@ function drawEnemies(){
     ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
     if(e.isBoss){ctx.font="bold 11px Georgia";ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
-  });ctx.textAlign="left";
+  });
+  ctx.textAlign="left";
 }
 function drawProjectiles(){
   if(!currentRun)return;
@@ -1275,7 +1304,7 @@ function spawnEnemy(type,waveNumber){
   let health=d.health*healthScale*(d.boss?1.12:1);
   if(currentRun.weather?.id==="bloodRain"||currentRun.weather?.id==="bloodEclipse")health*=1.15;
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
-  const enemy={type,name:d.name,x:getPathPoints()[0].x,y:getPathPoints()[0].y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale*(currentRun.weather?.id==="rain"||currentRun.weather?.id==="bloodEclipse"?1.1:1),isBoss:!!d.boss};
+  const enemy={type,name:d.name,x:getPathPoints()[0].x,y:getPathPoints()[0].y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale*(currentRun.weather?.id==="rain"||currentRun.weather?.id==="bloodEclipse"?1.1:1),isBoss:!!d.boss,animationTime:Math.random()*.6};
 
   currentRun.enemies.push(enemy);
 }
@@ -1316,6 +1345,7 @@ function updateEnemies(dt){
   });
   currentRun.spawnBatches=currentRun.spawnBatches.filter(batch=>batch.queue.length>0);
   currentRun.enemies.forEach(e=>{
+    e.animationTime=(e.animationTime||0)+dt;
     if(e.burnTimer>0){
       const burnStep=Math.min(dt,e.burnTimer);
       e.burnTimer-=burnStep;

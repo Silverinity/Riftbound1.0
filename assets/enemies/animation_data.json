@@ -1,0 +1,29 @@
+{
+  "frame_width": 96,
+  "frame_height": 96,
+  "frames": 8,
+  "fps": 10,
+  "loop": true,
+  "animation": "walk",
+  "files": {
+    "riftling": "riftling_walk.svg",
+    "brute": "brute_walk.svg",
+    "winged": "winged_walk.svg",
+    "goblin": "goblin_walk.svg",
+    "treant": "treant_walk.svg",
+    "beast": "beast_walk.svg"
+  },
+  "enemy_mapping": {
+    "riftling": "riftling",
+    "brute": "brute",
+    "riftwing": "winged",
+    "goblin": "goblin",
+    "treant": "treant",
+    "hollow-bear": "beast",
+    "rift-alpha": "beast",
+    "ash-colossus": "brute",
+    "goblin-warlord": "goblin",
+    "frost-wyrm": "winged",
+    "riftbound-knight": "brute"
+  }
+}
