@@ -684,7 +684,7 @@ function drawSpecialTower(t,selected){
   const fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
   ctx.save();
   ctx.fillStyle="rgba(0,0,0,.28)";
-  ctx.beginPath();ctx.ellipse(x,y+14,29,8,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   if(sheetReady){
     const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
     ctx.imageSmoothingEnabled=false;

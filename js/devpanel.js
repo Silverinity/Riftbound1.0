@@ -44,6 +44,9 @@
   $("dev-add-gold").addEventListener("click",()=>{if(!active())return;const n=amount("dev-gold-amount");currentRun.gold=Math.min(100000000,currentRun.gold+n);refresh();say("Added "+n+" gold.");});
   $("dev-remove-gold").addEventListener("click",()=>{if(!active())return;const n=amount("dev-gold-amount");currentRun.gold=Math.max(0,currentRun.gold-n);refresh();say("Removed "+n+" gold.");});
 
+  $("dev-grant-gems").addEventListener("click",()=>{if(!active())return;const n=amount("dev-gems-amount");const wallet=window.devRiftboundGrantCurrency?.("gems",n);if(!wallet){say("Could not grant gems. Wallet system is unavailable.");return;}say("Granted "+n.toLocaleString()+" gems. New balance: "+wallet.gems.toLocaleString()+".");});
+  $("dev-grant-wallet-gold").addEventListener("click",()=>{if(!active())return;const n=amount("dev-wallet-gold-amount");const wallet=window.devRiftboundGrantCurrency?.("gold",n);if(!wallet){say("Could not grant banked gold. Wallet system is unavailable.");return;}say("Granted "+n.toLocaleString()+" banked gold. New balance: "+wallet.gold.toLocaleString()+".");});
+
   function clearCombat() {
     currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
