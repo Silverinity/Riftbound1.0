@@ -1914,7 +1914,7 @@ function activateVaelUltimate(){
   if(!currentRun.waveActive||!currentRun.enemies.length){showBattleMessage("TOTAL ECLIPSE REQUIRES AN ACTIVE WAVE");return;}
   currentRun.vaelUltimateUsed=true;currentRun.vaelEclipseTimer=10;currentRun.vaelBeams=currentRun.vaelBeams||[];
   let overlay=document.getElementById("vael-eclipse-overlay");if(!overlay){overlay=document.createElement("div");overlay.id="vael-eclipse-overlay";overlay.className="vael-eclipse-overlay";overlay.innerHTML='<div class="vael-eclipse-sun"><i></i><b></b></div><div class="vael-eclipse-caption">TOTAL ECLIPSE</div>';document.body.appendChild(overlay);}
-  updateTowerPanel();showBattleMessage("TOTAL ECLIPSE · THE WORLD FALLS SILENT");
+  window.riftboundPlayCommanderSfx?.("vael-zhar");updateTowerPanel();showBattleMessage("TOTAL ECLIPSE · THE WORLD FALLS SILENT");
 }
 function updateVaelUltimateState(rawDt){if(!currentRun||!(currentRun.vaelEclipseTimer>0))return;currentRun.vaelEclipseTimer=Math.max(0,currentRun.vaelEclipseTimer-rawDt);if(currentRun.vaelEclipseTimer<=0){document.getElementById("vael-eclipse-overlay")?.remove();updateTowerPanel();}}
 function updateVaelBeams(dt){if(currentRun?.vaelBeams)currentRun.vaelBeams=currentRun.vaelBeams.filter(b=>(b.life-=dt)>0);}
