@@ -353,7 +353,7 @@ function updateGameDisplay(){
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
 }
-function getTowerLimit(type){return towerTypes[type]?.maxPlaced||5;}
+function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0));}
 function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
 function updateTowerButtons(){
   const root=document.getElementById("tower-options");if(!root)return;
@@ -361,10 +361,10 @@ function updateTowerButtons(){
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
     root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":id==="goblin-camp"?"⚑":id==="vael-zhar"?"◉":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":unit.evolved?"assets/towers/vael-zhar/vael_zhar_evolved.svg":"assets/towers/vael-zhar/vael_zhar_unevo.svg"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
-      return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
+      return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
-  root.querySelectorAll(".tower-button").forEach(b=>{const type=towerTypes[b.dataset.tower],count=getTowerCount(b.dataset.tower),limit=getTowerLimit(b.dataset.tower),maxed=count>=limit;
+  root.querySelectorAll(".tower-button").forEach(b=>{const type=towerTypes[b.dataset.tower],count=getTowerCount(b.dataset.tower),limit=getTowerLimit(b.dataset.tower,b.dataset.unitUid),maxed=count>=limit;
     const counter=b.querySelector("[data-tower-count]"),label=b.querySelector("[data-tower-limit]");
     if(counter)counter.textContent=count+"/"+limit;if(label)label.hidden=!maxed;
     b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower&&selectedTowerUnitUid===b.dataset.unitUid);
@@ -378,7 +378,7 @@ function getTowerStats(t){
   if(base.economy||base.summoner)return {...base,damage:0,range:0,fireRate:0,cooldown:Infinity};
   if(t.type==="vael-zhar"){
     const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-    return {...base,damage:(evolved?52:15)*(1+(u.damage||0)*.3)*(1+(trait.damage||0)),range:evolved?1100:300,fireRate:1/(evolved?1.65:3.45),cooldown:evolved?1.65:3.45};
+    const baseRange=evolved?1100:300,baseCooldown=evolved?1.65:3.45,fireRate=(1/baseCooldown)*(1+(trait.attackSpeed||0));return {...base,damage:(evolved?52:15)*(1+(u.damage||0)*.3)*(1+(trait.damage||0)),range:baseRange*(1+(trait.range||0)),fireRate,cooldown:1/fireRate};
   }
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
@@ -1868,7 +1868,7 @@ function handleBattlefieldClick(e){
   if(hit){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   const type=towerTypes[selectedTower];
-  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower)+"/"+getTowerLimit(selectedTower));updateTowerButtons();return;}
+  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower,selectedTowerUnitUid)+"/"+getTowerLimit(selectedTower,selectedTowerUnitUid));updateTowerButtons();return;}
   if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
   if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
