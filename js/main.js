@@ -142,7 +142,16 @@
       const response = await fetch(API_BASE + "/api/save", { credentials: "include" });
       if (!response.ok) throw new Error("Player profile could not be loaded.");
       const data = await response.json();
-      if (data.progression && typeof window.loadRiftboundProgression === "function") window.loadRiftboundProgression(data.progression);
+      // Accept both the current API response and the nested save shape used by
+      // older deployments. The tower collection is restored explicitly so it
+      // cannot be lost if the progression wrapper is unavailable or stale.
+      const progression = data.progression || data.save?.progression || null;
+      if (progression && typeof window.loadRiftboundProgression === "function") {
+        window.loadRiftboundProgression(progression);
+      }
+      if (progression?.towerCollection && typeof window.loadRiftboundTowerCollection === "function") {
+        window.loadRiftboundTowerCollection(progression.towerCollection);
+      }
       return data;
     } catch (error) {
       console.warn("Could not load Riftbound player profile:", error);
@@ -162,14 +171,21 @@
   window.riftboundCloudSave = () => {
     if (!discordAuthenticated) return Promise.resolve(false);
     return window.riftboundQueueCloudWrite(async () => {
+      const progression = typeof window.getRiftboundProgressionExport === "function"
+        ? window.getRiftboundProgressionExport()
+        : null;
+      // Export the collection directly as well as through the progression
+      // wrapper. This makes unit ownership, equipped UIDs, wallet and pity
+      // explicit in every cloud save.
+      if (progression && typeof window.getRiftboundTowerCollectionExport === "function") {
+        progression.towerCollection = window.getRiftboundTowerCollectionExport();
+      }
       const payload = JSON.stringify({
         save: {
           version: 1,
           run: null,
           settings: window.riftboundSettings,
-          progression: typeof window.getRiftboundProgressionExport === "function"
-            ? window.getRiftboundProgressionExport()
-            : null
+          progression
         }
       });
       const response = await fetch(API_BASE + "/api/save", {

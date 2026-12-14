@@ -97,10 +97,19 @@ function save(){
  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
  renderWallet();refreshItemInventory();window.riftboundCloudSaveProfile?.();
 }
+window.getRiftboundTowerCollectionExport=()=>JSON.parse(JSON.stringify(state));
+window.loadRiftboundTowerCollection=function(raw){
+ if(!raw||typeof raw!=="object")return false;
+ state=normalize(raw);
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not restore tower collection:",e);}
+ selectedUid=null;
+ renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();
+ return true;
+};
 const oldExport=window.getRiftboundProgressionExport;
-if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=JSON.parse(JSON.stringify(state));return data;};
+if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=window.getRiftboundTowerCollectionExport();return data;};
 const oldLoad=window.loadRiftboundProgression;
-if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection){state=normalize(data.towerCollection);try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}selectedUid=null;renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();}};
+if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection)window.loadRiftboundTowerCollection(data.towerCollection);};
 function unit(uid){return state.owned.find(x=>x.uid===uid)||null;}
 function towerFor(unitData){return unitData?byId[unitData.towerId]:null;}
 function getIconMarkup(t,extra="",evolved=false){
