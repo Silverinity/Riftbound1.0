@@ -346,13 +346,13 @@ function cleanSave(body) {
   let towerCollection;
   if (sourceCollection) {
     const validRarities = ["COMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
-    const validTowerIds = ["archer", "arcane", "cannon", "bank", "skyscraper", "goblin-camp"];
+    const validTowerIds = ["archer", "arcane", "cannon", "bank", "skyscraper", "goblin-camp", "vael-zhar"];
     const ownedUnits = Array.isArray(sourceCollection.owned) ? sourceCollection.owned.slice(0, 1000).flatMap(unit => {
       const towerId = typeof unit === "string" ? unit : unit?.towerId || unit?.id;
       if (!validTowerIds.includes(towerId)) return [];
       const uid = typeof unit === "object" && typeof unit.uid === "string" ? unit.uid.slice(0, 40) : "";
       const traitId = typeof unit === "object" && typeof unit.traitId === "string" && /^[a-z-]{2,40}$/.test(unit.traitId) ? unit.traitId : null;
-      return [{ uid, towerId, traitId }];
+      return [{ uid, towerId, traitId, evolved: !!(unit && typeof unit === "object" && unit.evolved) }];
     }) : [];
     towerCollection = {
       owned: ownedUnits,
@@ -363,6 +363,7 @@ function cleanSave(body) {
       pityLegendary: Number.isFinite(Number(sourceCollection.pityLegendary)) ? Math.max(0, Math.min(49, Math.floor(Number(sourceCollection.pityLegendary)))) : 0,
       pityMythic: Number.isFinite(Number(sourceCollection.pityMythic)) ? Math.max(0, Math.min(399, Math.floor(Number(sourceCollection.pityMythic)))) : 0,
       totalSummons: Number.isFinite(Number(sourceCollection.totalSummons)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.totalSummons)))) : 0,
+      skipTraitConfirmIds: Array.isArray(sourceCollection.skipTraitConfirmIds) ? [...new Set(sourceCollection.skipTraitConfirmIds.filter(id => /^[a-z-]{2,40}$/.test(id)))].slice(0, 20) : [],
       autoSell: {
         enabled: !!sourceCollection.autoSell?.enabled,
         rarities: Array.isArray(sourceCollection.autoSell?.rarities) ? [...new Set(sourceCollection.autoSell.rarities.filter(r => validRarities.includes(r)))].slice(0, 5) : []

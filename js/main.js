@@ -176,7 +176,8 @@
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: payload
+        body: payload,
+        keepalive: true
       });
       if (!response.ok) throw new Error("Save request failed (" + response.status + ").");
       byId("auth-status").textContent = "CLOUD PROFILE SAVED";
