@@ -19,7 +19,7 @@ const towerTraits=[{"id":"keen-edge","name":"Keen Edge","rarity":"COMMON","icon"
 const towerTraitById=Object.fromEntries(towerTraits.map(t=>[t.id,t]));
 
 let state,selectedUid=null,selectedTraitUid=null,searchText="",rarityFilter="ALL",sortMode="rarity",lastResults=[],summonAnimationTimer=null,activeSummonOverlay=null,bulkSellMode=false,selectedSellUids=new Set(),evolutionExpandedUid=null;
-const EVOLUTION_REQUIREMENTS={bankedGold:1000,voidShards:8,riftCores:2};
+const EVOLUTION_REQUIREMENTS={bankedGold:1000};
 function normalize(raw){
  const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
  let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
@@ -45,7 +45,7 @@ function normalize(raw){
  if(!Array.isArray(s.team)||!s.team.length){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
- return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),evolutionMaterials:{voidShards:Math.max(0,Math.floor(Number(s.evolutionMaterials?.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.evolutionMaterials?.riftCores)||0))},nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
+ return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
 function save(){
@@ -112,9 +112,9 @@ function renderUnitGrid(){
  updateBulkSellControls();
  if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
  const equipped=state.team.includes(u.uid),full=state.team.length>=TEAM_LIMIT,starterProtected=starter.includes(u.towerId)&&state.owned.filter(x=>x.towerId===u.towerId).length<=1;
- const evolutionOpen=evolutionExpandedUid===u.uid,materials=state.evolutionMaterials||{voidShards:0,riftCores:0};
- const evolutionReady=state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold&&materials.voidShards>=EVOLUTION_REQUIREMENTS.voidShards&&materials.riftCores>=EVOLUTION_REQUIREMENTS.riftCores;
- const evolutionPanel=t.evolvedImage&&!u.evolved&&evolutionOpen?'<section class="evolution-requirements-panel" role="dialog" aria-modal="true" aria-label="Evolution requirements"><header class="evolution-modal-header"><div><small>UNIT ASCENSION</small><h3>EVOLUTION REQUIREMENTS</h3></div><button type="button" class="evolution-modal-close" data-close-evolution aria-label="Close evolution preview">×</button></header><div class="evolution-modal-content"><div class="evolution-model-row"><div class="evolution-model"><small>YOUR UNIT</small><img src="'+t.image+'" alt="'+t.name+' current form"><strong>BASE FORM</strong></div><span class="evolution-arrow">➜</span><div class="evolution-model evolved"><small>EVOLUTION</small><img src="'+t.evolvedImage+'" alt="'+t.name+' evolved form"><strong>ASCENDED FORM</strong></div></div><div class="evolution-materials"><h4>EVOLUTION REQUIREMENTS</h4><div class="evolution-cost-row '+(state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold?"met":"missing")+'"><span>Banked Gold</span><strong>'+state.walletGold.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.bankedGold.toLocaleString()+'</strong></div><div class="evolution-cost-row '+(materials.voidShards>=EVOLUTION_REQUIREMENTS.voidShards?"met":"missing")+'"><span>Void Shards</span><strong>'+materials.voidShards+' / '+EVOLUTION_REQUIREMENTS.voidShards+'</strong></div><div class="evolution-cost-row '+(materials.riftCores>=EVOLUTION_REQUIREMENTS.riftCores?"met":"missing")+'"><span>Rift Cores</span><strong>'+materials.riftCores+' / '+EVOLUTION_REQUIREMENTS.riftCores+'</strong></div><p class="evolution-drop-info">Earn 2 Void Shards for every 5 waves completed and 1 Rift Core for each boss defeated.</p><button type="button" class="inventory-evolve-action evolution-confirm-action" data-confirm-evolve '+(evolutionReady?"":"disabled")+'>EVOLVE UNIT</button></div></div></section>':'';
+ const evolutionOpen=evolutionExpandedUid===u.uid;
+ const evolutionReady=state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold;
+ const evolutionPanel=t.evolvedImage&&!u.evolved&&evolutionOpen?'<section class="evolution-requirements-panel" role="dialog" aria-modal="true" aria-label="Evolution requirements"><header class="evolution-modal-header"><div><small>UNIT ASCENSION</small><h3>EVOLUTION REQUIREMENTS</h3></div><button type="button" class="evolution-modal-close" data-close-evolution aria-label="Close evolution preview">×</button></header><div class="evolution-modal-content"><div class="evolution-model-row"><div class="evolution-model"><small>YOUR UNIT</small><img src="'+t.image+'" alt="'+t.name+' current form"><strong>BASE FORM</strong></div><span class="evolution-arrow">➜</span><div class="evolution-model evolved"><small>EVOLUTION</small><img src="'+t.evolvedImage+'" alt="'+t.name+' evolved form"><strong>ASCENDED FORM</strong></div></div><div class="evolution-materials"><h4>EVOLUTION REQUIREMENTS</h4><div class="evolution-cost-row '+(evolutionReady?"met":"missing")+'"><span>Banked Gold</span><strong>'+state.walletGold.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.bankedGold.toLocaleString()+'</strong></div><p class="evolution-drop-info">Only banked gold is required for this evolution for now.</p><button type="button" class="inventory-evolve-action evolution-confirm-action" data-confirm-evolve '+(evolutionReady?"":"disabled")+'>EVOLVE UNIT</button></div></div></section>':'';
  detail.innerHTML='<div class="inventory-detail-art rarity-'+t.rarity.toLowerCase()+'">'+getIconMarkup(t,"",u.evolved)+'</div><p class="prep-eyebrow">'+t.rarity+' · '+t.role+'</p><h3>'+t.name+'</h3><p class="inventory-detail-description">'+t.description+'</p><div class="inventory-detail-meta"><span>UNIT ID</span><strong>#'+u.uid.replace("unit-","").padStart(3,"0")+'</strong></div><div class="inventory-detail-meta"><span>LOADOUT STATUS</span><strong>'+(equipped?"EQUIPPED":"IN INVENTORY")+'</strong></div><button type="button" class="inventory-equip-action" data-detail-equip '+(equipped||full?"disabled":"")+'>'+(equipped?"ALREADY EQUIPPED":full?"ALL SIX SLOTS FILLED":"EQUIP TO TEAM")+'</button>'+(t.evolvedImage?'<div class="unit-evolution-status">'+(u.evolved?'<span>✦ EVOLVED FORM UNLOCKED</span>':'<span>EVOLUTION · MATERIALS REQUIRED</span>')+'</div>'+(u.evolved?'':'<button type="button" class="inventory-evolve-action" data-toggle-evolution aria-expanded="'+String(evolutionOpen)+'">'+(evolutionOpen?'CLOSE EVOLUTION DETAILS':'VIEW EVOLUTION REQUIREMENTS')+'</button>'+evolutionPanel):'')+'<button type="button" class="inventory-detail-sell" data-detail-sell '+(equipped||starterProtected||window.isRiftboundRunActive?.()?"disabled":"")+'>'+(equipped?"UNEQUIP TO SELL":starterProtected?"KEEP LAST STARTER COPY":"SELL UNIT · "+(SELL_VALUES[t.rarity]||0).toLocaleString()+" GOLD")+'</button>'+(equipped?'<button type="button" class="inventory-unequip-action" data-detail-unequip>REMOVE FROM TEAM</button>':"");
  detail.querySelector("[data-detail-equip]")?.addEventListener("click",()=>equipUnit(u.uid));
  detail.querySelector("[data-detail-sell]")?.addEventListener("click",()=>sellUnit(u.uid));
@@ -167,17 +167,11 @@ function updateBulkSellControls(){
 }
 function evolveUnit(uid){
  if(window.isRiftboundRunActive?.())return false;
- const u=unit(uid),t=towerFor(u),materials=state.evolutionMaterials||{voidShards:0,riftCores:0};
+ const u=unit(uid),t=towerFor(u);
  if(!u||!t?.evolvedImage||u.evolved)return false;
- const missing=[];
- if(state.walletGold<EVOLUTION_REQUIREMENTS.bankedGold)missing.push("1,000 banked gold");
- if(materials.voidShards<EVOLUTION_REQUIREMENTS.voidShards)missing.push(EVOLUTION_REQUIREMENTS.voidShards+" Void Shards");
- if(materials.riftCores<EVOLUTION_REQUIREMENTS.riftCores)missing.push(EVOLUTION_REQUIREMENTS.riftCores+" Rift Cores");
- if(missing.length){window.alert("Missing evolution requirements: "+missing.join(", ")+".");return false;}
- if(!window.confirm("Evolve Sovereign Vael’Zhar? This consumes 1,000 banked gold, 8 Void Shards and 2 Rift Cores, and permanently unlocks his evolved form for this unit."))return false;
+ if(state.walletGold<EVOLUTION_REQUIREMENTS.bankedGold){window.alert("You need 1,000 banked gold to evolve this unit.");return false;}
+ if(!window.confirm("Evolve Sovereign Vael’Zhar? This consumes 1,000 banked gold and permanently unlocks his evolved form for this unit."))return false;
  state.walletGold-=EVOLUTION_REQUIREMENTS.bankedGold;
- state.evolutionMaterials.voidShards-=EVOLUTION_REQUIREMENTS.voidShards;
- state.evolutionMaterials.riftCores-=EVOLUTION_REQUIREMENTS.riftCores;
  u.evolved=true;evolutionExpandedUid=null;save();renderInventory();renderSummoning();return true;
 }
 function equipUnit(uid){
@@ -197,9 +191,8 @@ function awardRunCurrencies(stats,victory){
  const s=stats||{},waves=Math.max(0,Math.floor(Number(s.wavesCompleted)||0)),kills=Math.max(0,Math.floor(Number(s.enemiesKilled)||0)),bosses=Math.max(0,Math.floor(Number(s.bossesDefeated)||0));
  const gems=10+waves*3+Math.floor(kills/20)+bosses*12+(victory?50:0);
  const gold=60+waves*12+kills*2+bosses*30+(victory?120:0);
- const voidShards=Math.floor(waves/5)*2,riftCores=bosses;
- state.gems+=gems;state.walletGold+=gold;state.evolutionMaterials.voidShards+=voidShards;state.evolutionMaterials.riftCores+=riftCores;
- save();return{gems,gold,totalGems:state.gems,totalGold:state.walletGold,materials:{voidShards,riftCores},totalMaterials:{...state.evolutionMaterials}};
+ state.gems+=gems;state.walletGold+=gold;
+ save();return{gems,gold,totalGems:state.gems,totalGold:state.walletGold};
 }
 function traitRarityForRoll(){
  const p=window.getRiftboundTraitRollState?.()||{};
@@ -341,7 +334,7 @@ window.getRiftboundTowerTraitCatalogue=()=>towerTraits.map(t=>({...t}));
 window.getRiftboundUnitTrait=function(uid){const u=unit(uid);return u?({...towerTraitById[u.traitId]||{id:null,name:"No Trait",rarity:"NONE",icon:"—",desc:"No trait assigned."}}):null;};
 window.getRiftboundUnitTraitEffects=function(uid,towerId){const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?{...(trait.effects[towerId]||{})}:{};};
 window.getRiftboundWallet=()=>({gems:state.gems,gold:state.walletGold});
-window.getRiftboundEvolutionMaterials=()=>({...state.evolutionMaterials});
+
 window.awardRiftboundRunCurrencies=awardRunCurrencies;
 window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.floor(Number(amount)||0));if(kind==="gems")state.gems+=n;else if(kind==="gold")state.walletGold+=n;else return false;save();return window.getRiftboundWallet();};
 window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,evolvable:!!t.evolvedImage,owned:state.owned.some(u=>u.towerId===t.id),ownedCount:state.owned.filter(u=>u.towerId===t.id).length,equippedCount:state.team.filter(uid=>unit(uid)?.towerId===t.id).length}));
