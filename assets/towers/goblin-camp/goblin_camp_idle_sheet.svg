@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="112" viewBox="0 0 768 112" shape-rendering="crispEdges"><defs><g id="tower"><defs>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#777080"/><stop offset="1" stop-color="#292536"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".45" stop-color="#d6a83e"/><stop offset="1" stop-color="#79501d"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b77a43"/><stop offset="1" stop-color="#4c2b1d"/></linearGradient>
+ </defs><g stroke="#1b1716" stroke-width="2" stroke-linejoin="round">
+ <path fill="#3b2921" d="M10 81 48 60 86 81 86 100 48 112 10 100Z"/>
+ <path fill="#80502d" d="M14 80 48 62 82 80 48 99Z"/><path fill="#4b3024" d="M14 80 48 99 48 111 14 94Z"/><path fill="#68402a" d="M48 99 82 80 82 94 48 111Z"/>
+ <path fill="#754528" d="M15 49 24 43 24 89 15 94Z"/><path fill="#a36a39" d="M19 48 22 46 22 88 19 90Z"/>
+ <path fill="#754528" d="M72 48 81 53 81 94 72 89Z"/><path fill="#a36a39" d="M75 53 78 55 78 90 75 88Z"/>
+ <path fill="#4d3021" d="M12 53 48 32 84 53 78 58 48 41 18 59Z"/>
+ <path fill="#a16b3c" d="M13 48 48 28 83 48 78 53 48 36 18 54Z"/>
+ <path fill="#4b2c20" d="M28 42 48 30 68 42 68 66 48 78 28 66Z"/>
+ <path fill="#8a542e" d="M31 43 48 33 65 43 65 63 48 73 31 63Z"/>
+ <path fill="#3b251d" d="M30 56 48 66 66 56 66 62 48 74 30 62Z"/>
+ <path fill="#35251d" d="M37 68 48 62 59 68 59 90 48 96 37 90Z"/><path fill="#b56a32" d="M41 70 48 66 55 70 55 87 48 91 41 87Z"/>
+ <path fill="#ffd16a" d="M44 76 52 72 52 84 44 88Z"/><path fill="#fff0a2" d="M46 77 50 75 50 83 46 85Z"/>
+ <path fill="#2c201a" d="M20 65 30 59 30 76 20 82Z"/><path fill="#e0b05a" d="M23 66 27 64 27 74 23 76Z"/>
+ <path fill="#2c201a" d="M66 59 76 65 76 82 66 76Z"/><path fill="#e0b05a" d="M69 64 73 66 73 76 69 74Z"/>
+ <path fill="#a34a2c" d="M73 19 80 22 80 47 73 43Z"/><path fill="#c6382e" d="M77 21 91 15 90 35 77 40Z"/><path fill="#f0bd58" d="M79 23 86 20 86 28 79 31Z"/>
+ <path fill="#6b3f27" d="M47 29 47 15 51 15 51 31Z"/><path fill="#b58b51" d="M44 15 54 15 54 19 44 19Z"/>
+ <path fill="#b5a28a" d="M8 59 30 46 35 49 14 63Z"/><path fill="#e7d4ad" d="M14 63 35 50 40 53 19 67Z"/><path fill="#a23c30" d="M19 67 40 54 45 57 24 71Z"/>
+ <path fill="#3b2820" d="M58 50 72 42 72 56 58 64Z"/><path fill="#d0a04e" d="M60 51 69 46 69 53 60 58Z"/>
+ <path fill="#2c211b" d="M9 96 22 88 30 93 17 102Z"/><path fill="#d78a3b" d="M15 95 21 92 25 94 19 98Z"/>
+ <path fill="#2b211b" d="M65 98 77 91 86 96 73 104Z"/><path fill="#e4a14b" d="M70 97 76 94 80 96 74 100Z"/>
+ <path fill="#ffb64f" d="M54 94 60 85 64 94 60 101 55 101Z"/><path fill="#fff0a0" d="M58 92h3v5h-3z"/>
+ <path fill="#bd6a35" d="M54 103 58 97 61 104 58 108Z"/>
+ <path fill="#b58a4b" d="M16 80 22 77 22 82 16 85ZM73 78 79 81 79 86 73 83Z"/>
+ </g></g></defs><use href="#tower" x="0" y="0"/><use href="#tower" x="96" y="0"/><rect x="169" y="92" width="2" height="2" fill="#fff2a1" opacity="0.5"/><use href="#tower" x="192" y="0"/><rect x="265" y="92" width="2" height="2" fill="#fff2a1" opacity="0.75"/><use href="#tower" x="288" y="0"/><rect x="361" y="92" width="2" height="2" fill="#fff2a1" opacity="0.25"/><use href="#tower" x="384" y="0"/><rect x="457" y="92" width="2" height="2" fill="#fff2a1" opacity="0.5"/><use href="#tower" x="480" y="0"/><rect x="553" y="92" width="2" height="2" fill="#fff2a1" opacity="0.75"/><use href="#tower" x="576" y="0"/><rect x="649" y="92" width="2" height="2" fill="#fff2a1" opacity="0.25"/><use href="#tower" x="672" y="0"/><rect x="745" y="92" width="2" height="2" fill="#fff2a1" opacity="0.5"/></svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="112" viewBox="0 0 96 112" shape-rendering="crispEdges"><defs>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#777080"/><stop offset="1" stop-color="#292536"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".45" stop-color="#d6a83e"/><stop offset="1" stop-color="#79501d"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b77a43"/><stop offset="1" stop-color="#4c2b1d"/></linearGradient>
+ </defs><g stroke="#171522" stroke-width="2" stroke-linejoin="round">
+ <path fill="#282638" d="M21 87 48 72 75 87 75 101 48 111 21 101Z"/>
+ <path fill="url(#stone)" d="M26 85 48 73 70 85 70 98 48 110 26 98Z"/>
+ <path fill="#4a3a50" d="M25 51 48 38 71 51 71 88 48 101 25 88Z"/>
+ <path fill="#32283f" d="M25 51 48 64 48 101 25 88Z"/><path fill="#56445c" d="M48 64 71 51 71 88 48 101Z"/>
+ <path fill="#272337" d="M18 49 48 31 78 49 72 54 48 40 24 54Z"/>
+ <path fill="#77604b" d="M20 46 48 29 76 46 71 50 48 37 25 51Z"/>
+ <path fill="#342a3d" d="M31 31 48 20 65 31 65 53 48 63 31 53Z"/>
+ <path fill="url(#stone)" d="M35 31 48 23 61 31 61 51 48 59 35 51Z"/>
+ <path fill="#b58a43" d="M29 51 48 62 67 51 67 56 48 68 29 56Z"/>
+ <path fill="#252234" d="M39 67 48 62 57 67 57 87 48 92 39 87Z"/><path fill="#e6bb57" d="M43 69 48 66 53 69 53 83 48 86 43 83Z"/>
+ <path fill="#222033" d="M29 61 37 66 37 78 29 74Z"/><path fill="#f4c55a" d="M31 64 35 67 35 74 31 72Z"/>
+ <path fill="#222033" d="M59 66 67 61 67 74 59 78Z"/><path fill="#f4c55a" d="M61 67 65 64 65 72 61 74Z"/>
+ <path fill="#4d394e" d="M36 21 48 7 60 21 56 25 48 16 40 25Z"/>
+ <path fill="#b58a43" d="M39 21 48 10 57 21 53 24 48 18 43 24Z"/>
+ <path fill="#2c2936" d="M38 5 48 0 58 5 54 12 48 15 42 12Z"/><path fill="#d9ad4b" d="M46 4 48 2 50 4 50 10 46 10Z"/>
+ <path fill="#9c7945" d="M20 88 26 84 26 98 20 102Z"/><path fill="#9c7945" d="M70 84 76 88 76 102 70 98Z"/>
+ <path fill="#e8bd59" d="M23 51h5v3h-5zM68 51h5v3h-5zM46 28h4v3h-4z"/>
+ <path fill="#b8a27a" d="M44 93h8v3h-8z"/>
+ </g></svg>

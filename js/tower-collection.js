@@ -6,9 +6,9 @@ const catalogue=[
 {id:"archer",name:"Archer Tower",short:"Archer",rarity:"RARE",icon:"➶",image:"assets/towers/archer.png",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
 {id:"arcane",name:"Mage Tower",short:"Mage",rarity:"EPIC",icon:"✧",image:"assets/towers/arcane.png",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
 {id:"cannon",name:"Cannon Tower",short:"Cannon",rarity:"LEGENDARY",icon:"◆",image:"assets/towers/cannon.png",role:"SPLASH DPS",description:"A heavy siege cannon that delivers devastating explosive shots."},
-{id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",icon:"♜",image:"assets/towers/bank/bank_preview.png?v=tower-art-4",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
-{id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",icon:"▥",image:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-4",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
-{id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"♟",image:"assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-4",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
+{id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",icon:"♜",image:"assets/towers/bank/bank_preview.svg?v=tower-art-4",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
+{id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",icon:"▥",image:"assets/towers/skyscraper/skyscraper_preview.svg?v=tower-art-4",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
+{id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"♟",image:"assets/towers/goblin-camp/goblin_camp_preview.svg?v=tower-art-4",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
 ];
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t])),starter=["archer","arcane","cannon"];
 const rarityOrder={MYTHIC:0,LEGENDARY:1,EPIC:2,RARE:3};
