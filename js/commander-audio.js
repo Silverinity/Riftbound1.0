@@ -118,6 +118,31 @@
       noise(ctx, { start: .03, duration: .92, gain: .13, low: 70, high: 1450 });
       [0, .24, .48].forEach((t, i) => voice(ctx, { wave: "square", start: t, from: 190 - i * 32, to: 52, end: .13, gain: .035, release: .3, filter: 420 }));
     }
+    ,
+    "summon-open"(ctx) {
+      voice(ctx,{wave:"sine",from:180,to:620,end:.72,gain:.11,release:.42,filter:2600});
+      voice(ctx,{wave:"triangle",start:.08,from:880,to:210,end:.8,gain:.08,release:.5,filter:3400});
+      noise(ctx,{start:.12,duration:.72,gain:.085,low:520,high:5200});
+      [0,.16,.32,.48].forEach((t,i)=>voice(ctx,{wave:"sine",start:t,from:520+i*190,to:980+i*130,end:.18,gain:.035,release:.24,pan:(i-1.5)*.28}));
+    },
+    "summon-reveal"(ctx) {
+      voice(ctx,{wave:"triangle",from:420,to:1180,end:.26,gain:.09,release:.28,filter:4200});
+      voice(ctx,{wave:"sine",start:.08,from:980,to:1560,end:.34,gain:.065,release:.36});
+      noise(ctx,{start:.02,duration:.18,gain:.045,low:2200,high:7600});
+    },
+    "summon-legendary"(ctx) {
+      voice(ctx,{wave:"sine",from:330,to:990,end:.48,gain:.12,release:.48});
+      voice(ctx,{wave:"triangle",start:.12,from:660,to:1320,end:.56,gain:.09,release:.5});
+      [0,.14,.28,.42].forEach((t,i)=>voice(ctx,{wave:"sine",start:t,from:1320+i*150,to:1760+i*90,end:.2,gain:.045,release:.28,pan:(i-1.5)*.3}));
+      noise(ctx,{start:.08,duration:.34,gain:.06,low:1800,high:8200});
+    },
+    "summon-mythic"(ctx) {
+      voice(ctx,{wave:"sine",from:55,to:38,end:.7,gain:.17,release:.75,filter:380});
+      voice(ctx,{wave:"sawtooth",start:.08,from:110,to:880,end:.42,gain:.1,release:.58,filter:1800});
+      voice(ctx,{wave:"triangle",start:.18,from:660,to:1760,end:.58,gain:.1,release:.7,filter:4200});
+      noise(ctx,{start:.04,duration:.62,gain:.11,low:90,high:4400});
+      [0,.18,.36].forEach((t,i)=>voice(ctx,{wave:"sine",start:t,from:1480+i*170,to:520+i*90,end:.3,gain:.055,release:.42,pan:(i-1)*.45}));
+    }
   };
 
   window.riftboundPlayCommanderSfx = function (commanderId) {

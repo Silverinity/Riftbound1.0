@@ -949,3 +949,49 @@ button:not(:disabled):active{transform:translateY(1px)}
 .vael-eclipse-sun b{position:absolute;left:50%;top:-10%;width:3px;height:120%;background:linear-gradient(transparent,#D8B17B,transparent);transform:rotate(48deg);opacity:.35}
 .vael-eclipse-caption{position:absolute;top:calc(50% + min(22vw,170px));color:#B99AE8;font:900 10px Arial,sans-serif;letter-spacing:5px;text-shadow:0 0 18px #8D62C4}
 @keyframes vael-eclipse-in{from{opacity:0}to{opacity:1}}@keyframes vael-sun-pulse{to{filter:brightness(1.3);transform:scale(1.025)}}@media(prefers-reduced-motion:reduce){.vael-eclipse-overlay,.vael-eclipse-sun{animation:none}}
+
+/* Summoning presentation polish */
+.summon-animation-overlay{background:radial-gradient(ellipse at 50% 46%,rgba(55,31,86,.88),rgba(5,4,12,.97) 64%);backdrop-filter:blur(12px) saturate(1.2)}
+.summon-animation-backdrop{background:radial-gradient(ellipse at 50% 47%,rgba(151,91,224,.36),transparent 36%),radial-gradient(ellipse at 50% 88%,rgba(211,166,89,.16),transparent 48%),linear-gradient(115deg,transparent 35%,rgba(206,180,255,.035) 50%,transparent 65%);animation:summon-backdrop-breathe 3s ease-in-out infinite alternate}
+.summon-animation-content{filter:drop-shadow(0 18px 42px rgba(0,0,0,.42))}
+.summon-animation-title{animation:summon-title-arrive .8s cubic-bezier(.16,.8,.2,1) both;text-shadow:0 0 12px rgba(185,154,232,.55),0 0 36px rgba(143,83,205,.38)}
+.summon-animation-portal{width:min(52vw,310px);margin:18px auto 10px;isolation:isolate;filter:drop-shadow(0 0 26px rgba(155,99,224,.28))}
+.summon-portal-aura,.summon-portal-flare{position:absolute;inset:5%;border-radius:50%;pointer-events:none}
+.summon-portal-aura{background:radial-gradient(circle,rgba(211,179,255,.22),rgba(114,65,174,.14) 35%,transparent 70%);box-shadow:0 0 45px rgba(148,91,214,.34);animation:summon-aura-pulse 1.8s ease-in-out infinite alternate}
+.summon-portal-ring{border-width:2px;box-shadow:0 0 16px rgba(159,101,224,.72),0 0 34px rgba(159,101,224,.28),inset 0 0 22px rgba(159,101,224,.35)}
+.ring-one{inset:2%;border-width:3px}.ring-two{inset:15%;border-style:dashed;border-width:2px}
+.ring-three{position:absolute;inset:27%;border:1px solid rgba(255,222,158,.68);border-radius:50%;transform:rotateX(70deg) rotateZ(20deg);animation:summon-ring-spin 4.5s linear infinite reverse;box-shadow:0 0 15px rgba(255,210,137,.38)}
+.summon-portal-core{position:relative;z-index:2;width:34%;height:34%;font-size:clamp(38px,7vw,68px);box-shadow:0 0 26px 10px rgba(158,95,232,.48),0 0 70px 20px rgba(112,66,169,.25),inset 0 0 22px rgba(255,255,255,.18);animation:summon-core-pulse 1.1s ease-in-out infinite alternate,summon-core-turn 8s linear infinite}
+.summon-portal-runes{position:absolute;inset:-9%;display:grid;place-items:center;border:1px dashed rgba(222,194,255,.34);border-radius:50%;color:rgba(238,214,255,.84);font-size:clamp(9px,1.3vw,13px);letter-spacing:clamp(4px,1.4vw,14px);text-shadow:0 0 10px #a96de0;animation:summon-rune-orbit 12s linear infinite}
+.summon-portal-sparks{z-index:3;letter-spacing:clamp(15px,3vw,32px);font-size:clamp(18px,2.4vw,28px);text-shadow:0 0 10px #d8b7ff,0 0 24px #a56de0}
+.summon-portal-flare{inset:12%;z-index:1;border:1px solid rgba(255,229,178,.32);background:conic-gradient(from 0deg,transparent,rgba(204,166,255,.14),transparent,rgba(255,214,145,.13),transparent);animation:summon-flare-spin 9s linear infinite}
+.summon-animation-status{margin:14px 0 8px;text-shadow:0 0 14px rgba(177,130,226,.65);animation:summon-status-glow 1.4s ease-in-out infinite alternate}
+.summon-animation-revealed .summon-animation-portal{animation:summon-portal-burst .62s cubic-bezier(.16,.8,.2,1) both}
+.summon-animation-revealed .summon-portal-aura{animation:summon-aura-burst .7s ease-out both}
+.summon-animation-revealed .summon-reveal-card{transform-origin:50% 75%;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+.summon-animation-revealed .summon-reveal-card.rarity-rare{animation:summon-card-reveal .55s cubic-bezier(.16,.8,.2,1) var(--reveal-delay) both}
+.summon-animation-revealed .summon-reveal-card.rarity-epic{animation:summon-card-epic .72s cubic-bezier(.16,.8,.2,1) var(--reveal-delay) both}
+.summon-animation-revealed .summon-reveal-card.rarity-legendary{animation:summon-card-legendary .86s cubic-bezier(.16,.8,.2,1) var(--reveal-delay) both}
+.summon-animation-revealed .summon-reveal-card.rarity-mythic{animation:summon-card-mythic 1s cubic-bezier(.16,.8,.2,1) var(--reveal-delay) both}
+.summon-reveal-card.rarity-epic{background:linear-gradient(155deg,#39284d,#15101e 68%)}
+.summon-reveal-card.rarity-legendary{background:linear-gradient(155deg,#4a3920,#17120d 68%)}
+.summon-reveal-card.rarity-mythic{background:linear-gradient(155deg,#542333,#1a0d19 68%)}
+.summon-reveal-card.rarity-legendary:before,.summon-reveal-card.rarity-mythic:before{content:"";display:block;height:2px;margin:-10px -8px 8px;background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.85}
+.summon-reveal-card.rarity-legendary:before{color:#f3d17a}.summon-reveal-card.rarity-mythic:before{color:#ff829d}
+.summon-animation-skip{transition:transform .18s ease,box-shadow .18s ease,background .18s ease;box-shadow:0 5px 18px rgba(0,0,0,.28)}
+.summon-animation-skip:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(184,143,239,.25);background:linear-gradient(135deg,#59432e,#2a2034)}
+.auto-sell-header{display:flex;align-items:center;justify-content:space-between;gap:18px}
+@keyframes summon-backdrop-breathe{to{filter:brightness(1.22)}}
+@keyframes summon-title-arrive{from{opacity:0;transform:translateY(12px);letter-spacing:8px}to{opacity:1;transform:translateY(0);letter-spacing:3px}}
+@keyframes summon-aura-pulse{to{transform:scale(1.12);opacity:.72}}
+@keyframes summon-core-turn{to{filter:hue-rotate(18deg)}}
+@keyframes summon-rune-orbit{to{transform:rotate(360deg)}}
+@keyframes summon-flare-spin{to{transform:rotate(-360deg)}}
+@keyframes summon-status-glow{to{opacity:.62;letter-spacing:3px}}
+@keyframes summon-portal-burst{0%{transform:scale(1)}55%{transform:scale(1.13);filter:brightness(1.65)}100%{transform:scale(.88);opacity:.18}}
+@keyframes summon-aura-burst{to{transform:scale(1.65);opacity:0}}
+@keyframes summon-card-epic{0%{opacity:0;transform:translateY(32px) scale(.72) rotateY(18deg)}65%{opacity:1;transform:translateY(-4px) scale(1.04) rotateY(-3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
+@keyframes summon-card-legendary{0%{opacity:0;transform:translateY(38px) scale(.65) rotateY(25deg);filter:brightness(2.2)}55%{opacity:1;transform:translateY(-7px) scale(1.08) rotateY(-5deg);filter:brightness(1.5)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0);filter:brightness(1)}}
+@keyframes summon-card-mythic{0%{opacity:0;transform:translateY(46px) scale(.58) rotateY(32deg);filter:brightness(2.8) saturate(1.8)}48%{opacity:1;transform:translateY(-10px) scale(1.12) rotateY(-8deg);filter:brightness(1.8) saturate(1.5)}75%{transform:translateY(2px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1) saturate(1)}}
+@media(max-width:760px){.summon-animation-portal{width:min(60vw,230px)}.summon-portal-runes{font-size:9px;letter-spacing:4px}.summon-animation-reveals{gap:7px}}
+@media(prefers-reduced-motion:reduce){.summon-animation-backdrop,.summon-animation-title,.summon-portal-aura,.ring-three,.summon-portal-runes,.summon-portal-flare,.summon-animation-status,.summon-portal-core{animation:none!important}.summon-animation-revealed .summon-reveal-card{animation:none!important;opacity:1;transform:none}}

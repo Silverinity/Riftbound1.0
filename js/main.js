@@ -11,6 +11,7 @@
     screenShake: true,
     damageNumbers: true,
     towerRanges: false,
+    skipSummonAnimation: false,
     developerMode: false
   };
 
@@ -400,6 +401,7 @@
     byId("screen-shake").checked = s.screenShake;
     byId("damage-numbers").checked = s.damageNumbers;
     byId("tower-ranges").checked = s.towerRanges;
+    byId("skip-summon-animation").checked = !!s.skipSummonAnimation;
     byId("developer-mode").checked = !!s.developerMode;
     updateVolumeLabels();
   }
@@ -418,6 +420,7 @@
       screenShake: byId("screen-shake").checked,
       damageNumbers: byId("damage-numbers").checked,
       towerRanges: byId("tower-ranges").checked,
+      skipSummonAnimation: byId("skip-summon-animation").checked,
       developerMode: byId("developer-mode").checked
     };
   }
