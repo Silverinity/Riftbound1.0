@@ -1290,7 +1290,7 @@ function updateTowers(dt){
       const eclipse=currentRun.vaelEclipseTimer>0;if(!currentRun.waveActive&&!eclipse)return;
       if(eclipse){t.vaelUltimateFireTimer=(t.vaelUltimateFireTimer??0)-dt;if(t.vaelUltimateFireTimer<=0){fireVaelBeam(t,1.85,true);t.vaelUltimateFireTimer=.2;}return;}
       t.cooldown=(t.cooldown||0)-dt;if(t.cooldown>0)return;
-      const targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
+      const range=getTowerStats(t).range,targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&(t.evolved||Math.hypot(e.x-t.x,e.y-t.y)<=range)).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
       if(t.evolved)fireVaelBeam(t,1,false);else{const target=targets[0];currentRun.projectiles.push({x:t.x,y:t.y-27,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),color:"#15121E",speed:175,towerType:"vael-zhar",isVaelOrb:true,animationTime:0});}
       t.cooldown=getTowerStats(t).cooldown;return;
     }
