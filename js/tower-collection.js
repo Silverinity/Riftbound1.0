@@ -53,7 +53,8 @@ const traitIconPaths={
  "endless-fortune":"M3 12c2-7 8-7 9 0 1 7 7 7 9 0-2-7-8-7-9 0-1 7-7 7-9 0Z",
  "rift-ascendant":"M12 21V9m0 0C8 3 3 4 3 9c0 4 4 6 9 6m0-6c4-6 9-5 9 0 0 4-4 6-9 6m-4-9 4-4 4 4",
  "titans-dominion":"M4 19 8 8l4 4 4-9 4 16H4Zm5 0v-3m6 3v-4",
- "chronoheart":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l4 2M9 2h6"
+ "chronoheart":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l4 2M9 2h6",
+ "gilded":"M12 2 15 7l6 1-4 5 1 7-6-3-6 3 1-7-4-5 6-1 3-5Zm-4 10h8m-7 3h6"
 };
 function getTraitIconMarkup(trait,extra=""){
  if(!trait)return "";
