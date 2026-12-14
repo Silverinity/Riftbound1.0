@@ -1643,6 +1643,8 @@ function finalizeRun(victory){
     ["GOLD REMAINING",Math.floor(currentRun.gold||0).toLocaleString()],
     ["GEMS EARNED", "+"+currencyReward.gems.toLocaleString()],
     ["PERMANENT GOLD EARNED", "+"+currencyReward.gold.toLocaleString()],
+    ["VOID SHARDS EARNED", "+"+Math.floor(currencyReward.materials?.voidShards||0).toLocaleString()],
+    ["RIFT CORES EARNED", "+"+Math.floor(currencyReward.materials?.riftCores||0).toLocaleString()],
     ["ENEMIES DEFEATED",Math.floor(stats.enemiesKilled||0).toLocaleString()],
     ["WAVES COMPLETED",Math.floor(stats.wavesCompleted||0).toLocaleString()],
     ["BOSSES DEFEATED",Math.floor(stats.bossesDefeated||0).toLocaleString()]
@@ -1650,7 +1652,7 @@ function finalizeRun(victory){
   document.getElementById("result-stats").innerHTML=rows.map(([label,value])=>'<div class="result-stat-row"><span>'+label+'</span><strong>'+value+'</strong></div>').join("");
   document.getElementById("result-stats").hidden=true;
   document.getElementById("result-stats-toggle").textContent="VIEW RUN STATISTICS";
-  const rewardLine=document.getElementById("result-currency-reward");if(rewardLine)rewardLine.textContent="+"+currencyReward.gems+" GEMS  ·  +"+currencyReward.gold+" GOLD";
+  const rewardLine=document.getElementById("result-currency-reward");if(rewardLine){const materialParts=[];if(currencyReward.materials?.voidShards)materialParts.push("+"+currencyReward.materials.voidShards+" VOID SHARDS");if(currencyReward.materials?.riftCores)materialParts.push("+"+currencyReward.materials.riftCores+" RIFT CORES");rewardLine.textContent="+"+currencyReward.gems+" GEMS  ·  +"+currencyReward.gold+" GOLD"+(materialParts.length?"  ·  "+materialParts.join("  ·  "):"");}
 }
 function endGame(){
   if(currentRun.gameOver)return;currentRun.gameOver=true;currentRun.waveActive=false;stopGameLoop();setWaveStatus("DEFEAT");showBattleMessage("THE CASTLE HAS FALLEN");
