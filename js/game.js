@@ -62,7 +62,7 @@ const towerSpritePaths = {
   cannon: "assets/towers/cannon.png",
   bank: "assets/towers/bank/bank_preview.png?v=tower-art-5",
   skyscraper: "assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5",
-  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.svg?v=goblin-camp-fix-1"
+  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2"
 };
 const towerSprites = {};
 Object.entries(towerSpritePaths).forEach(([type, source]) => {
@@ -77,8 +77,7 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
 const newTowerAnimations={};
 [
   ["bank","assets/towers/bank/bank_idle_sheet.png?v=tower-art-5"],
-  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png?v=tower-art-5"],
-  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.svg?v=goblin-camp-fix-1"]
+  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png?v=tower-art-5"]
 ].forEach(([type,src])=>{
   const image=new Image();
   image.onload=()=>{if(currentRun)drawBattlefield();};
@@ -686,7 +685,8 @@ function drawSpecialTower(t,selected){
     ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,y-84,76,88);
   }else if(fallbackReady){
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(fallback,x-38,y-84,76,88);
+    if(t.type==="goblin-camp") ctx.drawImage(fallback,x-45,y-84,90,90);
+    else ctx.drawImage(fallback,x-38,y-84,76,88);
   }else{
     // Keep a simple fallback visible if an image asset fails to load.
     ctx.fillStyle="#332A3D";ctx.fillRect(x-20,y-34,40,48);
