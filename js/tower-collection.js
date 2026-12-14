@@ -8,7 +8,7 @@ const catalogue=[
 {id:"cannon",name:"Cannon Tower",short:"Cannon",rarity:"LEGENDARY",icon:"◆",image:"assets/towers/cannon.png",role:"SPLASH DPS",description:"A heavy siege cannon that delivers devastating explosive shots."},
 {id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",icon:"♜",image:"assets/towers/bank/bank_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
 {id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",icon:"▥",image:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
-{id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"♟",image:"assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-5",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
+{id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"⚑",image:"assets/towers/goblin-camp/goblin_camp_preview.svg?v=goblin-camp-fix-1",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."}
 ];
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t])),starter=["archer","arcane","cannon"];
 const rarityOrder={MYTHIC:0,LEGENDARY:1,EPIC:2,RARE:3};

@@ -62,7 +62,7 @@ const towerSpritePaths = {
   cannon: "assets/towers/cannon.png",
   bank: "assets/towers/bank/bank_preview.png?v=tower-art-5",
   skyscraper: "assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5",
-  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-5"
+  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.svg?v=goblin-camp-fix-1"
 };
 const towerSprites = {};
 Object.entries(towerSpritePaths).forEach(([type, source]) => {
@@ -78,7 +78,7 @@ const newTowerAnimations={};
 [
   ["bank","assets/towers/bank/bank_idle_sheet.png?v=tower-art-5"],
   ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png?v=tower-art-5"],
-  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.png?v=tower-art-5"]
+  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.svg?v=goblin-camp-fix-1"]
 ].forEach(([type,src])=>{
   const image=new Image();
   image.onload=()=>{if(currentRun)drawBattlefield();};
@@ -360,7 +360,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-5"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
+    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.svg?v=goblin-camp-fix-1"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -674,7 +674,7 @@ function drawSpecialTower(t,selected){
   const x=t.x,y=t.y,level=t.level||1;
   const animation=newTowerAnimations[t.type];
   const sheet=animation?.image;
-  const sheetReady=!!(sheet&&sheet.complete&&sheet.naturalWidth>0);
+  const sheetReady=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frameWidth*animation.frames&&sheet.naturalHeight>=animation.frameHeight);
   const fallback=towerSprites[t.type];
   const fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
   ctx.save();
