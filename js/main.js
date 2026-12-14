@@ -161,17 +161,17 @@
 
   window.riftboundCloudSave = () => {
     if (!discordAuthenticated) return Promise.resolve(false);
-    const payload = JSON.stringify({
-      save: {
-        version: 1,
-        run: null,
-        settings: window.riftboundSettings,
-        progression: typeof window.getRiftboundProgressionExport === "function"
-          ? window.getRiftboundProgressionExport()
-          : null
-      }
-    });
     return window.riftboundQueueCloudWrite(async () => {
+      const payload = JSON.stringify({
+        save: {
+          version: 1,
+          run: null,
+          settings: window.riftboundSettings,
+          progression: typeof window.getRiftboundProgressionExport === "function"
+            ? window.getRiftboundProgressionExport()
+            : null
+        }
+      });
       const response = await fetch(API_BASE + "/api/save", {
         method: "PUT",
         credentials: "include",
