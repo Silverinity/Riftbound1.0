@@ -68,15 +68,12 @@ function getUnitCardMarkup(u){
  return '<article class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+(selectedForSale?" bulk-selected":"")+'"><button type="button" class="inventory-unit-select" data-select-unit="'+u.uid+'" aria-pressed="'+(bulkSellMode?String(selectedForSale):String(selectedUid===u.uid))+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":selectedForSale?"SELECTED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t,"",u.evolved)+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+t.role+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button><button type="button" class="inventory-unit-sell" data-sell-unit="'+u.uid+'" '+(blocked?'disabled title="'+reason+'"':'')+'>SELL · '+(SELL_VALUES[t.rarity]||0).toLocaleString()+' GOLD</button></article>';
  }
  function filteredUnits(){
- let list=state.owned.filter(u=>{const tower=towerFor(u),q=searchText.trim().toLowerCase();return(!q||tower.name.toLowerCase().includes(q)||tower.role.toLowerCase().includes(q))&&(rarityFilter==="ALL"||tower.rarity===rarityFilter);});
- list.sort((a,b)=>{
-  const equippedOrder=Number(state.team.includes(b.uid))-Number(state.team.includes(a.uid));
-  if(equippedOrder)return equippedOrder;
-  if(sortMode==="rarity")return rarityOrder[towerFor(a).rarity]-rarityOrder[towerFor(b).rarity]||a.uid.localeCompare(b.uid);
-  if(sortMode==="name")return towerFor(a).name.localeCompare(towerFor(b).name);
-  return Number(b.uid.replace("unit-",""))-Number(a.uid.replace("unit-",""));
- });
- return list;
+ const equipped=state.team.map(uid=>unit(uid)).filter(Boolean);
+ let list=state.owned.filter(u=>!state.team.includes(u.uid)).filter(u=>{const tower=towerFor(u),q=searchText.trim().toLowerCase();return(!q||tower.name.toLowerCase().includes(q)||tower.role.toLowerCase().includes(q))&&(rarityFilter==="ALL"||tower.rarity===rarityFilter);});
+ if(sortMode==="rarity")list.sort((a,b)=>rarityOrder[towerFor(a).rarity]-rarityOrder[towerFor(b).rarity]||a.uid.localeCompare(b.uid));
+ else if(sortMode==="name")list.sort((a,b)=>towerFor(a).name.localeCompare(towerFor(b).name));
+ else list.sort((a,b)=>Number(b.uid.replace("unit-",""))-Number(a.uid.replace("unit-","")));
+ return [...equipped,...list];
 }
 function renderUnitGrid(){
  const grid=document.getElementById("inventory-unit-grid"),detail=document.getElementById("inventory-unit-detail"),count=document.getElementById("inventory-total-count");
