@@ -7,22 +7,22 @@
   "pixel_scale": 2,
   "animations": {
     "bank": {
-      "idle": "bank/bank_idle_sheet.svg",
+      "idle": "bank/bank_idle_sheet.png",
       "loop": true,
       "description": "Detailed royal treasury with subtle animated coin glints.",
-      "preview": "bank/bank_preview.svg"
+      "preview": "bank/bank_preview.png"
     },
     "skyscraper": {
-      "idle": "skyscraper/skyscraper_idle_sheet.svg",
+      "idle": "skyscraper/skyscraper_idle_sheet.png",
       "loop": true,
       "description": "Distinct medieval clocktower with clock face and stone buttresses.",
-      "preview": "skyscraper/skyscraper_preview.svg"
+      "preview": "skyscraper/skyscraper_preview.png"
     },
     "goblin-camp": {
-      "idle": "goblin-camp/goblin_camp_idle_sheet.svg",
+      "idle": "goblin-camp/goblin_camp_idle_sheet.png",
       "loop": true,
       "description": "Wooden raider outpost with flickering firelight and a lookout.",
-      "preview": "goblin-camp/goblin_camp_preview.svg"
+      "preview": "goblin-camp/goblin_camp_preview.png"
     }
   }
 }
