@@ -60,9 +60,9 @@ const towerSpritePaths = {
   archer: "assets/towers/archer.png",
   arcane: "assets/towers/arcane.png",
   cannon: "assets/towers/cannon.png",
-  bank: "assets/towers/bank/bank_preview.png",
-  skyscraper: "assets/towers/skyscraper/skyscraper_preview.png",
-  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.png"
+  bank: "assets/towers/bank/bank_preview.png?v=tower-art-3",
+  skyscraper: "assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-3",
+  "goblin-camp": "assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-3"
 };
 const towerSprites = {};
 Object.entries(towerSpritePaths).forEach(([type, source]) => {
@@ -76,9 +76,9 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
 
 const newTowerAnimations={};
 [
-  ["bank","assets/towers/bank/bank_idle_sheet.png"],
-  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png"],
-  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.png"]
+  ["bank","assets/towers/bank/bank_idle_sheet.png?v=tower-art-3"],
+  ["skyscraper","assets/towers/skyscraper/skyscraper_idle_sheet.png?v=tower-art-3"],
+  ["goblin-camp","assets/towers/goblin-camp/goblin_camp_idle_sheet.png?v=tower-art-3"]
 ].forEach(([type,src])=>{
   const image=new Image();
   image.onload=()=>{if(currentRun)drawBattlefield();};
@@ -360,7 +360,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
+    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-3",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-3","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=tower-art-3"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
