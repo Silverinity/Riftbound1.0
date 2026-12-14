@@ -71,6 +71,11 @@ Object.entries(towerSpritePaths).forEach(([type, source]) => {
   sprite.src = source;
   towerSprites[type] = sprite;
 });
+const vaelZharSpriteImages = { normal: new Image(), evolved: new Image() };
+vaelZharSpriteImages.normal.onload = () => { if (currentRun) drawBattlefield(); };
+vaelZharSpriteImages.evolved.onload = () => { if (currentRun) drawBattlefield(); };
+vaelZharSpriteImages.normal.src = "assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-pixel-art-1";
+vaelZharSpriteImages.evolved.src = "assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-pixel-art-1";
 
 // Animated enemy sprite sheets. Each sheet contains eight 96x96 walk frames.
 
@@ -677,38 +682,31 @@ function drawCastle(){
 }
 function drawSpecialTower(t,selected){
   const x=t.x,y=t.y,level=t.level||1;
-  const animation=newTowerAnimations[t.type];
-  const sheet=animation?.image;
+  const animation=newTowerAnimations[t.type],sheet=animation?.image;
   const sheetReady=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frameWidth*animation.frames&&sheet.naturalHeight>=animation.frameHeight);
-  const fallback=towerSprites[t.type];
-  const fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
+  const fallback=towerSprites[t.type],fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
+  // These sprites contain their own ground shadow at source y=104. Align that
+  // shadow with the build point; do not paint a second, disconnected ellipse.
+  const spriteTop=y-73;
   ctx.save();
-  ctx.fillStyle="rgba(0,0,0,.28)";
-  ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   if(sheetReady){
     const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,y-84,76,88);
+    ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,spriteTop,76,88);
   }else if(fallbackReady){
     ctx.imageSmoothingEnabled=false;
-    if(t.type==="goblin-camp") ctx.drawImage(fallback,x-45,y-84,90,90);
-    else ctx.drawImage(fallback,x-38,y-84,76,88);
+    if(t.type==="goblin-camp")ctx.drawImage(fallback,x-45,spriteTop,90,90);
+    else ctx.drawImage(fallback,x-38,spriteTop,76,88);
   }else{
-    // Keep a simple fallback visible if an image asset fails to load.
-    ctx.fillStyle="#332A3D";ctx.fillRect(x-20,y-34,40,48);
-    ctx.fillStyle="#B99A66";ctx.fillRect(x-24,y-39,48,6);
+    ctx.fillStyle="#332A3D";ctx.fillRect(x-20,y-27,40,42);
+    ctx.fillStyle="#B99A66";ctx.fillRect(x-24,y-32,48,6);
     ctx.fillStyle=t.type==="goblin-camp"?"#B66A3D":"#9A7BC4";
-    ctx.beginPath();ctx.moveTo(x-23,y-39);ctx.lineTo(x,y-58);ctx.lineTo(x+23,y-39);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#F0D58A";ctx.fillRect(x-4,y-17,8,18);
+    ctx.beginPath();ctx.moveTo(x-23,y-32);ctx.lineTo(x,y-51);ctx.lineTo(x+23,y-32);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#F0D58A";ctx.fillRect(x-4,y-10,8,18);
+    ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   }
-  if(selected){
-    ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;
-    ctx.strokeRect(x-43,y-91,86,101);
-  }
-  if(level>1){
-    ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";
-    ctx.fillText("+"+(level-1),x+34,y-78);
-  }
+  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
+  if(level>1){ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
 function drawTowers(){
@@ -1920,27 +1918,21 @@ function updateVaelUltimateState(rawDt){if(!currentRun||!(currentRun.vaelEclipse
 function updateVaelBeams(dt){if(currentRun?.vaelBeams)currentRun.vaelBeams=currentRun.vaelBeams.filter(b=>(b.life-=dt)>0);}
 function drawVaelBeams(){if(!currentRun?.vaelBeams?.length)return;currentRun.vaelBeams.forEach(b=>{ctx.save();ctx.globalAlpha=Math.max(0,b.life/(b.ultimate?.19:.3));ctx.lineCap="square";ctx.strokeStyle=b.ultimate?"#D8C6FF":"#A68BEA";ctx.lineWidth=b.ultimate?9:6;ctx.shadowColor="#8E63D8";ctx.shadowBlur=b.ultimate?26:15;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#100D18";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.restore();});}
 function drawVaelZhar(t){
-  const now=performance.now(),evolved=!!t.evolved,bob=Math.sin(now/260)*2.2,x=t.x,y=t.y;ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+13,evolved?35:25,7,0,0,Math.PI*2);ctx.fill();
-  if(evolved){
-    const pulse=1+Math.sin(now/190)*.035;ctx.save();ctx.translate(x,y-51-bob);ctx.scale(pulse,1);
-    ctx.strokeStyle="#572E2A";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,33,30,0,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle="#D77A3F";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,33,30,0,-.35,Math.PI*1.72);ctx.stroke();
-    ctx.strokeStyle="#F1C16E";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,26,24,0,.2,Math.PI*1.5);ctx.stroke();
-    for(let i=0;i<8;i++){const a=now/900+i*Math.PI/4;ctx.fillStyle=i%2?"#F5C47A":"#8F3F32";ctx.fillRect(Math.round(Math.cos(a)*37)-2,Math.round(Math.sin(a)*33)-2,4,4);}ctx.restore();
-    ctx.fillStyle="#090811";ctx.fillRect(x-19,y-46-bob,38,44);ctx.fillRect(x-26,y-25-bob,52,22);
-    ctx.fillStyle="#171020";ctx.fillRect(x-31,y-9-bob,62,18);ctx.fillRect(x-24,y+5-bob,48,8);
-    ctx.fillStyle="#05040A";ctx.fillRect(x-13,y-59-bob,26,19);
-    ctx.fillStyle="#D6B66F";ctx.fillRect(x-15,y-69-bob,30,5);ctx.fillRect(x-12,y-77-bob,5,9);ctx.fillRect(x-2,y-81-bob,5,13);ctx.fillRect(x+8,y-76-bob,5,8);
-    ctx.fillStyle="#CBB8F4";ctx.fillRect(x-6,y-51-bob,3,3);ctx.fillRect(x+4,y-51-bob,3,3);
-    ctx.fillStyle="#A88AE8";for(let i=0;i<5;i++){const a=now/480+i*Math.PI*2/5;ctx.fillRect(Math.round(x+Math.cos(a)*43)-2,Math.round(y-47+Math.sin(a)*24)-2,4,4);}
+  const x=t.x,y=t.y,evolved=!!t.evolved;
+  const sprite=evolved?vaelZharSpriteImages.evolved:vaelZharSpriteImages.normal;
+  ctx.save();
+  ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
+  if(sprite&&sprite.complete&&sprite.naturalWidth>0){
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
-    const pulse=1+Math.sin(now/220)*.06;ctx.fillStyle="rgba(111,77,160,.2)";ctx.beginPath();ctx.arc(x,y-36-bob,23*pulse,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#07060C";ctx.beginPath();ctx.arc(x,y-37-bob,17*pulse,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#D6B66F";ctx.fillRect(x-12,y-54-bob,24,4);ctx.fillRect(x-9,y-61-bob,4,8);ctx.fillRect(x-2,y-64-bob,4,11);ctx.fillRect(x+6,y-60-bob,4,7);
-    ctx.fillStyle="#A88AE8";ctx.fillRect(x-5,y-39-bob,3,2);ctx.fillRect(x+3,y-39-bob,3,2);
+    ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
+    ctx.fillStyle="#2D2144";ctx.fillRect(x-30,y-35,60,31);
+    ctx.fillStyle="#D6B66F";ctx.fillRect(x-15,y-64,30,5);ctx.fillRect(x-8,y-72,5,10);ctx.fillRect(x+3,y-70,5,8);
+    ctx.fillStyle="#A88AE8";ctx.fillRect(x-7,y-42,4,4);ctx.fillRect(x+4,y-42,4,4);ctx.fillRect(x-5,y-23,10,10);
   }
-  if(t===selectedTowerEntity){ctx.strokeStyle="#E8D39C";ctx.lineWidth=1.5;ctx.strokeRect(x-(evolved?42:32),y-(evolved?102:76),evolved?84:64,evolved?114:88);}ctx.restore();
+  if(evolved){ctx.globalAlpha=.12+Math.sin(performance.now()/360)*.035;ctx.strokeStyle="#A88AE8";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-46,35,0,Math.PI*2);ctx.stroke();}
+  if(t===selectedTowerEntity){ctx.globalAlpha=1;ctx.strokeStyle="#E8D39C";ctx.lineWidth=1.5;ctx.strokeRect(x-43,y-94,86,102);}
+  ctx.restore();
 }
 function updateTowerPanel(){
   const panel=document.getElementById("tower-info-panel");if(!panel)return;
