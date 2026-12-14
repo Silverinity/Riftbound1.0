@@ -109,6 +109,14 @@
         voice(ctx, { wave: "sine", start: t, from: 720 + i * 180, to: 240 + i * 40, end: .34, gain: .055, release: .42, pan: (i - 1) * .48 });
         noise(ctx, { start: t + .05, duration: .25, gain: .035, low: 500, high: 2200, pan: (i - 1) * .5 });
       });
+    },
+    "vael-zhar"(ctx) {
+      voice(ctx, { wave: "sine", from: 42, to: 28, end: 1.1, gain: .2, release: 1.1, filter: 260 });
+      voice(ctx, { wave: "sawtooth", start: .04, from: 118, to: 34, end: .86, gain: .14, release: .9, filter: 520 });
+      voice(ctx, { wave: "triangle", start: .12, from: 920, to: 110, end: .74, gain: .09, release: .8, filter: 2400 });
+      voice(ctx, { wave: "sine", start: .32, from: 1680, to: 220, end: .62, gain: .055, release: .7, filter: 3600 });
+      noise(ctx, { start: .03, duration: .92, gain: .13, low: 70, high: 1450 });
+      [0, .24, .48].forEach((t, i) => voice(ctx, { wave: "square", start: t, from: 190 - i * 32, to: 52, end: .13, gain: .035, release: .3, filter: 420 }));
     }
   };
 
