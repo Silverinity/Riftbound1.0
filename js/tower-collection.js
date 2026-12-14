@@ -412,7 +412,7 @@ window.renderRiftboundTowerInventory=renderInventory;window.renderRiftboundTower
 window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
 window.getRiftboundTowerTraitCatalogue=()=>towerTraits.map(t=>({...t}));
 window.getRiftboundUnitTrait=function(uid){const u=unit(uid);return u?({...towerTraitById[u.traitId]||{id:null,name:"No Trait",rarity:"NONE",icon:"—",desc:"No trait assigned."}}):null;};
-window.getRiftboundUnitTraitEffects=function(uid,towerId){const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?{...(trait.effects[towerId]||{})}:{};};
+window.getRiftboundUnitTraitEffects=function(uid,towerId){const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?getTraitEffectsForTower(trait,towerId):{};};
 window.getRiftboundWallet=()=>({gems:state.gems,gold:state.walletGold});
 
 window.awardRiftboundRunCurrencies=awardRunCurrencies;
