@@ -9,7 +9,7 @@ const catalogue=[
 {id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",icon:"♜",image:"assets/towers/bank/bank_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
 {id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",icon:"▥",image:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
 {id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",icon:"⚑",image:"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."},
-{id:"vael-zhar",name:"Sovereign Vael’Zhar",short:"Vael’Zhar",rarity:"MYTHIC",icon:"◉",image:"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-pixel-art-1",evolvedImage:"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-pixel-art-1",role:"GLOBAL DAMAGE · ULTIMATE",description:"A sovereign of the void. Evolve him to unleash piercing beams and Total Eclipse."}
+{id:"vael-zhar",name:"Sovereign Vael’Zhar",short:"Vael’Zhar",rarity:"MYTHIC",icon:"◉",image:"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2",evolvedImage:"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2",role:"GLOBAL DAMAGE · ULTIMATE",description:"A sovereign of the void. Evolve him to unleash piercing beams and Total Eclipse."}
 ];
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t])),starter=["archer","arcane","cannon"];
 const rarityOrder={MYTHIC:0,LEGENDARY:1,EPIC:2,RARE:3};
