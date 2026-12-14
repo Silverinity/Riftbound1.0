@@ -155,7 +155,7 @@ function getCookie(req, name) {
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "riftbound-auth" });
+  res.json({ ok: true, service: "riftbound-auth", build: "rich-code-2026-12-14" });
 });
 
 app.get("/auth/discord", (_req, res) => {
