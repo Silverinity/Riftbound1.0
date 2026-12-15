@@ -565,6 +565,13 @@
       updateMusicVolume();
     });
   });
+  document.addEventListener("fullscreenchange", () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+      const game=document.getElementById("game-screen");
+      if(game&&!game.hidden)game.getBoundingClientRect();
+    });
+  });
   byId("fullscreen-button").addEventListener("click", async () => {
     try {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
