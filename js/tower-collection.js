@@ -42,8 +42,8 @@ const towerTraits=[
 {id:"endless-fortune",name:"Endless Fortune",rarity:"LEGENDARY",icon:"◈",desc:"A legendary combat blessing increases damage and range.",effects:{damage:0.16,range:0.08}},
 {id:"gilded",name:"GILDED",rarity:"LEGENDARY",icon:"♛",desc:"A legendary golden mark. Economy units gain +40% wave income.",effects:{income:0.4}},
 {id:"rift-ascendant",name:"Rift Ascendant",rarity:"MYTHIC",icon:"✥",desc:"The rarest Rift resonance. Vastly amplifies damage, range and attack speed, while granting two extra placements.",effects:{damage:0.6,range:0.25,attackSpeed:0.25,placementBonus:2},chance:0.01},
-{id:"titans-dominion",name:"Titan's Dominion",rarity:"MYTHIC",icon:"♜",desc:"A titanic command increases damage and grants one additional placement.",effects:{damage:0.22,placementBonus:1},chance:0.245},
-{id:"chronoheart",name:"Chronoheart",rarity:"MYTHIC",icon:"◷",desc:"A living clockwork pulse increases damage, range and attack speed.",effects:{damage:0.18,range:0.16,attackSpeed:0.22},chance:0.245}
+{id:"titans-dominion",name:"Titan's Dominion",rarity:"MYTHIC",icon:"♜",desc:"A titanic command increases damage and grants one additional placement.",effects:{damage:0.35,placementBonus:1},chance:0.245},
+{id:"chronoheart",name:"Chronoheart",rarity:"MYTHIC",icon:"◷",desc:"A living clockwork pulse increases damage, range and attack speed.",effects:{damage:0.3,range:0.2,attackSpeed:0.28},chance:0.245}
 ];
 const towerTraitById=Object.fromEntries(towerTraits.map(t=>[t.id,t]));
 const traitIconPaths={
