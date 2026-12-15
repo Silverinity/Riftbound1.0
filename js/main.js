@@ -35,6 +35,9 @@
     battle: new Audio("assets/audio/music/battle.wav"),
     boss: new Audio("assets/audio/music/boss.wav"),
     campfire: new Audio("assets/audio/music/campfire.wav"),
+    raid1: new Audio("assets/audio/music/raid-shardfall.wav"),
+    raid2: new Audio("assets/audio/music/raid-emberfall.wav"),
+    raid3: new Audio("assets/audio/music/raid-drowned-throne.wav"),
     exploration: new Audio("https://opengameart.org/sites/default/files/Exploration_0.mp3"),
     harvest: new Audio("https://opengameart.org/sites/default/files/harvestseason_2.mp3"),
     medievalBattle: new Audio("https://opengameart.org/sites/default/files/battle_8.mp3"),
@@ -44,7 +47,10 @@
     menu: ["menu","exploration","minstrel","harvest","campfire"],
     battle: ["battle","medievalBattle","exploration","harvest","minstrel"],
     boss: ["boss","medievalBattle","battle","exploration"],
-    campfire: ["campfire","harvest","minstrel","exploration"]
+    campfire: ["campfire","harvest","minstrel","exploration"],
+    raid1: ["raid1"],
+    raid2: ["raid2"],
+    raid3: ["raid3"]
   };
   Object.values(musicTracks).forEach(track => {
     track.loop = false;
