@@ -265,11 +265,7 @@
             </div>
 
             <div class="wave-counter">
-                <div class="wave-counter-heading"><span>CURRENT ACT</span><strong id="wave-display">0 / 30</strong><small id="progress-summary">ACT 1 · VERDANT WOODS</small></div>
-                <div class="act-progress-track" role="progressbar" aria-label="Act wave progress" aria-valuemin="0" aria-valuemax="30"><div id="act-progress-fill" class="act-progress-fill"></div>
-                    <i data-wave-milestone="5" style="left:16.666%"><b>5</b></i><i data-wave-milestone="10" style="left:33.333%"><b>10</b></i><i data-wave-milestone="15" style="left:50%"><b>15</b></i><i data-wave-milestone="20" style="left:66.666%"><b>20</b></i><i data-wave-milestone="25" style="left:83.333%"><b>25</b></i><i data-wave-milestone="30" style="left:100%"><b>30</b></i>
-                </div>
-                <div class="act-progress-rewards"><span>◆ +2 · ◈25</span><span>◆ +3 · ◈30</span><span>◆ +3 · ◈35</span><span>◆ +4 · ◈40</span><span>◆ +4 · ◈45</span><span>♛ BOSS</span></div>
+                <div class="wave-counter-heading"><span>ACT PROGRESS</span><strong id="wave-display">0 / 15</strong><small id="progress-summary">ACT 01/03 · THE OUTSKIRTS</small></div>
                 <div class="act-timer-row"><span>ACT TIMER</span><strong id="act-timer">00:00</strong></div>
             </div>
 
@@ -287,14 +283,15 @@
         </main>
         <div id="commander-combat-hud" class="commander-combat-hud" aria-live="polite"></div>
         <div class="wave-controls">
-            <button id="commander-ability-button" class="commander-ability-button" type="button" disabled>
-                <span id="commander-ability-name">IRON BASTION</span>
-                <small id="commander-ability-cooldown">READY · Q</small>
-            </button>
+            <button id="start-wave" type="button">START ACT</button>
             <span id="wave-status">READY WHEN YOU ARE</span>
-            <button id="start-wave" type="button">START WAVE</button>
-            <button id="dev-panel-toggle" type="button" hidden>DEVELOPER PANEL</button>
         </div>
+        <button id="commander-ability-button" class="commander-ability-button" type="button" disabled>
+            <span class="ability-button-icon" aria-hidden="true">✦</span>
+            <span class="ability-button-copy"><strong id="commander-ability-name">IRON BASTION</strong><small id="commander-ability-cooldown">READY · Q</small></span>
+            <kbd>Q</kbd>
+        </button>
+        <button id="dev-panel-toggle" type="button" hidden>DEV PANEL</button>
         <section id="developer-panel" class="developer-panel" hidden aria-label="Developer panel">
             <header id="developer-panel-header" class="developer-panel-header">
                 <div><span class="dev-eyebrow">RIFTBOUND · DEBUG TOOLS</span><h2>DEVELOPER PANEL</h2></div>
