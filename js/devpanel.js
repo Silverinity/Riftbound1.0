@@ -49,6 +49,8 @@
 
   function clearCombat() {
     currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];
+    currentRun.vfxParticles=[];currentRun.spectralAllies=[];currentRun.goblinUnits=[];currentRun.vaelBeams=[];
+    currentRun.abilityEffects=[];currentRun.markedEnemy=null;currentRun.markedTimer=0;currentRun.vaelEclipseTimer=0;
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   }
   function finishDebugStage(){clearCombat();currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=currentRun.waveLimit||15;currentRun.waveActive=true;$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;$("campsite-screen").hidden=true;checkWaveCompletion();refresh();}
@@ -56,7 +58,7 @@
   function jumpToDebugWaveFive(){jumpToDebugWave(5);}
   $("dev-skip-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWaveFive();});
   $("dev-complete-stage").addEventListener("click",()=>{if(!active())return;finishDebugStage();say("Act completed. Rewards granted.");});
-  $("dev-clear-enemies").addEventListener("click",()=>{if(!active())return;currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];if(currentRun.waveActive)checkWaveCompletion();refresh();say("All active enemies and queued spawns cleared.");});
+  $("dev-clear-enemies").addEventListener("click",()=>{if(!active())return;const wasActive=currentRun.waveActive;clearCombat();if(wasActive){currentRun.waveActive=true;checkWaveCompletion();}refresh();say("All active enemies, queued spawns, and temporary combat effects cleared.");});
   $("dev-jump-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWave(amount("dev-wave-number",1,15));});
 
   $("dev-set-health").addEventListener("click",()=>{if(!active())return;currentRun.castleHealth=amount("dev-health-amount",100,1000000);currentRun.maxCastleHealth=Math.max(currentRun.maxCastleHealth,currentRun.castleHealth);if(currentRun.castleHealth>0)currentRun.gameOver=false;refresh();say("Castle HP set to "+currentRun.castleHealth+".");});
