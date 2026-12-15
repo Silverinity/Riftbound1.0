@@ -1636,35 +1636,31 @@ function checkWaveCompletion(){
     const income=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
     if(income>0){currentRun.gold+=income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
   }
-  const waveLimit=currentRun.waveLimit||5;
-  if(currentRun.currentWave>=waveLimit){
-    currentRun.waveActive=false;
-    if(currentRun.raid){currentRun.runFinished=true;stopGameLoop();const reward=window.completeRiftboundRaid?.(currentRun.raid.stage)||{message:"Raid reward service unavailable.",drop:""};document.getElementById("result-eyebrow").textContent="THE SHATTERED RIFT · RAID CLEARED";document.getElementById("result-title").textContent="VICTORY";document.getElementById("result-description").textContent=reward.message||"Raid cleared.";finalizeRun(true);const line=document.getElementById("result-currency-reward");if(line)line.textContent=reward.drop||"NO MATERIAL DROP · TRY AGAIN";document.getElementById("result-continue").textContent="RETURN TO MENU";document.getElementById("result-overlay").hidden=false;return;}
-    currentRun.waveIntervalTimer=0;
-    const completedWaves=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+5;
-    currentRun.pendingCompletedWaves=completedWaves;
-    currentRun.currentWave=0;
-    updateGameDisplay();
-    if(completedWaves>=90){
-      currentRun.runFinished=true;
-      showRunCompleteScreen();
-      return;
-    }
-    if(completedWaves%15===0){
-      arriveAtCampfire(completedWaves);
-      return;
-    }
-    currentRun.pendingCardSelection=true;
-    persistRunCheckpoint("reward");
-    showCardSelection();
-    return;
-  }
   if(currentRun.raid){
+    if(currentRun.currentWave>=currentRun.waveLimit){
+      currentRun.waveActive=false;currentRun.runFinished=true;stopGameLoop();
+      const reward=window.completeRiftboundRaid?.(currentRun.raid.stage)||{message:"Raid reward service unavailable.",drop:""};
+      document.getElementById("result-eyebrow").textContent="THE SHATTERED RIFT · RAID CLEARED";
+      document.getElementById("result-title").textContent="VICTORY";
+      document.getElementById("result-description").textContent=reward.message||"Raid cleared.";
+      finalizeRun(true);const line=document.getElementById("result-currency-reward");if(line)line.textContent=reward.drop||"NO MATERIAL DROP · TRY AGAIN";
+      document.getElementById("result-continue").textContent="RETURN TO MENU";document.getElementById("result-overlay").hidden=false;return;
+    }
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     if(currentRun.currentWave%5===0){showCardSelection();return;}
     startWave();return;
   }
-  const total=((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
+  if(currentRun.currentWave>=30){
+    currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
+    showActRewardScreen();return;
+  }
+  if(currentRun.currentWave%5===0){
+    currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
+    currentRun.pendingCardSelection=true;
+    currentRun.lastStageReward=window.awardRiftboundStageReward?.(currentRun.area,Math.ceil(currentRun.currentWave/5))||{gold:0,gems:0};
+    persistRunCheckpoint("reward");showCardSelection();return;
+  }
+  const total=(currentRun.area-1)*30+currentRun.currentWave;
   setWaveStatus("WAVE "+total+" CLEARED · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
   showBattleMessage("WAVE CLEARED. THE NEXT GROUP IS APPROACHING.");
 }
@@ -1724,16 +1720,11 @@ function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
   if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);cardAutoPickTimer=null;
   if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;
-  if(currentRun.raid){currentRun.cards.push(id);if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}document.getElementById("card-overlay").hidden=true;currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;updateGameDisplay();startWave();startGameLoop();return;}
-  const completedWaves=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+5;
   currentRun.cards.push(id);
   if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}
   document.getElementById("card-overlay").hidden=true;
-  currentRun.pendingCardSelection=false;
-  if(completedWaves>=90){currentRun.runFinished=true;showRunCompleteScreen();return;}
-  currentRun.pendingRoute=true;currentRun.pendingCompletedWaves=completedWaves;currentRun.currentWave=0;
-  persistRunCheckpoint("destination");
-  showDestinationSelection(completedWaves);
+  currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
+  updateGameDisplay();startWave();startGameLoop();
 }
 let pendingDestinationChoices=[];
 let pendingDestinationProgress=null;
@@ -2099,6 +2090,37 @@ function continueFromCampsite(){
   updateGameDisplay();
   setWaveStatus("READY WHEN YOU ARE");
   showBattleMessage("YOU ARE RESTED. PREPARE YOUR DEFENSE, THEN START THE NEXT WAVE.");
+  startGameLoop();
+}
+function showActRewardScreen(){
+  stopGameLoop();
+  const area=currentRun.area;
+  const reward=window.awardRiftboundActReward?.(area)||{gold:0,gems:0,firstClear:false};
+  currentRun.lastActReward=reward;
+  const areaName=areas[area-1]?.name||("ACT "+area);
+  document.getElementById("act-reward-title").textContent=areaName.toUpperCase()+" CLEARED";
+  document.getElementById("act-reward-first-clear").textContent=reward.firstClear?"FIRST CLEAR · DOUBLE REWARDS":"ACT REWARD";
+  document.getElementById("act-reward-gems").textContent="+"+reward.gems.toLocaleString();
+  document.getElementById("act-reward-gold").textContent="+"+reward.gold.toLocaleString();
+  document.getElementById("act-reward-continue").textContent=area>=3?"CLAIM & FINISH":"BEGIN ACT "+(area+1);
+  document.getElementById("act-reward-overlay").hidden=false;
+}
+function continueAfterActReward(){
+  document.getElementById("act-reward-overlay").hidden=true;
+  if(currentRun.area>=3){currentRun.runFinished=true;showRunCompleteScreen();return;}
+  currentRun.area++;
+  currentRun.campsite=1;currentRun.stage=1;currentRun.currentWave=0;currentRun.totalWaves=30;currentRun.waveLimit=30;currentRun._lastCountedWave=0;
+  currentRun.gold=100+(currentRun.skillBonuses?.startingGold||0);
+  const baseHealth=(currentRun.commanderId==="warden"?120:100)+(currentRun.skillBonuses?.flatHealth||0);
+  currentRun.maxCastleHealth=Math.round(baseHealth*(1+(currentRun.skillBonuses?.fortressHp||0)));currentRun.castleHealth=currentRun.maxCastleHealth;
+  currentRun.towers=[];currentRun.enemies=[];currentRun.projectiles=[];currentRun.goblinUnits=[];currentRun.spawnBatches=[];currentRun.cards=[];currentRun.towerDamageBonus=0;currentRun.vfxParticles=[];
+  currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.pendingCardSelection=false;currentRun.actStartedAt=Date.now();
+  currentRun.actBoss=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}][currentRun.area-1];
+  currentRun.encounter={id:"act-"+currentRun.area,name:areas[currentRun.area-1].name,kind:"BOSS",bossId:currentRun.actBoss.id};
+  selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
+  document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
+  updateAreaLabels();updateGameDisplay();setWaveStatus("READY WHEN YOU ARE");
+  showBattleMessage("A NEW ACT BEGINS · YOUR FORCES MUST BE REBUILT");
   startGameLoop();
 }
 function showRunCompleteScreen(){
