@@ -92,22 +92,20 @@ const newTowerAnimations={};
 });
 
 const enemySpriteFamilies = {
-  riftling: "riftling",
-  brute: "brute",
-  riftwing: "winged",
-  goblin: "goblin",
-  treant: "treant",
-  "hollow-bear": "beast",
-  "rift-alpha": "beast",
-  "ash-colossus": "brute",
-  "goblin-warlord": "goblin",
-  "frost-wyrm": "winged",
-  "riftbound-knight": "raids/riftbound-knight",
-  "briar-stalker": "raids/briar-stalker",
-  "cinder-revenant": "raids/cinder-revenant",
-  "glacier-wraith": "raids/glacier-wraith",
-  "hollow-bear": "raids/hollow-bear",
-  "ash-colossus": "raids/ash-colossus"
+  riftling: "pixel/riftling",
+  brute: "pixel/brute",
+  riftwing: "pixel/winged",
+  goblin: "pixel/goblin",
+  treant: "pixel/treant",
+  "hollow-bear": "pixel/hollow-bear",
+  "rift-alpha": "pixel/rift-alpha",
+  "ash-colossus": "pixel/ash-colossus",
+  "goblin-warlord": "pixel/goblin-warlord",
+  "frost-wyrm": "pixel/frost-wyrm",
+  "riftbound-knight": "pixel/riftbound-knight",
+  "briar-stalker": "pixel/briar-stalker",
+  "cinder-revenant": "pixel/cinder-revenant",
+  "glacier-wraith": "pixel/glacier-wraith"
 };
 const enemySpriteImages = {};
 [...new Set(Object.values(enemySpriteFamilies))].forEach(family => {
