@@ -323,7 +323,7 @@ function startNewRun(startArea=1){
   currentRun.area=Math.max(1,Math.min(3,Number(startArea)||1));
   currentRun.waveLimit=30;currentRun.totalWaves=30;currentRun.currentWave=0;currentRun.actStartedAt=Date.now();
   const actBosses=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}];
-  const actBoss=actBosses[currentRun.area-1];currentRun.encounter={id:"act-"+currentRun.area,name:areas[currentRun.area-1].name,kind:"BOSS",bossId:actBoss.id};currentRun.actBoss=actBoss;
+  const actBoss=actBosses[currentRun.area-1];currentRun.encounter={id:"act-"+currentRun.area,name:actBoss.name,kind:"BOSS",bossId:actBoss.id};currentRun.actBoss=actBoss;
   selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   persistRunCheckpoint("battle");
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
@@ -2138,7 +2138,7 @@ function continueAfterActReward(){
   currentRun.traitRevivalUsed=false;currentRun.kingdomWardTimer=0;currentRun.revivalAnimation=0;currentRun.eclipsePulseTimer=18;
   currentRun.abilityCooldown=0;currentRun.commanderCastTimer=0;currentRun.bastionTimer=0;currentRun.markedEnemy=null;currentRun.markedTimer=0;currentRun.abilityEffects=[];currentRun.spectralAllies=[];
   currentRun.actBoss=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}][currentRun.area-1];
-  currentRun.encounter={id:"act-"+currentRun.area,name:areas[currentRun.area-1].name,kind:"BOSS",bossId:currentRun.actBoss.id};
+  currentRun.encounter={id:"act-"+currentRun.area,name:currentRun.actBoss.name,kind:"BOSS",bossId:currentRun.actBoss.id};
   selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
   updateAreaLabels();updateGameDisplay();setWaveStatus("READY WHEN YOU ARE");
