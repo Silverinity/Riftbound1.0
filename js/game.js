@@ -406,7 +406,7 @@ function showBattleMessage(s){
   const message=document.getElementById("battle-message");if(!message)return;
   if(battleMessageTimeout){clearTimeout(battleMessageTimeout);battleMessageTimeout=null;}
   message.textContent=s;
-  const isWaveAnnouncement=/^WAVE \\d+ HAS BEGUN$/.test(s);
+  const isWaveAnnouncement=/^WAVE \d+ HAS BEGUN$/.test(s);
   message.classList.toggle("wave-announcement",isWaveAnnouncement);
   if(isWaveAnnouncement){battleMessageTimeout=setTimeout(()=>{message.textContent="";message.classList.remove("wave-announcement");battleMessageTimeout=null;},1000);}
 }
