@@ -4,6 +4,8 @@
   const CLASS_IDS=["warden","arcanist","huntmaster","treasurer","pyromancer","necromancer"];
   const MILESTONES=[5,10,15,20];
   const STORAGE_KEY="riftbound-class-progression-v1";
+  let storageScope="guest";
+  function scopedStorageKey(){return storageScope==="guest"?STORAGE_KEY:STORAGE_KEY+"::"+storageScope;}
   const legacyBonuses=window.getRiftboundSkillBonuses;
   const traitList=[
     {index:"01",id:"bulwarks-oath",name:"Bulwark's Oath",rarity:"COMMON",icon:"⬡",description:"A sturdy ward reinforces the fortress, giving every commander a little more room for mistakes.",synergy:"Warden, Necromancer and any commander built around long defensive runs",good:["warden","necromancer","arcanist","huntmaster","treasurer","pyromancer"],stats:["+4% maximum fortress health"],effects:{"fortressHp":0.04}},
@@ -83,10 +85,13 @@
   function normalizeProfile(raw){
     const oldTraits=raw?.traits&&typeof raw.traits==="object"?raw.traits:{};
     const owned={};
-    Object.keys(owned).forEach(id=>{if(!traitList.some(t=>t.id===id)||Number(owned[id])<=0)delete owned[id];else owned[id]=Math.max(1,Math.floor(Number(owned[id])||1));});
+    const oldOwned=oldTraits.owned&&typeof oldTraits.owned==="object"?oldTraits.owned:{};
+    Object.entries(oldOwned).forEach(([id,count])=>{
+      if(traitList.some(t=>t.id===id)&&Number(count)>0)owned[id]=Math.max(1,Math.floor(Number(count)||1));
+    });
     const totalRolls=Math.max(0,Math.floor(Number(oldTraits.totalRolls)||0));
     const traitMigrationGrant=oldTraits.towerTraitSystemVersion===2?0:10;
-    let equippedTrait=null;
+    let equippedTrait=traitList.some(t=>t.id===raw?.equippedTrait)?raw.equippedTrait:null;
     // Older profiles automatically received Bulwark's Oath. Remove that free starter trait during migration.
     if(equippedTrait==="bulwarks-oath"&&totalRolls===0&&Object.keys(owned).every(id=>id==="bulwarks-oath")){
       equippedTrait=null;
@@ -101,10 +106,22 @@
     });
     return next;
   }
-  try{profile=normalizeProfile(JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||{});}catch(e){profile=normalizeProfile({});}
+  function loadScopedProfile(fresh=false){
+    if(fresh){profile=normalizeProfile({});return;}
+    try{profile=normalizeProfile(JSON.parse(localStorage.getItem(scopedStorageKey())||"null")||{});}
+    catch(e){profile=normalizeProfile({});}
+  }
+  loadScopedProfile();
+  window.setRiftboundProgressionScope=function(scope,options={}){
+    storageScope=typeof scope==="string"&&scope?scope:"guest";
+    loadScopedProfile(!!options.fresh);
+    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not store scoped progression:",e);}
+    renderSkillTree();renderTraits();window.renderRiftboundCommanders?.();
+    return window.getRiftboundProgressionExport();
+  };
   function save(){
     profile=normalizeProfile(profile);
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(e){console.warn("Could not save class progression:",e);}
+    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not save class progression:",e);}
     if(typeof window.persistRiftboundCheckpoint==="function")window.persistRiftboundCheckpoint("battle");
     if(typeof window.riftboundCloudSaveProfile==="function")window.riftboundCloudSaveProfile();
     renderSkillTree();renderTraits();window.renderRiftboundCommanders?.();
@@ -125,7 +142,7 @@
     profile.traits.rolls=before+grant;
     try{save();}catch(error){
       profile.traits.rolls=before+grant;
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(storageError){console.warn("Could not persist granted trait rerolls:",storageError);}
+      try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(storageError){console.warn("Could not persist granted trait rerolls:",storageError);}
       console.error("Trait reroll grant refresh failed:",error);
     }
     return profile.traits.rolls;
@@ -133,7 +150,13 @@
   window.getRiftboundTrait=function(){return {...getTrait()};};
   window.getRiftboundClassProfile=function(id){const c=classData(id);return JSON.parse(JSON.stringify(c));};
   window.getRiftboundProgressionExport=()=>JSON.parse(JSON.stringify(profile));
-  window.loadRiftboundProgression=function(data){if(data&&typeof data==="object"){const localProfile=profile;profile=normalizeProfile(data);if(!data.traits&&localProfile?.traits){profile.traits=localProfile.traits;if(!data.equippedTrait&&localProfile.equippedTrait)profile.equippedTrait=localProfile.equippedTrait;}try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(e){}renderSkillTree();renderTraits();if(!data.traits&&localProfile?.traits&&typeof window.riftboundCloudSaveProfile==="function")window.riftboundCloudSaveProfile();}};
+  window.loadRiftboundProgression=function(data){
+    if(!data||typeof data!=="object")return false;
+    profile=normalizeProfile(data);
+    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){}
+    renderSkillTree();renderTraits();
+    return true;
+  };
   window.getRiftboundClassSkillEffects=function(id=window.riftboundCommanderId||"warden"){
     const c=classData(id),tree=coreTrees[id]||coreTrees.warden,effects={};
     tree.nodes.forEach(n=>{const rank=Math.max(0,Math.min(5,Math.floor(Number(c.nodes[n.id])||0)));effects[n.effect]=(effects[n.effect]||0)+rank*n.per;});
