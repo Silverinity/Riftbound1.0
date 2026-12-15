@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="css/commanders.css">
     <link rel="stylesheet" href="css/progression.css">
     <link rel="stylesheet" href="css/traits.css">
-    <link rel="stylesheet" href="css/kingdom-ui.css?v=raid-ui-cleanup-1">
+    <link rel="stylesheet" href="css/kingdom-ui.css?v=raid-mode-selector-1">
     <link rel="stylesheet" href="css/title-screen-polish.css?v=main-menu-only-2">
 </head>
 <body>
@@ -64,11 +64,11 @@
                             <span class="mode-card-description">Explore three regions, choose your route and defend the fortress.</span>
                             <span class="mode-card-bottom">VIEW STAGES <span aria-hidden="true">→</span></span>
                         </button>
-                        <button class="mode-card mode-locked" data-mode="raids" type="button" aria-pressed="false">
-                            <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">COMING SOON</span></span>
-                            <strong>RAIDS</strong><small>GROUP ENCOUNTERS</small>
-                            <span class="mode-card-description">Take on powerful encounters and earn exclusive rewards.</span>
-                            <span class="mode-card-bottom">VIEW DETAILS <span aria-hidden="true">→</span></span>
+                        <button class="mode-card mode-card-raid" data-mode="raids" type="button" aria-pressed="false">
+                            <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">⚔</span><span class="mode-card-status">AVAILABLE</span></span>
+                            <strong>RAIDS</strong><small>THE SHATTERED RIFT</small>
+                            <span class="mode-card-description">Break through three increasingly dangerous stages and hunt for Vael’Zhar.</span>
+                            <span class="mode-card-bottom">VIEW RAID STAGES <span aria-hidden="true">→</span></span>
                         </button>
                         <button class="mode-card mode-locked" data-mode="rifts" type="button" aria-pressed="false">
                             <span class="mode-card-top"><span class="mode-card-icon" aria-hidden="true">✧</span><span class="mode-card-status">COMING SOON</span></span>
@@ -95,6 +95,7 @@
                             <p class="mode-detail-placeholder">Choose a region to see its stages and route rewards.</p>
                         </aside>
                     </div>
+                    <div id="mode-raid-map-content" class="mode-raid-content" hidden><div id="riftbound-raid-map"></div></div>
                     <div id="mode-coming-soon-content" class="mode-coming-soon" hidden>
                         <div class="mode-coming-mark">✧</div>
                         <p class="hub-eyebrow">IN DEVELOPMENT</p>
@@ -123,8 +124,7 @@
                 <p class="hub-side-label">TOWER ARMOURY</p>
                 <button class="hub-nav-button" data-hub-view="inventory" type="button"><span>05</span> INVENTORY</button>
                 <button class="hub-nav-button" data-hub-view="summoning" type="button"><span>06</span> SUMMONING</button>
-                <button class="hub-nav-button" data-hub-view="raids" type="button"><span>07</span> RAID MAP</button>
-                <button id="playtime-admin-nav" class="hub-nav-button" data-hub-view="playtime" type="button" hidden><span>08</span> PLAYTIME ANALYTICS</button>
+                <button id="playtime-admin-nav" class="hub-nav-button" data-hub-view="playtime" type="button" hidden><span>07</span> PLAYTIME ANALYTICS</button>
                 <div class="hub-sidebar-bottom"><span class="hub-status-dot"></span><span>REALM STATUS · OPEN</span></div>
             </aside>
             <main class="hub-main">
@@ -172,10 +172,6 @@
                 <section id="hub-summoning-view" class="hub-view" hidden>
                     <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
                     <div id="tower-summoning"></div>
-                </section>
-                <section id="hub-raids-view" class="hub-view" hidden>
-                    <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
-                    <div id="riftbound-raid-map"></div>
                 </section>
                 <section id="hub-playtime-view" class="hub-view" hidden>
                     <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
