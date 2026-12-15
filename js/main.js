@@ -344,7 +344,7 @@
     login.hidden = false;
     logout.hidden = true;
     userLabel.hidden = true;
-    status.textContent = "PUBLIC ACCESS · SIGN IN TO SYNC YOUR PROFILE";
+    status.textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
 
     try {
       const response = await fetch(API_BASE + "/api/session", {
@@ -357,7 +357,7 @@
         discordAuthenticated = true;
         startPlaytimeTracking();
         checkPlaytimeAdminAccess();
-        status.textContent = "CLOUD PROFILE CONNECTED";
+        status.textContent = "CLOUD SAVE CONNECTED · LOADING PROGRESS";
         userLabel.textContent = "SIGNED IN AS " + (data.user?.username || "DISCORD USER");
         userLabel.hidden = false;
         logout.hidden = false;
@@ -386,7 +386,7 @@
   }
 
   byId("discord-login").addEventListener("click", () => {
-    byId("auth-status").textContent = "CONNECTING TO DISCORD FOR CLOUD SAVES...";
+    byId("auth-status").textContent = "CONNECTING TO DISCORD...";
     window.location.href = API_BASE + "/auth/discord";
   });
 
@@ -404,7 +404,7 @@
     }
     discordAuthenticated = false;
     byId("new-run").disabled = false;
-    byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SYNC YOUR PROFILE";
+    byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
     byId("auth-user").hidden = true;
     byId("discord-logout").hidden = true;
     byId("discord-login").hidden = false;
