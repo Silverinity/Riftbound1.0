@@ -461,6 +461,7 @@
     gameScreen.hidden = true;
     if (campsiteScreen) campsiteScreen.hidden = true;
     byId("card-overlay").hidden = true;
+    byId("act-reward-overlay").hidden = true;
     byId("progress-overlay").hidden = true;
     resultOverlay.hidden = true;
     settingsOverlay.hidden = true;
@@ -476,6 +477,7 @@
     resultOverlay.hidden = true;
     settingsOverlay.hidden = true;
     byId("card-overlay").hidden = true;
+    byId("act-reward-overlay").hidden = true;
   }
 
   function showHubView(view) {
@@ -682,6 +684,7 @@
       window.startRiftboundNewRun(area);
       hideScreens();
       gameScreen.hidden = false;
+      if(gameScreen.requestFullscreen&&!document.fullscreenElement){gameScreen.requestFullscreen().catch(error=>console.info("Fullscreen request was not accepted:",error));}
       initBattlefield();
     } catch (error) {
       console.error("Could not start a Riftbound expedition:", error);
@@ -730,6 +733,7 @@
     }
   });
   byId("result-continue").addEventListener("click", () => openHub());
+  byId("act-reward-continue").addEventListener("click",()=>window.continueRiftboundAfterActReward?.());
   byId("result-stats-toggle").addEventListener("click", () => {
     const panel = byId("result-stats");
     panel.hidden = !panel.hidden;
