@@ -248,7 +248,7 @@ function renderWallet(){
  let tray=document.getElementById("riftbound-wallet");
  const host=document.querySelector(".hub-topbar-right");
  if(!tray&&host){tray=document.createElement("div");tray.id="riftbound-wallet";tray.className="riftbound-wallet";host.insertBefore(tray,host.firstChild);}
- if(tray)tray.innerHTML='<div class="wallet-currency raid-shards"><span class="wallet-gold-icon">✦</span><span><small>VOID SHARDS</small><strong>'+state.voidShards.toLocaleString()+'</strong></span></div><div class="wallet-currency raid-cores"><span class="wallet-gold-icon">◈</span><span><small>RIFT CORES</small><strong>'+state.riftCores.toLocaleString()+'</strong></span></div><div class="wallet-currency gems"><span class="wallet-gem-icon">◆</span><span><small>GEMS</small><strong>'+state.gems.toLocaleString()+'</strong></span></div><div class="wallet-currency gold"><span class="wallet-gold-icon">◈</span><span><small>BANKED GOLD</small><strong>'+state.walletGold.toLocaleString()+'</strong></span></div>';
+ if(tray)tray.innerHTML='<div class="wallet-currency gems"><span class="wallet-gem-icon">◆</span><span><small>GEMS</small><strong>'+state.gems.toLocaleString()+'</strong></span></div><div class="wallet-currency gold"><span class="wallet-gold-icon">◈</span><span><small>BANKED GOLD</small><strong>'+state.walletGold.toLocaleString()+'</strong></span></div>';
 }
 function awardRunCurrencies(stats,victory){
  const s=stats||{},waves=Math.max(0,Math.floor(Number(s.wavesCompleted)||0)),kills=Math.max(0,Math.floor(Number(s.enemiesKilled)||0)),bosses=Math.max(0,Math.floor(Number(s.bossesDefeated)||0));
