@@ -73,7 +73,7 @@ function getTraitIconMarkup(trait,extra=""){
 }
 
 let state,selectedUid=null,selectedTraitUid=null,searchText="",rarityFilter="ALL",sortMode="rarity",lastResults=[],summonAnimationTimer=null,activeSummonOverlay=null,bulkSellMode=false,selectedSellUids=new Set(),evolutionExpandedUid=null;
-const EVOLUTION_REQUIREMENTS={bankedGold:1000};
+const EVOLUTION_REQUIREMENTS={bankedGold:15000,voidShards:10,riftCores:3};
 function normalize(raw){
  const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
  let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
@@ -99,7 +99,7 @@ function normalize(raw){
  if(!Array.isArray(s.team)||!s.team.length){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
- return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
+ return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
 function save(){
@@ -232,9 +232,9 @@ function evolveUnit(uid){
  if(window.isRiftboundRunActive?.())return false;
  const u=unit(uid),t=towerFor(u);
  if(!u||!t?.evolvedImage||u.evolved)return false;
- if(state.walletGold<EVOLUTION_REQUIREMENTS.bankedGold){window.alert("You need 1,000 banked gold to evolve this unit.");return false;}
- if(!window.confirm("Evolve Sovereign Vael’Zhar? This consumes 1,000 banked gold and permanently unlocks his evolved form for this unit."))return false;
- state.walletGold-=EVOLUTION_REQUIREMENTS.bankedGold;
+ if(state.walletGold<EVOLUTION_REQUIREMENTS.bankedGold||state.voidShards<EVOLUTION_REQUIREMENTS.voidShards||state.riftCores<EVOLUTION_REQUIREMENTS.riftCores){window.alert("You need 15,000 banked gold, 10 Void Shards and 3 Rift Cores to evolve Vael’Zhar.");return false;}
+ if(!window.confirm("Evolve Sovereign Vael’Zhar? This consumes 15,000 banked gold, 10 Void Shards and 3 Rift Cores."))return false;
+ state.walletGold-=EVOLUTION_REQUIREMENTS.bankedGold;state.voidShards-=EVOLUTION_REQUIREMENTS.voidShards;state.riftCores-=EVOLUTION_REQUIREMENTS.riftCores;
  u.evolved=true;evolutionExpandedUid=null;save();renderInventory();renderSummoning();return true;
 }
 function equipUnit(uid){
@@ -248,7 +248,7 @@ function renderWallet(){
  let tray=document.getElementById("riftbound-wallet");
  const host=document.querySelector(".hub-topbar-right");
  if(!tray&&host){tray=document.createElement("div");tray.id="riftbound-wallet";tray.className="riftbound-wallet";host.insertBefore(tray,host.firstChild);}
- if(tray)tray.innerHTML='<div class="wallet-currency gems"><span class="wallet-gem-icon">◆</span><span><small>GEMS</small><strong>'+state.gems.toLocaleString()+'</strong></span></div><div class="wallet-currency gold"><span class="wallet-gold-icon">◈</span><span><small>BANKED GOLD</small><strong>'+state.walletGold.toLocaleString()+'</strong></span></div>';
+ if(tray)tray.innerHTML='<div class="wallet-currency raid-shards"><span class="wallet-gold-icon">✦</span><span><small>VOID SHARDS</small><strong>'+state.voidShards.toLocaleString()+'</strong></span></div><div class="wallet-currency raid-cores"><span class="wallet-gold-icon">◈</span><span><small>RIFT CORES</small><strong>'+state.riftCores.toLocaleString()+'</strong></span></div><div class="wallet-currency gems"><span class="wallet-gem-icon">◆</span><span><small>GEMS</small><strong>'+state.gems.toLocaleString()+'</strong></span></div><div class="wallet-currency gold"><span class="wallet-gold-icon">◈</span><span><small>BANKED GOLD</small><strong>'+state.walletGold.toLocaleString()+'</strong></span></div>';
 }
 function awardRunCurrencies(stats,victory){
  const s=stats||{},waves=Math.max(0,Math.floor(Number(s.wavesCompleted)||0)),kills=Math.max(0,Math.floor(Number(s.enemiesKilled)||0)),bosses=Math.max(0,Math.floor(Number(s.bossesDefeated)||0));
@@ -338,14 +338,16 @@ const inventoryItemData=()=>{
  return [
   {id:"gems",name:"Gems",type:"PREMIUM CURRENCY",icon:"◆",amount:state.gems,description:"Used to summon new units from the Riftbound banner.",accent:"gems"},
   {id:"gold",name:"Banked Gold",type:"KINGDOM CURRENCY",icon:"◈",amount:state.walletGold,description:"Permanent gold stored in your account. Used for unit evolution and future kingdom systems.",accent:"gold"},
-  {id:"trait-rolls",name:"Trait Rerolls",type:"SUMMONING TOKEN",icon:"✧",amount:rolls,description:"Spend one token to roll a new trait for the selected individual unit.",accent:"traits"}
+  {id:"trait-rolls",name:"Trait Rerolls",type:"SUMMONING TOKEN",icon:"✧",amount:rolls,description:"Spend one token to roll a new trait for the selected individual unit.",accent:"traits"},
+  {id:"void-shards",name:"Void Shards",type:"RAID MATERIAL",icon:'<img src="assets/items/void-shard.svg" alt="">',amount:state.voidShards,description:"Rare fragments recovered from Shardfall Pass. Required to evolve Sovereign Vael’Zhar.",accent:"shards"},
+  {id:"rift-cores",name:"Rift Cores",type:"RAID MATERIAL",icon:'<img src="assets/items/rift-core.svg" alt="">',amount:state.riftCores,description:"Unstable cores recovered from Core of Ruin. Required to evolve Sovereign Vael’Zhar.",accent:"cores"}
  ];
 };
 function renderItemInventory(root,tabs){
  const items=inventoryItemData().filter(item=>!itemSearch||item.name.toLowerCase().includes(itemSearch.toLowerCase())||item.type.toLowerCase().includes(itemSearch.toLowerCase()));
  if(!items.some(x=>x.id===selectedItemId))selectedItemId=items[0]?.id||"gems";
  const selected=inventoryItemData().find(x=>x.id===selectedItemId);
- root.innerHTML=tabs+'<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · ACCOUNT ITEMS</p><h2>YOUR ITEMS</h2><p>Permanent currencies and tokens held in your account.</p></div><div class="inventory-heading-count"><strong>3 ITEMS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar item-inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-item-search" type="search" placeholder="Search your items..." value="'+itemSearch.replace(/"/g,"&quot;")+'"></label><span class="item-inventory-note">ACCOUNT-WIDE BALANCES</span></div><div class="inventory-workspace item-inventory-workspace"><div id="inventory-item-grid" class="inventory-item-grid">'+(items.length?items.map(item=>'<button type="button" class="inventory-item-card '+(selectedItemId===item.id?"selected":"")+' item-'+item.accent+'" data-select-item="'+item.id+'"><span class="inventory-item-type">'+item.type+'</span><span class="inventory-item-art">'+item.icon+'</span><strong>'+item.name+'</strong><b>'+Number(item.amount).toLocaleString()+'</b><small>OWNED</small></button>').join(""):'<div class="inventory-empty"><strong>NO ITEMS FOUND</strong><p>Try a different search.</p></div>')+'</div><aside class="inventory-item-detail">'+(selected?'<span class="inventory-item-detail-art item-'+selected.accent+'">'+selected.icon+'</span><p class="prep-eyebrow">'+selected.type+'</p><h3>'+selected.name+'</h3><strong class="inventory-item-amount">'+Number(selected.amount).toLocaleString()+'</strong><p class="inventory-detail-description">'+selected.description+'</p><div class="inventory-detail-meta"><span>ITEM STATUS</span><strong>AVAILABLE</strong></div><div class="inventory-detail-meta"><span>ITEM TYPE</span><strong>'+selected.type+'</strong></div>':'<div class="inventory-detail-empty"><strong>SELECT AN ITEM</strong></div>')+'</aside></div>';
+ root.innerHTML=tabs+'<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · ACCOUNT ITEMS</p><h2>YOUR ITEMS</h2><p>Permanent currencies and tokens held in your account.</p></div><div class="inventory-heading-count"><strong>5 ITEMS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar item-inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-item-search" type="search" placeholder="Search your items..." value="'+itemSearch.replace(/"/g,"&quot;")+'"></label><span class="item-inventory-note">ACCOUNT-WIDE BALANCES</span></div><div class="inventory-workspace item-inventory-workspace"><div id="inventory-item-grid" class="inventory-item-grid">'+(items.length?items.map(item=>'<button type="button" class="inventory-item-card '+(selectedItemId===item.id?"selected":"")+' item-'+item.accent+'" data-select-item="'+item.id+'"><span class="inventory-item-type">'+item.type+'</span><span class="inventory-item-art">'+item.icon+'</span><strong>'+item.name+'</strong><b>'+Number(item.amount).toLocaleString()+'</b><small>OWNED</small></button>').join(""):'<div class="inventory-empty"><strong>NO ITEMS FOUND</strong><p>Try a different search.</p></div>')+'</div><aside class="inventory-item-detail">'+(selected?'<span class="inventory-item-detail-art item-'+selected.accent+'">'+selected.icon+'</span><p class="prep-eyebrow">'+selected.type+'</p><h3>'+selected.name+'</h3><strong class="inventory-item-amount">'+Number(selected.amount).toLocaleString()+'</strong><p class="inventory-detail-description">'+selected.description+'</p><div class="inventory-detail-meta"><span>ITEM STATUS</span><strong>AVAILABLE</strong></div><div class="inventory-detail-meta"><span>ITEM TYPE</span><strong>'+selected.type+'</strong></div>':'<div class="inventory-detail-empty"><strong>SELECT AN ITEM</strong></div>')+'</aside></div>';
  root.querySelectorAll("[data-inventory-tab]").forEach(button=>button.addEventListener("click",()=>{activeInventoryTab=button.dataset.inventoryTab;renderInventory();}));
  root.querySelector("#inventory-item-search")?.addEventListener("input",event=>{itemSearch=event.target.value;renderItemInventory(root,tabs);});
  root.querySelectorAll("[data-select-item]").forEach(button=>button.addEventListener("click",()=>{selectedItemId=button.dataset.selectItem;renderItemInventory(root,tabs);}));
@@ -377,7 +379,7 @@ function chooseRarity(){
  const n=Math.random()*100;return n<1?"MYTHIC":n<8?"LEGENDARY":n<30?"EPIC":"RARE";
 }
 function summonOne(){
- const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity),tower=pool[Math.floor(Math.random()*pool.length)];
+ const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity&&t.id!=="vael-zhar"),tower=pool[Math.floor(Math.random()*pool.length)];
  const created={uid:"unit-"+state.nextUnitId++,towerId:tower.id};state.totalSummons++;
  const autoSold=state.autoSell.rarities.includes(rarity);
  if(autoSold)state.walletGold+=SELL_VALUES[rarity]||0;else state.owned.push(created);
@@ -433,6 +435,9 @@ window.getRiftboundTowerTraitCatalogue=()=>towerTraits.map(t=>({...t}));
 window.getRiftboundUnitTrait=function(uid){const u=unit(uid);return u?({...towerTraitById[u.traitId]||{id:null,name:"No Trait",rarity:"NONE",icon:"—",desc:"No trait assigned."}}):null;};
 window.getRiftboundUnitTraitEffects=function(uid,towerId){const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?getTraitEffectsForTower(trait,towerId):{};};
 window.getRiftboundWallet=()=>({gems:state.gems,gold:state.walletGold});
+
+window.getRiftboundRaidProgress=()=>({unlockedStage:state.raidUnlockedStage,vaelPity:state.vaelPity,clears:[...state.raidClears],voidShards:state.voidShards,riftCores:state.riftCores});
+window.completeRiftboundRaid=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1)));if(n>state.raidUnlockedStage)return{message:"This stage is locked.",drop:""};state.raidClears[n-1]++;let drop="",message="";if(n===1){if(Math.random()<.5){const amount=1+(Math.random()<.5?1:0);state.voidShards+=amount;drop="VOID SHARDS ×"+amount;message="Shardfall cleared. "+amount+" Void Shards recovered.";}else message="Shardfall cleared. No Void Shards this time.";state.raidUnlockedStage=Math.max(2,state.raidUnlockedStage);}else if(n===2){if(Math.random()<.15){state.riftCores++;drop="RIFT CORE ×1";message="Core of Ruin cleared. A Rift Core has been secured.";}else message="Core of Ruin cleared. No Rift Core this time.";state.raidUnlockedStage=3;}else{const guaranteed=state.vaelPity>=29,won=guaranteed||Math.random()<.05;if(won){state.owned.push({uid:"unit-"+state.nextUnitId++,towerId:"vael-zhar",evolved:false});state.vaelPity=0;drop="SOVEREIGN VAEL’ZHAR";message=guaranteed?"30-CLEAR PITY · VAEL’ZHAR HAS JOINED YOUR ARMOURY.":"A 5% drop succeeded · VAEL’ZHAR HAS JOINED YOUR ARMOURY.";}else{state.vaelPity=Math.min(30,state.vaelPity+1);message="Vael’Zhar did not answer. Pity: "+state.vaelPity+" / 30.";}}save();renderInventory();renderSummoning();return{ok:true,drop,message};};
 
 window.awardRiftboundRunCurrencies=awardRunCurrencies;
 window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.floor(Number(amount)||0));if(kind==="gems")state.gems+=n;else if(kind==="gold")state.walletGold+=n;else return false;save();return window.getRiftboundWallet();};
