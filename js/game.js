@@ -2108,6 +2108,7 @@ function showActRewardScreen(){
   document.getElementById("act-reward-continue").textContent=area>=3?"CLAIM & FINISH":"BEGIN ACT "+(area+1);
   document.getElementById("act-reward-overlay").hidden=false;
 }
+window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
   document.getElementById("act-reward-overlay").hidden=true;
   if(currentRun.area>=3){currentRun.runFinished=true;showRunCompleteScreen();return;}
