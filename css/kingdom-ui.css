@@ -1414,3 +1414,39 @@ html:fullscreen #game-screen .resource-display{margin-left:2px!important;padding
  html:fullscreen #game-screen>.battle-bottom-bar{left:6px!important;right:6px!important;top:66px!important;max-width:calc(100vw - 12px)!important;}
  html:fullscreen #game-screen .tower-button.tower-button-text-only{flex-basis:84px!important;width:84px!important;min-width:84px!important;min-height:60px!important;}
 }
+
+
+/* Restore unit art in the placement HUD; tower detail is a contextual popup only. */
+html:fullscreen #game-screen .tower-button:not(.tower-button-text-only){
+ flex:0 0 82px!important;width:82px!important;min-width:82px!important;min-height:84px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:2px!important;padding:2px!important;background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;text-align:center!important;
+}
+html:fullscreen #game-screen .tower-button .tower-icon{
+ display:flex!important;align-items:center;justify-content:center;width:42px;height:40px;
+ background:transparent!important;box-shadow:none!important;
+}
+html:fullscreen #game-screen .tower-button .tower-icon img{
+ display:block;width:40px;height:40px;object-fit:contain;image-rendering:pixelated;
+}
+html:fullscreen #game-screen .tower-button .tower-hotkey{align-self:flex-start;}
+html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) strong{font-size:10px;}
+html:fullscreen #game-screen .tower-button:not(.tower-button-text-only)>span:not(.tower-icon):not(.tower-hotkey){font-size:9px;}
+html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) .tower-unit-serial{font-size:7px;}
+html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) .tower-count{font-size:8px;}
+/* No idle tower-detail box: it appears only after selecting an already-placed tower. */
+#game-screen #tower-info-panel[hidden]{display:none!important;}
+html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+ left:auto!important;right:18px!important;top:50%!important;bottom:auto!important;
+ transform:translateY(-50%)!important;width:min(270px,22vw)!important;
+ max-height:72vh!important;z-index:10!important;
+}
+html:fullscreen #game-screen .tower-info-panel .panel-symbol{display:none!important;}
+html:fullscreen #game-screen .tower-info-panel:not([hidden]){
+ background:rgba(15,14,18,.94);border:1px solid rgba(195,170,125,.28);
+ box-shadow:0 8px 26px rgba(0,0,0,.32);padding:14px;
+}
+@media(max-width:850px){
+ html:fullscreen #game-screen .tower-button:not(.tower-button-text-only){flex-basis:68px!important;width:68px!important;min-width:68px!important;}
+}
