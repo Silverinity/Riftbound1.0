@@ -161,12 +161,18 @@
   const settingsOverlay = byId("settings-overlay");
   const API_BASE = (window.RIFTBOUND_API_BASE || "http://localhost:3000").replace(/\/$/, "");
   let discordAuthenticated = false;
+  let cloudProfileReady = false;
   let playtimeSessionId = null;
   let playtimeTimer = null;
   let lastPlaytimeActivity = Date.now();
   let playtimeAnalytics = null;
   // Serialize profile writes so a slower, older request can never overwrite a newer save.
   let cloudSaveQueue = Promise.resolve();
+  window.riftboundIsDiscordAuthenticated = () => discordAuthenticated;
+  function switchProfileScope(scope, options = {}) {
+    window.setRiftboundProgressionScope?.(scope, options);
+    window.setRiftboundTowerCollectionScope?.(scope, options);
+  }
   async function loadCloudSave() {
     try {
       const response = await fetch(API_BASE + "/api/save", { credentials: "include" });
@@ -199,7 +205,7 @@
   };
 
   window.riftboundCloudSave = () => {
-    if (!discordAuthenticated) return Promise.resolve(false);
+    if (!discordAuthenticated || !cloudProfileReady) return Promise.resolve(false);
     return window.riftboundQueueCloudWrite(async () => {
       const progression = typeof window.getRiftboundProgressionExport === "function"
         ? window.getRiftboundProgressionExport()
@@ -385,6 +391,8 @@
       const data = await response.json();
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
+        cloudProfileReady = false;
+        switchProfileScope("discord-" + String(data.user?.id || "unknown"), { fresh: true });
         startPlaytimeTracking();
         checkPlaytimeAdminAccess();
         status.textContent = "CLOUD SAVE CONNECTED · LOADING PROGRESS";
@@ -393,19 +401,30 @@
         logout.hidden = false;
         login.hidden = true;
         const cloud = await loadCloudSave();
-        if (cloud?.save?.settings) {
-          window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
-          persistSettings();
-          displaySettings();
-          if (typeof updateDeveloperModeUI === "function") updateDeveloperModeUI();
+        if (!cloud) {
+          status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
+        } else {
+          if (cloud?.save?.settings) {
+            window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
+            persistSettings();
+            displaySettings();
+            if (typeof updateDeveloperModeUI === "function") updateDeveloperModeUI();
+          }
+          // The authenticated cloud profile is authoritative. Never merge guest
+          // rerolls, unit traits, currency or ownership into a Discord account.
+          cloudProfileReady = true;
+          await window.riftboundCloudSaveProfile?.();
         }
-        if (cloud && typeof window.riftboundCloudSaveProfile === "function") window.riftboundCloudSaveProfile();
       } else {
         discordAuthenticated = false;
+        cloudProfileReady = false;
+        switchProfileScope("guest");
       }
     } catch (error) {
       // A login or cloud-save outage must never prevent anyone from playing.
       discordAuthenticated = false;
+      cloudProfileReady = false;
+      switchProfileScope("guest");
       status.textContent = "PUBLIC ACCESS · CLOUD SAVES TEMPORARILY UNAVAILABLE";
       console.warn("Optional Discord session check failed:", error);
     } finally {
@@ -433,6 +452,8 @@
       console.warn("Could not contact the auth server during logout:", error);
     }
     discordAuthenticated = false;
+    cloudProfileReady = false;
+    switchProfileScope("guest");
     byId("new-run").disabled = false;
     byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
     byId("auth-user").hidden = true;
