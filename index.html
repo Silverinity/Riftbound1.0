@@ -368,7 +368,21 @@
         <p id="battle-message" class="battle-message">
             SELECT A TOWER AND CLICK AN OPEN AREA TO BUILD
         </p>
-    </section>
+            <!-- VICTORY / DEFEAT -->
+    <div id="result-overlay" class="game-overlay result-overlay" hidden>
+        <div class="overlay-panel result-panel">
+            <p class="prep-eyebrow" id="result-eyebrow">THE BATTLE IS OVER</p>
+            <h2 id="result-title">VICTORY</h2>
+            <p id="result-description">The fortress stands.</p>
+            <div id="result-currency-reward" class="result-currency-reward"></div>
+            <div class="result-xp"><span>CLASS EXPERIENCE EARNED</span><strong id="result-xp">✦ +0 XP</strong><small id="result-level-summary">CLASS LEVEL 1</small></div>
+            <div id="result-levelups" class="result-levelups" hidden></div>
+            <button id="result-stats-toggle" type="button">VIEW RUN STATISTICS</button>
+            <div id="result-stats" class="result-stats" hidden></div>
+            <button id="result-continue" type="button">RETURN TO LOBBY</button>
+        </div>
+    </div>
+</section>
 
     <!-- CARD REWARD SELECTION -->
     <div id="card-overlay" class="game-overlay card-overlay" hidden>
@@ -448,21 +462,6 @@
         <button id="campsite-continue">CONTINUE EXPEDITION</button>
       </div>
     </section>
-
-    <!-- VICTORY / DEFEAT -->
-    <div id="result-overlay" class="game-overlay result-overlay" hidden>
-        <div class="overlay-panel result-panel">
-            <p class="prep-eyebrow" id="result-eyebrow">THE BATTLE IS OVER</p>
-            <h2 id="result-title">VICTORY</h2>
-            <p id="result-description">The fortress stands.</p>
-            <div id="result-currency-reward" class="result-currency-reward"></div>
-            <div class="result-xp"><span>CLASS EXPERIENCE EARNED</span><strong id="result-xp">✦ +0 XP</strong><small id="result-level-summary">CLASS LEVEL 1</small></div>
-            <div id="result-levelups" class="result-levelups" hidden></div>
-            <button id="result-stats-toggle" type="button">VIEW RUN STATISTICS</button>
-            <div id="result-stats" class="result-stats" hidden></div>
-            <button id="result-continue" type="button">RETURN TO LOBBY</button>
-        </div>
-    </div>
 
     <script>window.RIFTBOUND_API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3000" : "https://riftbound-auth.onrender.com";</script>
     <script src="js/commander-pixel-art.js"></script>
