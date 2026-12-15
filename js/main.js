@@ -705,7 +705,7 @@
       window.startRiftboundNewRun(area);
       hideScreens();
       gameScreen.hidden = false;
-      if(gameScreen.requestFullscreen&&!document.fullscreenElement){gameScreen.requestFullscreen().catch(error=>console.info("Fullscreen request was not accepted:",error));}
+      if(document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(error=>console.info("Fullscreen request was not accepted:",error));}
       initBattlefield();
     } catch (error) {
       console.error("Could not start a Riftbound expedition:", error);
