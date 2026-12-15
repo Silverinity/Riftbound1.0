@@ -21,10 +21,10 @@ const ctx = canvas.getContext("2d");
 
 // Illustrated backgrounds for all three areas. Routes and gameplay objects remain separate.
 const areaBackgrounds = {
-  1: "assets/maps/verdant-reach/background.png",
-  2: "assets/maps/ashen-wastes/background.png",
-  3: "assets/maps/frostbound-expanse/background.png",
-  4: "assets/maps/hollow-crown/background.png"
+  1: "assets/maps/story-realms/story-map-atlas.png",
+  2: "assets/maps/story-realms/story-map-atlas.png",
+  3: "assets/maps/story-realms/story-map-atlas.png",
+  4: "assets/maps/story-realms/story-map-atlas.png"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
@@ -185,10 +185,10 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm has its own route. All routes share the same portal and castle endpoints,
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
-  [{x:72,y:250},{x:150,y:250},{x:150,y:150},{x:300,y:150},{x:370,y:280},{x:500,y:280},{x:550,y:150},{x:700,y:150},{x:770,y:280},{x:870,y:280}],
-  [{x:72,y:240},{x:100,y:240},{x:140,y:160},{x:420,y:160},{x:420,y:330},{x:320,y:330},{x:320,y:410},{x:560,y:410},{x:560,y:320},{x:860,y:320},{x:860,y:220},{x:870,y:220}],
-  [{x:72,y:200},{x:130,y:200},{x:130,y:110},{x:330,y:110},{x:430,y:180},{x:620,y:180},{x:720,y:280},{x:870,y:280}],
-  [{x:72,y:110},{x:700,y:110},{x:780,y:150},{x:780,y:260},{x:250,y:260},{x:250,y:450},{x:700,y:450},{x:760,y:500},{x:870,y:500}]
+  [{x:72,y:252},{x:150,y:252},{x:150,y:150},{x:300,y:150},{x:372,y:270},{x:504,y:270},{x:540,y:150},{x:690,y:150},{x:792,y:270},{x:870,y:270}],
+  [{x:72,y:252},{x:150,y:252},{x:150,y:150},{x:450,y:150},{x:450,y:348},{x:318,y:348},{x:318,y:450},{x:564,y:450},{x:564,y:342},{x:870,y:342},{x:870,y:240}],
+  [{x:72,y:198},{x:150,y:198},{x:150,y:102},{x:450,y:102},{x:540,y:168},{x:720,y:168},{x:750,y:252},{x:870,y:252}],
+  [{x:72,y:120},{x:720,y:120},{x:792,y:150},{x:792,y:258},{x:240,y:258},{x:240,y:450},{x:696,y:450},{x:756,y:504},{x:870,y:504}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
@@ -492,7 +492,8 @@ function drawBattlefield(){
   if(hasIllustratedBackground){
     // Canvas dimensions are 960x540 (16:9), matching the map artwork.
     ctx.imageSmoothingEnabled=false;
-     ctx.drawImage(background,0,0,960,540);
+     const mapIndex=getAreaIndex(),mapSourceX=(mapIndex%2)*160,mapSourceY=Math.floor(mapIndex/2)*90;
+     ctx.drawImage(background,mapSourceX,mapSourceY,160,90,0,0,960,540);
   }else{
     let groundLayer=battlefieldGroundCache.get(currentRun.area);
     if(!groundLayer){
