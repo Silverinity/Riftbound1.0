@@ -714,7 +714,7 @@
       if(wasRaid)window.openRiftboundRaidSelector?.();else{openHub();window.renderRiftboundCommanders?.();}
     }
   });
-  byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.())window.openRiftboundRaidSelector?.();else openHub();});
+  byId("result-continue").addEventListener("click", () => openHub());
   byId("result-stats-toggle").addEventListener("click", () => {
     const panel = byId("result-stats");
     panel.hidden = !panel.hidden;
