@@ -392,7 +392,8 @@
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
         cloudProfileReady = false;
-        switchProfileScope("discord-" + String(data.user?.id || "unknown"), { fresh: true });
+        const accountScope = "discord-" + String(data.user?.id || "unknown");
+        switchProfileScope(accountScope);
         startPlaytimeTracking();
         checkPlaytimeAdminAccess();
         status.textContent = "CLOUD SAVE CONNECTED · LOADING PROGRESS";
@@ -404,6 +405,8 @@
         if (!cloud) {
           status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
         } else {
+          const cloudProgression = cloud.progression || cloud.save?.progression || null;
+          if (!cloud.hasSave || !cloudProgression) switchProfileScope(accountScope, { fresh: true });
           if (cloud?.save?.settings) {
             window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
             persistSettings();
