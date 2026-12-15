@@ -10,6 +10,8 @@ let spawnTimer = 0;
 let pointerWorld = null;
 let placementValid = false;
 let pendingCards = [];
+let cardAutoPickTimer = null;
+let cardAutoPickCountdown = null;
 function getSettings(){ return window.riftboundSettings || { towerRanges:false }; }
 
 const canvas = document.getElementById("battlefield");
@@ -252,7 +254,7 @@ const towerTypes = {
   arcane:{name:"Mage Tower",rarity:"EPIC",cost:100,damage:34,range:112,fireRate:.8,color:"#75B8E8",projectileSpeed:280,upgradeCost:90,maxPlaced:5},
   cannon:{name:"Cannon Tower",rarity:"LEGENDARY",cost:125,damage:48,range:145,fireRate:.4,color:"#D9A56C",projectileSpeed:230,upgradeCost:110,maxPlaced:5},
   bank:{name:"Royal Bank",rarity:"EPIC",cost:350,damage:0,range:0,fireRate:0,color:"#D9B66D",upgradeCosts:[250,350,450],maxPlaced:3,economy:true},
-  skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:1800,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
+  skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:950,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
   "goblin-camp":{name:"Goblin Camp",rarity:"MYTHIC",cost:650,damage:0,range:0,fireRate:0,color:"#91A85C",upgradeCost:500,maxPlaced:1,summoner:true},
   "vael-zhar":{name:"Sovereign Vael’Zhar",rarity:"MYTHIC",cost:900,damage:15,range:300,fireRate:.29,color:"#BBA0F3",projectileSpeed:175,upgradeCost:180,maxPlaced:1}
 };
@@ -308,7 +310,7 @@ function createNewRun(){
     commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
     towers:[],
-    enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
+    enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
     towerDamageBonus:0,cards:[],nextWaveTimer:0,waitingForWave:false,runFinished:false,
     encounter:{id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",bossId:null},defeatedBosses:[],
     stats:{damageDealt:0,damageTaken:0,goldSpent:0,enemiesKilled:0,wavesCompleted:0,bossesDefeated:0},
@@ -365,8 +367,16 @@ function updateGameDisplay(){
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
   document.getElementById("health-display").textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
-  document.getElementById("wave-display").textContent=(currentRun.currentWave||0)+" / "+(currentRun.totalWaves||30);
-  const progress=document.getElementById("progress-summary");if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"AREA "+currentRun.area+" · CAMPSITE "+currentRun.campsite+"/2 · STAGE "+currentRun.stage+"/3";
+  const actWave=currentRun.raid?(currentRun.currentWave||0):((currentRun.campsite-1)*15+(currentRun.stage-1)*5+(currentRun.currentWave||0));
+  const actTotal=currentRun.raid?(currentRun.totalWaves||30):30;
+  const journeyWave=currentRun.raid?actWave:((currentRun.area-1)*30+actWave);
+  const journeyTotal=currentRun.raid?actTotal:90;
+  document.getElementById("wave-display").textContent=actWave+" / "+actTotal;
+  const progress=document.getElementById("progress-summary");if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT "+currentRun.area+"/3 · "+areaData().name;
+  const bar=document.getElementById("act-progress-fill");if(bar)bar.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
+  const journey=document.getElementById("journey-progress-fill");if(journey)journey.style.width=Math.max(0,Math.min(100,journeyWave/journeyTotal*100))+"%";
+  document.querySelectorAll("[data-wave-milestone]").forEach(mark=>{const wave=Number(mark.dataset.waveMilestone);mark.classList.toggle("completed",actWave>=wave);mark.classList.toggle("current",actWave<wave&&actWave>wave-5);});
+  const timer=document.getElementById("act-timer");if(timer&&currentRun.actStartedAt){const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
   const start=document.getElementById("start-wave");if(start)start.disabled=currentRun.waveActive||currentRun.gameOver||currentRun.currentWave>=(currentRun.waveLimit||5);
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
@@ -462,6 +472,7 @@ function drawBattlefield(){
   drawTowers();
   drawVaelBeams();
   drawEnemies();
+  drawCombatVfx();
   drawGoblinUnits();
   drawProjectiles();
   drawSpectralAllies();
@@ -772,6 +783,10 @@ function drawTowers(){
     }
   });
 }
+function drawCombatVfx(){
+  if(!currentRun?.vfxParticles?.length)return;
+  currentRun.vfxParticles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);ctx.restore();});
+}
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
@@ -800,6 +815,7 @@ function drawEnemies(){
       ctx.fillStyle="#241932";ctx.fillRect(e.x-4,e.y-3,3,3);ctx.fillRect(e.x+2,e.y-3,3,3);
     }
 
+    if(e.hitFlash>0){ctx.save();ctx.globalAlpha=Math.min(1,e.hitFlash/.12)*.72;ctx.fillStyle="#FFFFFF";ctx.beginPath();ctx.arc(e.x,e.y,size*.68,0,Math.PI*2);ctx.fill();ctx.restore();}
     if(e.slowTimer>0){
       ctx.save();ctx.strokeStyle="rgba(145,220,255,.8)";ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(e.x,e.y,size*.95,0,Math.PI*2);ctx.stroke();ctx.restore();
@@ -1192,6 +1208,7 @@ function startWave(automatic=false){
   if(!currentRun||currentRun.gameOver||currentRun.currentWave>=waveLimit)return;
   if(currentRun.waveActive&&!automatic)return;
   currentRun.currentWave++;
+  if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
   currentRun.waitingForWave=false;
@@ -1262,6 +1279,7 @@ function updateEnemies(dt){
   currentRun.spawnBatches=currentRun.spawnBatches.filter(batch=>batch.queue.length>0);
   currentRun.enemies.forEach(e=>{
     e.animationTime=(e.animationTime||0)+dt;
+    e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);
     if(e.burnTimer>0){
       const burnStep=Math.min(dt,e.burnTimer);
       e.burnTimer-=burnStep;
@@ -1406,6 +1424,8 @@ function damageEnemy(e,dmg,applyPassive=true){
   const bonuses=currentRun.skillBonuses||{},trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   if(!applyPassive&&dmg>0&&e.isBoss)dmg*=1+(bonuses.bossDamage||0)+(trait.bossDamage||0);
   e.health-=dmg;
+  e.hitFlash=.12;
+  if(!e.lastImpactSfxAt||performance.now()-e.lastImpactSfxAt>150){window.riftboundPlaySfx?.("impact");e.lastImpactSfxAt=performance.now();}
   const dealt=Math.max(0,Math.min(Math.max(0,e.health+dmg),dmg));
   currentRun.stats.damageDealt+=dealt;
   if(applyPassive&&dealt>0&&trait.worldbreaker&&e.isBoss){
@@ -1425,6 +1445,11 @@ function damageEnemy(e,dmg,applyPassive=true){
   if(applyPassive&&dmg>0&&trait.slowChance&&Math.random()<trait.slowChance){e.slowTimer=Math.max(e.slowTimer||0,2);e.slowFactor=.75;}
   if(e.health<=0&&!e.rewarded){
     e.rewarded=true;currentRun.stats.enemiesKilled++;
+    currentRun.vfxParticles=currentRun.vfxParticles||[];
+    const deathColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
+    const burstCount=e.isBoss?30:16;
+    for(let i=0;i<burstCount;i++){const angle=Math.random()*Math.PI*2,speed=35+Math.random()*(e.isBoss?150:95);currentRun.vfxParticles.push({x:e.x,y:e.y-8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-20,life:.45+Math.random()*.45,maxLife:.9,size:2+Math.random()*4,color:deathColor});}
+    window.riftboundPlaySfx?.("defeat");
     const cardBonus=currentRun.cards.filter(c=>c==="greed").length*3;
     const commanderBonus=getRunCommanderId()==="treasurer"?2:0;
     const goldMultiplier=1+(bonuses.goldBonus||0)+(trait.goldBonus||0)+(e.maxHealth>=150?(bonuses.eliteGold||0):0);
@@ -1690,6 +1715,8 @@ function endGame(){
   finalizeRun(false);document.getElementById("result-continue").textContent="RETURN TO LOBBY";document.getElementById("result-overlay").hidden=false;
 }
 function showCardSelection(){
+  if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);
+  if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);
   pendingCards=[...cardPool].sort(()=>Math.random()-.5).slice(0,3);
   const container=document.getElementById("card-options");container.innerHTML="";
   pendingCards.forEach(card=>{
@@ -1697,11 +1724,17 @@ function showCardSelection(){
       '<span class="card-rarity">'+card.rarity+'</span><span class="card-icon">'+card.icon+'</span><strong>'+card.name+'</strong><span class="card-type">'+card.type+'</span><p>'+card.description+'</p><span class="card-pick">CHOOSE CARD</span>';
     button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
   });
-  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVES "+currentRun.currentWave+" CLEARED":"AREA 0"+currentRun.area+" · CAMPSITE "+currentRun.campsite+" · STAGE "+currentRun.stage+" CLEARED";
+  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVES "+currentRun.currentWave+" CLEARED":"ACT 0"+currentRun.area+" · WAVE "+(currentRun.currentWave||5)+" CLEARED";
+  const autoLabel=document.getElementById("card-auto-pick");let remaining=5;
+  if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
+  cardAutoPickCountdown=setInterval(()=>{remaining--;if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}},1000);
+  cardAutoPickTimer=setTimeout(()=>{if(!document.getElementById("card-overlay").hidden&&pendingCards.length)chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);},5000);
   document.getElementById("card-overlay").hidden=false;stopGameLoop();
 }
 function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
+  if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);cardAutoPickTimer=null;
+  if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;
   if(currentRun.raid){currentRun.cards.push(id);if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}document.getElementById("card-overlay").hidden=true;currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;updateGameDisplay();startWave();startGameLoop();return;}
   const completedWaves=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+5;
   currentRun.cards.push(id);
@@ -1815,6 +1848,7 @@ function gameLoop(timestamp){
   lastFrameTime=timestamp;
   updateVaelUltimateState(rawDt);updateVaelBeams(dt);
   updateCommanderAbilityState(dt);
+  if(currentRun.vfxParticles?.length){currentRun.vfxParticles.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;});currentRun.vfxParticles=currentRun.vfxParticles.filter(p=>p.life>0);}
   // Tower attack animations must finish even between waves. Only enemy and
   // projectile simulation is paused when no wave is active.
   updateTowers(dt);
