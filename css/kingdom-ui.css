@@ -1213,16 +1213,16 @@ button:not(:disabled):active{transform:translateY(1px)}
 
 
 /* ATDS-inspired battle HUD: true viewport fit and floating unit roster. */
-html:fullscreen,html:fullscreen body{width:100%;height:100%;margin:0;overflow:hidden;}
-html:fullscreen #game-screen{box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden;gap:0;}
-html:fullscreen #game-screen>.battle-topbar,html:fullscreen #game-screen>.wave-controls,html:fullscreen #game-screen>.battle-bottom-bar,html:fullscreen #game-screen>#battle-message{min-height:0;flex-shrink:0;}
-html:fullscreen #game-screen>.battlefield-area{box-sizing:border-box;width:100%;max-width:none;min-height:0;min-width:0;flex:none;display:grid;grid-template-columns:minmax(150px,13vw) minmax(0,1fr);align-items:stretch;overflow:hidden;padding:8px 12px;gap:12px;}
-html:fullscreen #game-screen #battlefield{box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:none;max-width:none;object-fit:contain;align-self:stretch;}
-html:fullscreen #game-screen .tower-info-panel{min-height:0;height:100%;overflow:auto;}
-html:fullscreen #game-screen .battle-topbar{min-height:0;padding:10px 22px;}
-html:fullscreen #game-screen .wave-controls{min-height:58px;padding:8px 14px;gap:16px;}
-html:fullscreen #game-screen .battle-bottom-bar{min-height:104px;padding:8px 20px;}
-html:fullscreen #game-screen #battle-message{margin:0;min-height:22px;padding:4px 10px;text-align:center;}
+html:has(body.expedition-active),body.expedition-active{width:100%;height:100%;margin:0;overflow:hidden;}
+body.expedition-active #game-screen{box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden;gap:0;}
+body.expedition-active #game-screen>.battle-topbar,body.expedition-active #game-screen>.wave-controls,body.expedition-active #game-screen>.battle-bottom-bar,body.expedition-active #game-screen>#battle-message{min-height:0;flex-shrink:0;}
+body.expedition-active #game-screen>.battlefield-area{box-sizing:border-box;width:100%;max-width:none;min-height:0;min-width:0;flex:none;display:grid;grid-template-columns:minmax(150px,13vw) minmax(0,1fr);align-items:stretch;overflow:hidden;padding:8px 12px;gap:12px;}
+body.expedition-active #game-screen #battlefield{box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:none;max-width:none;object-fit:contain;align-self:stretch;}
+body.expedition-active #game-screen .tower-info-panel{min-height:0;height:100%;overflow:auto;}
+body.expedition-active #game-screen .battle-topbar{min-height:0;padding:10px 22px;}
+body.expedition-active #game-screen .wave-controls{min-height:58px;padding:8px 14px;gap:16px;}
+body.expedition-active #game-screen .battle-bottom-bar{min-height:104px;padding:8px 20px;}
+body.expedition-active #game-screen #battle-message{margin:0;min-height:22px;padding:4px 10px;text-align:center;}
 #game-screen .battle-bottom-bar{background:transparent!important;border:0!important;box-shadow:none!important;display:flex;align-items:center;justify-content:flex-start;gap:22px;}
 #game-screen .tower-selection{flex:1 1 auto;min-width:0;}
 #game-screen .tower-selection-title{display:none!important;}
@@ -1239,152 +1239,152 @@ html:fullscreen #game-screen #battle-message{margin:0;min-height:22px;padding:4p
 @keyframes gold-gain-float{0%{opacity:0;transform:translateY(5px)}18%{opacity:1;transform:translateY(0)}78%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
 #game-screen .battle-utility-buttons{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
 #game-screen .battle-settings-button,#game-screen .leave-battle-button{box-shadow:none!important;}
-@media(max-width:850px){html:fullscreen #game-screen>.battlefield-area{grid-template-columns:minmax(112px,18vw) minmax(0,1fr);padding:5px;gap:6px;}html:fullscreen #game-screen>.battle-topbar{padding:7px 10px;}#game-screen .battle-bottom-bar{gap:8px;padding:6px!important;}#game-screen .tower-options{gap:5px;}#game-screen .tower-button{flex-basis:62px;min-width:62px;}#game-screen .resource-display{gap:8px;padding:0 6px;}}
-@media(max-width:600px){html:fullscreen #game-screen>.battlefield-area{grid-template-columns:1fr;}html:fullscreen #game-screen .tower-info-panel{display:none;}html:fullscreen #game-screen .battle-topbar{gap:8px;}html:fullscreen #game-screen .battle-region h1{font-size:14px;}#game-screen .tower-button{flex-basis:54px;min-width:54px;}#game-screen .resource-display{gap:5px;}}
+@media(max-width:850px){body.expedition-active #game-screen>.battlefield-area{grid-template-columns:minmax(112px,18vw) minmax(0,1fr);padding:5px;gap:6px;}body.expedition-active #game-screen>.battle-topbar{padding:7px 10px;}#game-screen .battle-bottom-bar{gap:8px;padding:6px!important;}#game-screen .tower-options{gap:5px;}#game-screen .tower-button{flex-basis:62px;min-width:62px;}#game-screen .resource-display{gap:8px;padding:0 6px;}}
+@media(max-width:600px){body.expedition-active #game-screen>.battlefield-area{grid-template-columns:1fr;}body.expedition-active #game-screen .tower-info-panel{display:none;}body.expedition-active #game-screen .battle-topbar{gap:8px;}body.expedition-active #game-screen .battle-region h1{font-size:14px;}#game-screen .tower-button{flex-basis:54px;min-width:54px;}#game-screen .resource-display{gap:5px;}}
 
 
 /* Full-viewport battle composition: let the battlefield own the available space. */
-html:fullscreen,html:fullscreen body{height:100%;width:100%;overflow:hidden!important;}
-html:fullscreen #game-screen{
+body.expedition-active,body.expedition-active body{height:100%;width:100%;overflow:hidden!important;}
+body.expedition-active #game-screen{
   position:relative;display:grid!important;
   grid-template-rows:minmax(76px,auto) minmax(0,1fr) auto auto auto!important;
   width:100vw;height:100vh;min-height:0;max-height:100vh;
   overflow:hidden!important;padding:0;margin:0;gap:0;
 }
-html:fullscreen #game-screen>.battle-topbar{grid-row:1;min-height:76px;padding:8px 22px;}
-html:fullscreen #game-screen>.battlefield-area{
+body.expedition-active #game-screen>.battle-topbar{grid-row:1;min-height:76px;padding:8px 22px;}
+body.expedition-active #game-screen>.battlefield-area{
   grid-row:2;display:grid;grid-template-columns:minmax(180px,16vw) minmax(0,1fr);
   width:100%;height:100%;min-height:0;max-height:none;min-width:0;
   flex:initial;max-width:none;box-sizing:border-box;align-items:stretch;
   padding:8px 12px;gap:12px;overflow:hidden;
 }
-html:fullscreen #game-screen>.battlefield-area #battlefield{
+body.expedition-active #game-screen>.battlefield-area #battlefield{
   display:block;width:100%;height:100%;min-width:0;min-height:0;
   max-width:none;max-height:none;object-fit:fill;align-self:stretch;
 }
-html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+body.expedition-active #game-screen>.battlefield-area .tower-info-panel{
   height:100%;min-height:0;max-height:none;overflow-y:auto;align-self:stretch;
 }
-html:fullscreen #game-screen>#commander-combat-hud{grid-row:3;min-height:0;}
-html:fullscreen #game-screen>.wave-controls{grid-row:4;min-height:54px;padding:7px 12px;gap:14px;}
-html:fullscreen #game-screen>.battle-bottom-bar{grid-row:5;min-height:94px;padding:5px 18px;gap:14px;}
-html:fullscreen #game-screen .battle-bottom-bar .resource-display .resource:not(.gold-resource){display:none!important;}
-html:fullscreen #game-screen .battle-bottom-bar .resource-display{border:0;padding:0 10px;gap:0;}
-html:fullscreen #game-screen .battle-bottom-bar .gold-resource{min-width:84px;}
-html:fullscreen #game-screen .battle-bottom-bar .gold-resource strong{font-size:26px;}
-html:fullscreen #game-screen .tower-options{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}
-html:fullscreen #game-screen .tower-button{flex-basis:82px;min-width:82px;min-height:82px;}
-html:fullscreen #game-screen .battle-utility-buttons{margin-left:auto;}
+body.expedition-active #game-screen>#commander-combat-hud{grid-row:3;min-height:0;}
+body.expedition-active #game-screen>.wave-controls{grid-row:4;min-height:54px;padding:7px 12px;gap:14px;}
+body.expedition-active #game-screen>.battle-bottom-bar{grid-row:5;min-height:94px;padding:5px 18px;gap:14px;}
+body.expedition-active #game-screen .battle-bottom-bar .resource-display .resource:not(.gold-resource){display:none!important;}
+body.expedition-active #game-screen .battle-bottom-bar .resource-display{border:0;padding:0 10px;gap:0;}
+body.expedition-active #game-screen .battle-bottom-bar .gold-resource{min-width:84px;}
+body.expedition-active #game-screen .battle-bottom-bar .gold-resource strong{font-size:26px;}
+body.expedition-active #game-screen .tower-options{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}
+body.expedition-active #game-screen .tower-button{flex-basis:82px;min-width:82px;min-height:82px;}
+body.expedition-active #game-screen .battle-utility-buttons{margin-left:auto;}
 @media(max-width:850px){
- html:fullscreen #game-screen>.battlefield-area{grid-template-columns:minmax(145px,19vw) minmax(0,1fr);padding:5px;gap:6px;}
- html:fullscreen #game-screen>.battle-topbar{padding:6px 12px;}
- html:fullscreen #game-screen>.battle-bottom-bar{min-height:84px;padding:4px 8px;gap:7px;}
- html:fullscreen #game-screen .tower-button{flex-basis:66px;min-width:66px;min-height:68px;}
+ body.expedition-active #game-screen>.battlefield-area{grid-template-columns:minmax(145px,19vw) minmax(0,1fr);padding:5px;gap:6px;}
+ body.expedition-active #game-screen>.battle-topbar{padding:6px 12px;}
+ body.expedition-active #game-screen>.battle-bottom-bar{min-height:84px;padding:4px 8px;gap:7px;}
+ body.expedition-active #game-screen .tower-button{flex-basis:66px;min-width:66px;min-height:68px;}
 }
 @media(max-width:600px){
- html:fullscreen #game-screen>.battlefield-area{grid-template-columns:minmax(0,1fr);}
- html:fullscreen #game-screen>.battlefield-area .tower-info-panel{display:none;}
- html:fullscreen #game-screen>.battlefield-area #battlefield{width:100%;height:100%;}
- html:fullscreen #game-screen>.battle-bottom-bar{min-height:78px;}
- html:fullscreen #game-screen .tower-button{flex-basis:54px;min-width:54px;min-height:58px;}
+ body.expedition-active #game-screen>.battlefield-area{grid-template-columns:minmax(0,1fr);}
+ body.expedition-active #game-screen>.battlefield-area .tower-info-panel{display:none;}
+ body.expedition-active #game-screen>.battlefield-area #battlefield{width:100%;height:100%;}
+ body.expedition-active #game-screen>.battle-bottom-bar{min-height:78px;}
+ body.expedition-active #game-screen .tower-button{flex-basis:54px;min-width:54px;min-height:58px;}
 }
 
 
 /* True fullscreen game: the battlefield is the screen, all HUD elements float above it. */
-html:fullscreen,html:fullscreen body{width:100%;height:100%;margin:0;overflow:hidden!important;background:#08090b;}
-html:fullscreen #game-screen{
+body.expedition-active,body.expedition-active body{width:100%;height:100%;margin:0;overflow:hidden!important;background:#08090b;}
+body.expedition-active #game-screen{
  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
  display:block!important;overflow:hidden!important;background:transparent!important;
 }
-html:fullscreen #game-screen>.battlefield-area{
+body.expedition-active #game-screen>.battlefield-area{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;
  padding:0!important;display:block!important;overflow:hidden!important;background:transparent!important;
 }
-html:fullscreen #game-screen>.battlefield-area #battlefield{
+body.expedition-active #game-screen>.battlefield-area #battlefield{
  position:absolute!important;inset:0!important;display:block!important;
  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
  min-width:0!important;min-height:0!important;object-fit:fill!important;border:0!important;border-radius:0!important;
 }
-html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+body.expedition-active #game-screen>.battlefield-area .tower-info-panel{
  position:absolute!important;z-index:5;left:14px;top:50%;transform:translateY(-50%);
  width:min(240px,22vw);max-height:70vh;min-height:0;height:auto;overflow:auto;
 }
 /* Header is a light overlay, not a separate panel. */
-html:fullscreen #game-screen>.battle-topbar{
+body.expedition-active #game-screen>.battle-topbar{
  position:absolute!important;z-index:6;left:0;right:0;top:0;min-height:64px;
  display:flex;align-items:flex-start;justify-content:space-between;
  padding:10px 20px!important;background:linear-gradient(180deg,rgba(8,9,11,.76),rgba(8,9,11,0))!important;
  border:0!important;box-shadow:none!important;
 }
-html:fullscreen #game-screen>.battle-topbar .battle-region h1{margin:2px 0;font-size:clamp(16px,2vw,25px);}
-html:fullscreen #game-screen>.battle-topbar .wave-counter{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
-html:fullscreen #game-screen>#commander-combat-hud{position:absolute!important;z-index:7;left:50%;top:64px;transform:translateX(-50%);width:auto;max-width:90vw;background:transparent!important;border:0!important;}
+body.expedition-active #game-screen>.battle-topbar .battle-region h1{margin:2px 0;font-size:clamp(16px,2vw,25px);}
+body.expedition-active #game-screen>.battle-topbar .wave-counter{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
+body.expedition-active #game-screen>#commander-combat-hud{position:absolute!important;z-index:7;left:50%;top:64px;transform:translateX(-50%);width:auto;max-width:90vw;background:transparent!important;border:0!important;}
 /* Unit portraits and gold float over the world at the top; no tray, cards, or backdrop. */
-html:fullscreen #game-screen>.battle-bottom-bar{
+body.expedition-active #game-screen>.battle-bottom-bar{
  position:absolute!important;z-index:8;top:76px;left:18px;right:auto;bottom:auto;
  width:auto;min-height:0!important;height:auto;padding:0!important;margin:0!important;
  display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:14px!important;
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
-html:fullscreen #game-screen .tower-selection{flex:0 1 auto!important;min-width:0!important;}
-html:fullscreen #game-screen .tower-selection-title{display:none!important;}
-html:fullscreen #game-screen .tower-options{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start;gap:8px!important;overflow:visible!important;}
-html:fullscreen #game-screen .tower-button{
+body.expedition-active #game-screen .tower-selection{flex:0 1 auto!important;min-width:0!important;}
+body.expedition-active #game-screen .tower-selection-title{display:none!important;}
+body.expedition-active #game-screen .tower-options{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start;gap:8px!important;overflow:visible!important;}
+body.expedition-active #game-screen .tower-button{
  flex:0 0 74px!important;width:74px!important;min-width:74px!important;min-height:0!important;
  padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;
  box-shadow:none!important;outline:0!important;
 }
-html:fullscreen #game-screen .tower-button:hover,html:fullscreen #game-screen .tower-button.selected{
+body.expedition-active #game-screen .tower-button:hover,body.expedition-active #game-screen .tower-button.selected{
  background:transparent!important;border:0!important;box-shadow:none!important;transform:translateY(-2px);
 }
-html:fullscreen #game-screen .tower-button .tower-icon{background:transparent!important;box-shadow:none!important;text-shadow:none!important;}
-html:fullscreen #game-screen .resource-display{display:flex!important;align-items:flex-start!important;gap:0!important;padding:0 0 0 10px!important;border:0!important;background:transparent!important;}
-html:fullscreen #game-screen .resource{position:relative;min-width:72px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
-html:fullscreen #game-screen .resource span{font-size:9px;margin:0 0 3px;color:#e3d6b7;}
-html:fullscreen #game-screen .resource strong{display:block;font-size:24px;line-height:1.05;color:#fff0ca;}
-html:fullscreen #game-screen .battle-utility-buttons{display:flex!important;position:absolute;z-index:9;right:18px;bottom:18px;margin:0;}
+body.expedition-active #game-screen .tower-button .tower-icon{background:transparent!important;box-shadow:none!important;text-shadow:none!important;}
+body.expedition-active #game-screen .resource-display{display:flex!important;align-items:flex-start!important;gap:0!important;padding:0 0 0 10px!important;border:0!important;background:transparent!important;}
+body.expedition-active #game-screen .resource{position:relative;min-width:72px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+body.expedition-active #game-screen .resource span{font-size:9px;margin:0 0 3px;color:#e3d6b7;}
+body.expedition-active #game-screen .resource strong{display:block;font-size:24px;line-height:1.05;color:#fff0ca;}
+body.expedition-active #game-screen .battle-utility-buttons{display:flex!important;position:absolute;z-index:9;right:18px;bottom:18px;margin:0;}
 /* Keep wave/ability controls as small overlays along the bottom edge. */
-html:fullscreen #game-screen>.wave-controls{
+body.expedition-active #game-screen>.wave-controls{
  position:absolute!important;z-index:8;left:50%;bottom:16px;transform:translateX(-50%);
  width:auto;max-width:calc(100vw - 24px);min-height:0!important;padding:8px 12px!important;
  display:flex;align-items:center;gap:12px;background:rgba(12,12,16,.78)!important;
  border:1px solid rgba(197,164,103,.22)!important;box-shadow:none!important;
 }
-html:fullscreen #game-screen>#battle-message{
+body.expedition-active #game-screen>#battle-message{
  position:absolute!important;z-index:8;left:50%;bottom:0;transform:translateX(-50%);
  width:auto;max-width:90vw;margin:0!important;padding:3px 8px!important;
  background:rgba(8,8,11,.6);border:0!important;
 }
 @media(max-width:850px){
- html:fullscreen #game-screen>.battle-bottom-bar{left:8px;top:70px;gap:6px!important;}
- html:fullscreen #game-screen .tower-button{flex-basis:58px!important;width:58px!important;min-width:58px!important;}
- html:fullscreen #game-screen>.battlefield-area .tower-info-panel{width:190px;left:8px;}
- html:fullscreen #game-screen>.wave-controls{bottom:8px;gap:6px;}
+ body.expedition-active #game-screen>.battle-bottom-bar{left:8px;top:70px;gap:6px!important;}
+ body.expedition-active #game-screen .tower-button{flex-basis:58px!important;width:58px!important;min-width:58px!important;}
+ body.expedition-active #game-screen>.battlefield-area .tower-info-panel{width:190px;left:8px;}
+ body.expedition-active #game-screen>.wave-controls{bottom:8px;gap:6px;}
 }
 @media(max-width:600px){
- html:fullscreen #game-screen>.battle-bottom-bar{right:8px;top:66px;overflow-x:auto;max-width:calc(100vw - 16px);}
- html:fullscreen #game-screen>.battlefield-area .tower-info-panel{top:auto;bottom:80px;left:8px;transform:none;width:min(180px,45vw);max-height:35vh;}
- html:fullscreen #game-screen>.battle-topbar{padding:6px 10px!important;}
- html:fullscreen #game-screen>.battle-topbar .battle-region h1{font-size:13px;}
- html:fullscreen #game-screen>.wave-controls{max-width:calc(100vw - 12px);bottom:4px;padding:5px!important;}
+ body.expedition-active #game-screen>.battle-bottom-bar{right:8px;top:66px;overflow-x:auto;max-width:calc(100vw - 16px);}
+ body.expedition-active #game-screen>.battlefield-area .tower-info-panel{top:auto;bottom:80px;left:8px;transform:none;width:min(180px,45vw);max-height:35vh;}
+ body.expedition-active #game-screen>.battle-topbar{padding:6px 10px!important;}
+ body.expedition-active #game-screen>.battle-topbar .battle-region h1{font-size:13px;}
+ body.expedition-active #game-screen>.wave-controls{max-width:calc(100vw - 12px);bottom:4px;padding:5px!important;}
 }
 
 
 /* Refined fullscreen HUD positions: keep spawn lane open and upgrades on the right. */
-html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+body.expedition-active #game-screen>.battlefield-area .tower-info-panel{
  left:auto!important;right:18px!important;top:50%!important;bottom:auto!important;
  transform:translateY(-50%)!important;width:min(270px,22vw)!important;
  max-height:72vh!important;z-index:10!important;
 }
-html:fullscreen #game-screen>.battle-bottom-bar{
+body.expedition-active #game-screen>.battle-bottom-bar{
  top:78px!important;left:18px!important;right:auto!important;bottom:auto!important;
  max-width:calc(100vw - min(310px,25vw) - 48px)!important;
  align-items:flex-start!important;gap:14px!important;
 }
-html:fullscreen #game-screen .tower-options{gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 5px;}
-html:fullscreen #game-screen .tower-button.tower-button-text-only{
+body.expedition-active #game-screen .tower-options{gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 5px;}
+body.expedition-active #game-screen .tower-button.tower-button-text-only{
  flex:0 0 116px!important;width:116px!important;min-width:116px!important;
  min-height:66px!important;height:auto!important;padding:8px 7px 7px!important;
  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
@@ -1392,81 +1392,81 @@ html:fullscreen #game-screen .tower-button.tower-button-text-only{
  background:rgba(12,12,16,.48)!important;border:1px solid rgba(195,170,125,.18)!important;
  border-radius:3px!important;box-shadow:none!important;
 }
-html:fullscreen #game-screen .tower-button.tower-button-text-only:hover,
-html:fullscreen #game-screen .tower-button.tower-button-text-only.selected{
+body.expedition-active #game-screen .tower-button.tower-button-text-only:hover,
+body.expedition-active #game-screen .tower-button.tower-button-text-only.selected{
  background:rgba(27,24,31,.78)!important;border-color:rgba(211,185,132,.65)!important;
  box-shadow:none!important;transform:translateY(-1px);
 }
-html:fullscreen #game-screen .tower-button-text-only .tower-hotkey{position:absolute;top:4px;right:5px;}
-html:fullscreen #game-screen .tower-button-text-only .tower-unit-name{font:600 10px/1.2 Georgia,serif;letter-spacing:.5px;color:#e5d7b8;padding-right:15px;}
-html:fullscreen #game-screen .tower-button-text-only .tower-unit-serial{font-size:8px;color:#a89c91;}
-html:fullscreen #game-screen .tower-button-text-only strong{font-size:11px;color:#e3c88e;}
-html:fullscreen #game-screen .tower-button-text-only .tower-count{font-size:9px;color:#aaa1a0;}
-html:fullscreen #game-screen .tower-button-text-only .tower-limit-label{font-size:8px;color:#e0a37e;}
-html:fullscreen #game-screen .resource-display{margin-left:2px!important;padding-top:5px!important;}
+body.expedition-active #game-screen .tower-button-text-only .tower-hotkey{position:absolute;top:4px;right:5px;}
+body.expedition-active #game-screen .tower-button-text-only .tower-unit-name{font:600 10px/1.2 Georgia,serif;letter-spacing:.5px;color:#e5d7b8;padding-right:15px;}
+body.expedition-active #game-screen .tower-button-text-only .tower-unit-serial{font-size:8px;color:#a89c91;}
+body.expedition-active #game-screen .tower-button-text-only strong{font-size:11px;color:#e3c88e;}
+body.expedition-active #game-screen .tower-button-text-only .tower-count{font-size:9px;color:#aaa1a0;}
+body.expedition-active #game-screen .tower-button-text-only .tower-limit-label{font-size:8px;color:#e0a37e;}
+body.expedition-active #game-screen .resource-display{margin-left:2px!important;padding-top:5px!important;}
 @media(max-width:850px){
- html:fullscreen #game-screen>.battlefield-area .tower-info-panel{right:8px!important;width:220px!important;}
- html:fullscreen #game-screen>.battle-bottom-bar{left:8px!important;max-width:calc(100vw - 245px)!important;top:70px!important;}
- html:fullscreen #game-screen .tower-button.tower-button-text-only{flex-basis:94px!important;width:94px!important;min-width:94px!important;}
+ body.expedition-active #game-screen>.battlefield-area .tower-info-panel{right:8px!important;width:220px!important;}
+ body.expedition-active #game-screen>.battle-bottom-bar{left:8px!important;max-width:calc(100vw - 245px)!important;top:70px!important;}
+ body.expedition-active #game-screen .tower-button.tower-button-text-only{flex-basis:94px!important;width:94px!important;min-width:94px!important;}
 }
 @media(max-width:600px){
- html:fullscreen #game-screen>.battlefield-area .tower-info-panel{right:6px!important;top:auto!important;bottom:76px!important;transform:none!important;width:min(190px,42vw)!important;max-height:38vh!important;}
- html:fullscreen #game-screen>.battle-bottom-bar{left:6px!important;right:6px!important;top:66px!important;max-width:calc(100vw - 12px)!important;}
- html:fullscreen #game-screen .tower-button.tower-button-text-only{flex-basis:84px!important;width:84px!important;min-width:84px!important;min-height:60px!important;}
+ body.expedition-active #game-screen>.battlefield-area .tower-info-panel{right:6px!important;top:auto!important;bottom:76px!important;transform:none!important;width:min(190px,42vw)!important;max-height:38vh!important;}
+ body.expedition-active #game-screen>.battle-bottom-bar{left:6px!important;right:6px!important;top:66px!important;max-width:calc(100vw - 12px)!important;}
+ body.expedition-active #game-screen .tower-button.tower-button-text-only{flex-basis:84px!important;width:84px!important;min-width:84px!important;min-height:60px!important;}
 }
 
 
 /* Restore unit art in the placement HUD; tower detail is a contextual popup only. */
-html:fullscreen #game-screen .tower-button:not(.tower-button-text-only){
+body.expedition-active #game-screen .tower-button:not(.tower-button-text-only){
  flex:0 0 82px!important;width:82px!important;min-width:82px!important;min-height:84px!important;
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
  gap:2px!important;padding:2px!important;background:transparent!important;border:0!important;
  border-radius:0!important;box-shadow:none!important;text-align:center!important;
 }
-html:fullscreen #game-screen .tower-button .tower-icon{
+body.expedition-active #game-screen .tower-button .tower-icon{
  display:flex!important;align-items:center;justify-content:center;width:42px;height:40px;
  background:transparent!important;box-shadow:none!important;
 }
-html:fullscreen #game-screen .tower-button .tower-icon img{
+body.expedition-active #game-screen .tower-button .tower-icon img{
  display:block;width:40px;height:40px;object-fit:contain;image-rendering:pixelated;
 }
-html:fullscreen #game-screen .tower-button .tower-hotkey{align-self:flex-start;}
-html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) strong{font-size:10px;}
-html:fullscreen #game-screen .tower-button:not(.tower-button-text-only)>span:not(.tower-icon):not(.tower-hotkey){font-size:9px;}
-html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) .tower-unit-serial{font-size:7px;}
-html:fullscreen #game-screen .tower-button:not(.tower-button-text-only) .tower-count{font-size:8px;}
+body.expedition-active #game-screen .tower-button .tower-hotkey{align-self:flex-start;}
+body.expedition-active #game-screen .tower-button:not(.tower-button-text-only) strong{font-size:10px;}
+body.expedition-active #game-screen .tower-button:not(.tower-button-text-only)>span:not(.tower-icon):not(.tower-hotkey){font-size:9px;}
+body.expedition-active #game-screen .tower-button:not(.tower-button-text-only) .tower-unit-serial{font-size:7px;}
+body.expedition-active #game-screen .tower-button:not(.tower-button-text-only) .tower-count{font-size:8px;}
 /* No idle tower-detail box: it appears only after selecting an already-placed tower. */
 #game-screen #tower-info-panel[hidden]{display:none!important;}
-html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+body.expedition-active #game-screen>.battlefield-area .tower-info-panel{
  left:auto!important;right:18px!important;top:50%!important;bottom:auto!important;
  transform:translateY(-50%)!important;width:min(270px,22vw)!important;
  max-height:72vh!important;z-index:10!important;
 }
-html:fullscreen #game-screen .tower-info-panel .panel-symbol{display:none!important;}
-html:fullscreen #game-screen .tower-info-panel:not([hidden]){
+body.expedition-active #game-screen .tower-info-panel .panel-symbol{display:none!important;}
+body.expedition-active #game-screen .tower-info-panel:not([hidden]){
  background:rgba(15,14,18,.94);border:1px solid rgba(195,170,125,.28);
  box-shadow:0 8px 26px rgba(0,0,0,.32);padding:14px;
 }
 @media(max-width:850px){
- html:fullscreen #game-screen .tower-button:not(.tower-button-text-only){flex-basis:68px!important;width:68px!important;min-width:68px!important;}
+ body.expedition-active #game-screen .tower-button:not(.tower-button-text-only){flex-basis:68px!important;width:68px!important;min-width:68px!important;}
 }
 
 
 /* Restore the regular in-page battle layout whenever fullscreen is exited. */
-html:not(:fullscreen) #game-screen{
+body:not(.expedition-active) #game-screen{
  position:relative!important;inset:auto!important;display:flex!important;
  flex-direction:column!important;width:100%!important;height:auto!important;
  min-height:100vh;min-height:100dvh;max-height:none!important;
  margin:0 auto!important;padding:0!important;overflow:visible!important;
  background:#090710!important;
 }
-html:not(:fullscreen) #game-screen>.battle-topbar{
+body:not(.expedition-active) #game-screen>.battle-topbar{
  position:relative!important;inset:auto!important;display:flex!important;
  align-items:center!important;justify-content:space-between!important;
  min-height:74px!important;padding:12px 20px!important;
  background:initial!important;border:initial!important;box-shadow:initial!important;
 }
-html:not(:fullscreen) #game-screen>.battlefield-area{
+body:not(.expedition-active) #game-screen>.battlefield-area{
  position:relative!important;inset:auto!important;display:grid!important;
  grid-template-columns:220px minmax(0,1fr)!important;align-items:center!important;
  width:100%!important;height:auto!important;min-height:300px!important;max-height:none!important;
@@ -1474,27 +1474,27 @@ html:not(:fullscreen) #game-screen>.battlefield-area{
  padding:15px!important;gap:14px!important;overflow:visible!important;
  background:initial!important;
 }
-html:not(:fullscreen) #game-screen>.battlefield-area #battlefield{
+body:not(.expedition-active) #game-screen>.battlefield-area #battlefield{
  position:relative!important;inset:auto!important;display:block!important;
  width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;
  min-width:0!important;min-height:0!important;object-fit:contain!important;
 }
-html:not(:fullscreen) #game-screen>.battlefield-area .tower-info-panel{
+body:not(.expedition-active) #game-screen>.battlefield-area .tower-info-panel{
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
  transform:none!important;width:auto!important;max-height:230px!important;min-height:0!important;
  height:auto!important;overflow:auto!important;z-index:auto!important;
 }
-html:not(:fullscreen) #game-screen>#commander-combat-hud{
+body:not(.expedition-active) #game-screen>#commander-combat-hud{
  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
  width:auto!important;max-width:none!important;
 }
-html:not(:fullscreen) #game-screen>.wave-controls{
+body:not(.expedition-active) #game-screen>.wave-controls{
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
  transform:none!important;width:auto!important;max-width:none!important;min-height:54px!important;
  padding:10px 14px!important;display:flex!important;background:initial!important;
  border:initial!important;box-shadow:initial!important;
 }
-html:not(:fullscreen) #game-screen>.battle-bottom-bar{
+body:not(.expedition-active) #game-screen>.battle-bottom-bar{
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
  transform:none!important;width:auto!important;max-width:none!important;height:auto!important;
  min-height:82px!important;margin:0!important;padding:10px 18px!important;
@@ -1502,52 +1502,52 @@ html:not(:fullscreen) #game-screen>.battle-bottom-bar{
  align-items:center!important;justify-content:flex-start!important;gap:18px!important;
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
-html:not(:fullscreen) #game-screen .tower-selection{flex:1 1 auto!important;min-width:0!important;}
-html:not(:fullscreen) #game-screen .tower-selection-title{display:block!important;}
-html:not(:fullscreen) #game-screen .tower-options{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;}
-html:not(:fullscreen) #game-screen .tower-button{
+body:not(.expedition-active) #game-screen .tower-selection{flex:1 1 auto!important;min-width:0!important;}
+body:not(.expedition-active) #game-screen .tower-selection-title{display:block!important;}
+body:not(.expedition-active) #game-screen .tower-options{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;}
+body:not(.expedition-active) #game-screen .tower-button{
  position:relative!important;display:flex!important;flex-direction:column!important;
  align-items:center!important;justify-content:center!important;flex:1 1 0!important;
  width:auto!important;min-width:70px!important;max-width:118px!important;min-height:76px!important;
  height:auto!important;padding:5px 7px!important;background:transparent!important;
  border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;
 }
-html:not(:fullscreen) #game-screen .tower-button .tower-icon{display:flex!important;position:static!important;width:auto!important;height:auto!important;}
-html:not(:fullscreen) #game-screen .tower-button .tower-icon img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;}
-html:not(:fullscreen) #game-screen .resource-display{
+body:not(.expedition-active) #game-screen .tower-button .tower-icon{display:flex!important;position:static!important;width:auto!important;height:auto!important;}
+body:not(.expedition-active) #game-screen .tower-button .tower-icon img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;}
+body:not(.expedition-active) #game-screen .resource-display{
  display:flex!important;position:relative!important;left:auto!important;right:auto!important;
  top:auto!important;bottom:auto!important;align-items:center!important;gap:16px!important;
  padding:0 12px!important;border-left:1px solid rgba(164,148,174,.22)!important;
 }
-html:not(:fullscreen) #game-screen .resource{min-width:72px!important;padding:0!important;}
-html:not(:fullscreen) #game-screen .resource span{font-size:8px!important;margin:0 0 3px!important;}
-html:not(:fullscreen) #game-screen .resource strong{font-size:19px!important;}
-html:not(:fullscreen) #game-screen .battle-utility-buttons{
+body:not(.expedition-active) #game-screen .resource{min-width:72px!important;padding:0!important;}
+body:not(.expedition-active) #game-screen .resource span{font-size:8px!important;margin:0 0 3px!important;}
+body:not(.expedition-active) #game-screen .resource strong{font-size:19px!important;}
+body:not(.expedition-active) #game-screen .battle-utility-buttons{
  display:flex!important;position:relative!important;left:auto!important;right:auto!important;
  top:auto!important;bottom:auto!important;margin:0!important;
 }
-html:not(:fullscreen) #game-screen>#battle-message{
+body:not(.expedition-active) #game-screen>#battle-message{
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
  transform:none!important;width:auto!important;max-width:none!important;margin:0!important;
  padding:5px!important;background:transparent!important;
 }
 @media(max-width:900px){
- html:not(:fullscreen) #game-screen>.battlefield-area{grid-template-columns:1fr!important;}
- html:not(:fullscreen) #game-screen>.battlefield-area .tower-info-panel{order:2!important;max-height:230px!important;}
+ body:not(.expedition-active) #game-screen>.battlefield-area{grid-template-columns:1fr!important;}
+ body:not(.expedition-active) #game-screen>.battlefield-area .tower-info-panel{order:2!important;max-height:230px!important;}
 }
 
 
 /* Keep the battle screen genuinely hidden outside an active expedition.
    The non-fullscreen layout must also give the canvas the full row when no
    tower is selected; the hidden details panel must not reserve a grid column. */
-html:not(:fullscreen) #game-screen[hidden]{
+body:not(.expedition-active) #game-screen[hidden]{
   display:none!important;
 }
-html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area{
+body:not(.expedition-active) #game-screen:not([hidden])>.battlefield-area{
   grid-template-columns:minmax(0,1fr)!important;
   grid-template-rows:minmax(300px,1fr)!important;
 }
-html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area #battlefield{
+body:not(.expedition-active) #game-screen:not([hidden])>.battlefield-area #battlefield{
   grid-column:1!important;
   grid-row:1!important;
   width:100%!important;
@@ -1555,12 +1555,12 @@ html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area #battlefield{
   aspect-ratio:16/9!important;
   max-width:none!important;
 }
-html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area #tower-info-panel:not([hidden]){
+body:not(.expedition-active) #game-screen:not([hidden])>.battlefield-area #tower-info-panel:not([hidden]){
   grid-column:2!important;
   grid-row:1!important;
   width:260px!important;
 }
-html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area:has(#tower-info-panel:not([hidden])){
+body:not(.expedition-active) #game-screen:not([hidden])>.battlefield-area:has(#tower-info-panel:not([hidden])){
   grid-template-columns:minmax(0,1fr) 260px!important;
 }
 
@@ -1569,27 +1569,18 @@ html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area:has(#tower-in
 #game-screen[hidden]{display:none!important;}
 
 
-/* During an expedition, leaving browser fullscreen presents a blocking
-   re-entry prompt instead of exposing a scrollable in-page battle layout. */
-body.fullscreen-required{overflow:hidden!important;height:100vh!important;}
-#fullscreen-required-overlay[hidden]{display:none!important;}
-#fullscreen-required-overlay{
- position:fixed!important;inset:0!important;z-index:2147483000!important;
- display:grid;place-items:center;padding:24px;
- background:rgba(5,6,9,.97);
+
+
+/* Expedition presentation is viewport-sized by default; it does not depend on
+   the browser Fullscreen API and never becomes a tall, scrollable page. */
+html:has(body.expedition-active),body.expedition-active{
+  width:100%!important;height:100%!important;min-height:100%!important;
+  margin:0!important;overflow:hidden!important;
 }
-#fullscreen-required-overlay .fullscreen-required-card{
- width:min(440px,calc(100vw - 40px));padding:34px 30px;text-align:center;
- background:#111117;border:1px solid rgba(195,170,125,.35);
- box-shadow:0 18px 60px rgba(0,0,0,.55);
+body.expedition-active #game-screen:not([hidden]){
+  position:fixed!important;inset:0!important;z-index:1000!important;
+  box-sizing:border-box!important;width:100vw!important;height:100vh!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
 }
-#fullscreen-required-overlay .fullscreen-required-eyebrow{
- display:block;margin-bottom:14px;color:#b9a17a;font-size:10px;letter-spacing:2px;
-}
-#fullscreen-required-overlay h2{margin:0 0 10px;color:#f0e5d0;font:600 27px Georgia,serif;}
-#fullscreen-required-overlay p{margin:0 0 24px;color:#b8b2ad;font-size:14px;line-height:1.6;}
-#return-to-fullscreen{
- min-height:46px;padding:0 22px;background:#a88755;color:#100e0b;
- border:1px solid #d0b17d;font-weight:700;letter-spacing:1px;cursor:pointer;
-}
-#return-to-fullscreen:hover{background:#c2a16b;}
+body.expedition-active #game-screen[hidden]{display:none!important;}
