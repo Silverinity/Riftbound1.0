@@ -2,6 +2,8 @@
 (() => {
 "use strict";
 const KEY="riftbound-tower-collection-v1",TEAM_LIMIT=6;
+let storageScope="guest";
+function scopedCollectionKey(){return storageScope==="guest"?KEY:KEY+"::"+storageScope;}
 const catalogue=[
 {id:"archer",name:"Archer Tower",short:"Archer",rarity:"RARE",icon:"➶",image:"assets/towers/archer.png",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
 {id:"arcane",name:"Mage Tower",short:"Mage",rarity:"EPIC",icon:"✧",image:"assets/towers/arcane.png",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
@@ -103,10 +105,22 @@ function normalize(raw){
  return{owned,team,storyClears:Array.from({length:4},(_,i)=>Math.max(0,Math.floor(Number(s.storyClears?.[i]??(s.storyActClears?.[i]||[]).reduce((a,b)=>a+b,0))||0))),
  storyActClears:Array.isArray(s.storyActClears)?Array.from({length:4},(_,i)=>Array.from({length:3},(_,j)=>Math.max(0,Math.floor(Number(s.storyActClears?.[i]?.[j])||0)))):Array.from({length:4},(_,i)=>[Math.max(0,Math.floor(Number(s.storyClears?.[i])||0)),0,0]),gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
-try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
+function loadScopedCollection(fresh=false){
+ if(fresh){state=normalize(null);return;}
+ try{state=normalize(JSON.parse(localStorage.getItem(scopedCollectionKey())||"null"));}catch(_){state=normalize(null);}
+}
+loadScopedCollection();
+window.setRiftboundTowerCollectionScope=function(scope,options={}){
+ storageScope=typeof scope==="string"&&scope?scope:"guest";
+ loadScopedCollection(!!options.fresh);
+ try{localStorage.setItem(scopedCollectionKey(),JSON.stringify(state));}catch(e){console.warn("Could not store scoped tower collection:",e);}
+ selectedUid=null;
+ renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();
+ return window.getRiftboundTowerCollectionExport();
+};
 function save(){
  state=normalize(state);
- try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
+ try{localStorage.setItem(scopedCollectionKey(),JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
  renderWallet();refreshItemInventory();window.riftboundCloudSaveProfile?.();
 }
 window.getRiftboundTowerCollectionExport=()=>JSON.parse(JSON.stringify(state));
@@ -130,7 +144,7 @@ window.awardRiftboundStageReward=function(area,stage){
 window.loadRiftboundTowerCollection=function(raw){
  if(!raw||typeof raw!=="object")return false;
  state=normalize(raw);
- try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn("Could not restore tower collection:",e);}
+ try{localStorage.setItem(scopedCollectionKey(),JSON.stringify(state));}catch(e){console.warn("Could not restore tower collection:",e);}
  selectedUid=null;
  renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();
  return true;
