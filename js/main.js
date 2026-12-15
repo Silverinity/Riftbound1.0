@@ -583,7 +583,6 @@
   function showModePicker() {
     byId("mode-picker-panel").hidden = false;
     byId("mode-stage-panel").hidden = true;
-    byId("mode-screen").querySelector(".mode-shell")?.classList.remove("mode-raid-shell");
     modeScreen.querySelectorAll("[data-mode]").forEach(card => card.setAttribute("aria-pressed","false"));
   }
 
@@ -628,9 +627,8 @@
     byId("mode-stage-panel").hidden = false;
     byId("mode-stage-kicker").textContent = mode.toUpperCase() + " · STAGE SELECT";
     byId("mode-stage-main-content").hidden = mode !== "main";
+    byId("riftbound-raid-map").hidden = mode !== "raids";
     byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids";
-    byId("mode-raid-map-content").hidden = mode !== "raids";
-    byId("mode-screen").querySelector(".mode-shell")?.classList.toggle("mode-raid-shell",mode === "raids");
     if (mode === "raids") {
       byId("mode-stage-eyebrow").textContent = "ENDGAME · THREE STAGES";
       byId("mode-stage-title").textContent = "THE SHATTERED RIFT";
