@@ -51,7 +51,7 @@
     currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   }
-  function finishDebugStage(){clearCombat();currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=currentRun.waveLimit||15;currentRun.waveActive=true;$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("campsite-screen").hidden=true;checkWaveCompletion();refresh();}
+  function finishDebugStage(){clearCombat();currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=currentRun.waveLimit||15;currentRun.waveActive=true;$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;$("campsite-screen").hidden=true;checkWaveCompletion();refresh();}
   function jumpToDebugWave(wave=5){clearCombat();currentRun.gameOver=false;currentRun.runFinished=false;currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=Math.max(0,Math.min(currentRun.waveLimit||15,Math.floor(Number(wave)||1)-1));$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;$("campsite-screen").hidden=true;startWave(false);startGameLoop();refresh();say("Developer control started wave "+currentRun.currentWave+".");}
   function jumpToDebugWaveFive(){jumpToDebugWave(5);}
   $("dev-skip-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWaveFive();});
@@ -80,7 +80,7 @@
     if(info){currentRun.actName=info.name;currentRun.actBoss=info.boss;currentRun.encounter={id:"debug-story-"+currentRun.area+"-"+currentRun.storyAct,name:info.boss.name,kind:"BOSS",bossId:info.boss.id};}
     currentRun.gameOver=false;currentRun.runFinished=false;currentRun.finalized=false;currentRun.devInvincible=$("dev-invincible").checked;
     currentRun.cards=[];currentRun.towerDamageBonus=0;currentRun.towers=[];currentRun.goblinUnits=[];selectedTower=null;selectedTowerEntity=null;
-    $("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;
+    $("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;$("campsite-screen").hidden=true;
     updateAreaLabels();refresh();setWaveStatus("READY WHEN YOU ARE");showBattleMessage("DEVELOPER MODE · STORY ACT SELECTED");if(!gameRunning)startGameLoop();
   }
   $("dev-jump-progress").addEventListener("click",()=>{if(!active())return;jumpProgress(Number($("dev-area").value),Number($("dev-stage").value));say("Moved to the selected story and act.");});
