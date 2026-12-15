@@ -21,7 +21,8 @@ const ctx = canvas.getContext("2d");
 const areaBackgrounds = {
   1: "assets/maps/verdant-reach/background.png",
   2: "assets/maps/ashen-wastes/background.png",
-  3: "assets/maps/frostbound-expanse/background.png"
+  3: "assets/maps/frostbound-expanse/background.png",
+  4: "assets/maps/hollow-crown/background.svg"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
@@ -107,7 +108,9 @@ const enemySpriteFamilies = {
   "riftbound-knight": "raids/riftbound-knight",
   "briar-stalker": "raids/briar-stalker",
   "cinder-revenant": "raids/cinder-revenant",
-  "glacier-wraith": "raids/glacier-wraith"
+  "glacier-wraith": "raids/glacier-wraith",
+  "cinder-revenant-boss": "raids/cinder-revenant",
+  "glacier-wraith-boss": "raids/glacier-wraith"
 };
 const enemySpriteImages = {};
 [...new Set(Object.values(enemySpriteFamilies))].forEach(family => {
@@ -201,11 +204,21 @@ const treesByArea = [
   [[145,65],[345,65],[535,65],[735,70],[910,75],[155,475],[340,480],[520,485],[710,485],[910,475],[175,220],[345,245],[530,300],[720,245],[900,185]],
   [[65,70],[145,75],[300,65],[475,65],[650,65],[805,70],[920,80],[115,475],[285,480],[485,480],[650,475],[900,475],[115,180],[315,220],[500,230],[655,205],[805,230],[910,185]]
 ];
-function getAreaIndex(){return Math.max(0,Math.min(2,(currentRun?.area||1)-1));}
-const raidPaths=[[{"x":72,"y":270},{"x":190,"y":270},{"x":190,"y":125},{"x":365,"y":125},{"x":365,"y":390},{"x":545,"y":390},{"x":545,"y":190},{"x":735,"y":190},{"x":735,"y":330},{"x":880,"y":330},{"x":880,"y":270}],[{"x":72,"y":270},{"x":165,"y":270},{"x":165,"y":105},{"x":335,"y":105},{"x":335,"y":310},{"x":505,"y":310},{"x":505,"y":445},{"x":690,"y":445},{"x":690,"y":165},{"x":825,"y":165},{"x":825,"y":270}],[{"x":72,"y":270},{"x":180,"y":270},{"x":180,"y":155},{"x":330,"y":155},{"x":330,"y":390},{"x":480,"y":390},{"x":480,"y":110},{"x":650,"y":110},{"x":650,"y":350},{"x":805,"y":350},{"x":805,"y":270}]];
-const raidMapImages=["assets/maps/verdant-reach/background.png","assets/maps/ashen-wastes/background.png","assets/maps/frostbound-expanse/background.png"].map(src=>{const img=new Image();img.src=src;img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
-function getPathPoints(){
+function getAreaIndex(){return Math.max(0,Math.min(3,(currentRun?.area||1)-1));}
+const raidPaths=[
+  [{x:72,y:270},{x:178,y:270},{x:250,y:170},{x:395,y:170},{x:470,y:300},{x:620,y:300},{x:710,y:205},{x:820,y:205},{x:880,y:270}],
+  [{x:72,y:270},{x:170,y:270},{x:170,y:120},{x:330,y:120},{x:410,y:255},{x:550,y:255},{x:620,y:420},{x:770,y:420},{x:830,y:270},{x:880,y:270}],
+  [{x:72,y:270},{x:185,y:270},{x:265,y:365},{x:405,y:365},{x:475,y:170},{x:620,y:170},{x:700,y:310},{x:820,y:310},{x:880,y:270}]
+];
+const storySplitPaths={
+  upper:[{x:72,y:270},{x:205,y:270},{x:295,y:190},{x:415,y:150},{x:545,y:165},{x:655,y:230},{x:760,y:270},{x:880,y:270}],
+  lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
+};
+const raidMapImages=["assets/maps/raid-shardfall/background.svg","assets/maps/raid-emberfall/background.svg","assets/maps/raid-drowned-throne/background.svg"].map(src=>{const img=new Image();img.src=src;img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
+function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
+  if(currentRun?.area===4&&currentRun.story&&branch==="lower")return storySplitPaths.lower.map(p=>({...p}));
+  if(currentRun?.area===4&&currentRun.story)return storySplitPaths.upper.map(p=>({...p}));
   const points=pathsByArea[getAreaIndex()];
   // Keep the portal and castle endpoints fixed while gently shortening each
   // route toward the centre of the battlefield.
@@ -219,11 +232,34 @@ function getPathPoints(){
     };
   });
 }
-function getTreePositions(){return currentRun?.raid?[]:treesByArea[getAreaIndex()];}
+function getTreePositions(){return currentRun?.raid||currentRun?.area===4?[]:treesByArea[getAreaIndex()];}
 const areas = [
   {name:"Verdant Woods",subtitle:"The Last Fortress",boss:"",enemyScale:1},
   {name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"",enemyScale:1.3},
-  {name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"",enemyScale:1.65}
+  {name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"",enemyScale:1.65},
+  {name:"The Hollow Crown",subtitle:"The Fractured Realm",boss:"",enemyScale:1.8}
+];
+const storyActData=[
+  [
+    {name:"The Outskirts",boss:{id:"hollow-bear",name:"Ursakar, the Hollow Bear"}},
+    {name:"The Briar Road",boss:{id:"rift-alpha",name:"Fenrir, the Rift Alpha"}},
+    {name:"The Ancient Grove",boss:{id:"treant",name:"The Ancient Treant"}}
+  ],
+  [
+    {name:"The Cinder March",boss:{id:"ash-colossus",name:"The Ashen Colossus"}},
+    {name:"The Scavenger Road",boss:{id:"goblin-warlord",name:"The Goblin Warlord"}},
+    {name:"The Molten Approach",boss:{id:"cinder-revenant-boss",name:"The Cinder Revenant"}}
+  ],
+  [
+    {name:"The Frozen Pass",boss:{id:"frost-wyrm",name:"The Frost Wyrm"}},
+    {name:"The Wraithwood",boss:{id:"glacier-wraith-boss",name:"The Glacier Wraith"}},
+    {name:"The Shattered Road",boss:{id:"riftbound-knight",name:"The Riftbound Knight"}}
+  ],
+  [
+    {name:"The Split March",boss:{id:"rift-alpha",name:"Fenrir, the Rift Alpha"}},
+    {name:"The Converging Paths",boss:{id:"ash-colossus",name:"The Ashen Colossus"}},
+    {name:"The Hollow Throne",boss:{id:"riftbound-knight",name:"The Riftbound Knight"}}
+  ]
 ];
 const destinationPools = [
   [
@@ -272,7 +308,9 @@ const enemyTypes = {
   "riftbound-knight":{name:"The Riftbound Knight",health:2100,speed:17,reward:340,damage:39,color:"#9C77C7",size:31,boss:true},
   "briar-stalker":{name:"Briar Stalker",health:95,speed:36,reward:14,damage:12,color:"#78965A",size:16},
   "cinder-revenant":{name:"Cinder Revenant",health:125,speed:25,reward:19,damage:16,color:"#C66D45",size:18},
-  "glacier-wraith":{name:"Glacier Wraith",health:90,speed:48,reward:22,damage:18,color:"#83C9E5",size:16}
+  "glacier-wraith":{name:"Glacier Wraith",health:90,speed:48,reward:22,damage:18,color:"#83C9E5",size:16},
+  "cinder-revenant-boss":{name:"The Cinder Revenant",health:2050,speed:14,reward:290,damage:40,color:"#D36E43",size:31,boss:true},
+  "glacier-wraith-boss":{name:"The Glacier Wraith",health:1900,speed:17,reward:310,damage:38,color:"#83C9E5",size:30,boss:true}
 };
 const cardPool = [
   {id:"arrows",name:"Sharpened Arrows",rarity:"COMMON",type:"TOWER",description:"Archer Towers deal +5 damage per hit.",icon:"➶"},
@@ -451,6 +489,8 @@ function getTowerStats(t){
 function environmentPalette(){
   if(currentRun?.raid?.stage===2)return {ground:"#302019",textureA:"#583322",textureB:"#21140f",pathDark:"#26150f",path:"#78543b",pathEdge:"#d98b54",treeDark:"#21140f",tree:"#68402c",treeLight:"#a65d37",trunk:"#65402c"};
   if(currentRun?.raid?.stage===3)return {ground:"#20182d",textureA:"#38274c",textureB:"#171020",pathDark:"#1a1025",path:"#59456c",pathEdge:"#b99ae8",treeDark:"#171020",tree:"#45335f",treeLight:"#8061a9",trunk:"#46324e"};
+  if(currentRun?.raid?.stage===1)return {ground:"#25342b",textureA:"#344b3b",textureB:"#17251e",pathDark:"#18241d",path:"#6b7751",pathEdge:"#b6b17c",treeDark:"#142017",tree:"#355341",treeLight:"#78906a",trunk:"#584735"};
+  if(currentRun?.area===4)return {ground:"#292139",textureA:"#3d3150",textureB:"#1a1526",pathDark:"#171321",path:"#685579",pathEdge:"#bca0d5",treeDark:"#171321",tree:"#49385c",treeLight:"#8a6da8",trunk:"#4c3b4e"};
   if(currentRun.area===2)return {ground:"#302B2A",textureA:"#403634",textureB:"#211F20",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#211C1B",tree:"#49403A",treeLight:"#6A5B50",trunk:"#554137"};
   if(currentRun.area===3)return {ground:"#26313C",textureA:"#344352",textureB:"#1D2935",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#1A2730",tree:"#344B5A",treeLight:"#607D91",trunk:"#52616D"};
   return {ground:"#263B2B",textureA:"#304632",textureB:"#203326",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#17251B",tree:"#315438",treeLight:"#426443",trunk:"#64472F"};
@@ -575,6 +615,18 @@ function drawPath(){
     }
   }
   ctx.restore();
+  if(currentRun?.story&&currentRun.area===4){
+    const lower=getPathPoints("lower");
+    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+    lower.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.strokeStyle="rgba(0,0,0,.32)";ctx.lineWidth=28;ctx.stroke();
+    ctx.strokeStyle=palette.pathDark;ctx.lineWidth=24;ctx.stroke();
+    ctx.strokeStyle=palette.pathEdge;ctx.lineWidth=20;ctx.stroke();
+    ctx.strokeStyle=palette.path;ctx.lineWidth=16;ctx.stroke();
+    ctx.strokeStyle="rgba(37,28,24,.34)";ctx.lineWidth=1.2;ctx.setLineDash([7,13]);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(222,196,145,.28)";ctx.lineWidth=1;ctx.setLineDash([3,24]);ctx.stroke();ctx.setLineDash([]);
+    ctx.restore();
+  }
 }
 function drawTrees(){
   const p=environmentPalette();
@@ -605,7 +657,13 @@ function drawTrees(){
 }
 function drawMapLandmarks(){
   const area=currentRun.area,now=performance.now();
-  if(area===1){
+  if(area===4){
+    [[150,105],[350,75],[600,75],[820,105],[150,440],[350,465],[620,465],[820,430]].forEach(([x,y],i)=>{
+      ctx.fillStyle="rgba(9,7,17,.4)";ctx.beginPath();ctx.ellipse(x,y+13,24,8,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#30243f";ctx.fillRect(x-8,y-18,16,30);ctx.fillStyle="#6b557f";ctx.fillRect(x-5,y-25,10,9);
+      ctx.strokeStyle="rgba(196,156,232,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-8,12+Math.sin(now/380+i)*2,0,Math.PI*2);ctx.stroke();
+    });
+  }else if(area===1){
     // Ancient mossy standing stones and luminous forest pools.
     [[300,455],[485,65],[805,465]].forEach(([x,y],i)=>{
       ctx.fillStyle="rgba(7,16,10,.35)";ctx.beginPath();ctx.ellipse(x,y+12,25,8,0,0,Math.PI*2);ctx.fill();
@@ -1191,22 +1249,22 @@ function drawPlacementPreview(){
   if(s.range>0){const range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
   ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;
 }
-function getTotalPathLength(){const points=getPathPoints();let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
-function getPathPosition(progress){
-  const points=getPathPoints();let d=progress*getTotalPathLength();
+function getTotalPathLength(branch){const points=getPathPoints(branch);let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
+function getPathPosition(progress,branch){
+  const points=getPathPoints(branch);let d=progress*getTotalPathLength(branch);
   for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1],len=Math.hypot(b.x-a.x,b.y-a.y);if(d<=len){const t=d/len;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}d-=len;}
   return points[points.length-1];
 }
 function createWaveQueue(wave){
   if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
-  const actBosses=["hollow-bear","ash-colossus","riftbound-knight"];
-  if(wave===30)return [actBosses[currentRun.area-1]||"riftbound-knight"];
-  const totalWave=(currentRun.area-1)*30+wave;
-  const count=5+Math.floor(wave*.85)+(currentRun.area-1)*3+Math.floor((totalWave-1)/10),queue=[];
+  if(currentRun?.story&&wave===currentRun.waveLimit)return [currentRun.actBoss?.id||"riftbound-knight"];
+  const totalWave=(currentRun.area-1)*45+((currentRun.storyAct||1)-1)*15+wave;
+  const count=5+Math.floor(wave*.9)+(currentRun.area-1)*2+((currentRun.storyAct||1)-1),queue=[];
   for(let i=0;i<count;i++){
     if(currentRun.area===1)queue.push(i%5===0?"briar-stalker":i%3===0?"brute":"riftling");
-    else if(currentRun.area===2)queue.push(i%5===0?"cinder-revenant":i%3===0?"brute":"goblin");
-    else queue.push(i%5===0?"glacier-wraith":i%3===0?"riftwing":"goblin");
+    else if(currentRun.area===2)queue.push(i%5===0?"brute":i%3===0?"goblin":"riftling");
+    else if(currentRun.area===3)queue.push(i%5===0?"riftwing":i%3===0?"goblin":"brute");
+    else queue.push(i%4===0?"riftwing":i%3===0?"brute":"riftling");
   }
   return queue;
 }
@@ -1221,14 +1279,15 @@ function startWave(automatic=false){
   currentRun.waitingForWave=false;
   currentRun.waveStarted=true;
   currentRun.spawnBatches.push({wave:currentRun.currentWave,queue:createWaveQueue(currentRun.currentWave),timer:0});
-  currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?10:0);
-  const total=currentRun.raid?currentRun.currentWave:(currentRun.area-1)*30+currentRun.currentWave;
-  if((currentRun.raid&&currentRun.currentWave===currentRun.raid.waves)||(!currentRun.raid&&currentRun.currentWave===30)){
-    window.riftboundSetMusicTrack?.("boss");
-    setWaveStatus("BOSS ENCOUNTER");
-    showBattleMessage(currentRun.encounter.name.toUpperCase()+" HAS AWAKENED!");
+  currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?7.5:0);
+  const total=currentRun.currentWave;
+  const bossWave=currentRun.currentWave===waveLimit;
+  if(bossWave){
+    if(!currentRun.raid)window.riftboundSetMusicTrack?.("boss");
+    setWaveStatus("BOSS ENCOUNTER · "+(currentRun.encounter?.name||"GUARDIAN").toUpperCase());
+    showBattleMessage("WAVE "+total+" HAS BEGUN");
   }else{
-    setWaveStatus("WAVE "+total+" / "+(currentRun.totalWaves||30)+" IN PROGRESS");
+    setWaveStatus("WAVE "+total+" / "+(currentRun.totalWaves||15)+" IN PROGRESS");
     showBattleMessage("WAVE "+total+" HAS BEGUN");
   }
   updateGameDisplay();
@@ -1236,15 +1295,18 @@ function startWave(automatic=false){
 }
 function spawnEnemy(type,waveNumber){
   const d=enemyTypes[type];
-  const totalWave=(currentRun.area-1)*30+waveNumber;
-  const progression=totalWave-1;
+  const totalWave=currentRun.raid?waveNumber:(currentRun.area-1)*45+((currentRun.storyAct||1)-1)*15+waveNumber;
+  const progression=currentRun.raid?waveNumber-1:((currentRun.storyAct||1)-1)*8+(currentRun.area-1)*12+waveNumber-1;
   const raidScale=currentRun.raid?currentRun.raid.difficulty:1;
-  const healthScale=areaData().enemyScale*raidScale*(1+progression*.022+progression*progression*.00012);
-  const damageScale=(currentRun.raid?currentRun.raid.difficulty:1)*(1+progression*.012+progression*progression*.00005);
-  const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.002;
+  const actScale=currentRun.story?1+((currentRun.storyAct||1)-1)*.12:1;
+  const healthScale=areaData().enemyScale*raidScale*actScale*(1+progression*.012+progression*progression*.00004);
+  const damageScale=raidScale*actScale*(1+progression*.007+progression*progression*.00002);
+  const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001;
   let health=d.health*healthScale*(d.boss?1.12:1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
-  const enemy={type,name:d.name,x:getPathPoints()[0].x,y:getPathPoints()[0].y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,animationTime:Math.random()*.6};
+  const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
+  const spawnPoint=getPathPoints(pathBranch)[0];
+  const enemy={type,name:d.name,x:spawnPoint.x,y:spawnPoint.y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,pathBranch,animationTime:Math.random()*.6};
 
   currentRun.enemies.push(enemy);
 }
@@ -1303,8 +1365,8 @@ function updateEnemies(dt){
     if(e.slowTimer>0)e.slowTimer=Math.max(0,e.slowTimer-dt);
     const slowPower=currentRun.skillBonuses?.slowPower||0;
     const slowFactor=e.slowTimer>0?Math.max(.25,(e.slowFactor||.55)-slowPower):1;
-    e.progress+=(e.speed||enemyTypes[e.type].speed)*slowFactor*dt/getTotalPathLength();
-    const p=getPathPosition(e.progress);e.x=p.x;e.y=p.y;
+    e.progress+=(e.speed||enemyTypes[e.type].speed)*slowFactor*dt/getTotalPathLength(e.pathBranch);
+    const p=getPathPosition(e.progress,e.pathBranch);e.x=p.x;e.y=p.y;
   });
   currentRun.enemies=currentRun.enemies.filter(e=>{
     if(e.progress>=1){if(!currentRun.devInvincible){const incomingDamage=1;currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);}updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
@@ -1528,20 +1590,21 @@ function updateSpectralAllies(dt){
   });
 }
 function spawnGoblinUnit(camp){
-  const p=getPathPosition(.94),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*(1+(trait.goblinDamage||0)));
-  currentRun.goblinUnits.push({camp,progress:.94,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
+  const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
+  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*(1+(trait.goblinDamage||0)));
+  currentRun.goblinUnits.push({camp,progress:.94,pathBranch,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
-  if(!currentRun?.goblinUnits?.length)return;const pathLength=getTotalPathLength();
+  if(!currentRun?.goblinUnits?.length)return;
   currentRun.goblinUnits=currentRun.goblinUnits.filter(u=>{
     u.animationTime+=dt;u.cooldown=Math.max(0,u.cooldown-dt);u.hitCooldown=Math.max(0,u.hitCooldown-dt);
     const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
     if(target){const distance=Math.hypot(target.x-u.x,target.y-u.y);
-      if(distance>27){const step=105*dt/pathLength;u.progress+=Math.sign(target.progress-u.progress)*Math.min(Math.abs(target.progress-u.progress),step);}
+      if(distance>27){const step=105*dt/getTotalPathLength(u.pathBranch);u.progress+=Math.sign(target.progress-u.progress)*Math.min(Math.abs(target.progress-u.progress),step);}
       else if(u.cooldown<=0){damageEnemy(target,u.damage*getEnemyDamageMultiplier(target),true);u.cooldown=.9;}
       if(distance<29&&u.hitCooldown<=0){u.health-=Math.max(4,(enemyTypes[target.type]?.damage||10)*.28);u.hitCooldown=1.15;}
     }else{u.progress-=82*dt/pathLength;if(u.progress<=.015)u.progress=.94;}
-    u.progress=Math.max(0,Math.min(1,u.progress));const p=getPathPosition(u.progress);u.x=p.x;u.y=p.y;return u.health>0;
+    u.progress=Math.max(0,Math.min(1,u.progress));const p=getPathPosition(u.progress,u.pathBranch);u.x=p.x;u.y=p.y;return u.health>0;
   });
 }
 function updateCommanderAbilityState(dt){
@@ -1672,18 +1735,16 @@ function checkWaveCompletion(){
     if(currentRun.currentWave%5===0){showCardSelection();return;}
     startWave();return;
   }
-  if(currentRun.currentWave>=30){
+  if(currentRun.story&&currentRun.currentWave>=currentRun.waveLimit){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     updateGameDisplay();showActRewardScreen();return;
   }
   if(currentRun.currentWave%5===0){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     currentRun.pendingCardSelection=true;
-    currentRun.lastStageReward=window.awardRiftboundStageReward?.(currentRun.area,Math.ceil(currentRun.currentWave/5))||{gold:0,gems:0};
     persistRunCheckpoint("reward");showCardSelection();return;
   }
-  const total=(currentRun.area-1)*30+currentRun.currentWave;
-  setWaveStatus("WAVE "+total+" CLEARED · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
+  setWaveStatus("WAVE "+currentRun.currentWave+" CLEARED · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
   showBattleMessage("WAVE CLEARED. THE NEXT GROUP IS APPROACHING.");
 }
 function finalizeRun(victory){
@@ -1731,7 +1792,7 @@ function showCardSelection(){
       '<span class="card-rarity">'+card.rarity+'</span><span class="card-icon">'+card.icon+'</span><strong>'+card.name+'</strong><span class="card-type">'+card.type+'</span><p>'+card.description+'</p><span class="card-pick">CHOOSE CARD</span>';
     button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
   });
-  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVES "+currentRun.currentWave+" CLEARED":"ACT 0"+currentRun.area+" · WAVE "+(currentRun.currentWave||5)+" CLEARED";
+  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+(currentRun.currentWave||5)+" CLEARED";
   const stageReward=currentRun.lastStageReward;const rewardLabel=document.getElementById("card-stage-reward");if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
   const autoLabel=document.getElementById("card-auto-pick");let remaining=5;
   if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
@@ -1878,8 +1939,8 @@ function gameLoop(timestamp){
 function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();animationFrame=requestAnimationFrame(gameLoop);}
 function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}}
 function isOnPath(x,y){
-  const clearance=20,points=getPathPoints();
-  for(let i=0;i<points.length-1;i++){
+  const clearance=20,routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
+  for(const points of routes)for(let i=0;i<points.length-1;i++){
     const a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
     let t=((x-a.x)*dx+(y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));
     if(Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy))<clearance)return true;
