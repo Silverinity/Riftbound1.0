@@ -492,8 +492,8 @@ function drawBattlefield(){
   if(hasIllustratedBackground){
     // Canvas dimensions are 960x540 (16:9), matching the map artwork.
     ctx.imageSmoothingEnabled=false;
-     const mapIndex=getAreaIndex(),mapSourceX=(mapIndex%2)*160,mapSourceY=Math.floor(mapIndex/2)*90;
-     ctx.drawImage(background,mapSourceX,mapSourceY,160,90,0,0,960,540);
+     const mapIndex=getAreaIndex(),mapSourceX=(mapIndex%2)*240,mapSourceY=Math.floor(mapIndex/2)*135;
+     ctx.drawImage(background,mapSourceX,mapSourceY,240,135,0,0,960,540);
   }else{
     let groundLayer=battlefieldGroundCache.get(currentRun.area);
     if(!groundLayer){
