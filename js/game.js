@@ -401,7 +401,15 @@ function updateTowerButtons(){
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
-function showBattleMessage(s){document.getElementById("battle-message").textContent=s;}
+let battleMessageTimeout=null;
+function showBattleMessage(s){
+  const message=document.getElementById("battle-message");if(!message)return;
+  if(battleMessageTimeout){clearTimeout(battleMessageTimeout);battleMessageTimeout=null;}
+  message.textContent=s;
+  const isWaveAnnouncement=/^WAVE \\d+ HAS BEGUN$/.test(s);
+  message.classList.toggle("wave-announcement",isWaveAnnouncement);
+  if(isWaveAnnouncement){battleMessageTimeout=setTimeout(()=>{message.textContent="";message.classList.remove("wave-announcement");battleMessageTimeout=null;},1000);}
+}
 function setWaveStatus(s){document.getElementById("wave-status").textContent=s;}
 function getTowerStats(t){
   const base=towerTypes[t.type],u=t.upgrades||{damage:0,range:0,speed:0};
