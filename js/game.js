@@ -1181,26 +1181,14 @@ function getPathPosition(progress){
 }
 function createWaveQueue(wave){
   if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
-  if(wave===5&&currentRun.encounter?.bossId)return [currentRun.encounter.bossId];
-  const totalWave=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+wave;
-  const count=5+wave*2+(currentRun.area-1)*3+Math.floor((totalWave-1)/8),queue=[];
-  const route=currentRun.encounter?.id||"bear-cave";
+  const actBosses=["hollow-bear","ash-colossus","riftbound-knight"];
+  if(wave===30)return [actBosses[currentRun.area-1]||"riftbound-knight"];
+  const totalWave=(currentRun.area-1)*30+wave;
+  const count=5+Math.floor(wave*.85)+(currentRun.area-1)*3+Math.floor((totalWave-1)/10),queue=[];
   for(let i=0;i<count;i++){
-    if(route==="bear-cave")queue.push(i%3===0?"brute":"riftling");
-    else if(route==="wolf-den")queue.push(i%3===0?"riftwing":"riftling");
-    else if(route==="goblin-camp")queue.push(i%3===0?"brute":"goblin");
-    else if(route==="cinder-quarry")queue.push(i%2===0?"brute":"riftling");
-    else if(route==="ash-wastes")queue.push(i%3===0?"brute":"riftwing");
-    else if(route==="scavenger-crossing")queue.push(i%3===0?"riftwing":"goblin");
-    else if(route==="frozen-hollow")queue.push(i%3===0?"riftwing":"riftling");
-    else if(route==="wraithwood")queue.push(i%4===0?"brute":"riftling");
-    else if(route==="shattered-keep")queue.push(i%2===0?"brute":"riftwing");
-    else if(totalWave>=46&&i%3===0)queue.push("brute");
-    else if(totalWave>=25&&i%5===2)queue.push("riftwing");
-    else if(currentRun.area>=2&&wave>=3&&i%4===0)queue.push("brute");
-    else if(wave>=2&&i%5===2)queue.push("riftwing");
-    else if(wave>=3&&i%4===0)queue.push("brute");
-    else queue.push("riftling");
+    if(currentRun.area===1)queue.push(i%5===0?"briar-stalker":i%3===0?"brute":"riftling");
+    else if(currentRun.area===2)queue.push(i%5===0?"cinder-revenant":i%3===0?"brute":"goblin");
+    else queue.push(i%5===0?"glacier-wraith":i%3===0?"riftwing":"goblin");
   }
   return queue;
 }
