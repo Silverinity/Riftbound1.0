@@ -762,13 +762,15 @@
   window.returnRiftboundToStoryMenu=function(){
     document.documentElement.classList.remove("expedition-active");
     document.body.classList.remove("expedition-active");
+    mainMenu.style.display="none";
     gameScreen.hidden=true;
-    hubScreen.hidden=true;
+    hubScreen.hidden=false;
     modeScreen.hidden=false;
-    setMusicTrack("menu");
+    byId("act-reward-overlay").hidden=true;
+    byId("result-overlay").hidden=true;
+    byId("card-overlay").hidden=true;
+    playMenuMusic();
     openModeDetails("main");
-    renderMainAreaList();
-    renderMainAreaDetail();
   };
 
   byId("new-run").addEventListener("click", openHub);
