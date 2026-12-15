@@ -1,9 +1,9 @@
 (()=>{
 "use strict";
 const stages=[
- {name:"SHARDFALL PASS",subtitle:"THE OUTER RAMPARTS",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"The outer ramparts of the Drowned Throne. A fractured causeway winds through the first ward of Vael’s frozen citadel.",map:"assets/maps/raid-vael-dominion/background.webp",mapLabel:"THE DROWNED THRONE",boss:"Hollow Bear",index:"01",type:"THE APPROACH",music:"raid1"},
- {name:"CORE OF RUIN",subtitle:"THE CRYSTAL CAUSEWAY",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"The inner causeway cuts through the citadel’s crystal fields, where the rift’s power gathers beneath the old stonework.",map:"assets/maps/raid-vael-dominion/background.webp",mapLabel:"THE DROWNED THRONE",boss:"Ash Colossus",index:"02",type:"THE FORGE",music:"raid2"},
- {name:"VAEL’S DOMINION",subtitle:"THE SOVEREIGN’S KEEP",waves:20,drop:"Vael’Zhar",chance:"5%",copy:"The final ascent reaches the sovereign’s keep. The same causeway now leads into the heart of Vael’s frozen dominion.",map:"assets/maps/raid-vael-dominion/background.webp",mapLabel:"THE DROWNED THRONE",boss:"Riftbound Knight",index:"03",type:"THE THRONE",void:true,music:"raid3"}
+ {name:"SHARDFALL PASS",subtitle:"THE OUTER RAMPARTS",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"The outer ramparts of the Drowned Throne. A fractured causeway winds through the first ward of Vael’s frozen citadel.",map:"assets/maps/raid-vael-dominion/vael-raid-background.webp",mapLabel:"THE DROWNED THRONE",boss:"Hollow Bear",index:"01",type:"THE APPROACH",music:"raid1"},
+ {name:"CORE OF RUIN",subtitle:"THE CRYSTAL CAUSEWAY",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"The inner causeway cuts through the citadel’s crystal fields, where the rift’s power gathers beneath the old stonework.",map:"assets/maps/raid-vael-dominion/vael-raid-background.webp",mapLabel:"THE DROWNED THRONE",boss:"Ash Colossus",index:"02",type:"THE FORGE",music:"raid2"},
+ {name:"VAEL’S DOMINION",subtitle:"THE SOVEREIGN’S KEEP",waves:20,drop:"Vael’Zhar",chance:"5%",copy:"The final ascent reaches the sovereign’s keep. The same causeway now leads into the heart of Vael’s frozen dominion.",map:"assets/maps/raid-vael-dominion/vael-raid-background.webp",mapLabel:"THE DROWNED THRONE",boss:"Riftbound Knight",index:"03",type:"THE THRONE",void:true,music:"raid3"}
 ];
 let selectedStage=1;
 function render(){
