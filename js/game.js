@@ -2206,17 +2206,33 @@ function continueFromCampsite(){
 }
 function showActRewardScreen(){
   stopGameLoop();
+  currentRun.waveActive=false;
+  currentRun.runFinished=true;
+  const overlay=document.getElementById("act-reward-overlay");
+  // Reveal the completion UI before awarding currencies or XP. If a save/render
+  // callback fails, the player must still be able to leave the completed act.
+  if(overlay)overlay.hidden=false;
   const area=currentRun.area,act=currentRun.storyAct||1;
-  const reward=window.awardRiftboundActReward?.(area,act)||{gold:0,gems:0,firstClear:false};
-  currentRun.lastActReward=reward;currentRun.runFinished=true;
-  finalizeRun(true);
   const areaName=areas[area-1]?.name||("STORY "+area);
-  document.getElementById("act-reward-title").textContent=areaName.toUpperCase()+" · ACT 0"+act+" CLEARED";
-  document.getElementById("act-reward-first-clear").textContent=reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD";
-  document.getElementById("act-reward-gems").textContent="+"+reward.gems.toLocaleString();
-  document.getElementById("act-reward-gold").textContent="+"+reward.gold.toLocaleString();
-  document.getElementById("act-reward-continue").textContent="RETURN TO STORY SELECT";
-  document.getElementById("act-reward-overlay").hidden=false;
+  let reward={gold:0,gems:0,firstClear:false};
+  try{
+    reward=window.awardRiftboundActReward?.(area,act)||reward;
+  }catch(error){
+    console.error("Could not save Story Act rewards:",error);
+  }
+  reward={gold:Math.max(0,Number(reward.gold)||0),gems:Math.max(0,Number(reward.gems)||0),firstClear:!!reward.firstClear};
+  currentRun.lastActReward=reward;
+  try{
+    finalizeRun(true);
+  }catch(error){
+    console.error("Could not finalize Story Act progression:",error);
+  }
+  const setText=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value;};
+  setText("act-reward-title",areaName.toUpperCase()+" · ACT 0"+act+" CLEARED");
+  setText("act-reward-first-clear",reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD");
+  setText("act-reward-gems","+"+reward.gems.toLocaleString());
+  setText("act-reward-gold","+"+reward.gold.toLocaleString());
+  setText("act-reward-continue","RETURN TO STORY SELECT");
 }
 window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
