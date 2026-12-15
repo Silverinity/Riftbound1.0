@@ -266,8 +266,12 @@
             </div>
 
             <div class="wave-counter">
-                <span>CURRENT WAVE</span>
-                <strong id="wave-display">0 / 30</strong><small id="progress-summary">AREA 1 · CAMPSITE 1/2 · STAGE 1/3</small>
+                <div class="wave-counter-heading"><span>CURRENT ACT</span><strong id="wave-display">0 / 30</strong><small id="progress-summary">ACT 1 · VERDANT WOODS</small></div>
+                <div class="act-progress-track" role="progressbar" aria-label="Act wave progress" aria-valuemin="0" aria-valuemax="30"><div id="act-progress-fill" class="act-progress-fill"></div>
+                    <i data-wave-milestone="5" style="left:16.666%"><b>5</b></i><i data-wave-milestone="10" style="left:33.333%"><b>10</b></i><i data-wave-milestone="15" style="left:50%"><b>15</b></i><i data-wave-milestone="20" style="left:66.666%"><b>20</b></i><i data-wave-milestone="25" style="left:83.333%"><b>25</b></i><i data-wave-milestone="30" style="left:100%"><b>30</b></i>
+                </div>
+                <div class="act-progress-rewards"><span>✦ +25G</span><span>✦ +40G</span><span>✦ +60G</span><span>✦ +80G</span><span>✦ +100G</span><span>♛ BOSS</span></div>
+                <div class="act-timer-row"><span>ACT TIMER</span><strong id="act-timer">00:00</strong></div>
             </div>
 
         </header>
@@ -379,6 +383,7 @@
             <p class="prep-eyebrow">A REWARD FOR YOUR VICTORY</p>
             <h2 id="card-area-label">AREA CLEARED</h2>
             <p class="card-intro">Choose one card. Its perk remains active for the rest of this run.</p>
+            <p id="card-auto-pick" class="card-auto-pick" aria-live="polite">RANDOM SELECTION IN 5s</p>
             <div id="card-options" class="card-options"></div>
         </div>
     </div>
