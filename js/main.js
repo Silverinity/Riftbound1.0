@@ -713,6 +713,7 @@
       document.body.classList.add("expedition-active");
       initBattlefield();
     } catch (error) {
+      document.body.classList.remove("expedition-active");
       console.error("Could not start a Riftbound expedition:", error);
       gameScreen.hidden = true;
       hubScreen.hidden = false;
