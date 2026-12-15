@@ -100,7 +100,7 @@ function normalize(raw){
  if(!Array.isArray(s.team)||!s.team.length){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
- return{owned,team,gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
+ return{owned,team,storyClears:Array.isArray(s.storyClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.storyClears[i])||0))):[0,0,0],gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
 function save(){
@@ -109,6 +109,22 @@ function save(){
  renderWallet();refreshItemInventory();window.riftboundCloudSaveProfile?.();
 }
 window.getRiftboundTowerCollectionExport=()=>JSON.parse(JSON.stringify(state));
+window.getRiftboundStoryProgress=()=>({clears:[...state.storyClears]});
+window.awardRiftboundActReward=function(area){
+ const index=Math.max(0,Math.min(2,Math.floor(Number(area)||1)-1));
+ const firstClear=state.storyClears[index]===0;
+ const base={gold:300,gems:50};
+ const multiplier=firstClear?2:1;
+ const reward={area:index+1,firstClear,gold:base.gold*multiplier,gems:base.gems*multiplier};
+ state.storyClears[index]++;
+ state.walletGold+=reward.gold;state.gems+=reward.gems;save();
+ return reward;
+};
+window.awardRiftboundStageReward=function(area,stage){
+ const stageIndex=Math.max(1,Math.min(5,Math.floor(Number(stage)||1)));
+ const reward={gold:20+stageIndex*5,gems:2+Math.floor(stageIndex/2)};
+ state.walletGold+=reward.gold;state.gems+=reward.gems;save();return reward;
+};
 window.loadRiftboundTowerCollection=function(raw){
  if(!raw||typeof raw!=="object")return false;
  state=normalize(raw);
