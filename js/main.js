@@ -519,6 +519,8 @@
   }
 
   function openHub() {
+    document.documentElement.classList.remove("expedition-active");
+      document.documentElement.classList.remove("expedition-active");
     document.body.classList.remove("expedition-active");
     if (typeof stopGameLoop === "function") stopGameLoop();
     playMenuMusic();
@@ -710,6 +712,7 @@
       window.startRiftboundNewRun(area);
       hideScreens();
       gameScreen.hidden = false;
+      document.documentElement.classList.add("expedition-active");
       document.body.classList.add("expedition-active");
       initBattlefield();
     } catch (error) {
