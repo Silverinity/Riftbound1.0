@@ -1864,7 +1864,8 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{
   line-height:1.15!important;letter-spacing:1.5px!important;
   background:rgba(8,8,11,.78)!important;border:1px solid rgba(197,164,103,.32)!important;
   border-radius:6px!important;box-shadow:0 8px 28px rgba(0,0,0,.35)!important;
-  pointer-events:none!important;
+  pointer-events:none!important;filter:none!important;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
 }
 @media(max-width:600px){
   html.expedition-active #game-screen>.wave-controls{bottom:4px!important;transform:translateX(-50%)!important;}
@@ -2011,11 +2012,10 @@ html.expedition-active #game-screen>#commander-combat-hud{
  html.expedition-active #game-screen>#commander-combat-hud{display:none!important}
 }
 @keyframes wave-announcement-enter{
- 0%{opacity:0;transform:translate(-50%,-44%) scale(.82);filter:blur(7px)}
- 22%{opacity:1;transform:translate(-50%,-50%) scale(1.06);filter:blur(0)}
- 38%{transform:translate(-50%,-50%) scale(1)}
- 78%{opacity:1;transform:translate(-50%,-50%) scale(1)}
- 100%{opacity:0;transform:translate(-50%,-55%) scale(.97);filter:blur(2px)}
+ 0%{opacity:0;margin-top:10px}
+ 18%{opacity:1;margin-top:0}
+ 78%{opacity:1;margin-top:0}
+ 100%{opacity:0;margin-top:-6px}
 }
 html.expedition-active #game-screen>#battle-message.wave-announcement{animation:wave-announcement-enter 1s cubic-bezier(.18,.72,.24,1) both!important}
 @media(prefers-reduced-motion:reduce){html.expedition-active #game-screen>#battle-message.wave-announcement{animation:none!important}}
