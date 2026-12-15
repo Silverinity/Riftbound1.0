@@ -769,6 +769,7 @@
     byId("act-reward-overlay").hidden=true;
     byId("result-overlay").hidden=true;
     byId("card-overlay").hidden=true;
+    selectedMainAct=nextAvailableStoryAct(storyProgress(),selectedMainArea);
     playMenuMusic();
     openModeDetails("main");
   };
