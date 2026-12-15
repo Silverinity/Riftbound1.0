@@ -550,21 +550,21 @@
   });
 
   const MAIN_STAGE_DATA = [
-    {area:1,name:"Verdant Woods",subtitle:"The Last Fortress",routes:[
+    {area:1,name:"Verdant Woods",subtitle:"The Last Fortress",boss:"Ursakar, the Hollow Bear",routes:[
       {name:"Bear Cave",kind:"ENCOUNTER",reward:"More gold from brute enemies"},
       {name:"Wolf Den",kind:"ENCOUNTER",reward:"Swift enemy packs"},
       {name:"Goblin Camp",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
       {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
       {name:"Fenrir, the Rift Alpha",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
     ]},
-    {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",routes:[
+    {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"The Ashen Colossus",routes:[
       {name:"Cinder Quarry",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
       {name:"Ashen Ruins",kind:"ENCOUNTER",reward:"Fast aerial enemies"},
       {name:"Scavenger Crossing",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
       {name:"The Ashen Colossus",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
       {name:"Goblin Warlord",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
     ]},
-    {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",routes:[
+    {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"The Riftbound Knight",routes:[
       {name:"Frozen Hollow",kind:"ENCOUNTER",reward:"Dense enemy waves"},
       {name:"Wraithwood",kind:"ENCOUNTER",reward:"Elite-heavy formations"},
       {name:"Shattered Keep",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
@@ -588,13 +588,18 @@
 
   function renderMainAreaList() {
     const list = byId("mode-area-list");
-    list.innerHTML = MAIN_STAGE_DATA.map(area => `
+    const storyProgress=window.getRiftboundStoryProgress?.()||{clears:[0,0,0]};
+    list.innerHTML = MAIN_STAGE_DATA.map(area => {
+      const cleared=(storyProgress.clears||[])[area.area-1]||0;
+      return `
       <button class="mode-area-card${selectedMainArea===area.area?" selected":""}" data-area="${area.area}" type="button" aria-pressed="${selectedMainArea===area.area}">
-        <span class="mode-area-number">REGION 0${area.area}</span>
+        <span class="mode-area-number">ACT 0${area.area} ${cleared?"· CLEARED ×"+cleared:"· FIRST CLEAR AVAILABLE"}</span>
         <strong>${area.name}</strong>
         <small>${area.subtitle}</small>
-        <span class="mode-area-meta">30 WAVES · 3 ENCOUNTERS · 2 BOSSES</span>
-      </button>`).join("");
+        <span class="mode-area-meta">30 WAVES · ACT BOSS: ${area.boss}</span>
+        <span class="mode-area-reward">FIRST CLEAR · 100 GEMS · 600 GOLD</span>
+      </button>`;
+    }).join("");
     list.querySelectorAll("[data-area]").forEach(button => button.addEventListener("click", () => {
       selectedMainArea = Number(button.dataset.area);
       renderMainAreaList();
@@ -609,15 +614,17 @@
       <h2>${area.name}</h2>
       <p class="mode-detail-subtitle">${area.subtitle}</p>
       <div class="mode-detail-stat"><span>EXPEDITION LENGTH</span><strong>30 WAVES</strong></div>
+      <div class="mode-detail-stat"><span>ACT BOSS</span><strong>${area.boss}</strong></div>
+      <div class="mode-detail-stat"><span>FIRST CLEAR REWARD</span><strong>100 GEMS · 600 GOLD</strong></div>
       <div class="mode-route-list">
-        <h3>ENCOUNTERS & ROUTE BONUSES</h3>
+        <h3>ACT STAGES · BOSS AT WAVE 30</h3>
         ${area.routes.map(route => `
           <article class="mode-route-row ${route.kind==="BOSS"?"boss":""}">
             <span class="mode-route-kind">${route.kind==="BOSS"?"BOSS":"STAGE"}</span>
             <div><strong>${route.name}</strong><small>${route.reward}</small></div>
           </article>`).join("")}
       </div>
-      <p class="mode-reward-note">Route bonuses describe the encounter modifiers shown in the current game. Boss encounters grant bonus gold and class XP.</p>
+      <p class="mode-reward-note">Defeat the act boss at wave 30. First completion grants double the displayed reward; later clears grant the standard act reward.</p>
       <button id="mode-enter-stage" class="mode-enter-stage" type="button">BEGIN THIS REGION <span>→</span></button>`;
     byId("mode-enter-stage").addEventListener("click", () => startMainExpedition(selectedMainArea));
   }
