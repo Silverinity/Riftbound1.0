@@ -406,7 +406,7 @@
           status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
         } else {
           const cloudProgression = cloud.progression || cloud.save?.progression || null;
-          if (!cloud.hasSave || !cloudProgression) switchProfileScope(accountScope, { fresh: true });
+          if (cloud.hasSave === false || !cloudProgression) switchProfileScope(accountScope, { fresh: true });
           if (cloud?.save?.settings) {
             window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
             persistSettings();
