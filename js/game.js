@@ -207,13 +207,15 @@ const treesByArea = [
   [[65,70],[145,75],[300,65],[475,65],[650,65],[805,70],[920,80],[115,475],[285,480],[485,480],[650,475],[900,475],[115,180],[315,220],[500,230],[655,205],[805,230],[910,185]]
 ];
 function getAreaIndex(){return Math.max(0,Math.min(3,(currentRun?.area||1)-1));}
-const sharedRaidPath=[{x:75,y:270},{x:185,y:240},{x:252,y:319},{x:418,y:319},{x:454,y:202},{x:620,y:202},{x:687,y:287},{x:820,y:287},{x:896,y:270}];
+// Centreline traced to the stone causeway in the shared Vael raid artwork (960×540 canvas).
+const sharedRaidPath=[{x:0,y:260},{x:190,y:260},{x:255,y:356},{x:395,y:356},{x:420,y:207},{x:600,y:207},{x:660,y:299},{x:805,y:299},{x:845,y:260},{x:960,y:260}];
 const raidPaths=[sharedRaidPath,sharedRaidPath,sharedRaidPath];
 const storySplitPaths={
   upper:[{x:72,y:270},{x:205,y:270},{x:295,y:190},{x:415,y:150},{x:545,y:165},{x:655,y:230},{x:760,y:270},{x:880,y:270}],
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
-const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/background.svg";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
+const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/background.webp";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
+const raidMapFallbackImage=new Image();raidMapFallbackImage.src="assets/maps/raid-vael-dominion/background.svg";raidMapFallbackImage.onload=()=>{if(currentRun?.raid&&!raidMapImage.complete)drawBattlefield();};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   if(currentRun?.area===4&&currentRun.story&&branch==="lower")return storySplitPaths.lower.map(p=>({...p}));
@@ -507,7 +509,7 @@ function environmentPalette(){
 }
 function drawBattlefield(){
   const palette=environmentPalette();
-  const raidBackground=currentRun?.raid?raidMapImage:null;
+  const raidBackground=currentRun?.raid?(raidMapImage.complete&&raidMapImage.naturalWidth>0?raidMapImage:raidMapFallbackImage):null;
   if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);}
   else {
   const background=backgroundImages[currentRun.area];
@@ -586,6 +588,8 @@ function drawTerrainDetails(target=ctx){
   target.save();target.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";target.lineWidth=3;target.strokeRect(7,7,946,526);target.strokeStyle="rgba(0,0,0,.22)";target.lineWidth=1;target.strokeRect(12,12,936,516);target.restore();
 }
 function drawPath(){
+  // The shared raid artwork already contains its stone causeway; do not paint a second road over it.
+  if(currentRun?.raid)return;
   const palette=currentRun?.raid?{...environmentPalette(),pathDark:"#111a35",pathEdge:"#6f8db8",path:"#2a3859"}:environmentPalette(),points=getPathPoints();
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
@@ -1964,7 +1968,7 @@ function gameLoop(timestamp){
 function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();lastRenderTime=0;animationFrame=requestAnimationFrame(gameLoop);}
 function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}}
 function isOnPath(x,y){
-  const clearance=20,routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
+  const clearance=currentRun?.raid?34:20,routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
   for(const points of routes)for(let i=0;i<points.length-1;i++){
     const a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
     let t=((x-a.x)*dx+(y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));
