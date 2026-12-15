@@ -553,25 +553,25 @@
 
   const MAIN_STAGE_DATA = [
     {area:1,name:"Verdant Woods",subtitle:"The Last Fortress",boss:"Ursakar, the Hollow Bear",routes:[
-      {name:"Bear Cave",kind:"ENCOUNTER",reward:"More gold from brute enemies"},
-      {name:"Wolf Den",kind:"ENCOUNTER",reward:"Swift enemy packs"},
-      {name:"Goblin Camp",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
-      {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
-      {name:"Fenrir, the Rift Alpha",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+      {name:"The Outskirts",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
+      {name:"The Briar Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
+      {name:"The Ancient Grove",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
+      {name:"The Fallen Keep",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]},
     {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"The Ashen Colossus",routes:[
-      {name:"Cinder Quarry",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
-      {name:"Ashen Ruins",kind:"ENCOUNTER",reward:"Fast aerial enemies"},
-      {name:"Scavenger Crossing",kind:"ENCOUNTER",reward:"Mixed enemy formations"},
-      {name:"The Ashen Colossus",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
-      {name:"Goblin Warlord",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+      {name:"The Cinder March",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
+      {name:"The Scavenger Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
+      {name:"The Ashen Ruins",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
+      {name:"The Molten Approach",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"The Ashen Colossus",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]},
     {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"The Riftbound Knight",routes:[
-      {name:"Frozen Hollow",kind:"ENCOUNTER",reward:"Dense enemy waves"},
-      {name:"Wraithwood",kind:"ENCOUNTER",reward:"Elite-heavy formations"},
-      {name:"Shattered Keep",kind:"ENCOUNTER",reward:"Armoured enemy groups"},
-      {name:"The Frost Wyrm",kind:"BOSS",reward:"+Boss gold · bonus class XP"},
-      {name:"The Riftbound Knight",kind:"BOSS",reward:"+Boss gold · bonus class XP"}
+      {name:"The Frozen Pass",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
+      {name:"The Wraithwood",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
+      {name:"The Shattered Road",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
+      {name:"The Frozen Citadel",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"The Riftbound Knight",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]}
   ];
   let selectedMainArea = 1;
@@ -599,7 +599,7 @@
         <strong>${area.name}</strong>
         <small>${area.subtitle}</small>
         <span class="mode-area-meta">30 WAVES · ACT BOSS: ${area.boss}</span>
-        <span class="mode-area-reward">FIRST CLEAR · 100 GEMS · 600 GOLD</span>
+        <span class="mode-area-reward">${cleared?"REPEAT CLEAR · 50 GEMS · 300 GOLD":"FIRST CLEAR · 100 GEMS · 600 GOLD"}</span>
       </button>`;
     }).join("");
     list.querySelectorAll("[data-area]").forEach(button => button.addEventListener("click", () => {
@@ -617,7 +617,7 @@
       <p class="mode-detail-subtitle">${area.subtitle}</p>
       <div class="mode-detail-stat"><span>EXPEDITION LENGTH</span><strong>30 WAVES</strong></div>
       <div class="mode-detail-stat"><span>ACT BOSS</span><strong>${area.boss}</strong></div>
-      <div class="mode-detail-stat"><span>FIRST CLEAR REWARD</span><strong>100 GEMS · 600 GOLD</strong></div>
+      <div class="mode-detail-stat"><span>FIRST CLEAR REWARD</span><strong>${((window.getRiftboundStoryProgress?.().clears||[])[area.area-1]||0)>0?"50 GEMS · 300 GOLD":"100 GEMS · 600 GOLD"}</strong></div>
       <div class="mode-route-list">
         <h3>ACT STAGES · BOSS AT WAVE 30</h3>
         ${area.routes.map(route => `
@@ -646,7 +646,7 @@
     } else if (mode === "main") {
       byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
       byId("mode-stage-title").textContent = "CHOOSE A REGION";
-      byId("mode-stage-intro").textContent = "Select a region to inspect its encounters and rewards.";
+      byId("mode-stage-intro").textContent = "Choose an act. Defend through 30 waves, claim stage rewards, then face its boss.";
       renderMainAreaList();
       renderMainAreaDetail();
     } else {
