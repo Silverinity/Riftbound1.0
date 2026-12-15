@@ -102,10 +102,15 @@ const enemySpriteFamilies = {
   "ash-colossus": "brute",
   "goblin-warlord": "goblin",
   "frost-wyrm": "winged",
-  "riftbound-knight": "brute"
+  "riftbound-knight": "raids/riftbound-knight",
+  "briar-stalker": "raids/briar-stalker",
+  "cinder-revenant": "raids/cinder-revenant",
+  "glacier-wraith": "raids/glacier-wraith",
+  "hollow-bear": "raids/hollow-bear",
+  "ash-colossus": "raids/ash-colossus"
 };
 const enemySpriteImages = {};
-["riftling","brute","winged","goblin","treant","beast"].forEach(family => {
+[...new Set(Object.values(enemySpriteFamilies))].forEach(family => {
   const sprite = new Image();
   sprite.onload = () => { if (currentRun) drawBattlefield(); };
   sprite.onerror = () => console.warn("Riftbound enemy sprite could not be loaded:", family);
@@ -264,7 +269,10 @@ const enemyTypes = {
   "ash-colossus":{name:"The Ashen Colossus",health:1850,speed:12,reward:260,damage:38,color:"#C56D42",size:32,boss:true},
   "goblin-warlord":{name:"Goblin Warlord",health:1350,speed:19,reward:230,damage:34,color:"#8E9A4E",size:29,boss:true},
   "frost-wyrm":{name:"The Frost Wyrm",health:2450,speed:14,reward:360,damage:42,color:"#79B7D5",size:34,boss:true},
-  "riftbound-knight":{name:"The Riftbound Knight",health:2100,speed:17,reward:340,damage:39,color:"#9C77C7",size:31,boss:true}
+  "riftbound-knight":{name:"The Riftbound Knight",health:2100,speed:17,reward:340,damage:39,color:"#9C77C7",size:31,boss:true},
+  "briar-stalker":{name:"Briar Stalker",health:95,speed:36,reward:14,damage:12,color:"#78965A",size:16},
+  "cinder-revenant":{name:"Cinder Revenant",health:125,speed:25,reward:19,damage:16,color:"#C66D45",size:18},
+  "glacier-wraith":{name:"Glacier Wraith",health:90,speed:48,reward:22,damage:18,color:"#83C9E5",size:16}
 };
 const cardPool = [
   {id:"arrows",name:"Sharpened Arrows",rarity:"COMMON",type:"TOWER",description:"Archer Towers deal +5 damage per hit.",icon:"➶"},
@@ -782,9 +790,7 @@ function drawEnemies(){
       ctx.save();
       ctx.imageSmoothingEnabled=false;
       if(e.type==="rift-alpha"||e.type==="frost-wyrm")ctx.filter="hue-rotate(155deg) saturate(.9)";
-      else if(e.type==="ash-colossus")ctx.filter="hue-rotate(325deg) saturate(1.25)";
       else if(e.type==="goblin-warlord")ctx.filter="hue-rotate(12deg) saturate(1.15)";
-      else if(e.type==="riftbound-knight")ctx.filter="hue-rotate(220deg) brightness(.78)";
       ctx.drawImage(sprite,frame*enemySpriteFrame.width,0,enemySpriteFrame.width,enemySpriteFrame.height,
         e.x-width/2,e.y-height*.62,width,height);
       ctx.restore();
@@ -1159,7 +1165,7 @@ function getPathPosition(progress){
   return points[points.length-1];
 }
 function createWaveQueue(wave){
-  if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(wave>9&&i%5===0?"brute":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"brute":i%3===1?"riftwing":"goblin");else q.push(i%3===0?"brute":i%3===1?"riftwing":"goblin");}return q;}
+  if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
   if(wave===5&&currentRun.encounter?.bossId)return [currentRun.encounter.bossId];
   const totalWave=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+wave;
   const count=5+wave*2+(currentRun.area-1)*3+Math.floor((totalWave-1)/8),queue=[];
