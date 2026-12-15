@@ -363,6 +363,7 @@ function initBattlefield(){
   setWaveStatus("READY WHEN YOU ARE");showBattleMessage(window.matchMedia("(pointer: coarse)").matches ? "TAP A TOWER TO SELECT IT, THEN TAP AN OPEN AREA TO BUILD" : "BUILD YOUR DEFENSE, THEN PRESS START WAVE WHEN READY");
   currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();
 }
+function updateActTimer(){const timer=document.getElementById("act-timer");if(!timer||!currentRun?.actStartedAt)return;const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
 function updateGameDisplay(){
   if(!currentRun)return;
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
@@ -377,7 +378,7 @@ function updateGameDisplay(){
   const bar=document.getElementById("act-progress-fill");if(bar)bar.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
   const journey=document.getElementById("journey-progress-fill");if(journey)journey.style.width=Math.max(0,Math.min(100,journeyWave/journeyTotal*100))+"%";
   document.querySelectorAll("[data-wave-milestone]").forEach(mark=>{const wave=Number(mark.dataset.waveMilestone);mark.classList.toggle("completed",actWave>=wave);mark.classList.toggle("current",actWave<wave&&actWave>wave-5);});
-  const timer=document.getElementById("act-timer");if(timer&&currentRun.actStartedAt){const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
+  updateActTimer();
   const start=document.getElementById("start-wave");if(start)start.disabled=currentRun.waveActive||currentRun.gameOver||currentRun.currentWave>=(currentRun.waveLimit||5);
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
@@ -1710,6 +1711,7 @@ function showCardSelection(){
     button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
   });
   document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVES "+currentRun.currentWave+" CLEARED":"ACT 0"+currentRun.area+" · WAVE "+(currentRun.currentWave||5)+" CLEARED";
+  const stageReward=currentRun.lastStageReward;const rewardLabel=document.getElementById("card-stage-reward");if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
   const autoLabel=document.getElementById("card-auto-pick");let remaining=5;
   if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
   cardAutoPickCountdown=setInterval(()=>{remaining--;if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}},1000);
@@ -1842,12 +1844,13 @@ function gameLoop(timestamp){
       if(currentRun.waveIntervalTimer<=0){
         startWave(true);
       }else if(currentRun.spawnBatches.length||currentRun.enemies.length){
-        const total=((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
+        const total=(currentRun.area-1)*30+currentRun.currentWave;
         setWaveStatus("WAVE "+total+" ACTIVE · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
       }
     }
     if(!(currentRun.vaelEclipseTimer>0))checkWaveCompletion();
   }
+  updateActTimer();
   drawBattlefield();
   if(gameRunning)animationFrame=requestAnimationFrame(gameLoop);
 }
