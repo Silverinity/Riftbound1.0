@@ -613,7 +613,7 @@
 
   #battlefield {
     width: auto;
-    max-width: min(100%, 78dvh * 16 / 9);
+    max-width: min(100%, 138.67dvh);
     max-height: 54dvh;
   }
 
