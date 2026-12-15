@@ -348,7 +348,7 @@ function createNewRun(){
   const skillBonuses=typeof window.getRiftboundSkillBonuses==="function"?window.getRiftboundSkillBonuses(commanderId):{};
   const startingHealth=5;
   return {
-    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,story:true,storyAct:1,campsite:1,stage:1,currentWave:0,totalWaves:15,waveLimit:15,actStartedAt:Date.now(),
+    commanderId,skillBonuses,gold:1000+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,story:true,storyAct:1,campsite:1,stage:1,currentWave:0,totalWaves:15,waveLimit:15,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
@@ -379,7 +379,7 @@ function startNewRun(startArea=1,startAct=1){
   return true;
 }
 window.startRiftboundNewRun=startNewRun;
-window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:1.35,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:1.8,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:2.25,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.gold=180+(n-1)*35;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
+window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:1.35,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:1.8,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:2.25,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
 window.initRiftboundBattlefield=initBattlefield;
 window.isRiftboundRaidRunActive=()=>!!currentRun?.raid;
 function areaData(){return areas[currentRun.area-1]||areas[0];}
@@ -1744,8 +1744,10 @@ function checkWaveCompletion(){
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const income=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
-    if(income>0){awardBattleGold(income);showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
+    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
+    const baseWaveIncome=1000,totalWaveIncome=baseWaveIncome+unitIncome;
+    awardBattleGold(totalWaveIncome);
+    showBattleMessage("WAVE INCOME · +"+baseWaveIncome+" BASE"+(unitIncome>0?" + "+unitIncome+" FROM ECONOMY UNITS":"")+" = "+totalWaveIncome+" GOLD");
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
