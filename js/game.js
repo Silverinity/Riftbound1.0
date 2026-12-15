@@ -21,10 +21,10 @@ const ctx = canvas.getContext("2d");
 
 // Each story realm has its own standalone pixel-art map.
 const areaBackgrounds = {
-  1: "assets/maps/story-realms/verdant-reach/background.png",
-  2: "assets/maps/story-realms/ashen-wastes/background.png",
-  3: "assets/maps/story-realms/frostbound-expanse/background.png",
-  4: "assets/maps/story-realms/hollow-crown/background.png"
+  1: "assets/maps/verdant-reach/background.png",
+  2: "assets/maps/ashen-wastes/background 2.png",
+  3: "assets/maps/frostbound-expanse/background 3.png",
+  4: "assets/maps/hollow-crown/background 4.png"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
