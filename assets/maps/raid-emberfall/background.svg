@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#25151a"/><stop offset=".48" stop-color="#563025"/><stop offset="1" stop-color="#1b1113"/></linearGradient>
+ <radialGradient id="heat"><stop stop-color="#ff9a45" stop-opacity=".42"/><stop offset=".65" stop-color="#d94b24" stop-opacity=".13"/><stop offset="1" stop-color="#d94b24" stop-opacity="0"/></radialGradient>
+ <linearGradient id="obsidian" x2="0" y2="1"><stop stop-color="#5a4039"/><stop offset=".55" stop-color="#2b2225"/><stop offset="1" stop-color="#171317"/></linearGradient>
+ <pattern id="cracks" width="58" height="50" patternUnits="userSpaceOnUse"><path d="M5 5 18 17 13 30M44 3 35 18 49 32" fill="none" stroke="#ef7641" stroke-opacity=".15" stroke-width="2"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#sky)"/>
+<ellipse cx="495" cy="320" rx="460" ry="260" fill="url(#heat)"/>
+<path d="M0 250 95 180 195 225 300 130 390 215 500 120 610 210 720 145 820 220 920 160 960 190V540H0Z" fill="#2b1d1d"/>
+<path d="M0 330 110 255 220 310 330 235 445 315 560 230 675 315 785 235 900 305 960 275V540H0Z" fill="#392522"/>
+<path d="M0 405 120 340 240 390 350 320 465 405 580 330 700 395 820 315 960 390V540H0Z" fill="#1d171a"/>
+<rect width="960" height="540" fill="url(#cracks)"/>
+<!-- foundry towers -->
+<g fill="url(#obsidian)" stroke="#9a5a3c" stroke-width="3">
+ <path d="M90 390V195H125V155H160V195H190V390Z"/><path d="M175 390V245H205V215H235V245H260V390Z"/>
+ <path d="M690 390V190H720V145H755V190H785V390Z"/><path d="M785 390V245H815V210H845V245H875V390Z"/>
+ <path d="M380 350V165H415V125H450V165H485V350Z"/>
+</g>
+<g fill="#ff9b55"><rect x="123" y="220" width="12" height="35"/><rect x="220" y="270" width="10" height="28"/><rect x="723" y="215" width="12" height="38"/><rect x="818" y="270" width="10" height="28"/><rect x="414" y="188" width="35" height="7"/></g>
+<g fill="#ff8a3d" opacity=".24" filter="url(#glow)"><ellipse cx="140" cy="250" rx="45" ry="90"/><ellipse cx="740" cy="245" rx="50" ry="95"/><ellipse cx="435" cy="195" rx="75" ry="80"/></g>
+<!-- forge furnace and chain silhouettes -->
+<path d="M380 355 400 275 430 245 460 275 480 355Z" fill="#171317" stroke="#b66a44" stroke-width="4"/>
+<path d="M414 342V300Q430 270 446 300V342Z" fill="#ff7b32"/><path d="M420 338V308Q430 291 440 308V338Z" fill="#ffd18a"/>
+<g fill="none" stroke="#8c5945" stroke-width="5" opacity=".7"><path d="M80 70V190M65 70H95M875 70V180M860 70H890M300 40V150M285 40H315"/></g>
+<g fill="#b16a4a"><rect x="56" y="183" width="50" height="8"/><rect x="850" y="174" width="50" height="8"/><rect x="285" y="145" width="30" height="7"/></g>
+<!-- molten channels -->
+<path d="M0 455 145 430 255 460 370 430 480 465 600 430 720 462 845 430 960 455V540H0Z" fill="#171316"/>
+<path d="M0 492 150 466 250 495 370 462 480 500 610 464 720 495 845 465 960 490" fill="none" stroke="#f06b32" stroke-width="15" opacity=".72"/>
+<path d="M0 492 150 466 250 495 370 462 480 500 610 464 720 495 845 465 960 490" fill="none" stroke="#ffc06c" stroke-width="3" opacity=".8"/>
+<g fill="#ffad5e"><path d="M275 430 285 405 295 430Z"/><path d="M630 415 642 385 654 415Z"/><path d="M900 420 910 397 920 420Z"/></g>
+<g fill="#100e11" opacity=".65"><path d="M0 0H960V25H0Z"/><path d="M0 515H960V540H0Z"/></g>
+<rect x="10" y="10" width="940" height="520" fill="none" stroke="#d27a4c" stroke-opacity=".27" stroke-width="2"/>
+</svg>
