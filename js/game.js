@@ -24,7 +24,7 @@ const areaBackgrounds = {
   1: "assets/maps/verdant-reach/background.png",
   2: "assets/maps/ashen-wastes/background.png",
   3: "assets/maps/frostbound-expanse/background.png",
-  4: "assets/maps/hollow-crown/background.svg"
+  4: "assets/maps/hollow-crown/background.png"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
@@ -185,21 +185,10 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm has its own route. All routes share the same portal and castle endpoints,
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
-  [
-    {x:72,y:270},{x:178,y:270},{x:178,y:125},{x:350,y:125},
-    {x:350,y:335},{x:540,y:335},{x:540,y:185},{x:720,y:185},
-    {x:720,y:405},{x:870,y:405},{x:870,y:270}
-  ],
-  [
-    {x:72,y:270},{x:160,y:270},{x:160,y:105},{x:315,y:105},
-    {x:315,y:255},{x:470,y:255},{x:470,y:430},{x:650,y:430},
-    {x:650,y:150},{x:825,y:150},{x:825,y:270}
-  ],
-  [
-    {x:72,y:270},{x:205,y:270},{x:205,y:420},{x:365,y:420},
-    {x:365,y:185},{x:525,y:185},{x:525,y:85},{x:705,y:85},
-    {x:705,y:350},{x:865,y:350},{x:865,y:270}
-  ]
+  [{x:72,y:250},{x:150,y:250},{x:150,y:150},{x:300,y:150},{x:370,y:280},{x:500,y:280},{x:550,y:150},{x:700,y:150},{x:770,y:280},{x:870,y:280}],
+  [{x:72,y:240},{x:100,y:240},{x:140,y:160},{x:420,y:160},{x:420,y:330},{x:320,y:330},{x:320,y:410},{x:560,y:410},{x:560,y:320},{x:860,y:320},{x:860,y:220},{x:870,y:220}],
+  [{x:72,y:200},{x:130,y:200},{x:130,y:110},{x:330,y:110},{x:430,y:180},{x:620,y:180},{x:720,y:280},{x:870,y:280}],
+  [{x:72,y:110},{x:700,y:110},{x:780,y:150},{x:780,y:260},{x:250,y:260},{x:250,y:450},{x:700,y:450},{x:760,y:500},{x:870,y:500}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
@@ -217,20 +206,7 @@ const storySplitPaths={
 const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
-  if(currentRun?.area===4&&currentRun.story&&branch==="lower")return storySplitPaths.lower.map(p=>({...p}));
-  if(currentRun?.area===4&&currentRun.story)return storySplitPaths.upper.map(p=>({...p}));
-  const points=pathsByArea[getAreaIndex()];
-  // Keep the portal and castle endpoints fixed while gently shortening each
-  // route toward the centre of the battlefield.
-  return points.map((point,index)=>{
-    if(index===0||index===points.length-1)return point;
-    const loweredY=Math.min(490,point.y+55);
-    const compactY=270+(loweredY-270)*.78;
-    return {
-      x:Math.round(480+(point.x-480)*.90),
-      y:Math.round(270+(compactY-270)*.90)
-    };
-  });
+  return pathsByArea[getAreaIndex()].map(p=>({...p}));
 }
 function getTreePositions(){return currentRun?.raid||currentRun?.area===4?[]:treesByArea[getAreaIndex()];}
 const areas = [
@@ -515,7 +491,8 @@ function drawBattlefield(){
   const hasIllustratedBackground=!!(background&&background.complete&&background.naturalWidth>0);
   if(hasIllustratedBackground){
     // Canvas dimensions are 960x540 (16:9), matching the map artwork.
-    ctx.drawImage(background,0,0,960,540);
+    ctx.imageSmoothingEnabled=false;
+     ctx.drawImage(background,0,0,960,540);
   }else{
     let groundLayer=battlefieldGroundCache.get(currentRun.area);
     if(!groundLayer){
@@ -587,8 +564,10 @@ function drawTerrainDetails(target=ctx){
   target.save();target.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";target.lineWidth=3;target.strokeRect(7,7,946,526);target.strokeStyle="rgba(0,0,0,.22)";target.lineWidth=1;target.strokeRect(12,12,936,516);target.restore();
 }
 function drawPath(){
-  // The shared raid artwork already contains its stone causeway; do not paint a second road over it.
+  // Story artwork contains its own road; the simulation follows the matching coordinate route.
   if(currentRun?.raid)return;
+  const storyBackground=backgroundImages[currentRun.area];
+  if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0)return;
   const palette=currentRun?.raid?{...environmentPalette(),pathDark:"#111a35",pathEdge:"#6f8db8",path:"#2a3859"}:environmentPalette(),points=getPathPoints();
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
@@ -641,18 +620,6 @@ function drawPath(){
     }
   }
   ctx.restore();
-  if(currentRun?.story&&currentRun.area===4){
-    const lower=getPathPoints("lower");
-    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-    lower.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-    ctx.strokeStyle="rgba(0,0,0,.32)";ctx.lineWidth=28;ctx.stroke();
-    ctx.strokeStyle=palette.pathDark;ctx.lineWidth=24;ctx.stroke();
-    ctx.strokeStyle=palette.pathEdge;ctx.lineWidth=20;ctx.stroke();
-    ctx.strokeStyle=palette.path;ctx.lineWidth=16;ctx.stroke();
-    ctx.strokeStyle="rgba(37,28,24,.34)";ctx.lineWidth=1.2;ctx.setLineDash([7,13]);ctx.stroke();ctx.setLineDash([]);
-    ctx.strokeStyle="rgba(222,196,145,.28)";ctx.lineWidth=1;ctx.setLineDash([3,24]);ctx.stroke();ctx.setLineDash([]);
-    ctx.restore();
-  }
 }
 function drawTrees(){
   const p=environmentPalette();
@@ -716,11 +683,16 @@ function drawMapLandmarks(){
   }
 }
 function drawPortal(){
+  const routeStart=getPathPoints()[0]||{x:75,y:270};
+  ctx.save();ctx.translate(routeStart.x-75,routeStart.y-270);
   const p=1+Math.sin(performance.now()/300)*.12;ctx.fillStyle="rgba(129,85,184,.15)";ctx.beginPath();ctx.arc(75,270,48*p,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#62447F";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(75,270,24,38,0,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle="#21102F";ctx.beginPath();ctx.ellipse(75,270,18,31,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#B99AE8";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(75,270,15,27,0,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
 }
 function drawCastle(){
+  const routeEnd=getPathPoints().at(-1)||{x:896,y:270};
+  ctx.save();ctx.translate(routeEnd.x-896,routeEnd.y-270);
   // Prefer the animated sprite sheet, then the static PNG, and finally
   // the original canvas castle so the fortress is always visible.
   const sheet=fortressAnimation.image;
@@ -807,6 +779,7 @@ function drawCastle(){
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
+  ctx.restore();
 }
 function drawSpecialTower(t,selected){
   const x=t.x,y=t.y,level=t.level||1;
