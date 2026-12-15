@@ -1996,11 +1996,15 @@ html.expedition-active #game-screen>#commander-combat-hud{
   gap:5px!important;padding:5px!important;
  }
  html.expedition-active #game-screen .battle-bottom-bar .tower-options{gap:4px!important}
- html.expedition-active #game-screen .battle-bottom-bar .tower-button:not(.tower-button-text-only){flex-basis:50px!important;width:50px!important;min-width:50px!important;min-height:58px!important}
- html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon{width:28px!important;height:27px!important}
- html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon img{width:27px!important;height:27px!important}
- html.expedition-active #game-screen .battle-bottom-bar .resource-display{display:none!important}
- html.expedition-active #game-screen .battle-bottom-bar .battle-utility-buttons{display:none!important}
+ html.expedition-active #game-screen .battle-bottom-bar .tower-button:not(.tower-button-text-only){flex:0 0 38px!important;width:38px!important;min-width:38px!important;min-height:56px!important;padding:2px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon{width:25px!important;height:24px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon img{width:24px!important;height:24px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .resource-display{display:flex!important;min-width:40px!important;padding:0!important}
+ html.expedition-active #game-screen .battle-bottom-bar .resource{min-width:40px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .resource span{font-size:6px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .resource strong{font-size:14px!important}
+ html.expedition-active #game-screen .battle-bottom-bar .battle-utility-buttons{display:flex!important}
+ html.expedition-active #game-screen .battle-bottom-bar #leave-battle{min-width:38px!important;min-height:30px!important;padding:5px!important;font-size:7px!important}
  html.expedition-active #game-screen>#commander-ability-button{left:8px!important;bottom:7px!important;width:160px!important;min-height:54px!important;padding:7px!important}
  html.expedition-active #game-screen>#commander-ability-button .ability-button-icon{width:28px;height:28px;font-size:18px}
  html.expedition-active #game-screen>#commander-ability-button kbd{font-size:8px}
