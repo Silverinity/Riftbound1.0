@@ -36,8 +36,14 @@
     boss: new Audio("assets/audio/music/boss.wav"),
     campfire: new Audio("assets/audio/music/campfire.wav")
   };
+  const musicPlaylists = {
+    menu: ["menu","campfire"],
+    battle: ["battle","menu","campfire"],
+    boss: ["boss","battle","menu"],
+    campfire: ["campfire","menu","battle"]
+  };
   Object.values(musicTracks).forEach(track => {
-    track.loop = true;
+    track.loop = false;
     track.preload = "auto";
   });
   const soundEffects = {
@@ -47,8 +53,19 @@
     impact: new Audio("assets/audio/sfx/heavy-impact.wav"),
     wave: new Audio("assets/audio/sfx/wave-start.wav")
   };
+  let activePlaylistName = "menu";
   let activeMusicName = "menu";
   let audioUnlocked = false;
+  Object.entries(musicTracks).forEach(([name,track])=>{
+    track.addEventListener("ended",()=>{
+      if(!audioUnlocked)return;
+      const playlist=musicPlaylists[activePlaylistName]||[activePlaylistName];
+      const index=playlist.indexOf(name);
+      if(index<0)return;
+      activeMusicName=playlist[(index+1)%playlist.length];
+      startActiveMusic();
+    });
+  });
 
   function updateMusicVolume() {
     const settings = window.riftboundSettings || DEFAULT_SETTINGS;
@@ -76,10 +93,11 @@
 
   function setMusicTrack(name) {
     if (!musicTracks[name]) return;
-    activeMusicName = name;
+    activePlaylistName = name;
+    activeMusicName = (musicPlaylists[name]||[name])[0];
     updateMusicVolume();
     Object.entries(musicTracks).forEach(([key, track]) => {
-      if (key !== name) track.pause();
+      if (key !== activeMusicName) { track.pause(); track.currentTime = 0; }
     });
     startActiveMusic();
   }
