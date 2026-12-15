@@ -304,10 +304,9 @@ const commanderAbilities={
 function createNewRun(){
   const commanderId=window.riftboundCommanderId||"warden";
   const skillBonuses=typeof window.getRiftboundSkillBonuses==="function"?window.getRiftboundSkillBonuses(commanderId):{};
-  const baseHealth=(commanderId==="warden"?120:100)+(skillBonuses.flatHealth||0);
-  const startingHealth=Math.round(baseHealth*(1+(skillBonuses.fortressHp||0)));
+  const startingHealth=5;
   return {
-    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,waveLimit:30,actStartedAt:Date.now(),
+    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,waveLimit:30,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
@@ -364,9 +363,11 @@ function initBattlefield(){
   currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();
 }
 function updateActTimer(){const timer=document.getElementById("act-timer");if(!timer||!currentRun?.actStartedAt)return;const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
+function updateGoldRate(now=Date.now()){if(!currentRun)return;if(!currentRun.goldRateSampleAt){currentRun.goldRateSampleAt=now;currentRun.goldRateSampleTotal=currentRun.goldEarnedTotal||0;}const elapsed=now-currentRun.goldRateSampleAt;if(elapsed>=2000){const earned=Math.max(0,(currentRun.goldEarnedTotal||0)-(currentRun.goldRateSampleTotal||0));const rate=Math.round(earned*60000/elapsed);currentRun.goldRatePerMinute=Math.round((currentRun.goldRatePerMinute||0)*.55+rate*.45);currentRun.goldRateSampleAt=now;currentRun.goldRateSampleTotal=currentRun.goldEarnedTotal||0;}const label=document.getElementById("gold-rate-display");if(label)label.textContent="+"+Math.max(0,currentRun.goldRatePerMinute||0).toLocaleString()+" GOLD / MIN";}
 function updateGameDisplay(){
   if(!currentRun)return;
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
+  updateGoldRate();
   document.getElementById("health-display").textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
   const actWave=currentRun.currentWave||0;
@@ -797,10 +798,7 @@ function drawTowers(){
     }
   });
 }
-function drawCombatVfx(){
-  if(!currentRun?.vfxParticles?.length)return;
-  currentRun.vfxParticles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);ctx.restore();});
-}
+function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.globalAlpha=1;}
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
@@ -1302,7 +1300,7 @@ function updateEnemies(dt){
     const p=getPathPosition(e.progress);e.x=p.x;e.y=p.y;
   });
   currentRun.enemies=currentRun.enemies.filter(e=>{
-    if(e.progress>=1){if(!currentRun.devInvincible){const bonuses=currentRun.skillBonuses||{};let incomingDamage=e.damage*(currentRun.bastionTimer>0?.5:1)*(currentRun.kingdomWardTimer>0?.5:1);if(e.isBoss)incomingDamage*=1-(bonuses.bossReduction||0);if(getRunCommanderId()==="warden")incomingDamage*=1-(bonuses.damageReduction||0);currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);}updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
+    if(e.progress>=1){if(!currentRun.devInvincible){const incomingDamage=1;currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);}updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
   });
 }
 function getEnemyDamageMultiplier(target){
@@ -1429,7 +1427,8 @@ function damageEnemy(e,dmg,applyPassive=true){
   e.hitFlash=.12;
   currentRun.vfxParticles=currentRun.vfxParticles||[];
   const hitColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
-  for(let i=0;i<4;i++){const angle=Math.random()*Math.PI*2,speed=22+Math.random()*48;currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-12,life:.16+Math.random()*.12,maxLife:.3,size:1.5+Math.random()*2,color:hitColor});}
+  const hitBudget=Math.max(0,220-currentRun.vfxParticles.length);
+  for(let i=0;i<Math.min(2,hitBudget);i++){const angle=Math.random()*Math.PI*2,speed=22+Math.random()*42;currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-10,life:.14+Math.random()*.1,maxLife:.24,size:1.5+Math.random()*1.5,color:hitColor});}
   if(!e.lastImpactSfxAt||performance.now()-e.lastImpactSfxAt>150){window.riftboundPlaySfx?.("impact");e.lastImpactSfxAt=performance.now();}
   const dealt=Math.max(0,Math.min(Math.max(0,e.health+dmg),dmg));
   currentRun.stats.damageDealt+=dealt;
@@ -1452,18 +1451,18 @@ function damageEnemy(e,dmg,applyPassive=true){
     e.rewarded=true;currentRun.stats.enemiesKilled++;
     currentRun.vfxParticles=currentRun.vfxParticles||[];
     const deathColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
-    const burstCount=e.isBoss?30:16;
-    for(let i=0;i<burstCount;i++){const angle=Math.random()*Math.PI*2,speed=35+Math.random()*(e.isBoss?150:95);currentRun.vfxParticles.push({x:e.x,y:e.y-8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-20,life:.45+Math.random()*.45,maxLife:.9,size:2+Math.random()*4,color:deathColor});}
+    const burstCount=Math.min(e.isBoss?12:7,Math.max(0,220-currentRun.vfxParticles.length));
+    for(let i=0;i<burstCount;i++){const angle=Math.random()*Math.PI*2,speed=28+Math.random()*(e.isBoss?100:65);currentRun.vfxParticles.push({x:e.x,y:e.y-8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-16,life:.32+Math.random()*.22,maxLife:.54,size:2+Math.random()*2.5,color:deathColor});}
     window.riftboundPlaySfx?.("defeat");
     const cardBonus=currentRun.cards.filter(c=>c==="greed").length*3;
     const commanderBonus=getRunCommanderId()==="treasurer"?2:0;
     const goldMultiplier=1+(bonuses.goldBonus||0)+(trait.goldBonus||0)+(e.maxHealth>=150?(bonuses.eliteGold||0):0);
-    currentRun.gold+=Math.floor((e.reward+cardBonus+commanderBonus)*goldMultiplier);
+    const enemyGold=Math.floor((e.reward+cardBonus+commanderBonus)*goldMultiplier);currentRun.gold+=enemyGold;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+enemyGold;
     if(e.isBoss){
       currentRun.stats.bossesDefeated++;
       if(!currentRun.defeatedBosses.includes(e.type))currentRun.defeatedBosses.push(e.type);
       const bossBonus=Math.floor((150+currentRun.area*75)*(1+(trait.bossGold||0)+(bonuses.bossGold||0)))+(bonuses.bossGoldFlat||0);
-      currentRun.gold+=bossBonus;
+      currentRun.gold+=bossBonus;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+bossBonus;
       showBattleMessage("BOSS DEFEATED · "+(e.name||enemyTypes[e.type].name)+" · BONUS "+bossBonus+" GOLD");
     }
     if((bonuses.burnSpread||trait.burnSpread)&&e.burnTimer>0){const spreadDuration=trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0);const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
@@ -1585,7 +1584,7 @@ function activateCommanderAbility(){
     effect={type:"mark",target,life:1.8,duration:1.8};
     showBattleMessage("MARKED PREY · ALL TOWERS HUNT THE TARGET");
   }else if(id==="treasurer"){
-    const decreeGold=125+(currentRun.skillBonuses?.abilityGold||0);currentRun.gold+=decreeGold;
+    const decreeGold=125+(currentRun.skillBonuses?.abilityGold||0);currentRun.gold+=decreeGold;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+decreeGold;
     effect={type:"gold",life:2.1,duration:2.1};
     showBattleMessage("ROYAL DECREE · "+decreeGold+" GOLD HAS BEEN GRANTED");
     updateGameDisplay();
@@ -1650,7 +1649,7 @@ function checkWaveCompletion(){
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
     const income=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
-    if(income>0){currentRun.gold+=income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
+    if(income>0){currentRun.gold+=income;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
@@ -1822,7 +1821,7 @@ function chooseDestination(id,completedWaves){
   const previousArea=currentRun.area;
   currentRun.area=pendingDestinationProgress.area;currentRun.campsite=pendingDestinationProgress.campsite;currentRun.stage=pendingDestinationProgress.stage;
   currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:node.bossId||null};
-  if(currentRun.skillBonuses?.stageGold)currentRun.gold+=currentRun.skillBonuses.stageGold;
+  if(currentRun.skillBonuses?.stageGold){currentRun.gold+=currentRun.skillBonuses.stageGold;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+currentRun.skillBonuses.stageGold;}
   if(currentRun.skillBonuses?.stageHeal)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+currentRun.skillBonuses.stageHeal);
   if(currentRun.area!==previousArea)resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
@@ -1845,7 +1844,7 @@ function gameLoop(timestamp){
   lastFrameTime=timestamp;
   updateVaelUltimateState(rawDt);updateVaelBeams(dt);
   updateCommanderAbilityState(dt);
-  if(currentRun.vfxParticles?.length){currentRun.vfxParticles.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;});currentRun.vfxParticles=currentRun.vfxParticles.filter(p=>p.life>0);}
+  if(currentRun.vfxParticles?.length){const particles=currentRun.vfxParticles;let write=0;for(let i=0;i<particles.length;i++){const p=particles[i];p.life-=dt;if(p.life<=0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;particles[write++]=p;}particles.length=write;}
   // Tower attack animations must finish even between waves. Only enemy and
   // projectile simulation is paused when no wave is active.
   updateTowers(dt);
@@ -1865,7 +1864,7 @@ function gameLoop(timestamp){
     }
     if(!(currentRun.vaelEclipseTimer>0))checkWaveCompletion();
   }
-  updateActTimer();
+  updateActTimer();updateGoldRate();
   drawBattlefield();
   if(gameRunning)animationFrame=requestAnimationFrame(gameLoop);
 }
@@ -1952,7 +1951,7 @@ function sellSelectedTower(){
   const t=selectedTowerEntity;if(!t||!currentRun)return;
   const index=currentRun.towers.indexOf(t);if(index<0)return;
   const refund=Math.floor(getTowerInvestment(t)*.5);
-  currentRun.gold+=refund;
+  currentRun.gold+=refund;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+refund;
   currentRun.towers.splice(index,1);
   selectedTowerEntity=null;selectedTower=null;
   updateGameDisplay();persistRunCheckpoint("battle");
@@ -2124,8 +2123,7 @@ function continueAfterActReward(){
   window.riftboundSetMusicTrack?.("battle");
   currentRun.campsite=1;currentRun.stage=1;currentRun.currentWave=0;currentRun.totalWaves=30;currentRun.waveLimit=30;currentRun._lastCountedWave=0;
   currentRun.gold=100+(currentRun.skillBonuses?.startingGold||0);
-  const baseHealth=(currentRun.commanderId==="warden"?120:100)+(currentRun.skillBonuses?.flatHealth||0);
-  currentRun.maxCastleHealth=Math.round(baseHealth*(1+(currentRun.skillBonuses?.fortressHp||0)));currentRun.castleHealth=currentRun.maxCastleHealth;
+  currentRun.maxCastleHealth=5;currentRun.castleHealth=5;
   currentRun.towers=[];currentRun.enemies=[];currentRun.projectiles=[];currentRun.goblinUnits=[];currentRun.spawnBatches=[];currentRun.cards=[];currentRun.towerDamageBonus=0;currentRun.vfxParticles=[];
   currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.pendingCardSelection=false;currentRun.actStartedAt=Date.now();
   currentRun.traitRevivalUsed=false;currentRun.kingdomWardTimer=0;currentRun.revivalAnimation=0;currentRun.eclipsePulseTimer=18;
