@@ -996,3 +996,30 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 .gold-resource-icon{color:#F0C96F;text-shadow:0 0 8px rgba(240,201,111,.5);}
 .health-resource-icon{color:#E58C8C;}
 .mode-area-reward{padding:5px 7px;border:1px solid rgba(233,200,121,.35);background:rgba(233,200,121,.07);border-radius:4px;}
+
+
+/* Transparent, compact battle unit and economy strip. */
+.battle-bottom-bar{min-height:82px;padding:8px 18px;gap:18px;background:transparent;border-top:0;}
+.battle-bottom-bar .tower-selection{flex:1;min-width:0;}
+.battle-bottom-bar .tower-selection-title{margin:0 0 5px 4px;color:#A99EAE;font-size:8px;letter-spacing:1.6px;}
+.battle-bottom-bar .tower-options{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 2px 5px;}
+.battle-bottom-bar .tower-button{flex:1 1 0;min-width:70px;max-width:118px;min-height:62px;padding:5px 7px;background:transparent;border:1px solid transparent;border-radius:4px;}
+.battle-bottom-bar .tower-button:hover,.battle-bottom-bar .tower-button.selected{background:rgba(35,29,42,.58);border-color:#75647F;box-shadow:none;}
+.battle-bottom-bar .tower-button .tower-icon{color:#D0C2D8;text-shadow:none;}
+.battle-bottom-bar .resource-display{flex:0 0 auto;align-items:center;gap:16px;padding:0 12px;border-left:1px solid rgba(164,148,174,.22);}
+.battle-bottom-bar .resource{min-width:72px;}
+.battle-bottom-bar .resource span{margin-bottom:3px;font-size:8px;letter-spacing:1px;}
+.battle-bottom-bar .resource strong{font-size:19px;color:#E8DFEA;}
+.gold-rate-display{display:block;margin-top:2px;color:#A9C49C;font-size:8px;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.battle-utility-buttons{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+.battle-settings-button{width:42px;min-width:42px;height:42px;padding:0;background:transparent;border:1px solid rgba(164,148,174,.38);border-radius:4px;color:#D8CEDD;font-size:22px;cursor:pointer;}
+.battle-settings-button:hover,.battle-bottom-bar .leave-battle-button:hover{background:#292331;border-color:#A99BB0;box-shadow:none;}
+.battle-bottom-bar .leave-battle-button{min-height:42px;background:transparent;border-color:rgba(164,148,174,.38);}
+.act-progress-fill{box-shadow:none;background:#A995B6;}
+.act-progress-track i.completed,.act-progress-track i.current{box-shadow:none;}
+.card-icon,.gold-resource-icon,.act-reward-gem,.act-reward-gold,.card-stage-reward{text-shadow:none;}
+.reward-card:hover,#start-wave:hover:not(:disabled),#progress-continue:hover,.campsite-footer button:hover,.large-action-button:hover:not(:disabled),#act-reward-continue:hover{box-shadow:none;}
+.card-overlay .card-screen,.act-reward-panel{box-shadow:0 14px 36px rgba(0,0,0,.42);}
+.card-overlay .card-screen{background:linear-gradient(155deg,rgba(39,31,48,.98),rgba(17,14,22,.99));}
+@media(max-width:850px){.battle-bottom-bar{flex-wrap:wrap;justify-content:center;gap:10px;padding:8px;}.battle-bottom-bar .tower-selection{flex:1 1 100%;order:1;}.battle-bottom-bar .resource-display{order:2;border-left:0;padding:4px 8px;}.battle-utility-buttons{order:3;}.battle-bottom-bar .tower-options{justify-content:flex-start;}}
+@media(max-width:560px){.battle-bottom-bar .tower-button{min-width:66px;min-height:60px;}.battle-bottom-bar .resource-display{gap:10px;}.battle-bottom-bar .resource strong{font-size:17px;}}
