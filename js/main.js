@@ -565,7 +565,20 @@
       updateMusicVolume();
     });
   });
+  const fullscreenRequiredOverlay=byId("fullscreen-required-overlay");
+  const returnToFullscreenButton=byId("return-to-fullscreen");
+  returnToFullscreenButton?.addEventListener("click", async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch (error) {
+      console.warn("Fullscreen is unavailable:", error);
+    }
+  });
   document.addEventListener("fullscreenchange", () => {
+    const expeditionActive=!!gameScreen&&!gameScreen.hidden;
+    const needsFullscreen=expeditionActive&&!document.fullscreenElement;
+    if(fullscreenRequiredOverlay)fullscreenRequiredOverlay.hidden=!needsFullscreen;
+    document.body.classList.toggle("fullscreen-required",needsFullscreen);
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event("resize"));
       const game=document.getElementById("game-screen");
