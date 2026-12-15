@@ -307,7 +307,7 @@ function createNewRun(){
   const baseHealth=(commanderId==="warden"?120:100)+(skillBonuses.flatHealth||0);
   const startingHealth=Math.round(baseHealth*(1+(skillBonuses.fortressHp||0)));
   return {
-    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,
+    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,waveLimit:30,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
@@ -321,8 +321,9 @@ function createNewRun(){
 function startNewRun(startArea=1){
   stopGameLoop();currentRun=createNewRun();
   currentRun.area=Math.max(1,Math.min(3,Number(startArea)||1));
-  const firstRoute=(destinationPools[currentRun.area-1]||destinationPools[0]).find(node=>node.kind!=="BOSS");
-  if(firstRoute)currentRun.encounter={id:firstRoute.id,name:firstRoute.name,kind:firstRoute.kind,bossId:null};
+  currentRun.waveLimit=30;currentRun.totalWaves=30;currentRun.currentWave=0;currentRun.actStartedAt=Date.now();
+  const actBosses=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}];
+  const actBoss=actBosses[currentRun.area-1];currentRun.encounter={id:"act-"+currentRun.area,name:areas[currentRun.area-1].name,kind:"BOSS",bossId:actBoss.id};currentRun.actBoss=actBoss;
   selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   persistRunCheckpoint("battle");
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
@@ -367,7 +368,7 @@ function updateGameDisplay(){
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
   document.getElementById("health-display").textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
-  const actWave=currentRun.raid?(currentRun.currentWave||0):((currentRun.campsite-1)*15+(currentRun.stage-1)*5+(currentRun.currentWave||0));
+  const actWave=currentRun.currentWave||0;
   const actTotal=currentRun.raid?(currentRun.totalWaves||30):30;
   const journeyWave=currentRun.raid?actWave:((currentRun.area-1)*30+actWave);
   const journeyTotal=currentRun.raid?actTotal:90;
@@ -1215,8 +1216,8 @@ function startWave(automatic=false){
   currentRun.waveStarted=true;
   currentRun.spawnBatches.push({wave:currentRun.currentWave,queue:createWaveQueue(currentRun.currentWave),timer:0});
   currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?10:0);
-  const total=currentRun.raid?currentRun.currentWave:((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
-  if((currentRun.raid&&currentRun.currentWave===currentRun.raid.waves)||(!currentRun.raid&&currentRun.currentWave===5&&currentRun.encounter?.bossId)){
+  const total=currentRun.raid?currentRun.currentWave:(currentRun.area-1)*30+currentRun.currentWave;
+  if((currentRun.raid&&currentRun.currentWave===currentRun.raid.waves)||(!currentRun.raid&&currentRun.currentWave===30)){
     window.riftboundSetMusicTrack?.("boss");
     setWaveStatus("BOSS ENCOUNTER");
     showBattleMessage(currentRun.encounter.name.toUpperCase()+" HAS AWAKENED!");
@@ -1229,7 +1230,7 @@ function startWave(automatic=false){
 }
 function spawnEnemy(type,waveNumber){
   const d=enemyTypes[type];
-  const totalWave=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+waveNumber;
+  const totalWave=(currentRun.area-1)*30+waveNumber;
   const progression=totalWave-1;
   const raidScale=currentRun.raid?currentRun.raid.difficulty:1;
   const healthScale=areaData().enemyScale*raidScale*(1+progression*.022+progression*progression*.00012);
