@@ -352,23 +352,25 @@
         </section>
 
         <footer class="battle-bottom-bar">
-            <div class="resource-display">
-                <div class="resource">
-                    <span><i class="resource-icon gold-resource-icon">◈</i> GOLD</span>
-                    <strong id="gold-display">100</strong>
-                </div>
-                <div class="resource">
-                    <span><i class="resource-icon health-resource-icon">✚</i> CASTLE HP</span>
-                    <strong id="health-display">100 / 100</strong>
-                </div>
-            </div>
-
             <div class="tower-selection">
-                <span class="tower-selection-title">BUILD TOWERS</span>
+                <span class="tower-selection-title">YOUR UNITS</span>
                 <div class="tower-options" id="tower-options"></div>
             </div>
-
-            <button id="leave-battle" class="leave-battle-button">LEAVE</button>
+            <div class="resource-display">
+                <div class="resource gold-resource">
+                    <span><i class="resource-icon gold-resource-icon">◈</i> GOLD</span>
+                    <strong id="gold-display">100</strong>
+                    <small id="gold-rate-display" class="gold-rate-display">+0 GOLD / MIN</small>
+                </div>
+                <div class="resource">
+                    <span><i class="resource-icon health-resource-icon">✚</i> FORTRESS HP</span>
+                    <strong id="health-display">5 / 5</strong>
+                </div>
+            </div>
+            <div class="battle-utility-buttons">
+                <button id="battle-settings" class="battle-settings-button" type="button" aria-label="Open settings" title="Settings">⚙</button>
+                <button id="leave-battle" class="leave-battle-button">LEAVE</button>
+            </div>
         </footer>
 
         <p id="battle-message" class="battle-message">
