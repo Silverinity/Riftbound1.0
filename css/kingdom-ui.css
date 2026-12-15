@@ -1991,6 +1991,7 @@ html.expedition-active #game-screen>#commander-combat-hud{
  html.expedition-active #game-screen>.wave-controls #start-wave{min-height:34px!important;padding:7px 14px!important;font-size:9px!important}
  html.expedition-active #game-screen>#dev-panel-toggle{top:auto!important;bottom:7px!important;right:7px!important;padding:6px 7px!important;font-size:7px!important}
  html.expedition-active #game-screen>.battle-bottom-bar{
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
   bottom:72px!important;max-width:calc(100vw - 12px)!important;width:calc(100vw - 12px)!important;
   gap:5px!important;padding:5px!important;
  }
