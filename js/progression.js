@@ -268,6 +268,7 @@
   }
   window.riftboundGetTraitState=()=>JSON.parse(JSON.stringify(profile.traits));
   window.riftboundRedeemTraitCode=async function(code){
+    if(typeof window.riftboundIsDiscordAuthenticated==="function"&&!window.riftboundIsDiscordAuthenticated())return {ok:false,message:"SIGN IN WITH DISCORD TO REDEEM CODES"};
     const normalized=String(code||"").trim().toUpperCase();
     if(!normalized)return {ok:false,message:"ENTER A CODE"};
     const api=(window.RIFTBOUND_API_BASE||"").replace(/\/$/,"");
@@ -276,6 +277,7 @@
       const sendRedemption=()=>fetch(api+"/api/traits/redeem",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({code:normalized})});
       const response=await (typeof window.riftboundQueueCloudWrite==="function"?window.riftboundQueueCloudWrite(sendRedemption):sendRedemption());
       const data=await response.json().catch(()=>({}));
+      if(response.status===401)return {ok:false,message:"SIGN IN WITH DISCORD TO REDEEM CODES"};
       if(response.status===409)return {ok:false,message:"THIS DISCORD ACCOUNT HAS ALREADY REDEEMED THIS CODE"};
       if(response.status===400)return {ok:false,message:"INVALID CODE"};
       if(!response.ok)throw new Error(data.error||"Code redemption failed.");
