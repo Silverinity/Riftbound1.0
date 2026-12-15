@@ -574,21 +574,24 @@
       {name:"The Outskirts",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
       {name:"The Briar Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
       {name:"The Ancient Grove",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Fallen Keep",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"The Fallen Keep",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
+      {name:"The Guardian's Approach",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
       {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]},
     {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"The Ashen Colossus",routes:[
       {name:"The Cinder March",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
       {name:"The Scavenger Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
       {name:"The Ashen Ruins",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Molten Approach",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"The Molten Approach",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
+      {name:"The Colossus Gate",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
       {name:"The Ashen Colossus",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]},
     {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"The Riftbound Knight",routes:[
       {name:"The Frozen Pass",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
       {name:"The Wraithwood",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
       {name:"The Shattered Road",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Frozen Citadel",kind:"STAGE",reward:"Waves 16–25 · +4 gems · +40–45 gold"},
+      {name:"The Frozen Citadel",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
+      {name:"The Rift Gate",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
       {name:"The Riftbound Knight",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
     ]}
   ];
