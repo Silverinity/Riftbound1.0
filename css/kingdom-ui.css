@@ -1344,7 +1344,7 @@ html:fullscreen #game-screen .resource-display{display:flex!important;align-item
 html:fullscreen #game-screen .resource{position:relative;min-width:72px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
 html:fullscreen #game-screen .resource span{font-size:9px;margin:0 0 3px;color:#e3d6b7;}
 html:fullscreen #game-screen .resource strong{display:block;font-size:24px;line-height:1.05;color:#fff0ca;}
-html:fullscreen #game-screen .battle-utility-buttons{display:none!important;}
+html:fullscreen #game-screen .battle-utility-buttons{display:flex!important;position:absolute;z-index:9;right:18px;bottom:18px;margin:0;}
 /* Keep wave/ability controls as small overlays along the bottom edge. */
 html:fullscreen #game-screen>.wave-controls{
  position:absolute!important;z-index:8;left:50%;bottom:16px;transform:translateX(-50%);
