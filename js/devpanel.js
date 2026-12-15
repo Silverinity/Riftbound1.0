@@ -51,12 +51,12 @@
     currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   }
-  function finishDebugStage(){clearCombat();currentRun.currentWave=currentRun.waveLimit||15;currentRun.waveActive=true;checkWaveCompletion();refresh();}
-  function jumpToDebugWave(wave=5){clearCombat();currentRun.gameOver=false;currentRun.runFinished=false;currentRun.currentWave=Math.max(0,Math.min(currentRun.waveLimit||15,Math.floor(Number(wave)||1)-1));$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;startWave(false);startGameLoop();refresh();say("Developer control started wave "+currentRun.currentWave+".");}
+  function finishDebugStage(){clearCombat();currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=currentRun.waveLimit||15;currentRun.waveActive=true;$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("campsite-screen").hidden=true;checkWaveCompletion();refresh();}
+  function jumpToDebugWave(wave=5){clearCombat();currentRun.gameOver=false;currentRun.runFinished=false;currentRun.finalized=false;currentRun.pendingCardSelection=false;currentRun._lastCountedWave=0;currentRun.currentWave=Math.max(0,Math.min(currentRun.waveLimit||15,Math.floor(Number(wave)||1)-1));$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;$("act-reward-overlay").hidden=true;$("campsite-screen").hidden=true;startWave(false);startGameLoop();refresh();say("Developer control started wave "+currentRun.currentWave+".");}
   function jumpToDebugWaveFive(){jumpToDebugWave(5);}
   $("dev-skip-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWaveFive();});
   $("dev-complete-stage").addEventListener("click",()=>{if(!active())return;finishDebugStage();say("Act completed. Rewards granted.");});
-  $("dev-clear-enemies").addEventListener("click",()=>{if(!active())return;currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];if(currentRun.currentWave>=5){currentRun.waveActive=true;checkWaveCompletion();}refresh();say("All active enemies and queued spawns cleared.");});
+  $("dev-clear-enemies").addEventListener("click",()=>{if(!active())return;currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];if(currentRun.waveActive)checkWaveCompletion();refresh();say("All active enemies and queued spawns cleared.");});
   $("dev-jump-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWave(amount("dev-wave-number",1,15));});
 
   $("dev-set-health").addEventListener("click",()=>{if(!active())return;currentRun.castleHealth=amount("dev-health-amount",100,1000000);currentRun.maxCastleHealth=Math.max(currentRun.maxCastleHealth,currentRun.castleHealth);if(currentRun.castleHealth>0)currentRun.gameOver=false;refresh();say("Castle HP set to "+currentRun.castleHealth+".");});
@@ -75,6 +75,7 @@
   function jumpProgress(area,act) {
     clearCombat();currentRun.area=Math.max(1,Math.min(4,area));currentRun.storyAct=Math.max(1,Math.min(3,act));currentRun.story=true;currentRun.raid=null;
     currentRun.campsite=1;currentRun.stage=currentRun.storyAct;currentRun.currentWave=0;currentRun.waveLimit=15;currentRun.totalWaves=15;
+    currentRun.actStartedAt=null;currentRun._lastCountedWave=0;currentRun.pendingCardSelection=false;currentRun.waveActive=false;
     const info=window.getRiftboundStoryActInfo?.(currentRun.area,currentRun.storyAct);
     if(info){currentRun.actName=info.name;currentRun.actBoss=info.boss;currentRun.encounter={id:"debug-story-"+currentRun.area+"-"+currentRun.storyAct,name:info.boss.name,kind:"BOSS",bossId:info.boss.id};}
     currentRun.gameOver=false;currentRun.runFinished=false;currentRun.finalized=false;currentRun.devInvincible=$("dev-invincible").checked;
@@ -84,10 +85,10 @@
   }
   $("dev-jump-progress").addEventListener("click",()=>{if(!active())return;jumpProgress(Number($("dev-area").value),Number($("dev-stage").value));say("Moved to the selected story and act.");});
   $("dev-all-cards").addEventListener("click",()=>{if(!active())return;["arrows","arcane","siege","greed","walls"].forEach(id=>{currentRun.cards.push(id);if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth+=20;}});currentRun.castleHealth=Math.min(currentRun.castleHealth,currentRun.maxCastleHealth);refresh();say("Added one stack of every card, including the wall bonus.");});
-  $("dev-trigger-boss").addEventListener("click",()=>{if(!active())return;jumpProgress(3,3);currentRun.currentWave=14;startWave(false);startGameLoop();say("Started a Riftbound Knight boss test.");});
+  $("dev-trigger-boss").addEventListener("click",()=>{if(!active())return;const area=amount("dev-area",1,4)||1,act=amount("dev-stage",1,3)||1;jumpProgress(area,act);currentRun.currentWave=currentRun.waveLimit-1;currentRun._lastCountedWave=0;startWave(false);startGameLoop();say("Started the "+(currentRun.actName||"selected act")+" boss test.");});
 
   $("dev-pause").addEventListener("click",()=>{if(!active())return;stopGameLoop();say("Game loop paused. Use Resume Game to continue.");});
-  $("dev-resume").addEventListener("click",()=>{if(!active())return;if($("card-overlay").hidden&&$("progress-overlay").hidden&&$("result-overlay").hidden)startGameLoop();say("Game loop resumed.");});
+  $("dev-resume").addEventListener("click",()=>{if(!active())return;const blocked=["card-overlay","progress-overlay","result-overlay","act-reward-overlay","campsite-screen"].some(id=>!$(id).hidden);if(!blocked)startGameLoop();say(blocked?"Close the active reward or progression screen before resuming.":"Game loop resumed.");});
   $("dev-add-class-xp").addEventListener("click",()=>{
     if(!active())return;
     const id=$("dev-class").value,n=amount("dev-xp-amount",500,100000);
