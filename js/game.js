@@ -181,19 +181,19 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
   [
-    {x:75,y:270},{x:190,y:270},{x:190,y:115},{x:365,y:115},
-    {x:365,y:330},{x:555,y:330},{x:555,y:185},{x:735,y:185},
-    {x:735,y:390},{x:850,y:390},{x:850,y:270}
+    {x:72,y:270},{x:178,y:270},{x:178,y:125},{x:350,y:125},
+    {x:350,y:335},{x:540,y:335},{x:540,y:185},{x:720,y:185},
+    {x:720,y:405},{x:870,y:405},{x:870,y:270}
   ],
   [
-    {x:75,y:270},{x:190,y:270},{x:190,y:115},{x:365,y:115},
-    {x:365,y:330},{x:555,y:330},{x:555,y:185},{x:735,y:185},
-    {x:735,y:390},{x:850,y:390},{x:850,y:270}
+    {x:72,y:270},{x:160,y:270},{x:160,y:105},{x:315,y:105},
+    {x:315,y:255},{x:470,y:255},{x:470,y:430},{x:650,y:430},
+    {x:650,y:150},{x:825,y:150},{x:825,y:270}
   ],
   [
-    {x:75,y:270},{x:190,y:270},{x:190,y:115},{x:365,y:115},
-    {x:365,y:330},{x:555,y:330},{x:555,y:185},{x:735,y:185},
-    {x:735,y:390},{x:850,y:390},{x:850,y:270}
+    {x:72,y:270},{x:205,y:270},{x:205,y:420},{x:365,y:420},
+    {x:365,y:185},{x:525,y:185},{x:525,y:85},{x:705,y:85},
+    {x:705,y:350},{x:865,y:350},{x:865,y:270}
   ]
 ];
 const treesByArea = [
@@ -390,7 +390,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map(unit=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":id==="goblin-camp"?"⚑":id==="vael-zhar"?"◉":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],icon=id==="archer"?"➶":id==="arcane"?"✧":id==="cannon"?"◆":id==="bank"?"♜":id==="skyscraper"?"▥":id==="goblin-camp"?"⚑":id==="vael-zhar"?"◉":"♟",artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':icon;
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
