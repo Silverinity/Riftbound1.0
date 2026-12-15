@@ -182,3 +182,13 @@
   .main-menu .menu-buttons button { transition:none; }
   .main-menu .menu-buttons button:hover { transform:none; }
 }
+
+
+/* Keep the fantasy UI grounded: remove decorative bloom, keep useful depth. */
+.main-menu::after,.hub-feature::after{box-shadow:none!important;}
+.menu-content h1,.hub-feature-icon,.hub-status-dot,.hub-brand-mark,.menu-buttons button{text-shadow:none!important;}
+.menu-buttons button:hover:not(:disabled){box-shadow:0 4px 12px rgba(0,0,0,.22)!important;}
+.hub-status-dot{box-shadow:none!important;}
+.hub-feature-icon{filter:none!important;}
+.tower-button.selected,.tower-button:hover,.hub-nav-button.active,.mode-area-card.selected{box-shadow:none!important;}
+#battlefield{box-shadow:0 8px 20px rgba(0,0,0,.24)!important;}
