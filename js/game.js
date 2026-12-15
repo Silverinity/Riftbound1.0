@@ -1354,7 +1354,7 @@ function updateEnemies(dt){
     batch.timer-=dt;
     if(batch.timer<=0){
       spawnEnemy(batch.queue.shift(),batch.wave);
-      batch.timer=batch.wave===5&&currentRun.area===3&&currentRun.campsite===2&&currentRun.stage===3?1.2:.85;
+      batch.timer=.8;
     }
   });
   currentRun.spawnBatches=currentRun.spawnBatches.filter(batch=>batch.queue.length>0);
