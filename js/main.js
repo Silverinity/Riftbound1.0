@@ -707,6 +707,14 @@
     const button=event.target.closest(".tower-button");
     if(button&&!button.disabled)selectTower(button.dataset.tower,button.dataset.unitUid);
   });
+  document.addEventListener("keydown",event=>{
+    if(!gameScreen||gameScreen.hidden||event.ctrlKey||event.metaKey||event.altKey)return;
+    const target=event.target;
+    if(target&&(target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(target.tagName)))return;
+    if(!/^[1-6]$/.test(event.key))return;
+    const slot=byId("tower-options")?.querySelectorAll(".tower-button")[Number(event.key)-1];
+    if(slot&&!slot.disabled){event.preventDefault();selectTower(slot.dataset.tower,slot.dataset.unitUid);}
+  });
   byId("leave-battle").addEventListener("click", () => {
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {
       window.abandonRiftboundRun?.();
