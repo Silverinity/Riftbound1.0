@@ -74,6 +74,7 @@ function getTraitIconMarkup(trait,extra=""){
 
 let state,selectedUid=null,selectedTraitUid=null,searchText="",rarityFilter="ALL",sortMode="rarity",lastResults=[],summonAnimationTimer=null,activeSummonOverlay=null,bulkSellMode=false,selectedSellUids=new Set(),evolutionExpandedUid=null;
 const EVOLUTION_REQUIREMENTS={bankedGold:15000,voidShards:10,riftCores:3};
+function unitTowerIdFromList(owned,uid){return owned.find(x=>x.uid===uid)?.towerId||null;}
 function normalize(raw){
  const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
  let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
@@ -92,8 +93,8 @@ function normalize(raw){
  teamSource.forEach(item=>{
   if(team.length>=TEAM_LIMIT)return;
   if(typeof item==="object"&&item?.uid)item=String(item.uid);
-  if(typeof item==="string"&&owned.some(x=>x.uid===item)){if(!team.includes(item))team.push(item);return;}
-  const match=owned.find(x=>x.towerId===item&&!team.includes(x.uid));
+  if(typeof item==="string"&&owned.some(x=>x.uid===item)){const selected=owned.find(x=>x.uid===item);if(!team.includes(item)&&!team.some(uid=>unitTowerIdFromList(owned,uid)===selected.towerId))team.push(item);return;}
+  const match=owned.find(x=>x.towerId===item&&!team.includes(x.uid)&&!team.some(uid=>unitTowerIdFromList(owned,uid)===x.towerId));
   if(match)team.push(match.uid);
  });
  if(!Array.isArray(s.team)||!s.team.length){
@@ -238,7 +239,8 @@ function evolveUnit(uid){
  u.evolved=true;evolutionExpandedUid=null;save();renderInventory();renderSummoning();return true;
 }
 function equipUnit(uid){
- if(!unit(uid)||state.team.includes(uid)||state.team.length>=TEAM_LIMIT)return;
+ const candidate=unit(uid);if(!candidate||state.team.includes(uid)||state.team.length>=TEAM_LIMIT)return;
+ if(state.team.some(equippedUid=>unit(equippedUid)?.towerId===candidate.towerId)){window.alert("Your team can only equip one copy of each tower type.");return;}
  state.team.push(uid);save();renderInventory();
 }
 function unequipUnit(uid){
