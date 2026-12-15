@@ -1795,3 +1795,33 @@ html.expedition-active #game-screen .battle-utility-buttons{
   html.expedition-active #game-screen>.wave-controls #wave-status{display:none!important;}
   html.expedition-active #game-screen>#battle-message{bottom:52px!important;}
 }
+
+
+/* Final override: maintain 16:9 battlefield proportions with narrow side gutters. */
+html.expedition-active #game-screen>.battlefield-area #battlefield{
+  width:auto!important;height:auto!important;aspect-ratio:16 / 9!important;
+  max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 24px)!important;
+  object-fit:contain!important;left:50%!important;top:50%!important;
+  right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
+  border:1px solid rgba(197,164,103,.28)!important;
+  box-shadow:0 0 0 1px rgba(0,0,0,.7),0 12px 32px rgba(0,0,0,.3)!important;
+}
+html.expedition-active #game-screen>.wave-controls{
+  bottom:50%!important;transform:translate(-50%,50%)!important;
+  padding:12px 17px!important;gap:13px!important;
+}
+html.expedition-active #game-screen>.wave-controls #start-wave{
+  min-height:46px!important;padding:11px 25px!important;
+  font-size:14px!important;letter-spacing:1.8px!important;font-weight:800!important;
+}
+@media(max-width:600px){
+  html.expedition-active #game-screen>.battlefield-area #battlefield{
+    max-width:calc(100vw - 14px)!important;max-height:calc(100dvh - 14px)!important;
+  }
+  html.expedition-active #game-screen>.wave-controls{
+    bottom:10px!important;transform:translateX(-50%)!important;padding:5px!important;gap:6px!important;
+  }
+  html.expedition-active #game-screen>.wave-controls #start-wave{
+    min-height:38px!important;padding:8px 14px!important;font-size:12px!important;
+  }
+}
