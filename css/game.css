@@ -989,3 +989,10 @@ button { min-height: 42px; }
 .mode-area-reward{display:block;margin-top:8px;color:#E9C879;font-size:9px;font-weight:800;letter-spacing:1.3px;}
 .mode-area-meta{display:block;}
 .campsite-screen{display:none!important;}
+
+.tower-button{position:relative;}
+.tower-hotkey{position:absolute;top:5px;left:6px;min-width:16px;height:16px;display:grid;place-items:center;border:1px solid rgba(216,192,255,.55);border-radius:4px;background:#120d1c;color:#F0D58A;font-size:9px;font-weight:800;line-height:1;}
+.resource-icon{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:4px;font-style:normal;font-size:15px;vertical-align:-2px;}
+.gold-resource-icon{color:#F0C96F;text-shadow:0 0 8px rgba(240,201,111,.5);}
+.health-resource-icon{color:#E58C8C;}
+.mode-area-reward{padding:5px 7px;border:1px solid rgba(233,200,121,.35);background:rgba(233,200,121,.07);border-radius:4px;}
