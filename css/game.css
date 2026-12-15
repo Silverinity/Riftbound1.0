@@ -939,3 +939,33 @@ button { min-height: 42px; }
     background: rgba(180,95,105,.12);
 }
 .tower-button-maxed:disabled { opacity: .72; }
+
+/* Full-screen battlefield layout: tower details and the roster stay inside the play view. */
+#game-screen{width:100%;min-height:100vh;min-height:100dvh;overflow:hidden;}
+#game-screen:fullscreen{width:100vw;height:100vh;min-height:100vh;display:flex;background:#090710;}
+#game-screen:fullscreen .battlefield-area{max-width:none;min-height:0;flex:1;padding:10px 14px;grid-template-columns:minmax(190px,15vw) minmax(0,1fr);}
+#game-screen:fullscreen #battlefield{width:100%;height:100%;max-width:none;max-height:100%;object-fit:contain;}
+#game-screen:fullscreen .battle-topbar{min-height:74px;padding:8px 22px;}
+#game-screen:fullscreen .battle-bottom-bar{min-height:100px;padding:10px 20px;}
+#game-screen:fullscreen .tower-info-panel{min-height:0;}
+#game-screen:fullscreen .battle-message{padding:5px;}
+.wave-counter{min-width:min(440px,48vw);}
+.wave-counter-heading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;text-align:right;}
+.wave-counter-heading span{grid-column:1/-1;}
+.wave-counter-heading small{grid-column:1/-1;color:#93879F;font-size:9px;letter-spacing:1.5px;}
+.act-progress-track{position:relative;height:9px;margin:12px 0 7px;border-radius:20px;background:#30233d;border:1px solid #62447F;overflow:visible;}
+.act-progress-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#8155B8,#D8C0FF);box-shadow:0 0 12px rgba(185,154,232,.5);transition:width .35s ease;}
+.act-progress-track i{position:absolute;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;background:#302044;border:2px solid #8B70A5;z-index:1;font-style:normal;}
+.act-progress-track i b{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:8px;color:#A99BB6;font-weight:600;}
+.act-progress-track i.completed{background:#E4C27B;border-color:#FFF0C3;box-shadow:0 0 8px rgba(228,194,123,.7);}
+.act-progress-track i.current{border-color:#D8C0FF;box-shadow:0 0 9px rgba(185,154,232,.7);}
+.act-progress-rewards{display:flex;justify-content:space-between;gap:5px;color:#BDA7D3;font-size:8px;letter-spacing:.5px;white-space:nowrap;}
+.act-timer-row{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:5px;color:#93879F;font-size:8px;letter-spacing:1.5px;}
+.act-timer-row strong{color:#E5DDF0;font-size:11px;font-variant-numeric:tabular-nums;}
+/* Card choices float over the battlefield instead of replacing it with a dark screen. */
+.card-overlay{background:rgba(5,3,10,.12);backdrop-filter:blur(1px);pointer-events:none;padding:18px;}
+.card-overlay .card-screen{pointer-events:auto;width:min(940px,94vw);padding:24px 28px;background:linear-gradient(155deg,rgba(43,29,59,.97),rgba(17,12,26,.98));box-shadow:0 18px 70px rgba(0,0,0,.62);animation:rift-card-pop .32s cubic-bezier(.2,.8,.2,1) both;}
+.card-overlay .reward-card{min-height:220px;}
+.card-auto-pick{margin:0 0 16px;color:#E5C989;font-size:10px;letter-spacing:2px;font-weight:700;}
+@keyframes rift-card-pop{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:850px){.wave-counter{min-width:0;width:54vw}.act-progress-rewards{font-size:7px}.battlefield-area{grid-template-columns:1fr}.tower-info-panel{order:2}.card-overlay .card-screen{padding:18px}.card-overlay .reward-card{min-height:170px}}
