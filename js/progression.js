@@ -118,7 +118,18 @@
   window.getRiftboundTraitRollState=()=>({rolls:profile.traits.rolls,pityLegendary:profile.traits.pityLegendary,pityMythic:profile.traits.pityMythic,totalRolls:profile.traits.totalRolls});
   window.consumeRiftboundTraitRoll=function(){if(profile.traits.rolls<1)return false;profile.traits.rolls--;profile.traits.totalRolls++;save();return true;};
   window.recordRiftboundTraitRarity=function(rarity){profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(1499,profile.traits.pityMythic+1);profile.traits.pityLegendary=(rarity==="MYTHIC"||rarity==="LEGENDARY")?0:Math.min(49,profile.traits.pityLegendary+1);save();return window.getRiftboundTraitRollState();};
-  window.devRiftboundGrantTraitRolls=function(amount){profile.traits.rolls+=Math.max(0,Math.floor(Number(amount)||0));save();return profile.traits.rolls;};
+  window.devRiftboundGrantTraitRolls=function(amount){
+    const grant=Math.max(0,Math.min(100000,Math.floor(Number(amount)||0)));
+    if(!grant)return profile.traits.rolls;
+    const before=Math.max(0,Math.floor(Number(profile.traits.rolls)||0));
+    profile.traits.rolls=before+grant;
+    try{save();}catch(error){
+      profile.traits.rolls=before+grant;
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(storageError){console.warn("Could not persist granted trait rerolls:",storageError);}
+      console.error("Trait reroll grant refresh failed:",error);
+    }
+    return profile.traits.rolls;
+  };
   window.getRiftboundTrait=function(){return {...getTrait()};};
   window.getRiftboundClassProfile=function(id){const c=classData(id);return JSON.parse(JSON.stringify(c));};
   window.getRiftboundProgressionExport=()=>JSON.parse(JSON.stringify(profile));

@@ -109,11 +109,16 @@
   });
   $("dev-grant-trait-rolls").addEventListener("click",()=>{
     if(!enabled()){say("Enable Developer Mode in Settings first.");return;}
-    const n=amount("dev-trait-rolls-amount",10,100000);
+    const n=Math.max(1,amount("dev-trait-rolls-amount",10,100000));
+    const before=window.getRiftboundTraitRollState?.()?.rolls;
     const total=window.devRiftboundGrantTraitRolls?.(n);
-    if(typeof total!=="number"){say("Could not grant trait rerolls.");return;}
+    const after=window.getRiftboundTraitRollState?.()?.rolls;
+    if(typeof total!=="number"||typeof after!=="number"||after!==Number(before||0)+n){
+      say("Trait rerolls were not added. Check that the progression system loaded, then try again.");
+      return;
+    }
     window.renderRiftboundTowerTraitHall?.();
-    say("Granted "+n.toLocaleString()+" trait rerolls · TOTAL "+total.toLocaleString()+".");
+    say("SUCCESS · Added "+n.toLocaleString()+" trait rerolls · NEW TOTAL "+after.toLocaleString()+".");
   });
   $("dev-test-campfire").addEventListener("click",()=>{
     if(!active())return;
