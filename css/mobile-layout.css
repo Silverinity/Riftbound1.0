@@ -1,0 +1,648 @@
+/* Riftbound mobile layout layer.
+   Loaded last so these rules override legacy small-screen rules only.
+   Desktop and pointer-fine layouts remain untouched. */
+
+@media (max-width: 680px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button, input, select, textarea {
+    font-size: 16px;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  /* Battlefield: one centred 16:9 play area, no desktop side column. */
+  .game-screen {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-x: clip;
+  }
+
+  .battle-topbar {
+    min-height: 0;
+    padding: 9px 12px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .battle-region {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .battle-region span,
+  .wave-counter span {
+    margin-bottom: 3px;
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .battle-region h1 {
+    font-size: clamp(11px, 3.2vw, 15px);
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .wave-counter {
+    width: auto;
+    min-width: 112px;
+    max-width: 46%;
+    flex: 0 0 auto;
+    text-align: right;
+  }
+
+  .wave-counter strong {
+    font-size: 17px;
+    line-height: 1.1;
+  }
+
+  #progress-summary {
+    font-size: 7px;
+    letter-spacing: .5px;
+  }
+
+  .act-timer-row {
+    justify-content: flex-end;
+    margin-top: 3px;
+    font-size: 7px;
+  }
+
+  .battlefield-area {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    padding: 7px 0;
+  }
+
+  #battlefield {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    outline-width: 1px;
+    touch-action: none;
+  }
+
+  .tower-info-panel {
+    order: 2;
+    width: calc(100% - 16px);
+    max-height: min(25dvh, 190px);
+    min-height: 0;
+    align-self: center;
+    padding: 10px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tower-panel-empty {
+    min-height: 0;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .tower-panel-empty p {
+    margin: 0;
+  }
+
+  .tower-panel-heading {
+    margin-bottom: 8px;
+  }
+
+  .tower-stat {
+    padding: 6px 0;
+    font-size: 11px;
+  }
+
+  .panel-upgrade-title {
+    margin: 10px 0 5px;
+  }
+
+  .tower-upgrade-button {
+    min-height: 42px;
+    margin: 4px 0;
+    padding: 8px;
+  }
+
+  .commander-combat-hud {
+    width: calc(100% - 16px);
+    gap: 4px 9px;
+    margin: 4px auto;
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  .wave-controls {
+    min-height: 0;
+    gap: 7px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+  }
+
+  #start-wave {
+    width: auto;
+    min-width: 150px;
+    min-height: 46px;
+    padding: 10px 20px;
+    font-size: 11px;
+  }
+
+  #wave-status {
+    width: 100%;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .commander-ability-button {
+    position: static;
+    width: min(100% - 20px, 320px);
+    min-width: 0;
+    min-height: 48px;
+    margin: 5px auto 7px;
+    padding: 7px 12px;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .commander-ability-button .ability-button-copy {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .commander-ability-button kbd {
+    margin-left: auto;
+  }
+
+  .battle-bottom-bar {
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    background: #171022;
+    border-top: 1px solid rgba(98,68,127,.55);
+  }
+
+  .battle-bottom-bar .tower-selection {
+    order: 1;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .battle-bottom-bar .tower-selection-title {
+    margin: 0 0 4px 2px;
+    font-size: 8px;
+  }
+
+  .battle-bottom-bar .tower-options {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 7px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .battle-bottom-bar .tower-button {
+    flex: 0 0 82px;
+    width: 82px;
+    min-width: 82px;
+    max-width: 82px;
+    min-height: 66px;
+    padding: 6px 5px;
+    border: 1px solid rgba(98,68,127,.45);
+    background: #241932;
+  }
+
+  .battle-bottom-bar .tower-button span:nth-child(2) {
+    font-size: 8px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .battle-bottom-bar .tower-button strong {
+    font-size: 10px;
+  }
+
+  .battle-bottom-bar .resource-display {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+    padding: 5px 0 0;
+    border: 0;
+    border-top: 1px solid rgba(98,68,127,.3);
+  }
+
+  .battle-bottom-bar .resource {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .battle-bottom-bar .resource span {
+    font-size: 8px;
+    margin-bottom: 2px;
+  }
+
+  .battle-bottom-bar .resource strong {
+    font-size: 17px;
+  }
+
+  .battle-utility-buttons {
+    order: 3;
+    justify-content: center;
+  }
+
+  .battle-bottom-bar .leave-battle-button {
+    min-height: 40px;
+    padding: 7px 18px;
+  }
+
+  .battle-message {
+    padding: 7px 10px;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  #dev-panel-toggle {
+    width: calc(100% - 20px);
+    align-self: center;
+    margin: 4px auto;
+  }
+
+  .developer-panel {
+    top: max(8px, env(safe-area-inset-top));
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    max-height: 86dvh;
+  }
+
+  .developer-panel-header {
+    cursor: default;
+  }
+
+  .developer-panel-content {
+    overscroll-behavior: contain;
+  }
+
+  /* Preparation and campsite pages. */
+  .preparation-screen {
+    min-height: 100dvh;
+    padding: 18px 12px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .preparation-header {
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  .preparation-header h1 {
+    font-size: clamp(17px, 5vw, 23px);
+    letter-spacing: 2px;
+  }
+
+  .preparation-header .rest-status {
+    max-width: 42%;
+    font-size: 8px;
+    line-height: 1.5;
+    text-align: right;
+  }
+
+  .region-banner {
+    min-height: 170px;
+    margin-top: 16px;
+    padding: 17px;
+  }
+
+  .region-heading h2 {
+    font-size: clamp(23px, 7vw, 34px);
+    letter-spacing: 2px;
+  }
+
+  .preparation-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .prep-column {
+    min-width: 0;
+    padding: 15px;
+  }
+
+  .prep-column h3 {
+    margin-bottom: 13px;
+  }
+
+  .preparation-footer {
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 15px;
+  }
+
+  .preparation-footer > div {
+    min-width: 0;
+  }
+
+  #begin-defense,
+  .preparation-footer > button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* Mode / raid selection and other modal screens. */
+  .mode-screen {
+    place-items: start center;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .mode-shell {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+    padding: 13px 12px 16px;
+  }
+
+  .mode-topbar {
+    min-height: 42px;
+    gap: 8px;
+  }
+
+  .mode-content {
+    min-width: 0;
+  }
+
+  .mode-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    margin: 16px 0;
+  }
+
+  .mode-heading h1 {
+    font-size: clamp(21px, 6vw, 28px);
+  }
+
+  .mode-intro {
+    max-width: none;
+    font-size: 11px;
+  }
+
+  .mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .mode-card {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .mode-stage-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mode-stage-detail {
+    min-width: 0;
+  }
+
+  .game-overlay {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .game-overlay .card-screen,
+  .game-overlay .overlay-panel,
+  .game-overlay .act-reward-panel {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    margin: auto 0;
+    padding: 18px 13px;
+  }
+
+  .card-options,
+  .destination-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .reward-card,
+  .card-overlay .reward-card,
+  .destination-card {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .act-reward-items {
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .act-reward-items > div {
+    padding: 12px 7px;
+  }
+
+  .act-reward-items strong {
+    font-size: 20px;
+  }
+
+  /* Command Sanctum: keep navigation and content usable at phone width. */
+  .hub-topbar {
+    min-height: 58px;
+    height: auto;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .hub-brand {
+    gap: 7px;
+  }
+
+  .hub-brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .hub-brand strong {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .hub-brand small {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .hub-topbar-right {
+    gap: 6px;
+  }
+
+  #hub-selected-commander {
+    display: none;
+  }
+
+  .hub-topbar-right button {
+    min-height: 40px;
+    padding: 7px 9px;
+    font-size: 8px;
+    letter-spacing: .7px;
+  }
+
+  .hub-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100dvh - 58px);
+  }
+
+  .hub-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    width: 100%;
+    padding: 7px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid #302044;
+    scrollbar-width: thin;
+  }
+
+  .hub-side-label,
+  .hub-sidebar-bottom {
+    display: none;
+  }
+
+  .hub-nav-button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 7px 10px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-size: 8px;
+  }
+
+  .hub-nav-button span {
+    display: none;
+  }
+
+  .hub-main {
+    min-width: 0;
+    padding: 22px 12px 28px;
+  }
+
+  .hub-main > .hub-view > h1 {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+
+  .hub-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hub-feature {
+    min-height: 0;
+    padding: 18px 15px;
+    border-right: 0;
+  }
+
+  .playtime-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .playtime-table {
+    min-width: 680px;
+  }
+}
+
+/* Short landscape phones: preserve the map ratio and let controls scroll. */
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  .battle-topbar {
+    padding: 5px 10px;
+  }
+
+  .battle-region span,
+  .wave-counter span {
+    margin-bottom: 1px;
+  }
+
+  .battlefield-area {
+    padding: 3px 0;
+  }
+
+  #battlefield {
+    width: auto;
+    max-width: min(100%, 78dvh * 16 / 9);
+    max-height: 54dvh;
+  }
+
+  .battle-bottom-bar {
+    gap: 5px;
+    padding: 5px 8px max(6px, env(safe-area-inset-bottom));
+  }
+
+  .battle-bottom-bar .tower-button {
+    min-height: 52px;
+  }
+
+  .commander-combat-hud {
+    margin: 2px auto;
+    padding: 3px 7px;
+  }
+
+  .wave-controls {
+    padding: 3px 8px;
+  }
+
+  #start-wave,
+  .commander-ability-button {
+    min-height: 40px;
+  }
+
+  .commander-ability-button {
+    margin: 2px auto;
+  }
+}
+
+/* Do not interfere with native desktop pointer/keyboard layouts. */
