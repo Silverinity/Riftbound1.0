@@ -1825,3 +1825,27 @@ html.expedition-active #game-screen>.wave-controls #start-wave{
     min-height:38px!important;padding:8px 14px!important;font-size:12px!important;
   }
 }
+
+
+/* Keep the 16:9 canvas fully inside the viewport and center it reliably. */
+html.expedition-active #game-screen>.battlefield-area #battlefield{
+  position:absolute!important;
+  inset:auto!important;
+  left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  width:min(calc(100vw - 32px),177.7778dvh)!important;
+  height:min(calc(100dvh - 24px),56.25vw)!important;
+  min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;
+  aspect-ratio:16 / 9!important;
+  transform:translate(-50%,-50%)!important;
+  object-fit:fill!important;
+  border:1px solid rgba(197,164,103,.16)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  html.expedition-active #game-screen>.battlefield-area #battlefield{
+    width:min(calc(100vw - 14px),177.7778dvh)!important;
+    height:min(calc(100dvh - 14px),56.25vw)!important;
+  }
+}
