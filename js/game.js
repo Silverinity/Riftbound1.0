@@ -261,6 +261,10 @@ const storyActData=[
     {name:"The Hollow Throne",boss:{id:"riftbound-knight",name:"The Riftbound Knight"}}
   ]
 ];
+window.getRiftboundStoryActInfo=(area,act)=>{
+  const data=storyActData[Math.max(0,Math.min(3,Math.floor(Number(area)||1)-1))]?.[Math.max(0,Math.min(2,Math.floor(Number(act)||1)-1))];
+  return data?{name:data.name,boss:{...data.boss}}:null;
+};
 const destinationPools = [
   [
     {id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",icon:"♜",description:"A rugged den filled with heavy beasts and thick hides.",reward:"More gold from brute enemies"},
@@ -1759,7 +1763,7 @@ function finalizeRun(victory){
   if(!currentRun||currentRun.finalized)return;
   currentRun.finalized=true;
   const stats=currentRun.stats||{},classId=currentRun.commanderId||"warden";
-  const currencyReward=window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0};
+  const currencyReward=currentRun.story&&victory?{gems:0,gold:0}:(window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0});
   const xp=typeof window.calculateRiftboundRunXP==="function"?window.calculateRiftboundRunXP(stats,victory):stats.wavesCompleted*18+stats.enemiesKilled*2+(victory?220:0);
   const result=typeof window.awardRiftboundClassXP==="function"?window.awardRiftboundClassXP(classId,xp):{level:1,levelsGained:0,skillPointsGained:0};
   currentRun.xpAwarded=xp;
@@ -1934,7 +1938,7 @@ function gameLoop(timestamp){
       if(currentRun.waveIntervalTimer<=0){
         startWave(true);
       }else if(currentRun.spawnBatches.length||currentRun.enemies.length){
-        const total=(currentRun.area-1)*30+currentRun.currentWave;
+        const total=currentRun.currentWave;
         setWaveStatus("WAVE "+total+" ACTIVE · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
       }
     }
