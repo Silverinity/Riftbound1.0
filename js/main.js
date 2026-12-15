@@ -520,7 +520,6 @@
 
   function openHub() {
     document.documentElement.classList.remove("expedition-active");
-      document.documentElement.classList.remove("expedition-active");
     document.body.classList.remove("expedition-active");
     if (typeof stopGameLoop === "function") stopGameLoop();
     playMenuMusic();
@@ -716,6 +715,7 @@
       document.body.classList.add("expedition-active");
       initBattlefield();
     } catch (error) {
+      document.documentElement.classList.remove("expedition-active");
       document.body.classList.remove("expedition-active");
       console.error("Could not start a Riftbound expedition:", error);
       gameScreen.hidden = true;
