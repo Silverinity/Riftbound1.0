@@ -1181,67 +1181,10 @@ button:not(:disabled):active{transform:translateY(1px)}
 .trait-slot-filled em{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35;max-height:2.7em;}
 .trait-slot-filled>button{flex:0 0 auto;}
 
-
-/* The Shattered Rift raid map and Vael evolution UI */
+/* The Shattered Rift raid map */
 .raid-map-shell{max-width:1240px;margin:0 auto;padding:8px 0 34px}.raid-map-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:10px 0 24px;padding-bottom:18px;border-bottom:1px solid rgba(197,164,103,.24)}.raid-map-heading h2{margin:7px 0;color:#f2e7d2;font:700 clamp(28px,4vw,42px) Georgia,serif;letter-spacing:2px}.raid-map-heading p:last-child{max-width:620px;color:#a99daf;font-size:12px;line-height:1.7}.raid-material-tray{display:flex;gap:10px;flex-wrap:wrap}.raid-material{display:flex;align-items:center;gap:10px;min-width:132px;padding:9px 12px;background:#17121f;border:1px solid rgba(197,164,103,.25)}.raid-material img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.raid-material span{display:grid;gap:3px}.raid-material small{color:#a99daf;font-size:8px;letter-spacing:1px}.raid-material strong{color:#f1d89b;font-size:15px}.raid-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.raid-stage-card{overflow:hidden;background:linear-gradient(160deg,#211b2b,#100e16);border:1px solid rgba(197,164,103,.25);box-shadow:0 16px 38px rgba(0,0,0,.24)}.raid-stage-card.is-locked{filter:saturate(.55)}.raid-stage-card.is-cleared{border-color:rgba(117,181,137,.55)}.raid-map-art{height:190px;position:relative;overflow:hidden;background:#15131a;border-bottom:1px solid rgba(197,164,103,.2)}.raid-map-art img{width:100%;height:100%;object-fit:cover;display:block}.raid-stage-seal{position:absolute;top:12px;left:12px;padding:6px 9px;background:rgba(8,7,12,.84);border:1px solid rgba(222,194,139,.45);color:#e8d29f;font-size:8px;letter-spacing:1.5px}.raid-stage-body{padding:18px}.raid-stage-body h3{margin:4px 0 7px;color:#f2e7d2;font:700 21px Georgia,serif;letter-spacing:1px}.raid-stage-body>p{min-height:42px;color:#a99daf;font-size:11px;line-height:1.55}.raid-stage-meta{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-block:1px solid rgba(197,164,103,.14);color:#c6b6a1;font-size:9px;letter-spacing:1px}.raid-drop-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 0}.raid-drop-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}.raid-drop-row span{display:grid;gap:4px}.raid-drop-row strong{color:#ead8ae;font-size:11px}.raid-drop-row small{color:#a99daf;font-size:9px}.raid-stage-action{width:100%;padding:12px 14px;background:linear-gradient(180deg,#715437,#3e2d22);border:1px solid #c5a467;color:#fff0d0;font-size:9px;font-weight:900;letter-spacing:1.5px;cursor:pointer}.raid-stage-action:disabled{background:#24212a;border-color:#4b4552;color:#817987;cursor:not-allowed}.raid-pity{margin:12px 0 15px;padding:12px;background:#15101b;border:1px solid rgba(177,111,185,.35)}.raid-pity-head{display:flex;justify-content:space-between;gap:12px;color:#d9c4e7;font-size:9px;letter-spacing:1px}.raid-pity-track{height:9px;margin:9px 0 6px;background:#09070e;border:1px solid rgba(255,255,255,.1);overflow:hidden}.raid-pity-track i{display:block;height:100%;background:linear-gradient(90deg,#7353a5,#d9a6e8)}.raid-pity small,.raid-map-footnote{color:#9e91a9;font-size:9px;line-height:1.6}.raid-map-footnote{margin-top:18px;font-size:10px}@media(max-width:980px){.raid-stage-grid{grid-template-columns:1fr 1fr}.raid-stage-card:last-child{grid-column:1/-1}.raid-map-heading{align-items:flex-start;flex-direction:column}}@media(max-width:640px){.raid-stage-grid{grid-template-columns:1fr}.raid-stage-card:last-child{grid-column:auto}.raid-map-art{height:170px}.raid-map-heading h2{font-size:29px}}
-/* Sovereign Vael'Zhar — evolution and Total Eclipse */
-.inventory-evolve-action{width:100%;margin-top:8px;padding:12px 10px;border:1px solid #9A7BCB;background:linear-gradient(135deg,#352445,#17111F);color:#E4D4FF;font-size:10px;font-weight:900;letter-spacing:1.2px;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 18px rgba(130,92,190,.12)}
-.inventory-evolve-action:hover{border-color:#D7B9FF;background:linear-gradient(135deg,#49305F,#21162D)}
-.unit-evolution-status{margin-top:12px;padding:8px 10px;text-align:center;border:1px solid rgba(185,154,232,.25);background:rgba(95,65,135,.12);color:#CBB5EA;font-size:8px;font-weight:800;letter-spacing:1.2px}
-.unit-evolution-status span{display:block}
-.vael-panel-heading .panel-symbol{color:#CBB5F5;text-shadow:0 0 14px #9A72D8}
-.vael-ultimate-button{display:grid;gap:8px;width:100%;padding:13px 12px;text-align:left;border:1px solid #BDA0EA;background:radial-gradient(ellipse at 50% 0,rgba(170,126,230,.25),transparent 65%),linear-gradient(145deg,#282037,#100D18);color:#E8D8FF;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 18px rgba(135,94,196,.16)}
-.vael-ultimate-button strong{font-size:10px;letter-spacing:1.4px}.vael-ultimate-button span{color:#BBAFCB;font-size:9px;line-height:1.5}.vael-ultimate-button:disabled{opacity:.55;cursor:default}
-.vael-eclipse-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:rgba(2,1,7,.965);animation:vael-eclipse-in .3s ease both}
-.vael-eclipse-sun{position:relative;width:min(42vw,310px);aspect-ratio:1;border:3px solid rgba(214,157,91,.62);border-radius:50%;box-shadow:0 0 35px rgba(193,111,63,.32),inset 0 0 35px rgba(164,95,59,.18);animation:vael-sun-pulse 2.4s ease-in-out infinite alternate}
-.vael-eclipse-sun:before,.vael-eclipse-sun:after{content:"";position:absolute;inset:-13%;border:2px solid rgba(170,113,83,.25);border-radius:50%;transform:rotate(-18deg) scaleY(.42)}.vael-eclipse-sun:after{inset:-23%;border-color:rgba(222,173,110,.18);transform:rotate(24deg) scaleY(.32)}
-.vael-eclipse-sun i{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,#090711 0 57%,#261528 59% 65%,#B36B45 68%,#5A302A 73%,transparent 77%);box-shadow:0 0 40px rgba(180,103,65,.24)}
-.vael-eclipse-sun b{position:absolute;left:50%;top:-10%;width:3px;height:120%;background:linear-gradient(transparent,#D8B17B,transparent);transform:rotate(48deg);opacity:.35}
-.vael-eclipse-caption{position:absolute;top:calc(50% + min(22vw,170px));color:#B99AE8;font:900 10px Arial,sans-serif;letter-spacing:5px;text-shadow:0 0 18px #8D62C4}
-@keyframes vael-eclipse-in{from{opacity:0}to{opacity:1}}@keyframes vael-sun-pulse{to{filter:brightness(1.3);transform:scale(1.025)}}@media(prefers-reduced-motion:reduce){.vael-eclipse-overlay,.vael-eclipse-sun{animation:none}}
 
-
-/* Inventory category tabs and account item collection */
-.inventory-tabs{display:flex;gap:8px;margin:12px 0 18px;padding:5px;width:max-content;max-width:100%;background:rgba(12,9,18,.78);border:1px solid rgba(185,154,232,.2)}
-.inventory-tabs button{min-width:118px;padding:12px 20px;background:transparent;border:1px solid transparent;color:#a99cb4;font-size:10px;font-weight:900;letter-spacing:1.6px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.inventory-tabs button.active{background:linear-gradient(145deg,#49365e,#261b35);border-color:#9c7abd;color:#f5e8ff;box-shadow:inset 0 -2px #d9b66d}
-.inventory-tabs button:hover{color:#f3e7fb;border-color:rgba(217,182,109,.45)}
-.unit-trait-badge{position:absolute;z-index:2;right:4px;top:4px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(229,201,125,.8);border-radius:50%;background:linear-gradient(145deg,#32243f,#120d19);color:#f2d78e;box-shadow:0 3px 12px rgba(0,0,0,.65)}
-.trait-icon-wrap{display:inline-grid;place-items:center;vertical-align:middle}
-.trait-icon-svg{display:block;width:24px;height:24px;color:inherit}
-.unit-trait-badge .trait-icon-svg{width:21px;height:21px}
-.trait-model-badge{position:absolute;z-index:3;right:5px;top:5px;width:42px;height:42px;border:1px solid rgba(229,201,125,.9);border-radius:50%;background:linear-gradient(145deg,#40304e,#120d19);color:#f4d98e;box-shadow:0 4px 15px rgba(0,0,0,.7)}
-.trait-model-badge .trait-icon-svg{width:27px;height:27px}
-.inventory-card-art,.tower-trait-selected-art,.trait-unit-choice-art{position:relative}
-.inventory-card-art .unit-trait-badge{right:7px;top:6px}
-.trait-slot-symbol .trait-icon-svg{width:28px;height:28px}
-.trait-index-icon .trait-icon-svg{width:27px;height:27px}
-.item-inventory-toolbar{justify-content:space-between}
-.item-inventory-note{padding:0 12px;color:#b5a7c0;font-size:8px;font-weight:900;letter-spacing:1.4px}
-.inventory-item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-height:250px;align-content:start}
-.inventory-item-card{position:relative;min-width:0;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:16px 10px;background:linear-gradient(155deg,#292139,#15101d);border:1px solid #554365;color:#eee4f5;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
-.inventory-item-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#a98ad0}
-.inventory-item-card:hover{transform:translateY(-2px);border-color:#b99ae8}
-.inventory-item-card.selected{border-color:#e4c87d;background:linear-gradient(155deg,#40304f,#21172e);box-shadow:0 0 0 1px rgba(228,200,125,.2)}
-.inventory-item-type{position:absolute;left:10px;top:10px;color:#aa9ab7;font-size:7px;font-weight:900;letter-spacing:1px}
-.inventory-item-art{width:62px;height:62px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.04);color:#f0d58a;font-size:38px;text-shadow:0 3px 12px rgba(0,0,0,.5)}
-.item-gems .inventory-item-art,.inventory-item-detail-art.item-gems{color:#79c8ee}
-.item-gold .inventory-item-art,.inventory-item-detail-art.item-gold{color:#e8c76f}
-.item-traits .inventory-item-art,.inventory-item-detail-art.item-traits{color:#c6a1f2}
-.inventory-item-card>strong{max-width:100%;overflow:hidden;color:#f2eaf7;font:700 14px Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
-.inventory-item-card>b{color:#f0d58a;font:700 21px Georgia,serif}
-.inventory-item-card>small{color:#91859c;font-size:7px;font-weight:900;letter-spacing:1.4px}
-.inventory-item-detail{position:sticky;top:12px;min-height:290px;padding:18px;background:linear-gradient(160deg,#2a2037,#15101d);border:1px solid #624a78}
-.inventory-item-detail-art{width:82px;height:82px;display:grid;place-items:center;margin:0 auto 15px;border:1px solid rgba(185,154,232,.25);border-radius:50%;background:rgba(255,255,255,.035);font-size:48px;color:#f0d58a}
-.inventory-item-detail h3{margin:8px 0;color:#f3eaf8;font:700 21px Georgia,serif}
-.inventory-item-amount{display:block;margin:10px 0;color:#f0d58a;font:700 25px Georgia,serif}
-.item-inventory-workspace{grid-template-columns:minmax(0,1fr) 245px}
-@media(max-width:850px){.inventory-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.inventory-tabs{width:100%}.inventory-tabs button{flex:1;min-width:0}.inventory-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-inventory-workspace{grid-template-columns:1fr}.inventory-item-detail{position:static}.item-inventory-note{display:none}}
-
-/* Raid item models */
+/* Raid material icons */
 .inventory-item-art img,.inventory-item-detail-art img{width:84%;height:84%;object-fit:contain;image-rendering:pixelated}
 .item-shards .inventory-item-art,.inventory-item-detail-art.item-shards{color:#83c9ed}
 .item-cores .inventory-item-art,.inventory-item-detail-art.item-cores{color:#c39be7}
-.wallet-currency.raid-shards .wallet-gold-icon{color:#83c9ed;text-shadow:0 0 10px rgba(104,190,230,.4)}
-.wallet-currency.raid-cores .wallet-gold-icon{color:#c39be7;text-shadow:0 0 10px rgba(184,128,225,.4)}
