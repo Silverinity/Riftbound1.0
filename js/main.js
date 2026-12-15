@@ -531,7 +531,6 @@
 
   function openSettings(){displaySettings();settingsOverlay.hidden=false;}
   byId("settings").addEventListener("click",openSettings);
-  byId("battle-settings")?.addEventListener("click",openSettings);
   byId("close-settings").addEventListener("click", closeSettings);
   byId("trait-code-redeem").addEventListener("click", async () => {
     const input=byId("trait-code-input"),status=byId("trait-code-status"),button=byId("trait-code-redeem");
