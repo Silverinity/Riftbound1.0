@@ -1370,3 +1370,47 @@ html:fullscreen #game-screen>#battle-message{
  html:fullscreen #game-screen>.battle-topbar .battle-region h1{font-size:13px;}
  html:fullscreen #game-screen>.wave-controls{max-width:calc(100vw - 12px);bottom:4px;padding:5px!important;}
 }
+
+
+/* Refined fullscreen HUD positions: keep spawn lane open and upgrades on the right. */
+html:fullscreen #game-screen>.battlefield-area .tower-info-panel{
+ left:auto!important;right:18px!important;top:50%!important;bottom:auto!important;
+ transform:translateY(-50%)!important;width:min(270px,22vw)!important;
+ max-height:72vh!important;z-index:10!important;
+}
+html:fullscreen #game-screen>.battle-bottom-bar{
+ top:78px!important;left:18px!important;right:auto!important;bottom:auto!important;
+ max-width:calc(100vw - min(310px,25vw) - 48px)!important;
+ align-items:flex-start!important;gap:14px!important;
+}
+html:fullscreen #game-screen .tower-options{gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 5px;}
+html:fullscreen #game-screen .tower-button.tower-button-text-only{
+ flex:0 0 116px!important;width:116px!important;min-width:116px!important;
+ min-height:66px!important;height:auto!important;padding:8px 7px 7px!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:3px!important;text-align:left!important;
+ background:rgba(12,12,16,.48)!important;border:1px solid rgba(195,170,125,.18)!important;
+ border-radius:3px!important;box-shadow:none!important;
+}
+html:fullscreen #game-screen .tower-button.tower-button-text-only:hover,
+html:fullscreen #game-screen .tower-button.tower-button-text-only.selected{
+ background:rgba(27,24,31,.78)!important;border-color:rgba(211,185,132,.65)!important;
+ box-shadow:none!important;transform:translateY(-1px);
+}
+html:fullscreen #game-screen .tower-button-text-only .tower-hotkey{position:absolute;top:4px;right:5px;}
+html:fullscreen #game-screen .tower-button-text-only .tower-unit-name{font:600 10px/1.2 Georgia,serif;letter-spacing:.5px;color:#e5d7b8;padding-right:15px;}
+html:fullscreen #game-screen .tower-button-text-only .tower-unit-serial{font-size:8px;color:#a89c91;}
+html:fullscreen #game-screen .tower-button-text-only strong{font-size:11px;color:#e3c88e;}
+html:fullscreen #game-screen .tower-button-text-only .tower-count{font-size:9px;color:#aaa1a0;}
+html:fullscreen #game-screen .tower-button-text-only .tower-limit-label{font-size:8px;color:#e0a37e;}
+html:fullscreen #game-screen .resource-display{margin-left:2px!important;padding-top:5px!important;}
+@media(max-width:850px){
+ html:fullscreen #game-screen>.battlefield-area .tower-info-panel{right:8px!important;width:220px!important;}
+ html:fullscreen #game-screen>.battle-bottom-bar{left:8px!important;max-width:calc(100vw - 245px)!important;top:70px!important;}
+ html:fullscreen #game-screen .tower-button.tower-button-text-only{flex-basis:94px!important;width:94px!important;min-width:94px!important;}
+}
+@media(max-width:600px){
+ html:fullscreen #game-screen>.battlefield-area .tower-info-panel{right:6px!important;top:auto!important;bottom:76px!important;transform:none!important;width:min(190px,42vw)!important;max-height:38vh!important;}
+ html:fullscreen #game-screen>.battle-bottom-bar{left:6px!important;right:6px!important;top:66px!important;max-width:calc(100vw - 12px)!important;}
+ html:fullscreen #game-screen .tower-button.tower-button-text-only{flex-basis:84px!important;width:84px!important;min-width:84px!important;min-height:60px!important;}
+}
