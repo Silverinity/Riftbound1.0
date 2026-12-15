@@ -198,7 +198,7 @@ const treesByArea = [
 ];
 function getAreaIndex(){return Math.max(0,Math.min(2,(currentRun?.area||1)-1));}
 const raidPaths=[[{"x":72,"y":270},{"x":190,"y":270},{"x":190,"y":125},{"x":365,"y":125},{"x":365,"y":390},{"x":545,"y":390},{"x":545,"y":190},{"x":735,"y":190},{"x":735,"y":330},{"x":880,"y":330},{"x":880,"y":270}],[{"x":72,"y":270},{"x":165,"y":270},{"x":165,"y":105},{"x":335,"y":105},{"x":335,"y":310},{"x":505,"y":310},{"x":505,"y":445},{"x":690,"y":445},{"x":690,"y":165},{"x":825,"y":165},{"x":825,"y":270}],[{"x":72,"y":270},{"x":180,"y":270},{"x":180,"y":155},{"x":330,"y":155},{"x":330,"y":390},{"x":480,"y":390},{"x":480,"y":110},{"x":650,"y":110},{"x":650,"y":350},{"x":805,"y":350},{"x":805,"y":270}]];
-const raidMapImages=[1,2,3].map(n=>{const img=new Image();img.src="assets/raids/maps/stage-"+n+".svg";img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
+const raidMapImages=["assets/maps/verdant-reach/background.png","assets/maps/ashen-wastes/background.png","assets/maps/frostbound-expanse/background.png"].map(src=>{const img=new Image();img.src=src;img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
 function getPathPoints(){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   const points=pathsByArea[getAreaIndex()];
@@ -432,7 +432,7 @@ function environmentPalette(){
 function drawBattlefield(){
   const palette=environmentPalette();
   const raidBackground=currentRun?.raid?raidMapImages[currentRun.raid.stage-1]:null;
-  if(raidBackground?.complete&&raidBackground.naturalWidth>0)ctx.drawImage(raidBackground,0,0,960,540);
+  if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);if(currentRun.raid.stage===3){ctx.save();ctx.globalCompositeOperation="color";ctx.fillStyle="rgba(104,67,145,.32)";ctx.fillRect(0,0,960,540);ctx.restore();}}
   else {
   const background=backgroundImages[currentRun.area];
   const hasIllustratedBackground=!!(background&&background.complete&&background.naturalWidth>0);
