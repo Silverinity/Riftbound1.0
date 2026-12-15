@@ -699,9 +699,10 @@
   });
   byId("leave-battle").addEventListener("click", () => {
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {
+      const wasRaid=!!window.isRiftboundRaidRunActive?.();
       window.abandonRiftboundRun?.();
       openHub();
-      window.renderRiftboundCommanders?.();
+      if(wasRaid)showHubView("raids");else window.renderRiftboundCommanders?.();
     }
   });
   byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.()){openHub();showHubView("raids");}else openHub();});
