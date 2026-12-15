@@ -344,7 +344,7 @@ function createNewRun(){
   const skillBonuses=typeof window.getRiftboundSkillBonuses==="function"?window.getRiftboundSkillBonuses(commanderId):{};
   const startingHealth=5;
   return {
-    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,campsite:1,stage:1,currentWave:0,totalWaves:30,waveLimit:30,actStartedAt:Date.now(),
+    commanderId,skillBonuses,gold:100+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,story:true,storyAct:1,campsite:1,stage:1,currentWave:0,totalWaves:15,waveLimit:15,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
@@ -355,20 +355,27 @@ function createNewRun(){
     abilityCooldown:0,commanderCastTimer:0,bastionTimer:0,markedEnemy:null,markedTimer:0,abilityEffects:[]
   };
 }
-function startNewRun(startArea=1){
+function startNewRun(startArea=1,startAct=1){
   stopGameLoop();currentRun=createNewRun();
-  currentRun.area=Math.max(1,Math.min(3,Number(startArea)||1));
-  currentRun.waveLimit=30;currentRun.totalWaves=30;currentRun.currentWave=0;currentRun.actStartedAt=Date.now();
-  const actBosses=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}];
-  const actBoss=actBosses[currentRun.area-1];currentRun.encounter={id:"act-"+currentRun.area,name:actBoss.name,kind:"BOSS",bossId:actBoss.id};currentRun.actBoss=actBoss;
+  currentRun.area=Math.max(1,Math.min(4,Math.floor(Number(startArea)||1)));
+  currentRun.storyAct=Math.max(1,Math.min(3,Math.floor(Number(startAct)||1)));
+  currentRun.story=true;
+  currentRun.waveLimit=15;currentRun.totalWaves=15;currentRun.currentWave=0;currentRun.actStartedAt=Date.now();
+  currentRun.stage=currentRun.storyAct;
+  const actData=storyActData[currentRun.area-1][currentRun.storyAct-1];
+  const actBoss=actData.boss;
+  currentRun.actName=actData.name;
+  currentRun.encounter={id:"story-"+currentRun.area+"-"+currentRun.storyAct,name:actBoss.name,kind:"BOSS",bossId:actBoss.id};
+  currentRun.actBoss=actBoss;
   selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
   persistRunCheckpoint("battle");
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
   updateAreaLabels();
   updateGameDisplay();
+  return true;
 }
 window.startRiftboundNewRun=startNewRun;
-window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:1.35,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:1.8,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:2.25,boss:"riftbound-knight"}][n-1];currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.gold=180+(n-1)*35;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
+window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:1.35,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:1.8,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:2.25,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.gold=180+(n-1)*35;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
 window.initRiftboundBattlefield=initBattlefield;
 window.isRiftboundRaidRunActive=()=>!!currentRun?.raid;
 function areaData(){return areas[currentRun.area-1]||areas[0];}
@@ -377,10 +384,11 @@ function persistRunCheckpoint(){return false;}
 function updateAreaLabels(){
   if(currentRun?.raid){const a=document.querySelector(".battle-region span"),b=document.querySelector(".battle-region h1");if(a)a.textContent="THE SHATTERED RIFT · RAID "+currentRun.raid.stage;if(b)b.textContent=currentRun.raid.name;return;}
   const a=areaData();
+  const act=storyActData[currentRun.area-1]?.[(currentRun.storyAct||1)-1];
   const battleRegion=document.querySelector(".battle-region span");
   const battleTitle=document.querySelector(".battle-region h1");
-  if(battleRegion)battleRegion.textContent="AREA 0"+currentRun.area+" · "+a.name.toUpperCase();
-  if(battleTitle)battleTitle.textContent=a.subtitle.toUpperCase();
+  if(battleRegion)battleRegion.textContent="STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+"/03";
+  if(battleTitle)battleTitle.textContent=(act?.name||a.name).toUpperCase();
 
   // The old preparation screen was removed when the Command Sanctum was added.
   // Keep these optional labels guarded so a new run can start without that markup.
@@ -390,9 +398,9 @@ function updateAreaLabels(){
   if(regionTitle)regionTitle.textContent=a.name.toUpperCase();
 
   const details=document.querySelectorAll(".region-details span");
-  if(details[0])details[0].textContent="30 WAVES · 2 CAMPSITES";
-  if(details[1])details[1].textContent="2 OPTIONAL BOSS ROUTES";
-  if(details[2])details[2].textContent=currentRun.area===1?"BEAR CAVE · WOLF DEN · GOBLIN CAMP":currentRun.area===2?"CINDER QUARRY · ASHEN RUINS · SCAVENGER CROSSING":"FROZEN HOLLOW · WRAITHWOOD · SHATTERED KEEP";
+  if(details[0])details[0].textContent="15 WAVES · ACT 0"+(currentRun.storyAct||1);
+  if(details[1])details[1].textContent="ONE GUARDIAN ENCOUNTER";
+  if(details[2])details[2].textContent=(act?.boss?.name||"ACT GUARDIAN").toUpperCase();
 }
 function initBattlefield(){
   if(!currentRun)startNewRun();
@@ -408,16 +416,16 @@ function updateGameDisplay(){
   const healthDisplay=document.getElementById("health-display");if(healthDisplay)healthDisplay.textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
   const actWave=currentRun.currentWave||0;
-  const actTotal=currentRun.raid?(currentRun.totalWaves||30):30;
-  const journeyWave=currentRun.raid?actWave:((currentRun.area-1)*30+actWave);
-  const journeyTotal=currentRun.raid?actTotal:90;
+  const actTotal=currentRun.raid?(currentRun.totalWaves||15):15;
   document.getElementById("wave-display").textContent=actWave+" / "+actTotal;
-  const progress=document.getElementById("progress-summary");if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT "+currentRun.area+"/3 · "+areaData().name;
+  const progress=document.getElementById("progress-summary");
+  if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT 0"+(currentRun.storyAct||1)+"/03 · "+(currentRun.actName||areaData().name);
   const bar=document.getElementById("act-progress-fill");if(bar)bar.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
-  const journey=document.getElementById("journey-progress-fill");if(journey)journey.style.width=Math.max(0,Math.min(100,journeyWave/journeyTotal*100))+"%";
+  const journey=document.getElementById("journey-progress-fill");if(journey)journey.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
   document.querySelectorAll("[data-wave-milestone]").forEach(mark=>{const wave=Number(mark.dataset.waveMilestone);mark.classList.toggle("completed",actWave>=wave);mark.classList.toggle("current",actWave<wave&&actWave>wave-5);});
   updateActTimer();
-  const start=document.getElementById("start-wave");if(start)start.disabled=currentRun.waveActive||currentRun.gameOver||currentRun.currentWave>=(currentRun.waveLimit||5);
+  const start=document.getElementById("start-wave");
+  if(start){start.hidden=actWave>0;start.disabled=currentRun.waveActive||currentRun.gameOver||actWave>=(currentRun.waveLimit||15);}
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
 }
@@ -2173,37 +2181,23 @@ function continueFromCampsite(){
 }
 function showActRewardScreen(){
   stopGameLoop();
-  const area=currentRun.area;
-  const reward=window.awardRiftboundActReward?.(area)||{gold:0,gems:0,firstClear:false};
-  currentRun.lastActReward=reward;
-  const areaName=areas[area-1]?.name||("ACT "+area);
-  document.getElementById("act-reward-title").textContent=areaName.toUpperCase()+" CLEARED";
-  document.getElementById("act-reward-first-clear").textContent=reward.firstClear?"FIRST CLEAR · DOUBLE REWARDS":"ACT REWARD";
+  const area=currentRun.area,act=currentRun.storyAct||1;
+  const reward=window.awardRiftboundActReward?.(area,act)||{gold:0,gems:0,firstClear:false};
+  currentRun.lastActReward=reward;currentRun.runFinished=true;
+  finalizeRun(true);
+  const areaName=areas[area-1]?.name||("STORY "+area);
+  document.getElementById("act-reward-title").textContent=areaName.toUpperCase()+" · ACT 0"+act+" CLEARED";
+  document.getElementById("act-reward-first-clear").textContent=reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD";
   document.getElementById("act-reward-gems").textContent="+"+reward.gems.toLocaleString();
   document.getElementById("act-reward-gold").textContent="+"+reward.gold.toLocaleString();
-  document.getElementById("act-reward-continue").textContent=area>=3?"CLAIM & FINISH":"BEGIN ACT "+(area+1);
+  document.getElementById("act-reward-continue").textContent="RETURN TO STORY SELECT";
   document.getElementById("act-reward-overlay").hidden=false;
 }
 window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
   document.getElementById("act-reward-overlay").hidden=true;
-  if(currentRun.area>=3){currentRun.runFinished=true;showRunCompleteScreen();return;}
-  currentRun.area++;
-  window.riftboundSetMusicTrack?.("battle");
-  currentRun.campsite=1;currentRun.stage=1;currentRun.currentWave=0;currentRun.totalWaves=30;currentRun.waveLimit=30;currentRun._lastCountedWave=0;
-  currentRun.gold=100+(currentRun.skillBonuses?.startingGold||0);
-  currentRun.maxCastleHealth=5;currentRun.castleHealth=5;
-  currentRun.towers=[];currentRun.enemies=[];currentRun.projectiles=[];currentRun.goblinUnits=[];currentRun.spawnBatches=[];currentRun.cards=[];currentRun.towerDamageBonus=0;currentRun.vfxParticles=[];
-  currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.pendingCardSelection=false;currentRun.actStartedAt=Date.now();
-  currentRun.traitRevivalUsed=false;currentRun.kingdomWardTimer=0;currentRun.revivalAnimation=0;currentRun.eclipsePulseTimer=18;
-  currentRun.abilityCooldown=0;currentRun.commanderCastTimer=0;currentRun.bastionTimer=0;currentRun.markedEnemy=null;currentRun.markedTimer=0;currentRun.abilityEffects=[];currentRun.spectralAllies=[];
-  currentRun.actBoss=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}][currentRun.area-1];
-  currentRun.encounter={id:"act-"+currentRun.area,name:currentRun.actBoss.name,kind:"BOSS",bossId:currentRun.actBoss.id};
-  selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
-  document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
-  updateAreaLabels();updateGameDisplay();setWaveStatus("READY WHEN YOU ARE");
-  showBattleMessage("A NEW ACT BEGINS · YOUR FORCES MUST BE REBUILT");
-  startGameLoop();
+  currentRun.runFinished=true;
+  window.returnRiftboundToStoryMenu?.();
 }
 function showRunCompleteScreen(){
   stopGameLoop();
