@@ -19,12 +19,12 @@ function getSettings(){ return window.riftboundSettings || { towerRanges:false }
 const canvas = document.getElementById("battlefield");
 const ctx = canvas.getContext("2d");
 
-// Illustrated backgrounds for all three areas. Routes and gameplay objects remain separate.
+// Each story realm has its own standalone pixel-art map.
 const areaBackgrounds = {
-  1: "assets/maps/story-realms/story-map-atlas.png",
-  2: "assets/maps/story-realms/story-map-atlas.png",
-  3: "assets/maps/story-realms/story-map-atlas.png",
-  4: "assets/maps/story-realms/story-map-atlas.png"
+  1: "assets/maps/story-realms/verdant-reach/background.png",
+  2: "assets/maps/story-realms/ashen-wastes/background.png",
+  3: "assets/maps/story-realms/frostbound-expanse/background.png",
+  4: "assets/maps/story-realms/hollow-crown/background.png"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
@@ -490,10 +490,9 @@ function drawBattlefield(){
   const background=backgroundImages[currentRun.area];
   const hasIllustratedBackground=!!(background&&background.complete&&background.naturalWidth>0);
   if(hasIllustratedBackground){
-    // Canvas dimensions are 960x540 (16:9), matching the map artwork.
+    // Each realm image is drawn independently at native pixel-art proportions.
     ctx.imageSmoothingEnabled=false;
-     const mapIndex=getAreaIndex(),mapSourceX=(mapIndex%2)*240,mapSourceY=Math.floor(mapIndex/2)*135;
-     ctx.drawImage(background,mapSourceX,mapSourceY,240,135,0,0,960,540);
+    ctx.drawImage(background,0,0,960,540);
   }else{
     let groundLayer=battlefieldGroundCache.get(currentRun.area);
     if(!groundLayer){
