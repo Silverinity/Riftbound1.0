@@ -723,8 +723,8 @@ function drawSpecialTower(t,selected){
   const fallback=towerSprites[t.type],fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
   // These sprites contain their own ground shadow at source y=104. Align that
   // shadow with the build point; do not paint a second, disconnected ellipse.
-  const spriteTop=y-73;
-  ctx.save();
+  const spriteTop=y-73,traitInfo=window.getRiftboundUnitTraitInfo?.(t.unitUid);
+  ctx.save();if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
   if(sheetReady){
     const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
     ctx.imageSmoothingEnabled=false;
