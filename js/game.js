@@ -1665,7 +1665,7 @@ function checkWaveCompletion(){
   }
   if(currentRun.currentWave>=30){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
-    showActRewardScreen();return;
+    updateGameDisplay();showActRewardScreen();return;
   }
   if(currentRun.currentWave%5===0){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
@@ -2125,6 +2125,7 @@ function continueAfterActReward(){
   document.getElementById("act-reward-overlay").hidden=true;
   if(currentRun.area>=3){currentRun.runFinished=true;showRunCompleteScreen();return;}
   currentRun.area++;
+  window.riftboundSetMusicTrack?.("battle");
   currentRun.campsite=1;currentRun.stage=1;currentRun.currentWave=0;currentRun.totalWaves=30;currentRun.waveLimit=30;currentRun._lastCountedWave=0;
   currentRun.gold=100+(currentRun.skillBonuses?.startingGold||0);
   const baseHealth=(currentRun.commanderId==="warden"?120:100)+(currentRun.skillBonuses?.flatHealth||0);
