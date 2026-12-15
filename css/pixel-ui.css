@@ -668,3 +668,27 @@ button{letter-spacing:0!important}
  #trait-collection .trait-summon-layout{grid-template-columns:minmax(0,1fr)!important}
  #trait-collection .trait-summon-stage{border-right:0!important;border-bottom:2px solid #66563d!important}
 }
+
+/* Replace legacy Courier overrides on the remaining high-specificity screens. */
+body .main-menu .menu-content h1,
+body .hub-brand strong,
+body .hub-view>h1,
+body #hub-home-view h1,
+body .tower-page-heading h2,
+body .summon-gate span,
+body .summon-banner-copy h3,
+body .summon-rates h3,
+body .summon-results-heading h3,
+body .main-menu .beta-access p,
+body .main-menu .beta-access small,
+body #trait-collection .trait-heading h2{
+ font-family:var(--px-font-display)!important
+}
+body .main-menu .description,
+body .main-menu .version,
+body #tower-summoning .tower-page-heading p,
+body #tower-summoning .summon-banner-copy>p,
+body #trait-collection .trait-heading p,
+body #trait-collection .tower-trait-selected p{
+ font-family:var(--px-font-body)!important
+}
