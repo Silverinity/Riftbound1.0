@@ -1774,7 +1774,7 @@ html.expedition-active #game-screen .battle-utility-buttons{
   display:flex!important;margin:0!important;
 }
 @media(max-width:850px){
-  html.expedition-active #game-screen>.battle-bottom-bar{left:8px!important;top:72px!important;max-width:calc(100vw - 250px)!important;padding:6px!important;}
+  html.expedition-active #game-screen>.battle-bottom-bar{left:8px!important;top:72px!important;max-width:calc(100vw - 340px)!important;padding:6px!important;}
   html.expedition-active #game-screen .tower-button:not(.tower-button-text-only){flex-basis:64px!important;width:64px!important;min-width:64px!important;min-height:72px!important;}
   html.expedition-active #game-screen>.battlefield-area .tower-info-panel{right:8px!important;width:min(240px,30vw)!important;}
   html.expedition-active #game-screen>.wave-controls{bottom:8px!important;gap:6px!important;}
@@ -1946,15 +1946,15 @@ html.expedition-active #commander-ability-name{color:#ead9ff!important;font-size
 html.expedition-active #commander-ability-cooldown{color:#b6a4c9!important;font-size:8px!important;letter-spacing:.8px!important}
 html.expedition-active #commander-ability-button kbd{margin-left:auto;padding:3px 6px;color:#d8c8e8;background:rgba(0,0,0,.3);border:1px solid rgba(185,154,232,.3);border-radius:3px;font:700 9px Arial,sans-serif}
 html.expedition-active #game-screen>#dev-panel-toggle{
- position:absolute!important;z-index:22!important;top:12px!important;right:12px!important;
- left:auto!important;bottom:auto!important;transform:none!important;width:auto!important;min-height:30px!important;
+ position:absolute!important;z-index:22!important;top:auto!important;right:12px!important;
+ left:auto!important;bottom:12px!important;transform:none!important;width:auto!important;min-height:30px!important;
  padding:7px 10px!important;color:#c5b7a3!important;background:rgba(7,7,9,.88)!important;
  border:1px solid rgba(197,164,103,.28)!important;border-radius:4px!important;
  font:800 8px Arial,sans-serif!important;letter-spacing:1.1px!important;
 }
 html.expedition-active #game-screen>#dev-panel-toggle:hover{color:#fff0ca!important;border-color:rgba(225,201,142,.75)!important}
 html.expedition-active #game-screen>.battle-bottom-bar{
- position:absolute!important;z-index:17!important;left:50%!important;right:auto!important;
+ position:absolute!important;z-index:17!important;left:calc(50% + 75px)!important;right:auto!important;
  top:auto!important;bottom:12px!important;transform:translateX(-50%)!important;
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
  gap:12px!important;width:max-content!important;max-width:calc(100vw - 250px)!important;
@@ -1981,7 +1981,7 @@ html.expedition-active #game-screen>#commander-combat-hud{
  width:min(240px,26vw)!important;max-width:240px!important;
 }
 @media(max-width:850px){
- html.expedition-active #game-screen>.battle-bottom-bar{max-width:calc(100vw - 190px)!important;gap:7px!important;padding:6px!important}
+ html.expedition-active #game-screen>.battle-bottom-bar{left:190px!important;right:12px!important;transform:none!important;width:auto!important;max-width:none!important;gap:7px!important;padding:6px!important}
  html.expedition-active #game-screen .battle-bottom-bar .tower-button:not(.tower-button-text-only){flex-basis:60px!important;width:60px!important;min-width:60px!important;min-height:64px!important}
  html.expedition-active #game-screen>#commander-ability-button{left:8px!important;width:170px!important}
  html.expedition-active #game-screen>#commander-combat-hud{top:67px!important;width:190px!important}
@@ -1989,7 +1989,7 @@ html.expedition-active #game-screen>#commander-combat-hud{
 @media(max-width:600px){
  html.expedition-active #game-screen>.wave-controls{top:6px!important;padding:5px!important;max-width:calc(100vw - 120px)!important}
  html.expedition-active #game-screen>.wave-controls #start-wave{min-height:34px!important;padding:7px 14px!important;font-size:9px!important}
- html.expedition-active #game-screen>#dev-panel-toggle{top:7px!important;right:7px!important;padding:6px 7px!important;font-size:7px!important}
+ html.expedition-active #game-screen>#dev-panel-toggle{top:auto!important;bottom:7px!important;right:7px!important;padding:6px 7px!important;font-size:7px!important}
  html.expedition-active #game-screen>.battle-bottom-bar{
   bottom:72px!important;max-width:calc(100vw - 12px)!important;width:calc(100vw - 12px)!important;
   gap:5px!important;padding:5px!important;
