@@ -483,6 +483,7 @@
     if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
+    if(view==="raids")window.renderRiftboundRaidMap?.();
     if(view==="playtime")loadPlaytimeDashboard();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
@@ -698,12 +699,13 @@
   });
   byId("leave-battle").addEventListener("click", () => {
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {
+      const wasRaid=!!window.isRiftboundRaidRunActive?.();
       window.abandonRiftboundRun?.();
       openHub();
-      window.renderRiftboundCommanders?.();
+      if(wasRaid)showHubView("raids");else window.renderRiftboundCommanders?.();
     }
   });
-  byId("result-continue").addEventListener("click", () => openHub());
+  byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.()){openHub();showHubView("raids");}else openHub();});
   byId("result-stats-toggle").addEventListener("click", () => {
     const panel = byId("result-stats");
     panel.hidden = !panel.hidden;

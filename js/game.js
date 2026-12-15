@@ -197,7 +197,10 @@ const treesByArea = [
   [[65,70],[145,75],[300,65],[475,65],[650,65],[805,70],[920,80],[115,475],[285,480],[485,480],[650,475],[900,475],[115,180],[315,220],[500,230],[655,205],[805,230],[910,185]]
 ];
 function getAreaIndex(){return Math.max(0,Math.min(2,(currentRun?.area||1)-1));}
+const raidPaths=[[{"x":72,"y":270},{"x":190,"y":270},{"x":190,"y":125},{"x":365,"y":125},{"x":365,"y":390},{"x":545,"y":390},{"x":545,"y":190},{"x":735,"y":190},{"x":735,"y":330},{"x":880,"y":330},{"x":880,"y":270}],[{"x":72,"y":270},{"x":165,"y":270},{"x":165,"y":105},{"x":335,"y":105},{"x":335,"y":310},{"x":505,"y":310},{"x":505,"y":445},{"x":690,"y":445},{"x":690,"y":165},{"x":825,"y":165},{"x":825,"y":270}],[{"x":72,"y":270},{"x":180,"y":270},{"x":180,"y":155},{"x":330,"y":155},{"x":330,"y":390},{"x":480,"y":390},{"x":480,"y":110},{"x":650,"y":110},{"x":650,"y":350},{"x":805,"y":350},{"x":805,"y":270}]];
+const raidMapImages=[1,2,3].map(n=>{const img=new Image();img.src="assets/raids/maps/stage-"+n+".svg";img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
 function getPathPoints(){
+  if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   const points=pathsByArea[getAreaIndex()];
   // Keep the portal and castle endpoints fixed while gently shortening each
   // route toward the centre of the battlefield.
@@ -211,7 +214,7 @@ function getPathPoints(){
     };
   });
 }
-function getTreePositions(){return treesByArea[getAreaIndex()];}
+function getTreePositions(){return currentRun?.raid?[]:treesByArea[getAreaIndex()];}
 const areas = [
   {name:"Verdant Woods",subtitle:"The Last Fortress",boss:"",enemyScale:1},
   {name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"",enemyScale:1.3},
@@ -319,10 +322,14 @@ function startNewRun(startArea=1){
   updateGameDisplay();
 }
 window.startRiftboundNewRun=startNewRun;
+window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:1.35,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:1.8,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:2.25,boss:"riftbound-knight"}][n-1];currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.gold=180+(n-1)*35;const firstUnit=(window.getRiftboundTowerTeamInstances?.()||[]).find(u=>towerTypes[u.towerId]);currentRun.towers=[{type:firstUnit?.towerId||"archer",unitUid:firstUnit?.uid||null,evolved:!!firstUnit?.evolved,x:300,y:280,cooldown:0,level:1,investedGold:0,upgrades:{damage:0,range:0,speed:0}}];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
+window.initRiftboundBattlefield=initBattlefield;
+window.isRiftboundRaidRunActive=()=>!!currentRun?.raid;
 function areaData(){return areas[currentRun.area-1]||areas[0];}
 
 function persistRunCheckpoint(){return false;}
 function updateAreaLabels(){
+  if(currentRun?.raid){const a=document.querySelector(".battle-region span"),b=document.querySelector(".battle-region h1");if(a)a.textContent="THE SHATTERED RIFT · RAID "+currentRun.raid.stage;if(b)b.textContent=currentRun.raid.name;return;}
   const a=areaData();
   const battleRegion=document.querySelector(".battle-region span");
   const battleTitle=document.querySelector(".battle-region h1");
@@ -352,9 +359,9 @@ function updateGameDisplay(){
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
   document.getElementById("health-display").textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
-  document.getElementById("wave-display").textContent=(((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave)+" / 30";
-  const progress=document.getElementById("progress-summary");if(progress)progress.textContent="AREA "+currentRun.area+" · CAMPSITE "+currentRun.campsite+"/2 · STAGE "+currentRun.stage+"/3";
-  const start=document.getElementById("start-wave");if(start)start.disabled=currentRun.waveActive||currentRun.gameOver||currentRun.currentWave>=5;
+  document.getElementById("wave-display").textContent=(currentRun.currentWave||0)+" / "+(currentRun.totalWaves||30);
+  const progress=document.getElementById("progress-summary");if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"AREA "+currentRun.area+" · CAMPSITE "+currentRun.campsite+"/2 · STAGE "+currentRun.stage+"/3";
+  const start=document.getElementById("start-wave");if(start)start.disabled=currentRun.waveActive||currentRun.gameOver||currentRun.currentWave>=(currentRun.waveLimit||5);
   updateCommanderHud();
   updateTowerButtons();updateTowerPanel();
 }
@@ -416,12 +423,17 @@ function getTowerStats(t){
   return {...base,damage,range,fireRate,cooldown};
 }
 function environmentPalette(){
+  if(currentRun?.raid?.stage===2)return {ground:"#302019",textureA:"#583322",textureB:"#21140f",pathDark:"#26150f",path:"#78543b",pathEdge:"#d98b54",treeDark:"#21140f",tree:"#68402c",treeLight:"#a65d37",trunk:"#65402c"};
+  if(currentRun?.raid?.stage===3)return {ground:"#20182d",textureA:"#38274c",textureB:"#171020",pathDark:"#1a1025",path:"#59456c",pathEdge:"#b99ae8",treeDark:"#171020",tree:"#45335f",treeLight:"#8061a9",trunk:"#46324e"};
   if(currentRun.area===2)return {ground:"#302B2A",textureA:"#403634",textureB:"#211F20",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#211C1B",tree:"#49403A",treeLight:"#6A5B50",trunk:"#554137"};
   if(currentRun.area===3)return {ground:"#26313C",textureA:"#344352",textureB:"#1D2935",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#1A2730",tree:"#344B5A",treeLight:"#607D91",trunk:"#52616D"};
   return {ground:"#263B2B",textureA:"#304632",textureB:"#203326",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#17251B",tree:"#315438",treeLight:"#426443",trunk:"#64472F"};
 }
 function drawBattlefield(){
   const palette=environmentPalette();
+  const raidBackground=currentRun?.raid?raidMapImages[currentRun.raid.stage-1]:null;
+  if(raidBackground?.complete&&raidBackground.naturalWidth>0)ctx.drawImage(raidBackground,0,0,960,540);
+  else {
   const background=backgroundImages[currentRun.area];
   const hasIllustratedBackground=!!(background&&background.complete&&background.naturalWidth>0);
   if(hasIllustratedBackground){
@@ -434,6 +446,7 @@ function drawBattlefield(){
     drawTerrainDetails();
     drawMapLandmarks();
     drawTrees();
+  }
   }
   // Keep the route and all interactive game elements above the background artwork.
   drawPath();
@@ -1146,6 +1159,7 @@ function getPathPosition(progress){
   return points[points.length-1];
 }
 function createWaveQueue(wave){
+  if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(wave>9&&i%5===0?"brute":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"brute":i%3===1?"riftwing":"goblin");else q.push(i%3===0?"brute":i%3===1?"riftwing":"goblin");}return q;}
   if(wave===5&&currentRun.encounter?.bossId)return [currentRun.encounter.bossId];
   const totalWave=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+wave;
   const count=5+wave*2+(currentRun.area-1)*3+Math.floor((totalWave-1)/8),queue=[];
@@ -1170,7 +1184,8 @@ function createWaveQueue(wave){
   return queue;
 }
 function startWave(automatic=false){
-  if(!currentRun||currentRun.gameOver||currentRun.currentWave>=5)return;
+  const waveLimit=currentRun?.waveLimit||5;
+  if(!currentRun||currentRun.gameOver||currentRun.currentWave>=waveLimit)return;
   if(currentRun.waveActive&&!automatic)return;
   currentRun.currentWave++;
   window.riftboundPlaySfx?.("wave");
@@ -1178,14 +1193,14 @@ function startWave(automatic=false){
   currentRun.waitingForWave=false;
   currentRun.waveStarted=true;
   currentRun.spawnBatches.push({wave:currentRun.currentWave,queue:createWaveQueue(currentRun.currentWave),timer:0});
-  currentRun.waveIntervalTimer=currentRun.currentWave<5?10:0;
-  const total=((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
-  if(currentRun.currentWave===5&&currentRun.encounter?.bossId){
+  currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?10:0);
+  const total=currentRun.raid?currentRun.currentWave:((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
+  if((currentRun.raid&&currentRun.currentWave===currentRun.raid.waves)||(!currentRun.raid&&currentRun.currentWave===5&&currentRun.encounter?.bossId)){
     window.riftboundSetMusicTrack?.("boss");
     setWaveStatus("BOSS ENCOUNTER");
     showBattleMessage(currentRun.encounter.name.toUpperCase()+" HAS AWAKENED!");
   }else{
-    setWaveStatus("WAVE "+total+" / 30 IN PROGRESS");
+    setWaveStatus("WAVE "+total+" / "+(currentRun.totalWaves||30)+" IN PROGRESS");
     showBattleMessage("WAVE "+total+" HAS BEGUN");
   }
   updateGameDisplay();
@@ -1195,9 +1210,10 @@ function spawnEnemy(type,waveNumber){
   const d=enemyTypes[type];
   const totalWave=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+waveNumber;
   const progression=totalWave-1;
-  const healthScale=areaData().enemyScale*(1+progression*.022+progression*progression*.00012);
-  const damageScale=1+progression*.012+progression*progression*.00005;
-  const speedScale=1+progression*.002;
+  const raidScale=currentRun.raid?currentRun.raid.difficulty:1;
+  const healthScale=areaData().enemyScale*raidScale*(1+progression*.022+progression*progression*.00012);
+  const damageScale=(currentRun.raid?currentRun.raid.difficulty:1)*(1+progression*.012+progression*progression*.00005);
+  const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.002;
   let health=d.health*healthScale*(d.boss?1.12:1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const enemy={type,name:d.name,x:getPathPoints()[0].x,y:getPathPoints()[0].y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,animationTime:Math.random()*.6};
@@ -1602,8 +1618,10 @@ function checkWaveCompletion(){
     const income=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
     if(income>0){currentRun.gold+=income;showBattleMessage("ROYAL REVENUE · +"+income+" GOLD FROM YOUR ECONOMY TOWERS");}
   }
-  if(currentRun.currentWave>=5){
+  const waveLimit=currentRun.waveLimit||5;
+  if(currentRun.currentWave>=waveLimit){
     currentRun.waveActive=false;
+    if(currentRun.raid){currentRun.runFinished=true;stopGameLoop();const reward=window.completeRiftboundRaid?.(currentRun.raid.stage)||{message:"Raid reward service unavailable.",drop:""};document.getElementById("result-eyebrow").textContent="THE SHATTERED RIFT · RAID CLEARED";document.getElementById("result-title").textContent="VICTORY";document.getElementById("result-description").textContent=reward.message||"Raid cleared.";finalizeRun(true);const line=document.getElementById("result-currency-reward");if(line)line.textContent=reward.drop||"NO MATERIAL DROP · TRY AGAIN";document.getElementById("result-continue").textContent="RETURN TO RAID MAP";document.getElementById("result-overlay").hidden=false;return;}
     currentRun.waveIntervalTimer=0;
     const completedWaves=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+5;
     currentRun.pendingCompletedWaves=completedWaves;
@@ -1622,6 +1640,11 @@ function checkWaveCompletion(){
     persistRunCheckpoint("reward");
     showCardSelection();
     return;
+  }
+  if(currentRun.raid){
+    currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
+    if(currentRun.currentWave%5===0){showCardSelection();return;}
+    startWave();return;
   }
   const total=((currentRun.campsite-1)*3+(currentRun.stage-1))*5+currentRun.currentWave;
   setWaveStatus("WAVE "+total+" CLEARED · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
@@ -1670,11 +1693,12 @@ function showCardSelection(){
       '<span class="card-rarity">'+card.rarity+'</span><span class="card-icon">'+card.icon+'</span><strong>'+card.name+'</strong><span class="card-type">'+card.type+'</span><p>'+card.description+'</p><span class="card-pick">CHOOSE CARD</span>';
     button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
   });
-  document.getElementById("card-area-label").textContent="AREA 0"+currentRun.area+" · CAMPSITE "+currentRun.campsite+" · STAGE "+currentRun.stage+" CLEARED";
+  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVES "+currentRun.currentWave+" CLEARED":"AREA 0"+currentRun.area+" · CAMPSITE "+currentRun.campsite+" · STAGE "+currentRun.stage+" CLEARED";
   document.getElementById("card-overlay").hidden=false;stopGameLoop();
 }
 function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
+  if(currentRun.raid){currentRun.cards.push(id);if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}document.getElementById("card-overlay").hidden=true;currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;updateGameDisplay();startWave();startGameLoop();return;}
   const completedWaves=(currentRun.area-1)*30+(currentRun.campsite-1)*15+(currentRun.stage-1)*5+5;
   currentRun.cards.push(id);
   if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}
@@ -1795,7 +1819,7 @@ function gameLoop(timestamp){
     updateProjectiles(dt);
     updateSpectralAllies(dt);
     updateGoblinUnits(dt);
-    if(currentRun.currentWave<5&&!(currentRun.vaelEclipseTimer>0)){
+    if(!currentRun.raid&&currentRun.currentWave<(currentRun.waveLimit||5)&&!(currentRun.vaelEclipseTimer>0)){
       currentRun.waveIntervalTimer-=dt;
       if(currentRun.waveIntervalTimer<=0){
         startWave(true);
