@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap');
 /* RIFTBOUND — dark medieval pixel UI
    Flat, restrained surfaces; hard pixel edges; no glow, bloom or decorative gradients. */
 :root{
@@ -386,7 +387,6 @@ button:disabled{opacity:.45}
 /* ── PIXEL PASS II: deliberate pixel craft + controlled light ────────────
    Pixelify Sans keeps body copy readable; Silkscreen is reserved for labels.
    Light is localized to meaningful focal points and interaction states. */
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap');
 :root{
   --px-ink:#09080d;
   --px-iron:#211c25;
