@@ -426,9 +426,6 @@ function updateGameDisplay(){
   if(heading)heading.textContent=currentRun.raid?"RAID PROGRESS":"ACT PROGRESS";
   const progress=document.getElementById("progress-summary");
   if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT 0"+(currentRun.storyAct||1)+"/03 · "+(currentRun.actName||areaData().name);
-  const bar=document.getElementById("act-progress-fill");if(bar)bar.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
-  const journey=document.getElementById("journey-progress-fill");if(journey)journey.style.width=Math.max(0,Math.min(100,actWave/actTotal*100))+"%";
-  document.querySelectorAll("[data-wave-milestone]").forEach(mark=>{const wave=Number(mark.dataset.waveMilestone);mark.classList.toggle("completed",actWave>=wave);mark.classList.toggle("current",actWave<wave&&actWave>wave-5);});
   updateActTimer();
   const start=document.getElementById("start-wave");
   if(start){start.hidden=actWave>0;start.disabled=currentRun.waveActive||currentRun.gameOver||actWave>=(currentRun.waveLimit||15);}
