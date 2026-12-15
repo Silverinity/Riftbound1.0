@@ -1427,6 +1427,9 @@ function damageEnemy(e,dmg,applyPassive=true){
   if(!applyPassive&&dmg>0&&e.isBoss)dmg*=1+(bonuses.bossDamage||0)+(trait.bossDamage||0);
   e.health-=dmg;
   e.hitFlash=.12;
+  currentRun.vfxParticles=currentRun.vfxParticles||[];
+  const hitColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
+  for(let i=0;i<4;i++){const angle=Math.random()*Math.PI*2,speed=22+Math.random()*48;currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-12,life:.16+Math.random()*.12,maxLife:.3,size:1.5+Math.random()*2,color:hitColor});}
   if(!e.lastImpactSfxAt||performance.now()-e.lastImpactSfxAt>150){window.riftboundPlaySfx?.("impact");e.lastImpactSfxAt=performance.now();}
   const dealt=Math.max(0,Math.min(Math.max(0,e.health+dmg),dmg));
   currentRun.stats.damageDealt+=dealt;
