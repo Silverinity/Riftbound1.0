@@ -100,7 +100,8 @@ function normalize(raw){
  if(!Array.isArray(s.team)||!s.team.length){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
- return{owned,team,storyClears:Array.isArray(s.storyClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.storyClears[i])||0))):[0,0,0],gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
+ return{owned,team,storyClears:Array.from({length:4},(_,i)=>Math.max(0,Math.floor(Number(s.storyClears?.[i]??(s.storyActClears?.[i]||[]).reduce((a,b)=>a+b,0))||0))),
+ storyActClears:Array.isArray(s.storyActClears)?Array.from({length:4},(_,i)=>Array.from({length:3},(_,j)=>Math.max(0,Math.floor(Number(s.storyActClears?.[i]?.[j])||0)))):Array.from({length:4},(_,i)=>[Math.max(0,Math.floor(Number(s.storyClears?.[i])||0)),0,0]),gems:Math.max(0,Math.floor(Number(s.gems??150)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold??500)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){state=normalize(null);}
 function save(){
@@ -109,14 +110,15 @@ function save(){
  renderWallet();refreshItemInventory();window.riftboundCloudSaveProfile?.();
 }
 window.getRiftboundTowerCollectionExport=()=>JSON.parse(JSON.stringify(state));
-window.getRiftboundStoryProgress=()=>({clears:[...state.storyClears]});
-window.awardRiftboundActReward=function(area){
- const index=Math.max(0,Math.min(2,Math.floor(Number(area)||1)-1));
- const firstClear=state.storyClears[index]===0;
- const base={gold:300,gems:50};
- const multiplier=firstClear?2:1;
- const reward={area:index+1,firstClear,gold:base.gold*multiplier,gems:base.gems*multiplier};
- state.storyClears[index]++;
+window.getRiftboundStoryProgress=()=>({clears:[...state.storyClears],acts:state.storyActClears.map(row=>[...row])});
+window.awardRiftboundActReward=function(area,act=1){
+ const areaIndex=Math.max(0,Math.min(3,Math.floor(Number(area)||1)-1));
+ const actIndex=Math.max(0,Math.min(2,Math.floor(Number(act)||1)-1));
+ const actClears=state.storyActClears[areaIndex];
+ const firstClear=actClears[actIndex]===0;
+ const reward={area:areaIndex+1,act:actIndex+1,firstClear,gold:firstClear?600:300,gems:firstClear?100:50};
+ actClears[actIndex]++;
+ state.storyClears[areaIndex]=actClears.reduce((sum,count)=>sum+count,0);
  state.walletGold+=reward.gold;state.gems+=reward.gems;save();
  return reward;
 };
