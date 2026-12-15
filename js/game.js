@@ -214,8 +214,7 @@ const storySplitPaths={
   upper:[{x:72,y:270},{x:205,y:270},{x:295,y:190},{x:415,y:150},{x:545,y:165},{x:655,y:230},{x:760,y:270},{x:880,y:270}],
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
-const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/background.webp";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
-const raidMapFallbackImage=new Image();raidMapFallbackImage.src="assets/maps/raid-vael-dominion/background.svg";raidMapFallbackImage.onload=()=>{if(currentRun?.raid&&!raidMapImage.complete)drawBattlefield();};
+const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   if(currentRun?.area===4&&currentRun.story&&branch==="lower")return storySplitPaths.lower.map(p=>({...p}));
@@ -509,7 +508,7 @@ function environmentPalette(){
 }
 function drawBattlefield(){
   const palette=environmentPalette();
-  const raidBackground=currentRun?.raid?(raidMapImage.complete&&raidMapImage.naturalWidth>0?raidMapImage:raidMapFallbackImage):null;
+  const raidBackground=currentRun?.raid&&raidMapImage.complete&&raidMapImage.naturalWidth>0?raidMapImage:null;
   if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);}
   else {
   const background=backgroundImages[currentRun.area];
