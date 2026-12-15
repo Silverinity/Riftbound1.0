@@ -207,16 +207,13 @@ const treesByArea = [
   [[65,70],[145,75],[300,65],[475,65],[650,65],[805,70],[920,80],[115,475],[285,480],[485,480],[650,475],[900,475],[115,180],[315,220],[500,230],[655,205],[805,230],[910,185]]
 ];
 function getAreaIndex(){return Math.max(0,Math.min(3,(currentRun?.area||1)-1));}
-const raidPaths=[
-  [{x:72,y:270},{x:178,y:270},{x:250,y:170},{x:395,y:170},{x:470,y:300},{x:620,y:300},{x:710,y:205},{x:820,y:205},{x:880,y:270}],
-  [{x:72,y:270},{x:170,y:270},{x:170,y:120},{x:330,y:120},{x:410,y:255},{x:550,y:255},{x:620,y:420},{x:770,y:420},{x:830,y:270},{x:880,y:270}],
-  [{x:72,y:270},{x:185,y:270},{x:265,y:365},{x:405,y:365},{x:475,y:170},{x:620,y:170},{x:700,y:310},{x:820,y:310},{x:880,y:270}]
-];
+const sharedRaidPath=[{x:75,y:270},{x:185,y:240},{x:252,y:319},{x:418,y:319},{x:454,y:202},{x:620,y:202},{x:687,y:287},{x:820,y:287},{x:896,y:270}];
+const raidPaths=[sharedRaidPath,sharedRaidPath,sharedRaidPath];
 const storySplitPaths={
   upper:[{x:72,y:270},{x:205,y:270},{x:295,y:190},{x:415,y:150},{x:545,y:165},{x:655,y:230},{x:760,y:270},{x:880,y:270}],
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
-const raidMapImages=["assets/maps/raid-shardfall/background.svg","assets/maps/raid-emberfall/background.svg","assets/maps/raid-drowned-throne/background.svg"].map(src=>{const img=new Image();img.src=src;img.onload=()=>{if(currentRun?.raid)drawBattlefield();};return img;});
+const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/background.svg";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   if(currentRun?.area===4&&currentRun.story&&branch==="lower")return storySplitPaths.lower.map(p=>({...p}));
@@ -510,8 +507,8 @@ function environmentPalette(){
 }
 function drawBattlefield(){
   const palette=environmentPalette();
-  const raidBackground=currentRun?.raid?raidMapImages[currentRun.raid.stage-1]:null;
-  if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);if(currentRun.raid.stage===3){ctx.save();ctx.globalCompositeOperation="color";ctx.fillStyle="rgba(104,67,145,.32)";ctx.fillRect(0,0,960,540);ctx.restore();}}
+  const raidBackground=currentRun?.raid?raidMapImage:null;
+  if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);}
   else {
   const background=backgroundImages[currentRun.area];
   const hasIllustratedBackground=!!(background&&background.complete&&background.naturalWidth>0);
@@ -589,7 +586,7 @@ function drawTerrainDetails(target=ctx){
   target.save();target.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";target.lineWidth=3;target.strokeRect(7,7,946,526);target.strokeStyle="rgba(0,0,0,.22)";target.lineWidth=1;target.strokeRect(12,12,936,516);target.restore();
 }
 function drawPath(){
-  const palette=environmentPalette(),points=getPathPoints();
+  const palette=currentRun?.raid?{...environmentPalette(),pathDark:"#111a35",pathEdge:"#6f8db8",path:"#2a3859"}:environmentPalette(),points=getPathPoints();
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
   points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
