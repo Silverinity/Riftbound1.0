@@ -23,10 +23,10 @@
 <path d="M55 126 130 108 220 130 300 108 390 127 480 106 570 127 660 108 750 131 840 109 905 137V388L848 413 760 393 670 419 580 394 480 418 390 393 300 418 210 392 120 418 55 394Z" fill="url(#tiles)" opacity=".8"/>
 <path d="M55 126 130 108 220 130 300 108 390 127 480 106 570 127 660 108 750 131 840 109 905 137V388L848 413 760 393 670 419 580 394 480 418 390 393 300 418 210 392 120 418 55 394Z" fill="url(#snow)" opacity=".22"/>
 <!-- Winding stone causeway: left gate, lower bend, raised central bridge, right approach -->
-<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L980 245" fill="none" stroke="#111a35" stroke-width="62" stroke-linecap="square" stroke-linejoin="bevel"/>
-<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L980 245" fill="none" stroke="#8ba9d0" stroke-width="54" stroke-linecap="square" stroke-linejoin="bevel"/>
-<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L980 245" fill="none" stroke="#273654" stroke-width="46" stroke-linecap="square" stroke-linejoin="bevel"/>
-<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L980 245" fill="none" stroke="url(#roadtiles)" stroke-width="40" stroke-linecap="square" stroke-linejoin="bevel"/>
+<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L896 270" fill="none" stroke="#111a35" stroke-width="62" stroke-linecap="square" stroke-linejoin="bevel"/>
+<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L896 270" fill="none" stroke="#8ba9d0" stroke-width="54" stroke-linecap="square" stroke-linejoin="bevel"/>
+<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L896 270" fill="none" stroke="#273654" stroke-width="46" stroke-linecap="square" stroke-linejoin="bevel"/>
+<path d="M75 270L185 240L252 319H418L454 202H620L687 287H820L896 270" fill="none" stroke="url(#roadtiles)" stroke-width="40" stroke-linecap="square" stroke-linejoin="bevel"/>
 <path d="M-20 213H185L252 292H418L454 175H620L687 260H820L980 218M-20 267H185L252 346H418L454 229H620L687 314H820L980 272" fill="none" stroke="#a9d8f2" stroke-width="4" opacity=".9"/>
 <!-- Causeway edge ice chips -->
 <g fill="#d5f1ff"><path d="M58 208h14v4H58zM128 208h8v4h-8zM205 245h6v10h-6zM265 343h12v4h-12zM348 343h7v4h-7zM429 254h5v8h-5zM475 172h12v4h-12zM552 172h8v4h-8zM641 222h7v8h-7zM720 312h12v4h-12zM820 257h9v4h-9zM902 235h10v4h-10z"/></g>
