@@ -48,6 +48,8 @@ function render(){
   document.getElementById("mode-screen").hidden=true;
   document.getElementById("hub-screen").hidden=true;
   document.getElementById("game-screen").hidden=false;
+  document.documentElement.classList.add("expedition-active");
+  document.body.classList.add("expedition-active");
   window.riftboundSetMusicTrack?.(stage.music);
   window.initRiftboundBattlefield?.();
  });
