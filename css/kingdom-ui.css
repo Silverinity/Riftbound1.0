@@ -1535,3 +1535,31 @@ html:not(:fullscreen) #game-screen>#battle-message{
  html:not(:fullscreen) #game-screen>.battlefield-area{grid-template-columns:1fr!important;}
  html:not(:fullscreen) #game-screen>.battlefield-area .tower-info-panel{order:2!important;max-height:230px!important;}
 }
+
+
+/* Keep the battle screen genuinely hidden outside an active expedition.
+   The non-fullscreen layout must also give the canvas the full row when no
+   tower is selected; the hidden details panel must not reserve a grid column. */
+html:not(:fullscreen) #game-screen[hidden]{
+  display:none!important;
+}
+html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(300px,1fr)!important;
+}
+html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area #battlefield{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  max-width:none!important;
+}
+html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area #tower-info-panel:not([hidden]){
+  grid-column:2!important;
+  grid-row:1!important;
+  width:260px!important;
+}
+html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area:has(#tower-info-panel:not([hidden])){
+  grid-template-columns:minmax(0,1fr) 260px!important;
+}
