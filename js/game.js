@@ -185,10 +185,14 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm has its own route. All routes share the same portal and castle endpoints,
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
-  [{x:72,y:252},{x:150,y:252},{x:150,y:150},{x:300,y:150},{x:372,y:270},{x:504,y:270},{x:540,y:150},{x:690,y:150},{x:792,y:270},{x:870,y:270}],
-  [{x:72,y:252},{x:150,y:252},{x:150,y:150},{x:450,y:150},{x:450,y:348},{x:318,y:348},{x:318,y:450},{x:564,y:450},{x:564,y:342},{x:870,y:342},{x:870,y:240}],
-  [{x:72,y:198},{x:150,y:198},{x:150,y:102},{x:450,y:102},{x:540,y:168},{x:720,y:168},{x:750,y:252},{x:870,y:252}],
-  [{x:72,y:120},{x:720,y:120},{x:792,y:150},{x:792,y:258},{x:240,y:258},{x:240,y:450},{x:696,y:450},{x:756,y:504},{x:870,y:504}]
+  // Verdant Reach: follow the winding dirt road from the west edge to the east.
+  [{x:24,y:132},{x:112,y:132},{x:176,y:80},{x:256,y:80},{x:312,y:148},{x:392,y:148},{x:448,y:96},{x:520,y:96},{x:580,y:168},{x:656,y:168},{x:720,y:100},{x:808,y:100},{x:872,y:160},{x:936,y:160}],
+  // Ashen Wastes: trace the pale switchback road through the ruined shrine.
+  [{x:24,y:128},{x:112,y:128},{x:160,y:76},{x:224,y:76},{x:264,y:176},{x:340,y:176},{x:392,y:116},{x:464,y:116},{x:520,y:184},{x:592,y:184},{x:640,y:120},{x:712,y:120},{x:768,y:196},{x:840,y:196},{x:900,y:128},{x:936,y:128}],
+  // Frostbound Expanse: follow the broad stepped road across the citadel.
+  [{x:24,y:184},{x:112,y:184},{x:160,y:116},{x:300,y:116},{x:360,y:192},{x:440,y:192},{x:496,y:120},{x:560,y:120},{x:624,y:196},{x:700,y:196},{x:760,y:124},{x:832,y:124},{x:900,y:196},{x:936,y:196}],
+  // Hollow Crown: three long switchbacks across the floating causeway.
+  [{x:24,y:104},{x:900,y:104},{x:900,y:188},{x:80,y:188},{x:80,y:408},{x:900,y:408},{x:936,y:468}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
