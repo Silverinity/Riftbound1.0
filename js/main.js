@@ -626,10 +626,13 @@
       const cleared=(progress.acts?.[area.area-1]||[0,0,0]).filter(count=>count>0).length;
       return `
       <button class="mode-area-card story-map-card${selectedMainArea===area.area?" selected":""}" data-area="${area.area}" type="button" aria-pressed="${selectedMainArea===area.area}">
-        <span class="mode-area-number">STORY 0${area.area} · ${cleared}/3 ACTS CLEARED</span>
-        <strong>${area.name}</strong>
-        <small>${area.subtitle}</small>
-        <span class="mode-area-meta">3 ACTS · 45 WAVES · 3 BOSSES</span>
+        <span class="story-map-thumb"><img src="${area.map}" alt="" loading="lazy"></span>
+        <span class="story-map-copy">
+          <span class="mode-area-number">STORY 0${area.area} · ${cleared}/3 ACTS CLEARED</span>
+          <strong>${area.name}</strong>
+          <small>${area.subtitle}</small>
+          <span class="mode-area-meta">3 ACTS · 45 WAVES · 3 BOSSES</span>
+        </span>
       </button>`;
     }).join("");
     list.querySelectorAll("[data-area]").forEach(button => button.addEventListener("click", () => {
@@ -727,10 +730,10 @@
       if (typeof window.startRiftboundNewRun !== "function") {
         throw new Error("The game engine did not expose the new-run function.");
       }
-      modeScreen.hidden = true;
-      stopMenuMusic();
       const progress=storyProgress();
       if(!storyActUnlocked(progress,area,act))return;
+      modeScreen.hidden = true;
+      stopMenuMusic();
       setMusicTrack("battle");
       window.startRiftboundNewRun(area,act);
       hideScreens();
