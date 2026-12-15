@@ -2132,6 +2132,8 @@ function continueAfterActReward(){
   currentRun.maxCastleHealth=Math.round(baseHealth*(1+(currentRun.skillBonuses?.fortressHp||0)));currentRun.castleHealth=currentRun.maxCastleHealth;
   currentRun.towers=[];currentRun.enemies=[];currentRun.projectiles=[];currentRun.goblinUnits=[];currentRun.spawnBatches=[];currentRun.cards=[];currentRun.towerDamageBonus=0;currentRun.vfxParticles=[];
   currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.pendingCardSelection=false;currentRun.actStartedAt=Date.now();
+  currentRun.traitRevivalUsed=false;currentRun.kingdomWardTimer=0;currentRun.revivalAnimation=0;currentRun.eclipsePulseTimer=18;
+  currentRun.abilityCooldown=0;currentRun.commanderCastTimer=0;currentRun.bastionTimer=0;currentRun.markedEnemy=null;currentRun.markedTimer=0;currentRun.abilityEffects=[];currentRun.spectralAllies=[];
   currentRun.actBoss=[{id:"hollow-bear",name:"Ursakar, the Hollow Bear"},{id:"ash-colossus",name:"The Ashen Colossus"},{id:"riftbound-knight",name:"The Riftbound Knight"}][currentRun.area-1];
   currentRun.encounter={id:"act-"+currentRun.area,name:areas[currentRun.area-1].name,kind:"BOSS",bossId:currentRun.actBoss.id};
   selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;
