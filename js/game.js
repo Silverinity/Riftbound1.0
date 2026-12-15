@@ -367,7 +367,7 @@ function awardBattleGold(amount){const value=Math.max(0,Math.floor(Number(amount
 function updateGameDisplay(){
   if(!currentRun)return;
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
-  document.getElementById("health-display").textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
+  const healthDisplay=document.getElementById("health-display");if(healthDisplay)healthDisplay.textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
   drawBattlefield();
   const actWave=currentRun.currentWave||0;
   const actTotal=currentRun.raid?(currentRun.totalWaves||30):30;
