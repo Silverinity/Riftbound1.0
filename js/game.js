@@ -6,6 +6,8 @@ let selectedTowerEntity = null;
 let gameRunning = false;
 let animationFrame = null;
 let lastFrameTime = 0;
+let lastRenderTime = 0;
+const battlefieldGroundCache = new Map();
 let spawnTimer = 0;
 let pointerWorld = null;
 let placementValid = false;
@@ -517,10 +519,18 @@ function drawBattlefield(){
     // Canvas dimensions are 960x540 (16:9), matching the map artwork.
     ctx.drawImage(background,0,0,960,540);
   }else{
-    ctx.fillStyle=palette.ground;
-    ctx.fillRect(0,0,960,540);
-    drawGroundTexture();
-    drawTerrainDetails();
+    let groundLayer=battlefieldGroundCache.get(currentRun.area);
+    if(!groundLayer){
+      groundLayer=document.createElement("canvas");
+      groundLayer.width=960;groundLayer.height=540;
+      const groundContext=groundLayer.getContext("2d");
+      groundContext.fillStyle=palette.ground;
+      groundContext.fillRect(0,0,960,540);
+      drawGroundTexture(groundContext);
+      drawTerrainDetails(groundContext);
+      battlefieldGroundCache.set(currentRun.area,groundLayer);
+    }
+    ctx.drawImage(groundLayer,0,0);
     drawMapLandmarks();
     drawTrees();
   }
@@ -540,43 +550,43 @@ function drawBattlefield(){
   drawCommanderEffects();
   drawPlacementPreview();
 }
-function drawGroundTexture(){
+function drawGroundTexture(target=ctx){
   const p=environmentPalette();
   for(let x=0;x<960;x+=24)for(let y=0;y<540;y+=24){
     const seed=(x*17+y*29+getAreaIndex()*11)%11;
-    if(seed<3){ctx.fillStyle=seed===0?p.textureA:p.textureB;ctx.globalAlpha=seed===0?.42:.24;ctx.fillRect(x+seed*3,y+(seed%2)*5,5+seed*3,4+seed*2);ctx.globalAlpha=1;}
-    if(currentRun.area===2&&seed===4){ctx.strokeStyle="rgba(226,112,58,.22)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+8,y+5);ctx.lineTo(x+14,y+2);ctx.stroke();}
-    if(currentRun.area===3&&seed===5){ctx.fillStyle="rgba(174,213,239,.22)";ctx.beginPath();ctx.moveTo(x+5,y);ctx.lineTo(x+10,y+8);ctx.lineTo(x+4,y+14);ctx.closePath();ctx.fill();}
-    if(currentRun.area===4&&seed===6){ctx.strokeStyle="rgba(187,143,218,.26)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-6,y+3);ctx.lineTo(x,y-5);ctx.lineTo(x+6,y+3);ctx.stroke();}
+    if(seed<3){target.fillStyle=seed===0?p.textureA:p.textureB;target.globalAlpha=seed===0?.42:.24;target.fillRect(x+seed*3,y+(seed%2)*5,5+seed*3,4+seed*2);target.globalAlpha=1;}
+    if(currentRun.area===2&&seed===4){target.strokeStyle="rgba(226,112,58,.22)";target.lineWidth=2;target.beginPath();target.moveTo(x,y);target.lineTo(x+8,y+5);target.lineTo(x+14,y+2);target.stroke();}
+    if(currentRun.area===3&&seed===5){target.fillStyle="rgba(174,213,239,.22)";target.beginPath();target.moveTo(x+5,y);target.lineTo(x+10,y+8);target.lineTo(x+4,y+14);target.closePath();target.fill();}
+    if(currentRun.area===4&&seed===6){target.strokeStyle="rgba(187,143,218,.26)";target.lineWidth=1.5;target.beginPath();target.moveTo(x-6,y+3);target.lineTo(x,y-5);target.lineTo(x+6,y+3);target.stroke();}
   }
 }
-function drawTerrainDetails(){
+function drawTerrainDetails(target=ctx){
   const area=currentRun.area;
-  const vignette=ctx.createRadialGradient(480,265,150,480,265,650);
+  const vignette=target.createRadialGradient(480,265,150,480,265,650);
   vignette.addColorStop(0,"rgba(0,0,0,0)");
   vignette.addColorStop(1,area===4?"rgba(14,8,24,.52)":area===3?"rgba(5,13,24,.48)":area===2?"rgba(20,8,5,.42)":"rgba(5,15,8,.4)");
-  ctx.fillStyle=vignette;ctx.fillRect(0,0,960,540);
+  target.fillStyle=vignette;target.fillRect(0,0,960,540);
   for(let x=18;x<950;x+=37)for(let y=18;y<530;y+=31){
     const seed=(x*19+y*31+area*47)%101;
     if(area===1){
-      if(seed<23){ctx.save();ctx.translate(x+(seed%9),y+(seed%7));ctx.strokeStyle=seed%2?"rgba(113,151,91,.46)":"rgba(164,177,103,.38)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,4);ctx.quadraticCurveTo(-5,-3,-4,-7);ctx.moveTo(0,4);ctx.quadraticCurveTo(4,-4,7,-6);ctx.stroke();ctx.restore();}
-      else if(seed>84){ctx.fillStyle="rgba(185,133,210,.55)";ctx.beginPath();ctx.arc(x,y,2.2,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(235,210,175,.62)";ctx.fillRect(x-1,y-4,2,3);}
-      else if(seed>62&&seed<69){ctx.fillStyle="rgba(25,35,23,.36)";ctx.beginPath();ctx.ellipse(x,y,8,3,seed,0,Math.PI*2);ctx.fill();}
+      if(seed<23){target.save();target.translate(x+(seed%9),y+(seed%7));target.strokeStyle=seed%2?"rgba(113,151,91,.46)":"rgba(164,177,103,.38)";target.lineWidth=1.4;target.beginPath();target.moveTo(0,4);target.quadraticCurveTo(-5,-3,-4,-7);target.moveTo(0,4);target.quadraticCurveTo(4,-4,7,-6);target.stroke();target.restore();}
+      else if(seed>84){target.fillStyle="rgba(185,133,210,.55)";target.beginPath();target.arc(x,y,2.2,0,Math.PI*2);target.fill();target.fillStyle="rgba(235,210,175,.62)";target.fillRect(x-1,y-4,2,3);}
+      else if(seed>62&&seed<69){target.fillStyle="rgba(25,35,23,.36)";target.beginPath();target.ellipse(x,y,8,3,seed,0,Math.PI*2);target.fill();}
     }else if(area===2){
-      if(seed<18){ctx.strokeStyle="rgba(17,15,15,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-5,y-4);ctx.lineTo(x,y);ctx.lineTo(x+7,y-2);ctx.lineTo(x+11,y+5);ctx.stroke();ctx.strokeStyle="rgba(218,91,43,.24)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y-2);ctx.stroke();}
-      else if(seed>78){ctx.fillStyle="rgba(10,9,10,.42)";ctx.beginPath();ctx.moveTo(x-5,y+3);ctx.lineTo(x-2,y-4);ctx.lineTo(x+4,y-6);ctx.lineTo(x+7,y+3);ctx.closePath();ctx.fill();ctx.fillStyle="rgba(170,91,60,.28)";ctx.fillRect(x-1,y-3,2,4);}
-      else if(seed>51&&seed<57){ctx.fillStyle="rgba(255,126,59,.3)";ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();}
+      if(seed<18){target.strokeStyle="rgba(17,15,15,.55)";target.lineWidth=2;target.beginPath();target.moveTo(x-5,y-4);target.lineTo(x,y);target.lineTo(x+7,y-2);target.lineTo(x+11,y+5);target.stroke();target.strokeStyle="rgba(218,91,43,.24)";target.lineWidth=1;target.beginPath();target.moveTo(x,y);target.lineTo(x+7,y-2);target.stroke();}
+      else if(seed>78){target.fillStyle="rgba(10,9,10,.42)";target.beginPath();target.moveTo(x-5,y+3);target.lineTo(x-2,y-4);target.lineTo(x+4,y-6);target.lineTo(x+7,y+3);target.closePath();target.fill();target.fillStyle="rgba(170,91,60,.28)";target.fillRect(x-1,y-3,2,4);}
+      else if(seed>51&&seed<57){target.fillStyle="rgba(255,126,59,.3)";target.beginPath();target.arc(x,y,1.7,0,Math.PI*2);target.fill();}
     }else if(area===4){
-      if(seed<21){ctx.strokeStyle="rgba(188,151,219,.34)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x-2,y);ctx.lineTo(x+2,y+2);ctx.lineTo(x+7,y-6);ctx.stroke();}
-      else if(seed>78){ctx.fillStyle="rgba(177,130,214,.28)";ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}
-      else if(seed>53&&seed<59){ctx.fillStyle="rgba(108,78,143,.4)";ctx.fillRect(x-3,y-2,7,5);}
+      if(seed<21){target.strokeStyle="rgba(188,151,219,.34)";target.lineWidth=1.5;target.beginPath();target.moveTo(x-7,y+5);target.lineTo(x-2,y);target.lineTo(x+2,y+2);target.lineTo(x+7,y-6);target.stroke();}
+      else if(seed>78){target.fillStyle="rgba(177,130,214,.28)";target.beginPath();target.moveTo(x,y-6);target.lineTo(x+4,y);target.lineTo(x,y+6);target.lineTo(x-4,y);target.closePath();target.fill();}
+      else if(seed>53&&seed<59){target.fillStyle="rgba(108,78,143,.4)";target.fillRect(x-3,y-2,7,5);}
     }else{
-      if(seed<21){ctx.strokeStyle="rgba(164,204,229,.36)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x-2,y);ctx.lineTo(x+1,y+2);ctx.lineTo(x+7,y-6);ctx.stroke();}
-      else if(seed>78){ctx.fillStyle="rgba(198,225,242,.3)";ctx.beginPath();ctx.ellipse(x,y,8,3,seed,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(225,241,250,.42)";ctx.fillRect(x-3,y-1,6,1);}
-      else if(seed>53&&seed<59){ctx.fillStyle="rgba(132,190,221,.38)";ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x-3,y+3);ctx.lineTo(x+3,y+3);ctx.closePath();ctx.fill();}
+      if(seed<21){target.strokeStyle="rgba(164,204,229,.36)";target.lineWidth=1.5;target.beginPath();target.moveTo(x-7,y+5);target.lineTo(x-2,y);target.lineTo(x+1,y+2);target.lineTo(x+7,y-6);target.stroke();}
+      else if(seed>78){target.fillStyle="rgba(198,225,242,.3)";target.beginPath();target.ellipse(x,y,8,3,seed,0,Math.PI*2);target.fill();target.fillStyle="rgba(225,241,250,.42)";target.fillRect(x-3,y-1,6,1);}
+      else if(seed>53&&seed<59){target.fillStyle="rgba(132,190,221,.38)";target.beginPath();target.moveTo(x,y-5);target.lineTo(x-3,y+3);target.lineTo(x+3,y+3);target.closePath();target.fill();}
     }
   }
-  ctx.save();ctx.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";ctx.lineWidth=3;ctx.strokeRect(7,7,946,526);ctx.strokeStyle="rgba(0,0,0,.22)";ctx.lineWidth=1;ctx.strokeRect(12,12,936,516);ctx.restore();
+  target.save();target.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";target.lineWidth=3;target.strokeRect(7,7,946,526);target.strokeStyle="rgba(0,0,0,.22)";target.lineWidth=1;target.strokeRect(12,12,936,516);target.restore();
 }
 function drawPath(){
   const palette=environmentPalette(),points=getPathPoints();
@@ -1924,9 +1934,10 @@ function continueFromProgress(){document.getElementById("progress-overlay").hidd
 function gameLoop(timestamp){
   if(!gameRunning||!currentRun)return;
   const rawDt=Math.min(Math.max((timestamp-lastFrameTime)/1000,0),.033);
-  const dt=rawDt*(currentRun.devGameSpeed||1);
+  const speed=Math.max(.5,Math.min(3,Number(currentRun.devGameSpeed)||1));
+  const dt=rawDt*speed;
   lastFrameTime=timestamp;
-  updateVaelUltimateState(rawDt);updateVaelBeams(dt);
+  updateVaelUltimateState(dt);updateVaelBeams(dt);
   updateCommanderAbilityState(dt);
   if(currentRun.vfxParticles?.length){const particles=currentRun.vfxParticles;let write=0;for(let i=0;i<particles.length;i++){const p=particles[i];p.life-=dt;if(p.life<=0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;particles[write++]=p;}particles.length=write;}
   // Tower attack animations must finish even between waves. Only enemy and
@@ -1949,10 +1960,11 @@ function gameLoop(timestamp){
     if(!(currentRun.vaelEclipseTimer>0))checkWaveCompletion();
   }
   updateActTimer();
-  drawBattlefield();
+  // At 3×, keep simulation updates running every frame but limit expensive canvas redraws to 30 FPS.
+  if(speed<2.5||timestamp-lastRenderTime>=1000/30){drawBattlefield();lastRenderTime=timestamp;}
   if(gameRunning)animationFrame=requestAnimationFrame(gameLoop);
 }
-function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();animationFrame=requestAnimationFrame(gameLoop);}
+function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();lastRenderTime=0;animationFrame=requestAnimationFrame(gameLoop);}
 function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}}
 function isOnPath(x,y){
   const clearance=20,routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
