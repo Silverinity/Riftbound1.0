@@ -437,7 +437,7 @@ function showSummonAnimation(results){
   if(summonAnimationTimer)clearTimeout(summonAnimationTimer);summonAnimationTimer=null;
   overlay.remove();if(activeSummonOverlay===overlay)activeSummonOverlay=null;
  });
- summonAnimationTimer=setTimeout(reveal,results.length===10?3400:2700);
+ summonAnimationTimer=setTimeout(reveal,results.length===10?1800:1250);
 }
 function renderSummoning(){
  const root=document.getElementById("tower-summoning");if(!root)return;
@@ -461,6 +461,7 @@ window.awardRiftboundRunCurrencies=awardRunCurrencies;
 window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.floor(Number(amount)||0));if(kind==="gems")state.gems+=n;else if(kind==="gold")state.walletGold+=n;else return false;save();return window.getRiftboundWallet();};
 window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,evolvable:!!t.evolvedImage,owned:state.owned.some(u=>u.towerId===t.id),ownedCount:state.owned.filter(u=>u.towerId===t.id).length,equippedCount:state.team.filter(uid=>unit(uid)?.towerId===t.id).length}));
 window.getRiftboundUnitEvolution=uid=>{const u=unit(uid);return u?{evolvable:!!towerFor(u)?.evolvedImage,evolved:!!u.evolved}:null;};
+window.getRiftboundUnitTraitInfo=uid=>{const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?{id:trait.id,name:trait.name,rarity:trait.rarity,icon:trait.icon}:null;};
 window.getRiftboundTowerTeam=()=>[...new Set(state.team.map(uid=>unit(uid)?.towerId).filter(Boolean))];
 window.getRiftboundTowerTeamInstances=()=>state.team.map(uid=>{const u=unit(uid);return u?{...u,tower:{...towerFor(u)}}:null;}).filter(Boolean);
 window.isRiftboundTowerOwned=id=>state.owned.some(u=>u.towerId===id);
