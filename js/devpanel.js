@@ -51,23 +51,12 @@
     currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   }
-  function finishDebugStage() {
-    clearCombat();currentRun.currentWave=5;currentRun.waveActive=true;checkWaveCompletion();refresh();
-  }
-  $("dev-skip-wave").addEventListener("click",()=>{
-    if(!active())return;
-    if(currentRun.currentWave===0){currentRun.currentWave=1;}
-    clearCombat();
-    if(currentRun.currentWave>=5){currentRun.currentWave=5;currentRun.waveActive=true;checkWaveCompletion();say("Wave 5 cleared. Choose your reward card.");}
-    else {setWaveStatus("WAVE SKIPPED · READY FOR NEXT WAVE");showBattleMessage("DEVELOPER MODE: CURRENT WAVE SKIPPED");refresh();say("Skipped the current wave without spawning enemies. Start the next wave when ready.");}
-  });
+  function finishDebugStage(){clearCombat();currentRun.currentWave=5;currentRun.waveActive=true;checkWaveCompletion();refresh();}
+  function jumpToDebugWaveFive(){clearCombat();currentRun.gameOver=false;currentRun.currentWave=4;$("card-overlay").hidden=true;$("progress-overlay").hidden=true;$("result-overlay").hidden=true;startWave(false);startGameLoop();refresh();say("Developer control set the current stage to wave 5.");}
+  $("dev-skip-wave").addEventListener("click",()=>{if(!active())return;jumpToDebugWaveFive();});
   $("dev-complete-stage").addEventListener("click",()=>{if(!active())return;finishDebugStage();say("Stage completed. Choose a reward card.");});
   $("dev-clear-enemies").addEventListener("click",()=>{if(!active())return;currentRun.enemies=[];currentRun.spawnBatches=[];currentRun.projectiles=[];if(currentRun.currentWave>=5){currentRun.waveActive=true;checkWaveCompletion();}refresh();say("All active enemies and queued spawns cleared.");});
-  $("dev-jump-wave").addEventListener("click",()=>{
-    if(!active())return;
-    const n=Math.max(1,Math.min(5,amount("dev-wave-number",1,5)));
-    clearCombat();currentRun.gameOver=false;currentRun.currentWave=n-1;startWave(false);startGameLoop();refresh();say("Started wave "+n+" in the current stage.");
-  });
+  $("dev-jump-wave").addEventListener("click",()=>{if(!active())return;$("dev-wave-number").value="5";jumpToDebugWaveFive();});
 
   $("dev-set-health").addEventListener("click",()=>{if(!active())return;currentRun.castleHealth=amount("dev-health-amount",100,1000000);currentRun.maxCastleHealth=Math.max(currentRun.maxCastleHealth,currentRun.castleHealth);if(currentRun.castleHealth>0)currentRun.gameOver=false;refresh();say("Castle HP set to "+currentRun.castleHealth+".");});
   $("dev-heal").addEventListener("click",()=>{if(!active())return;currentRun.castleHealth=currentRun.maxCastleHealth;if(currentRun.castleHealth>0)currentRun.gameOver=false;refresh();say("Castle fully restored.");});
