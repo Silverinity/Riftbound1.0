@@ -26,7 +26,7 @@ function render(){
   '</div>'+
   '<aside class="mode-stage-detail raid-stage-detail">'+
    '<p class="hub-eyebrow">STAGE '+stage.index+' · '+(locked?'LOCKED':cleared?'CLEARED '+cleared+'×':'AVAILABLE')+'</p>'+
-   '<div class="raid-stage-preview"><img class="'+(stage.void?'is-void':'')+'" src="'+stage.map+'" alt="'+stage.name+' map artwork"><span>'+stage.mapLabel+'</span></div>'+
+   '<div class="raid-stage-preview"><img src="'+stage.map+'" alt="'+stage.name+' map artwork"><span>'+stage.mapLabel+'</span></div>'+
    '<h2>'+stage.name+'</h2>'+
    '<p class="mode-detail-subtitle">'+stage.subtitle+'</p>'+
    '<p class="raid-stage-description">'+stage.copy+'</p>'+
