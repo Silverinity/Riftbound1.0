@@ -414,11 +414,11 @@ function initBattlefield(){
 }
 function updateActTimer(){const timer=document.getElementById("act-timer");if(!timer||!currentRun?.actStartedAt)return;const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
 function awardBattleGold(amount){const value=Math.max(0,Math.floor(Number(amount)||0));if(!value||!currentRun)return;currentRun.gold+=value;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+value;const popup=document.getElementById("gold-gain-popup");if(popup){popup.textContent="+"+value.toLocaleString();popup.classList.remove("show");void popup.offsetWidth;popup.classList.add("show");}}
-function updateGameDisplay(){
+function updateGameDisplay(options={}){
   if(!currentRun)return;
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
   const healthDisplay=document.getElementById("health-display");if(healthDisplay)healthDisplay.textContent=currentRun.castleHealth+" / "+currentRun.maxCastleHealth;
-  drawBattlefield();
+  if(options.draw!==false)drawBattlefield();
   const actWave=currentRun.currentWave||0;
   const actTotal=currentRun.raid?(currentRun.totalWaves||15):15;
   document.getElementById("wave-display").textContent=actWave+" / "+actTotal;
@@ -430,7 +430,7 @@ function updateGameDisplay(){
   const start=document.getElementById("start-wave");
   if(start){start.hidden=actWave>0;start.disabled=currentRun.waveActive||currentRun.gameOver||actWave>=(currentRun.waveLimit||15);}
   updateCommanderHud();
-  updateTowerButtons();updateTowerPanel();
+  if(options.refreshTowers!==false){updateTowerButtons();updateTowerPanel();}
 }
 function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0));}
 function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
@@ -1570,7 +1570,7 @@ function damageEnemy(e,dmg,applyPassive=true){
       });
       showBattleMessage("SOUL HARVESTED · A SPECTRAL ALLY JOINS THE FIGHT");
     }
-    updateGameDisplay();
+    updateGameDisplay({draw:false,refreshTowers:false});
   }
 }
 function updateSpectralAllies(dt){
@@ -1933,8 +1933,11 @@ function chooseDestination(id,completedWaves){
 function continueFromProgress(){document.getElementById("progress-overlay").hidden=true;setWaveStatus("READY WHEN YOU ARE");showBattleMessage("PREPARE YOUR DEFENSE, THEN PRESS START WAVE");startGameLoop();}
 function gameLoop(timestamp){
   if(!gameRunning||!currentRun)return;
-  const rawDt=Math.min(Math.max((timestamp-lastFrameTime)/1000,0),.033);
   const speed=Math.max(.5,Math.min(3,Number(currentRun.devGameSpeed)||1));
+  // At 3×, update the simulation at 30 FPS instead of doing 60 full updates.
+  // Keep lastFrameTime unchanged on skipped frames so the next update receives the full elapsed delta.
+  if(speed>=2.5&&timestamp-lastFrameTime<1000/30){animationFrame=requestAnimationFrame(gameLoop);return;}
+  const rawDt=Math.min(Math.max((timestamp-lastFrameTime)/1000,0),.033);
   const dt=rawDt*speed;
   lastFrameTime=timestamp;
   updateVaelUltimateState(dt);updateVaelBeams(dt);
