@@ -34,17 +34,21 @@
     menu: new Audio("assets/audio/music/menu.wav"),
     battle: new Audio("assets/audio/music/battle.wav"),
     boss: new Audio("assets/audio/music/boss.wav"),
-    campfire: new Audio("assets/audio/music/campfire.wav")
+    campfire: new Audio("assets/audio/music/campfire.wav"),
+    exploration: new Audio("https://opengameart.org/sites/default/files/Exploration_0.mp3"),
+    harvest: new Audio("https://opengameart.org/sites/default/files/harvestseason_2.mp3"),
+    medievalBattle: new Audio("https://opengameart.org/sites/default/files/battle_8.mp3"),
+    minstrel: new Audio("https://opengameart.org/sites/default/files/Minstrel_Dance_0.mp3")
   };
   const musicPlaylists = {
-    menu: ["menu","campfire"],
-    battle: ["battle","menu","campfire"],
-    boss: ["boss","battle","menu"],
-    campfire: ["campfire","menu","battle"]
+    menu: ["menu","exploration","minstrel","harvest","campfire"],
+    battle: ["battle","medievalBattle","exploration","harvest","minstrel"],
+    boss: ["boss","medievalBattle","battle","exploration"],
+    campfire: ["campfire","harvest","minstrel","exploration"]
   };
   Object.values(musicTracks).forEach(track => {
     track.loop = false;
-    track.preload = "auto";
+    track.preload = track.src.startsWith("http") ? "none" : "auto";
   });
   const soundEffects = {
     click: new Audio("assets/audio/sfx/ui-click.wav"),
@@ -56,15 +60,17 @@
   let activePlaylistName = "menu";
   let activeMusicName = "menu";
   let audioUnlocked = false;
+  const advanceMusicPlaylist=(name)=>{
+    if(!audioUnlocked)return;
+    const playlist=musicPlaylists[activePlaylistName]||[activePlaylistName];
+    const index=playlist.indexOf(name);
+    if(index<0)return;
+    activeMusicName=playlist[(index+1)%playlist.length];
+    startActiveMusic();
+  };
   Object.entries(musicTracks).forEach(([name,track])=>{
-    track.addEventListener("ended",()=>{
-      if(!audioUnlocked)return;
-      const playlist=musicPlaylists[activePlaylistName]||[activePlaylistName];
-      const index=playlist.indexOf(name);
-      if(index<0)return;
-      activeMusicName=playlist[(index+1)%playlist.length];
-      startActiveMusic();
-    });
+    track.addEventListener("ended",()=>advanceMusicPlaylist(name));
+    track.addEventListener("error",()=>advanceMusicPlaylist(name));
   });
 
   function updateMusicVolume() {
