@@ -969,3 +969,23 @@ button { min-height: 42px; }
 .card-auto-pick{margin:0 0 16px;color:#E5C989;font-size:10px;letter-spacing:2px;font-weight:700;}
 @keyframes rift-card-pop{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:850px){.wave-counter{min-width:0;width:54vw}.act-progress-rewards{font-size:7px}.battlefield-area{grid-template-columns:1fr}.tower-info-panel{order:2}.card-overlay .card-screen{padding:18px}.card-overlay .reward-card{min-height:170px}}
+
+/* Act clear reward presentation */
+.act-reward-overlay{background:rgba(5,3,10,.34);backdrop-filter:blur(3px);}
+.act-reward-panel{width:min(540px,94vw);padding:36px 34px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(185,154,232,.2),transparent 58%),linear-gradient(155deg,#2b1d3b,#100c19);border:1px solid #A88BC7;box-shadow:0 20px 90px rgba(0,0,0,.7);animation:rift-card-pop .42s cubic-bezier(.2,.8,.2,1) both;}
+.act-reward-panel h2{margin:10px 0 8px;color:#F1E8FA;font-size:clamp(22px,4vw,32px);letter-spacing:2px;}
+.act-reward-first-clear{color:#E8C77F;font-size:10px;font-weight:800;letter-spacing:2px;min-height:16px;}
+.act-reward-items{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0;}
+.act-reward-items>div{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-content:center;gap:2px 10px;padding:18px 10px;background:rgba(255,255,255,.035);border:1px solid rgba(216,192,255,.2);}
+.act-reward-items span{grid-row:span 2;font-size:28px;}
+.act-reward-gem{color:#78D7F2;text-shadow:0 0 18px rgba(120,215,242,.5);}
+.act-reward-gold{color:#F1C96F;text-shadow:0 0 18px rgba(241,201,111,.5);}
+.act-reward-items strong{font-size:25px;color:#FFF;font-variant-numeric:tabular-nums;}
+.act-reward-items small{font-size:9px;color:#A99BB6;letter-spacing:2px;text-align:left;}
+#act-reward-continue{min-width:220px;padding:13px 22px;background:#62447F;border:1px solid #D8C0FF;color:#FFF;font-weight:800;letter-spacing:2px;cursor:pointer;}
+#act-reward-continue:hover{background:#8155B8;box-shadow:0 0 24px rgba(185,154,232,.28);}
+.card-stage-reward{margin:0 0 8px;color:#F0D18B;font-size:11px;font-weight:800;letter-spacing:1.6px;text-shadow:0 0 12px rgba(240,209,139,.25);animation:rift-reward-flash .5s ease both;}
+@keyframes rift-reward-flash{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.mode-area-reward{display:block;margin-top:8px;color:#E9C879;font-size:9px;font-weight:800;letter-spacing:1.3px;}
+.mode-area-meta{display:block;}
+.campsite-screen{display:none!important;}
