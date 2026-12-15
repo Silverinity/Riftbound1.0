@@ -483,6 +483,7 @@
     if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
+    if(view==="raids")window.renderRiftboundRaidMap?.();
     if(view==="playtime")loadPlaytimeDashboard();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
@@ -703,7 +704,7 @@
       window.renderRiftboundCommanders?.();
     }
   });
-  byId("result-continue").addEventListener("click", () => openHub());
+  byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.()){openHub();showHubView("raids");}else openHub();});
   byId("result-stats-toggle").addEventListener("click", () => {
     const panel = byId("result-stats");
     panel.hidden = !panel.hidden;
