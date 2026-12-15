@@ -381,3 +381,193 @@ button:disabled{opacity:.45}
  #trait-collection .tower-trait-selected-art{width:82px;height:82px;flex-basis:82px}
  #trait-collection .trait-stage-actions{align-items:stretch;flex-direction:column}
 }
+
+
+/* ── PIXEL PASS II: deliberate pixel craft + controlled light ────────────
+   Pixelify Sans keeps body copy readable; Silkscreen is reserved for labels.
+   Light is localized to meaningful focal points and interaction states. */
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap');
+:root{
+  --px-ink:#09080d;
+  --px-iron:#211c25;
+  --px-iron-hi:#302735;
+  --px-stone:#514657;
+  --px-gold-edge:#a9874e;
+  --px-gold-hot:#e0c47d;
+  --px-violet-light:#9b7cad;
+}
+body{font-family:'Pixelify Sans','Courier New',monospace!important;font-size:16px}
+h1,h2,h3,h4,h5,button,.hub-brand,.hub-eyebrow,.subtitle,.prep-eyebrow,
+.tower-page-heading .prep-eyebrow,.trait-stage-top{
+  font-family:'Silkscreen','Pixelify Sans',monospace!important;
+  letter-spacing:0!important;
+}
+p,small,label,input,select,textarea,.hub-intro,.description{
+  font-family:'Pixelify Sans','Courier New',monospace!important;
+}
+button{font-family:'Silkscreen','Pixelify Sans',monospace!important;font-size:10px!important}
+img,canvas{image-rendering:pixelated}
+
+/* Give large surfaces a built, layered silhouette instead of a flat box. */
+.hub-topbar,.hub-sidebar,.hub-feature,.settings-panel,.prep-column,
+#tower-summoning .summon-banner,#trait-collection .trait-summon-stage,
+#trait-collection .trait-roll-panel,#trait-collection .trait-index-panel{
+  position:relative;
+}
+.hub-topbar{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 15px,rgba(218,190,133,.035) 15px 16px),
+    #17131c!important;
+  border-bottom:4px solid #66563d!important;
+}
+.hub-sidebar{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 19px,rgba(218,190,133,.025) 19px 20px),
+    #15121a!important;
+}
+.hub-feature{
+  border:3px solid #66563d!important;
+  box-shadow:inset 0 0 0 3px #17131b,inset 0 0 0 4px #39303d!important;
+}
+.hub-feature-play{
+  background:
+    linear-gradient(135deg,rgba(181,143,78,.08),transparent 42%),
+    repeating-linear-gradient(0deg,transparent 0 23px,rgba(218,190,133,.025) 23px 24px),
+    #211c27!important;
+}
+.hub-feature h2{font-family:'Silkscreen',monospace!important;font-size:17px!important}
+.hub-feature button,.hub-feature-actions button,
+#tower-summoning .summon-actions button,
+#trait-collection .trait-stage-actions button,
+#trait-collection #tower-trait-roll{
+  position:relative;
+  border-width:3px!important;
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.35),0 3px 0 #100d13!important;
+}
+.hub-feature button:hover:not(:disabled),
+.hub-feature-actions button:hover:not(:disabled),
+#tower-summoning .summon-actions button:hover:not(:disabled),
+#trait-collection .trait-stage-actions button:hover:not(:disabled),
+#trait-collection #tower-trait-roll:hover:not(:disabled){
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.25),0 0 0 1px #e0c47d,0 0 12px rgba(198,164,90,.22),0 3px 0 #100d13!important;
+}
+
+/* Title screen: pixel-grid framing and a small warm light source behind the mark. */
+.main-menu{
+  background-size:auto,auto,cover!important;
+}
+.main-menu:before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 15px,rgba(198,164,90,.035) 15px 16px),
+    repeating-linear-gradient(0deg,transparent 0 15px,rgba(198,164,90,.035) 15px 16px)!important;
+  border:3px solid #76613f!important;
+}
+.main-menu .menu-content{
+  background:
+    linear-gradient(90deg,rgba(19,16,19,.98),rgba(24,19,27,.94))!important;
+  border:4px solid #786344!important;
+  box-shadow:inset 0 0 0 3px #100d13,inset 0 0 0 5px #39303a!important;
+}
+.main-menu .menu-content h1{
+  font-family:'Silkscreen','Pixelify Sans',monospace!important;
+  font-size:clamp(34px,6vw,62px)!important;
+  line-height:1.18!important;
+  text-shadow:2px 2px 0 #171019!important;
+}
+.main-menu .menu-content:before{
+  width:7px!important;
+  background:linear-gradient(180deg,#e0c47d,#80603a 45%,#4c3b2b)!important;
+  box-shadow:2px 0 10px rgba(198,164,90,.16)!important;
+}
+.main-menu .menu-buttons button{
+  clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))!important;
+}
+
+/* Summoning gate: a single contained amber-violet light, not a screen-wide glow. */
+#tower-summoning .summon-banner{
+  border:4px solid #76613f!important;
+  box-shadow:inset 0 0 0 3px #100d13,inset 0 0 0 5px #39303a!important;
+}
+#tower-summoning .summon-banner-art{
+  background:
+    radial-gradient(ellipse at 50% 56%,rgba(151,111,177,.24),transparent 38%),
+    linear-gradient(180deg,#292130,#17141a)!important;
+}
+#tower-summoning .summon-gate{
+  border:8px solid #a48a58!important;
+  background:
+    radial-gradient(ellipse at 50% 65%,rgba(177,130,204,.42),transparent 58%),
+    #302638!important;
+  box-shadow:0 0 0 4px #17121c,0 0 0 6px #66563d,0 0 22px rgba(164,125,190,.25)!important;
+}
+#tower-summoning .summon-gate:before{
+  background:linear-gradient(180deg,rgba(185,147,213,.2),rgba(9,8,11,.52))!important;
+  box-shadow:inset 0 0 14px rgba(184,143,214,.22)!important;
+}
+#tower-summoning .summon-gate span{
+  text-shadow:0 0 8px rgba(224,196,125,.45)!important;
+}
+#tower-summoning .summon-odds div,
+#tower-summoning .summon-pity{
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.3)!important;
+}
+#tower-summoning .summon-pity-track i{
+  box-shadow:0 0 7px rgba(198,164,90,.28)!important;
+}
+
+/* Trait workbench: clear equipment slots and a focused selected-unit frame. */
+#trait-collection .trait-summon-stage,
+#trait-collection .trait-roll-panel,
+#trait-collection .trait-index-panel{
+  border:3px solid #76613f!important;
+  box-shadow:inset 0 0 0 3px #100d13,inset 0 0 0 5px #39303a!important;
+}
+#trait-collection .tower-trait-selected{
+  border:2px solid #9a7a4d!important;
+  background:
+    linear-gradient(90deg,rgba(166,129,75,.12),transparent 52%),
+    #211d24!important;
+  box-shadow:inset 0 0 14px rgba(198,164,90,.07)!important;
+}
+#trait-collection .tower-trait-selected-art{
+  border:3px solid #8e7449!important;
+  background:
+    radial-gradient(circle,rgba(139,103,166,.2),transparent 68%),
+    #17131c!important;
+}
+#trait-collection .trait-slot-filled,
+#trait-collection .trait-empty-slot{
+  border:2px solid #66563d!important;
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.35)!important;
+}
+#trait-collection .trait-slot-filled:hover,
+#trait-collection .trait-empty-slot:hover{
+  border-color:#c6a45a!important;
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.35),0 0 10px rgba(198,164,90,.15)!important;
+}
+#trait-collection .trait-roll-count{
+  border:2px solid #66563d!important;
+  background:repeating-linear-gradient(90deg,transparent 0 15px,rgba(198,164,90,.035) 15px 16px),#211d24!important;
+}
+#trait-collection #tower-trait-roll{
+  background:#4d6044!important;border-color:#899a6e!important;
+}
+#trait-collection #tower-trait-roll:hover:not(:disabled){
+  box-shadow:inset 0 0 0 2px rgba(8,7,10,.25),0 0 14px rgba(123,158,98,.24),0 3px 0 #100d13!important;
+}
+
+/* Selected navigation and rarity get a small, readable signal of light. */
+.hub-nav-button.active{
+  background:#302638!important;
+  border-color:#a18461!important;
+  box-shadow:inset 3px 0 0 #d0ad68,0 0 10px rgba(198,164,90,.08)!important;
+}
+#tower-summoning .summon-result:hover,
+#trait-collection .tower-trait-index-card:hover{
+  border-color:var(--rarity-accent,#b18b48)!important;
+  box-shadow:0 0 10px color-mix(in srgb,var(--rarity-accent,#b18b48) 22%,transparent)!important;
+}
+@media(max-width:820px){
+  body{font-size:15px}
+  .main-menu .menu-content h1{font-size:clamp(30px,9vw,48px)!important}
+}
