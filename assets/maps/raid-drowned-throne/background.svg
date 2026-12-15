@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111a2b"/><stop offset=".5" stop-color="#263b54"/><stop offset="1" stop-color="#101725"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#d4e9f5" stop-opacity=".42"/><stop offset=".55" stop-color="#9bc5e3" stop-opacity=".12"/><stop offset="1" stop-color="#9bc5e3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#9bc5dc"/><stop offset=".5" stop-color="#496b86"/><stop offset="1" stop-color="#1b2b40"/></linearGradient>
+ <pattern id="frost" width="48" height="44" patternUnits="userSpaceOnUse"><path d="M8 4 14 15 8 25M36 8 30 20 38 32" fill="none" stroke="#d6edfa" stroke-opacity=".12" stroke-width="2"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#sky)"/>
+<circle cx="500" cy="155" r="220" fill="url(#moon)"/>
+<path d="M0 260 100 175 205 230 300 135 410 220 520 120 630 220 740 145 850 230 960 160V540H0Z" fill="#17283c"/>
+<path d="M0 335 120 250 235 315 345 230 455 320 570 220 685 320 800 235 915 315 960 285V540H0Z" fill="#24394f"/>
+<path d="M0 420 110 340 235 390 350 320 470 415 590 330 710 400 830 320 960 400V540H0Z" fill="#152337"/>
+<rect width="960" height="540" fill="url(#frost)"/>
+<!-- drowned citadel -->
+<g fill="url(#ice)" stroke="#a9d2e7" stroke-width="3">
+ <path d="M340 350V205H370V165H395V205H420V350Z"/><path d="M420 350V155H450V105H480V155H510V350Z"/><path d="M510 350V205H540V165H565V205H590V350Z"/>
+ <path d="M320 260H610V285H320Z"/><path d="M350 285H580V365H350Z"/>
+</g>
+<g fill="#d8eff8"><path d="M365 170 382 120 399 170Z"/><path d="M443 110 465 45 487 110Z"/><path d="M530 170 547 120 564 170Z"/></g>
+<g fill="#8fc2df"><rect x="375" y="235" width="9" height="25"/><rect x="465" y="205" width="11" height="31"/><rect x="545" y="235" width="9" height="25"/></g>
+<g fill="#a4d5ec" opacity=".25" filter="url(#glow)"><ellipse cx="470" cy="250" rx="140" ry="100"/></g>
+<!-- broken ice shelves -->
+<g fill="#38536d" stroke="#8eb8d4" stroke-width="2">
+ <path d="M0 365 70 305 145 365 110 420 0 420Z"/><path d="M115 420 190 350 265 420 245 455 135 455Z"/>
+ <path d="M700 410 765 335 835 405 820 455 715 455Z"/><path d="M835 365 900 300 960 355V430H865Z"/>
+</g>
+<g fill="#b8e3f3" opacity=".7"><path d="M90 310 105 260 120 310Z"/><path d="M790 340 810 275 830 340Z"/><path d="M250 245 265 200 280 245Z"/><path d="M690 225 705 175 720 225Z"/></g>
+<!-- waterline, ice floes and submerged runes -->
+<path d="M0 435Q125 405 240 435T480 430T720 435T960 425V540H0Z" fill="#0c1726"/>
+<path d="M0 455Q130 425 260 455T520 450T780 455T960 445" fill="none" stroke="#8fc7e5" stroke-opacity=".6" stroke-width="4"/>
+<path d="M0 480Q120 450 240 480T480 475T720 480T960 470" fill="none" stroke="#497a9d" stroke-width="8" opacity=".5"/>
+<g fill="#a5d9ef" opacity=".65"><path d="M170 470 215 458 250 475 210 484Z"/><path d="M620 475 660 462 700 478 660 488Z"/><path d="M820 455 855 445 885 460 850 468Z"/></g>
+<g fill="none" stroke="#a4d9f0" stroke-width="2" opacity=".55"><circle cx="190" cy="385" r="18"/><path d="M190 358V412M163 385H217M170 365 210 405M210 365 170 405"/><circle cx="780" cy="290" r="15"/><path d="M780 268V312M758 290H802"/></g>
+<g fill="#0b1320" opacity=".68"><path d="M0 0H960V24H0Z"/><path d="M0 516H960V540H0Z"/></g>
+<rect x="10" y="10" width="940" height="520" fill="none" stroke="#9ecde4" stroke-opacity=".28" stroke-width="2"/>
+</svg>
