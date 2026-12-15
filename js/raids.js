@@ -1,26 +1,56 @@
 (()=>{
 "use strict";
 const stages=[
-{name:"SHARDFALL PASS",subtitle:"THE BROKEN APPROACH",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"A fractured woodland pass where rift fissures spill corrupted scouts and ironbound brutes.",map:"assets/raids/maps/stage-1.svg",item:"assets/items/void-shard.svg",index:"01",type:"THE APPROACH"},
-{name:"CORE OF RUIN",subtitle:"THE SUNKEN FORGE",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"A collapsed forge surrounded by molten seams. Armoured formations and heavier elites guard the core.",map:"assets/raids/maps/stage-2.svg",item:"assets/items/rift-core.svg",index:"02",type:"THE FORGE"},
-{name:"VAEL’S DOMINION",subtitle:"THE SOVEREIGN THRONE",waves:20,drop:"Sovereign Vael’Zhar",chance:"5%",copy:"The final breach leads to Vael’s ruined throne. The strongest waves converge before the sovereign awakens.",map:"assets/raids/maps/stage-3.svg",item:"assets/towers/vael-zhar/vael-zhar-base.svg",index:"03",type:"THE THRONE"}
+ {name:"SHARDFALL PASS",subtitle:"THE BROKEN APPROACH",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"A forgotten woodland pass where the first rift fissures have split the old forest roads.",map:"assets/maps/verdant-reach/background.png",mapLabel:"THE VERDANT RIFT",boss:"Hollow Bear",index:"01",type:"THE APPROACH"},
+ {name:"CORE OF RUIN",subtitle:"THE SUNKEN FORGE",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"A scorched ruin built around a collapsed forge. The rift burns through the old stonework.",map:"assets/maps/ashen-wastes/background.png",mapLabel:"THE ASHEN FORGE",boss:"Ash Colossus",index:"02",type:"THE FORGE"},
+ {name:"VAEL’S DOMINION",subtitle:"THE SOVEREIGN THRONE",waves:20,drop:"Vael’Zhar",chance:"5%",copy:"Beyond the final breach lies the frozen throne. The strongest forces of the Shattered Rift gather here.",map:"assets/maps/frostbound-expanse/background.png",mapLabel:"THE VOID THRONE",boss:"Riftbound Knight",index:"03",type:"THE THRONE",void:true}
 ];
+let selectedStage=1;
 function render(){
  const root=document.getElementById("riftbound-raid-map");if(!root)return;
  const p=window.getRiftboundRaidProgress?.()||{unlockedStage:1,vaelPity:0,clears:[0,0,0],voidShards:0,riftCores:0};
- root.innerHTML='<div class="raid-map-shell"><header class="raid-map-heading"><div class="raid-map-title"><p class="hub-eyebrow">THE RIFT HAS OPENED · RAID DESTINATION</p><h2>THE SHATTERED RIFT</h2><p>Three stages stand between your forces and the sovereign. Each victory opens the next route.</p></div><div class="raid-material-tray"><div class="raid-material"><img src="assets/items/void-shard.svg" alt=""><span><small>VOID SHARDS</small><strong>'+p.voidShards.toLocaleString()+'</strong></span></div><div class="raid-material"><img src="assets/items/rift-core.svg" alt=""><span><small>RIFT CORES</small><strong>'+p.riftCores.toLocaleString()+'</strong></span></div></div></header><div class="raid-stage-grid">'+stages.map((s,i)=>{
- const n=i+1,locked=n>p.unlockedStage,cleared=(p.clears||[])[i]||0;
- return '<article class="raid-stage-card '+(locked?'is-locked':'')+(cleared?' is-cleared':'')+'"><div class="raid-map-art"><img src="'+s.map+'" alt="'+s.name+' environment"><span class="raid-stage-index">'+s.index+' / '+s.type+'</span><span class="raid-stage-seal">'+(locked?'LOCKED':cleared?'CLEARED · '+cleared+'×':'AVAILABLE')+'</span></div><div class="raid-stage-body"><div class="raid-stage-titleline"><div><p class="raid-stage-subtitle">'+s.subtitle+'</p><h3>'+s.name+'</h3></div><span class="raid-wave-count">'+s.waves+'<small>WAVES</small></span></div><p class="raid-stage-copy">'+s.copy+'</p><div class="raid-reward-panel"><img src="'+s.item+'" alt=""><span><small>STAGE REWARD</small><strong>'+s.drop+'</strong></span><b>'+s.chance+'</b></div>'+(n===3?'<div class="raid-pity"><div class="raid-pity-head"><span>VAEL GUARANTEE</span><strong>'+p.vaelPity+' / 30</strong></div><div class="raid-pity-track"><i style="width:'+Math.min(100,p.vaelPity/30*100)+'%"></i></div><small>Guaranteed after 30 successful clears without a drop.</small></div>':'')+'<button class="raid-stage-action" type="button" data-raid-stage="'+n+'" '+(locked?'disabled':'')+'>'+(locked?'CLEAR PREVIOUS STAGE':cleared?'ENTER STAGE AGAIN':'ENTER STAGE')+' <span>→</span></button></div></article>';
- }).join('')+'</div><footer class="raid-map-footnote"><span>RAID RULES</span><p>Rewards are rolled after a successful clear. Defeats do not advance stage unlocks or Vael pity. Difficulty increases with each stage.</p></footer></div>';
- root.querySelectorAll("[data-raid-stage]").forEach(b=>b.addEventListener("click",()=>{
-  const n=Number(b.dataset.raidStage);
-  if(!window.startRiftboundRaidRun?.(n)){render();return;}
+ selectedStage=Math.max(1,Math.min(3,selectedStage));
+ const stage=stages[selectedStage-1],locked=selectedStage>p.unlockedStage;
+ const cleared=(p.clears||[])[selectedStage-1]||0;
+ root.innerHTML=
+  '<div class="mode-area-list raid-stage-list" aria-label="The Shattered Rift stages">'+
+  stages.map((s,i)=>{
+   const n=i+1,isLocked=n>p.unlockedStage,clearCount=(p.clears||[])[i]||0,isSelected=n===selectedStage;
+   return '<button class="mode-area-card'+(isSelected?' selected':'')+'" type="button" data-raid-select="'+n+'" aria-pressed="'+isSelected+'" '+(isLocked?'disabled':'')+'>'+
+    '<span class="mode-area-number">STAGE '+s.index+' · '+s.type+'</span>'+
+    '<strong>'+s.name+'</strong><small>'+s.subtitle+'</small>'+
+    '<span class="mode-area-meta">'+s.waves+' WAVES · '+(isLocked?'LOCKED':clearCount?'CLEARED '+clearCount+'×':'AVAILABLE')+'</span>'+
+    '<span class="mode-area-meta">DROP · '+s.drop+' · '+s.chance+'</span>'+
+   '</button>';
+  }).join('')+
+  '</div>'+
+  '<aside class="mode-stage-detail raid-stage-detail">'+
+   '<p class="hub-eyebrow">STAGE '+stage.index+' · '+(locked?'LOCKED':cleared?'CLEARED '+cleared+'×':'AVAILABLE')+'</p>'+
+   '<div class="raid-stage-preview"><img class="'+(stage.void?'is-void':'')+'" src="'+stage.map+'" alt="'+stage.name+' map artwork"><span>'+stage.mapLabel+'</span></div>'+
+   '<h2>'+stage.name+'</h2>'+
+   '<p class="mode-detail-subtitle">'+stage.subtitle+'</p>'+
+   '<p class="raid-stage-description">'+stage.copy+'</p>'+
+   '<div class="mode-detail-stat"><span>EXPEDITION LENGTH</span><strong>'+stage.waves+' WAVES</strong></div>'+
+   '<div class="mode-route-list"><h3>STAGE REWARDS & ENCOUNTERS</h3>'+
+    '<article class="mode-route-row"><span class="mode-route-kind">DROP</span><div><strong>'+stage.drop+'</strong><small>'+stage.chance+' chance on a successful clear.</small></div></article>'+
+    '<article class="mode-route-row boss"><span class="mode-route-kind">BOSS</span><div><strong>'+stage.boss+'</strong><small>Final encounter · stage clear required for rewards.</small></div></article>'+
+   '</div>'+
+   (selectedStage===3?'<div class="raid-pity"><div class="raid-pity-head"><span>VAEL GUARANTEE</span><strong>'+p.vaelPity+' / 30</strong></div><div class="raid-pity-track"><i style="width:'+Math.min(100,p.vaelPity/30*100)+'%"></i></div><small>Guaranteed after 30 successful clears without a Vael drop.</small></div>':'')+
+   '<div class="raid-material-summary"><span><img src="assets/items/void-shard.svg" alt=""> VOID SHARDS <strong>'+Number(p.voidShards||0).toLocaleString()+'</strong></span><span><img src="assets/items/rift-core.svg" alt=""> RIFT CORES <strong>'+Number(p.riftCores||0).toLocaleString()+'</strong></span></div>'+
+   '<button id="raid-enter-stage" class="mode-enter-stage" type="button" '+(locked?'disabled':'')+'>'+(locked?'CLEAR PREVIOUS STAGE':cleared?'ENTER STAGE AGAIN':'BEGIN RAID STAGE')+' <span>→</span></button>'+
+  '</aside>';
+ root.querySelectorAll("[data-raid-select]").forEach(b=>b.addEventListener("click",()=>{
+  selectedStage=Number(b.dataset.raidSelect);render();
+ }));
+ document.getElementById("raid-enter-stage")?.addEventListener("click",()=>{
+  if(locked)return;
+  if(!window.startRiftboundRaidRun?.(selectedStage)){render();return;}
   document.getElementById("mode-screen").hidden=true;
   document.getElementById("hub-screen").hidden=true;
   document.getElementById("game-screen").hidden=false;
   window.riftboundSetMusicTrack?.("battle");
   window.initRiftboundBattlefield?.();
- }));
+ });
 }
 window.renderRiftboundRaidMap=render;
 document.addEventListener("DOMContentLoaded",render,{once:true});
