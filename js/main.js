@@ -513,6 +513,7 @@
   }
 
   function openHub() {
+    if(document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(error=>console.info("Could not exit fullscreen:",error));}
     if (typeof stopGameLoop === "function") stopGameLoop();
     playMenuMusic();
     hideScreens();
