@@ -1450,3 +1450,88 @@ html:fullscreen #game-screen .tower-info-panel:not([hidden]){
 @media(max-width:850px){
  html:fullscreen #game-screen .tower-button:not(.tower-button-text-only){flex-basis:68px!important;width:68px!important;min-width:68px!important;}
 }
+
+
+/* Restore the regular in-page battle layout whenever fullscreen is exited. */
+html:not(:fullscreen) #game-screen{
+ position:relative!important;inset:auto!important;display:flex!important;
+ flex-direction:column!important;width:100%!important;height:auto!important;
+ min-height:100vh;min-height:100dvh;max-height:none!important;
+ margin:0 auto!important;padding:0!important;overflow:visible!important;
+ background:#090710!important;
+}
+html:not(:fullscreen) #game-screen>.battle-topbar{
+ position:relative!important;inset:auto!important;display:flex!important;
+ align-items:center!important;justify-content:space-between!important;
+ min-height:74px!important;padding:12px 20px!important;
+ background:initial!important;border:initial!important;box-shadow:initial!important;
+}
+html:not(:fullscreen) #game-screen>.battlefield-area{
+ position:relative!important;inset:auto!important;display:grid!important;
+ grid-template-columns:220px minmax(0,1fr)!important;align-items:center!important;
+ width:100%!important;height:auto!important;min-height:300px!important;max-height:none!important;
+ max-width:1500px!important;flex:1 1 auto!important;margin:0 auto!important;
+ padding:15px!important;gap:14px!important;overflow:visible!important;
+ background:initial!important;
+}
+html:not(:fullscreen) #game-screen>.battlefield-area #battlefield{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;
+ min-width:0!important;min-height:0!important;object-fit:contain!important;
+}
+html:not(:fullscreen) #game-screen>.battlefield-area .tower-info-panel{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;width:auto!important;max-height:230px!important;min-height:0!important;
+ height:auto!important;overflow:auto!important;z-index:auto!important;
+}
+html:not(:fullscreen) #game-screen>#commander-combat-hud{
+ position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+ width:auto!important;max-width:none!important;
+}
+html:not(:fullscreen) #game-screen>.wave-controls{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;width:auto!important;max-width:none!important;min-height:54px!important;
+ padding:10px 14px!important;display:flex!important;background:initial!important;
+ border:initial!important;box-shadow:initial!important;
+}
+html:not(:fullscreen) #game-screen>.battle-bottom-bar{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;width:auto!important;max-width:none!important;height:auto!important;
+ min-height:82px!important;margin:0!important;padding:10px 18px!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;gap:18px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html:not(:fullscreen) #game-screen .tower-selection{flex:1 1 auto!important;min-width:0!important;}
+html:not(:fullscreen) #game-screen .tower-selection-title{display:block!important;}
+html:not(:fullscreen) #game-screen .tower-options{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;}
+html:not(:fullscreen) #game-screen .tower-button{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;flex:1 1 0!important;
+ width:auto!important;min-width:70px!important;max-width:118px!important;min-height:76px!important;
+ height:auto!important;padding:5px 7px!important;background:transparent!important;
+ border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;
+}
+html:not(:fullscreen) #game-screen .tower-button .tower-icon{display:flex!important;position:static!important;width:auto!important;height:auto!important;}
+html:not(:fullscreen) #game-screen .tower-button .tower-icon img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;}
+html:not(:fullscreen) #game-screen .resource-display{
+ display:flex!important;position:relative!important;left:auto!important;right:auto!important;
+ top:auto!important;bottom:auto!important;align-items:center!important;gap:16px!important;
+ padding:0 12px!important;border-left:1px solid rgba(164,148,174,.22)!important;
+}
+html:not(:fullscreen) #game-screen .resource{min-width:72px!important;padding:0!important;}
+html:not(:fullscreen) #game-screen .resource span{font-size:8px!important;margin:0 0 3px!important;}
+html:not(:fullscreen) #game-screen .resource strong{font-size:19px!important;}
+html:not(:fullscreen) #game-screen .battle-utility-buttons{
+ display:flex!important;position:relative!important;left:auto!important;right:auto!important;
+ top:auto!important;bottom:auto!important;margin:0!important;
+}
+html:not(:fullscreen) #game-screen>#battle-message{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;width:auto!important;max-width:none!important;margin:0!important;
+ padding:5px!important;background:transparent!important;
+}
+@media(max-width:900px){
+ html:not(:fullscreen) #game-screen>.battlefield-area{grid-template-columns:1fr!important;}
+ html:not(:fullscreen) #game-screen>.battlefield-area .tower-info-panel{order:2!important;max-height:230px!important;}
+}
