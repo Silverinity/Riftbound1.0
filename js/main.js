@@ -483,7 +483,6 @@
     if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
     if(view==="summoning")window.renderRiftboundTowerSummoning?.();
-    if(view==="raids")window.renderRiftboundRaidMap?.();
     if(view==="playtime")loadPlaytimeDashboard();
     document.querySelectorAll(".hub-view").forEach(section => {
       section.hidden = section.id !== "hub-" + view + "-view";
@@ -584,6 +583,7 @@
   function showModePicker() {
     byId("mode-picker-panel").hidden = false;
     byId("mode-stage-panel").hidden = true;
+    byId("mode-screen").querySelector(".mode-shell")?.classList.remove("mode-raid-shell");
     modeScreen.querySelectorAll("[data-mode]").forEach(card => card.setAttribute("aria-pressed","false"));
   }
 
@@ -628,8 +628,15 @@
     byId("mode-stage-panel").hidden = false;
     byId("mode-stage-kicker").textContent = mode.toUpperCase() + " · STAGE SELECT";
     byId("mode-stage-main-content").hidden = mode !== "main";
-    byId("mode-coming-soon-content").hidden = mode === "main";
-    if (mode === "main") {
+    byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids";
+    byId("mode-raid-map-content").hidden = mode !== "raids";
+    byId("mode-screen").querySelector(".mode-shell")?.classList.toggle("mode-raid-shell",mode === "raids");
+    if (mode === "raids") {
+      byId("mode-stage-eyebrow").textContent = "ENDGAME · THREE STAGES";
+      byId("mode-stage-title").textContent = "THE SHATTERED RIFT";
+      byId("mode-stage-intro").textContent = "Clear each stage to unlock the next. Earn rare materials and challenge Vael’Zhar.";
+      window.renderRiftboundRaidMap?.();
+    } else if (mode === "main") {
       byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
       byId("mode-stage-title").textContent = "CHOOSE A REGION";
       byId("mode-stage-intro").textContent = "Select a region to inspect its encounters and rewards.";
@@ -651,6 +658,11 @@
     modeScreen.hidden = true;
     byId("hub-play").focus();
   }
+
+  window.openRiftboundRaidSelector = function(){
+    openModeSelector();
+    openModeDetails("raids");
+  };
 
   function startMainExpedition(area = 1) {
     const activeRun=!!window.isRiftboundRunActive?.();
@@ -701,11 +713,10 @@
     if (window.confirm("Return to the lobby? Your current expedition will be abandoned and cannot be resumed.")) {
       const wasRaid=!!window.isRiftboundRaidRunActive?.();
       window.abandonRiftboundRun?.();
-      openHub();
-      if(wasRaid)showHubView("raids");else window.renderRiftboundCommanders?.();
+      if(wasRaid)window.openRiftboundRaidSelector?.();else{openHub();window.renderRiftboundCommanders?.();}
     }
   });
-  byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.()){openHub();showHubView("raids");}else openHub();});
+  byId("result-continue").addEventListener("click", () => {if(window.isRiftboundRaidRunActive?.())window.openRiftboundRaidSelector?.();else openHub();});
   byId("result-stats-toggle").addEventListener("click", () => {
     const panel = byId("result-stats");
     panel.hidden = !panel.hidden;
