@@ -185,14 +185,14 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm has its own route. All routes share the same portal and castle endpoints,
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
-  // Verdant Reach: follow the winding dirt road from the west edge to the east.
+  // Verdant Reach: this first realm's route is unchanged.
   [{x:24,y:132},{x:112,y:132},{x:176,y:80},{x:256,y:80},{x:312,y:148},{x:392,y:148},{x:448,y:96},{x:520,y:96},{x:580,y:168},{x:656,y:168},{x:720,y:100},{x:808,y:100},{x:872,y:160},{x:936,y:160}],
-  // Ashen Wastes: trace the pale switchback road through the ruined shrine.
-  [{x:24,y:128},{x:112,y:128},{x:160,y:76},{x:224,y:76},{x:264,y:176},{x:340,y:176},{x:392,y:116},{x:464,y:116},{x:520,y:184},{x:592,y:184},{x:640,y:120},{x:712,y:120},{x:768,y:196},{x:840,y:196},{x:900,y:128},{x:936,y:128}],
-  // Frostbound Expanse: follow the broad stepped road across the citadel.
-  [{x:24,y:184},{x:112,y:184},{x:160,y:116},{x:300,y:116},{x:360,y:192},{x:440,y:192},{x:496,y:120},{x:560,y:120},{x:624,y:196},{x:700,y:196},{x:760,y:124},{x:832,y:124},{x:900,y:196},{x:936,y:196}],
-  // Hollow Crown: three long switchbacks across the floating causeway.
-  [{x:24,y:104},{x:900,y:104},{x:900,y:188},{x:80,y:188},{x:80,y:408},{x:900,y:408},{x:936,y:468}]
+  // Ashen Wastes: centreline follows the four pale horizontal runs and their vertical turns.
+  [{x:0,y:168},{x:164,y:168},{x:188,y:156},{x:200,y:128},{x:200,y:64},{x:216,y:44},{x:248,y:40},{x:408,y:40},{x:432,y:56},{x:444,y:88},{x:444,y:176},{x:460,y:200},{x:488,y:212},{x:612,y:212},{x:632,y:196},{x:640,y:168},{x:640,y:132},{x:656,y:112},{x:684,y:108},{x:812,y:108},{x:832,y:124},{x:840,y:156},{x:840,y:272},{x:856,y:296},{x:884,y:304},{x:960,y:304}],
+  // Frostbound Expanse: trace the stepped stone road from the left entrance to the right exit.
+  [{x:0,y:188},{x:156,y:188},{x:176,y:176},{x:184,y:148},{x:184,y:80},{x:200,y:68},{x:232,y:68},{x:392,y:68},{x:412,y:84},{x:416,y:116},{x:416,y:208},{x:432,y:228},{x:460,y:232},{x:584,y:232},{x:600,y:216},{x:604,y:188},{x:604,y:156},{x:620,y:136},{x:648,y:136},{x:784,y:136},{x:804,y:152},{x:808,y:184},{x:808,y:260},{x:824,y:280},{x:852,y:284},{x:960,y:284}],
+  // Hollow Crown: upper eastbound lane, middle westbound lane, then lower eastbound lane.
+  [{x:0,y:132},{x:880,y:132},{x:908,y:144},{x:920,y:168},{x:920,y:192},{x:904,y:208},{x:876,y:212},{x:96,y:212},{x:72,y:224},{x:60,y:252},{x:60,y:376},{x:76,y:400},{x:104,y:408},{x:880,y:408},{x:920,y:408},{x:960,y:408}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
