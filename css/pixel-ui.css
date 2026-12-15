@@ -1,135 +1,130 @@
-/* RIFTBOUND — PIXEL UI PASS 01
-   Visual-only overrides. Preserve existing markup, IDs, handlers and gameplay. */
+/* RIFTBOUND — dark medieval pixel UI
+   Flat, restrained surfaces; hard pixel edges; no glow, bloom or decorative gradients. */
 :root{
-  --px-bg:#0b0914;--px-panel:#171326;--px-panel-2:#211a38;--px-line:#514477;
-  --px-lilac:#a77be0;--px-purple:#7546b6;--px-gold:#f0c84b;--px-cyan:#54dce0;
-  --px-text:#f2efff;--px-muted:#aaa2c4;--px-green:#36ad63;--px-red:#d94755;
+ --px-bg:#0b0910;--px-bg-2:#121019;--px-panel:#1b1821;--px-panel-raised:#25202b;
+ --px-border:#514657;--px-border-light:#79677a;--px-gold:#c6a45a;--px-gold-light:#e0c47d;
+ --px-purple:#59436f;--px-purple-light:#80639a;--px-red:#8e4148;--px-green:#466b4d;
+ --px-text:#e4dccb;--px-muted:#a79a91;
 }
-html,body{background:var(--px-bg);color:var(--px-text);font-family:"Courier New",monospace}
-body{background:linear-gradient(180deg,#100b1e 0%,#090812 100%)}
-h1,h2,h3,h4,button,.hub-brand,.hub-eyebrow,.subtitle,.prep-eyebrow{
-  font-family:"Courier New",monospace!important;font-weight:900;letter-spacing:.045em;
+html,body{background:var(--px-bg);color:var(--px-text)}
+body{font-family:"Courier New",monospace;background:var(--px-bg)}
+h1,h2,h3,h4,h5,button,.hub-brand,.hub-eyebrow,.subtitle,.prep-eyebrow{
+ font-family:"Courier New",monospace!important;font-weight:700;letter-spacing:0;
 }
-button{border-radius:0!important;box-shadow:inset 0 -4px rgba(0,0,0,.24),0 3px 0 #080711!important}
-button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px rgba(0,0,0,.2)!important}
-:focus-visible{outline:3px solid var(--px-gold)!important;outline-offset:2px}
+button{border-radius:0!important;box-shadow:none!important;transition:background-color .12s,border-color .12s,color .12s}
+button:hover:not(:disabled){filter:none;transform:none;border-color:var(--px-gold-light)!important}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--px-gold)!important;outline-offset:2px}
+input,select,textarea{border-radius:0!important;background:#100e15!important;border:2px solid var(--px-border)!important;color:var(--px-text)!important}
 
-/* Main entry */
-.main-menu{
-  justify-content:center;text-align:center;padding:clamp(20px,4vw,56px);
-  background:
-    linear-gradient(180deg,rgba(10,8,18,.74),rgba(10,8,18,.9)),
-    url("../assets/maps/verdant-reach/background.png") center/cover no-repeat,
-    #0b0914;
-}
-.main-menu:before{inset:14px;border:3px solid #6f5aa5;background:repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.025) 32px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.025) 32px);mask-image:none}
+/* Main menu — retain the medieval atmosphere, render it with crisp pixel framing. */
+.main-menu{background:#100d15!important}
+.main-menu:before{inset:12px;border:3px solid #55465a;background:none;mask-image:none}
 .main-menu:after{display:none}
-.menu-content{width:min(100%,760px);padding:clamp(24px,5vw,58px);background:rgba(16,12,29,.92);border:3px solid #7760ac;box-shadow:10px 10px 0 #070610}
+.menu-content{width:min(100%,760px);padding:clamp(24px,5vw,58px);background:#19151e;border:3px solid var(--px-border-light);box-shadow:none}
 .menu-content:before{display:none}
-.menu-content:after{content:"RIFTBOUND // DEFEND THE LAST FORTRESS";display:block;margin-top:30px;color:#8778ac;font-size:10px;letter-spacing:2px}
-.menu-content h1{margin-top:8px;color:#fff4b8;font-size:clamp(52px,9vw,100px);letter-spacing:.06em;line-height:1;text-shadow:4px 4px 0 #573b83,7px 7px 0 #080711}
-.menu-content h1:before{width:64px;height:64px;margin:0 auto 12px;filter:none}
-.subtitle,.hub-eyebrow{color:var(--px-cyan);font-size:11px;letter-spacing:2px}
-.description{color:#c4b8e3;font-size:12px;letter-spacing:2px}
+.menu-content:after{content:"RIFTBOUND  /  DEFEND THE LAST FORTRESS";display:block;margin-top:24px;color:var(--px-muted);font-size:10px;letter-spacing:1px}
+.menu-content h1{margin-top:8px;color:var(--px-gold-light);font-size:clamp(42px,8vw,82px);letter-spacing:0;line-height:1.05;text-shadow:none}
+.menu-content h1:before{filter:none}
+.subtitle,.hub-eyebrow{color:var(--px-gold);font-size:11px;letter-spacing:1px}
+.description{color:#c0b5aa;font-size:12px;letter-spacing:0}
 .beta-access{justify-content:center;color:var(--px-muted);font-size:10px}
-.beta-access button{background:#282044;border:2px solid #8e73c4;color:white}
-.menu-buttons{justify-content:center;margin:30px auto 0}
-.menu-buttons button{min-width:190px;min-height:54px;background:#4b3b80;border:3px solid #a48ad9;color:white;font-size:12px;letter-spacing:1px}
-.menu-buttons button:first-child{background:var(--px-green);border-color:#8ce5a9;color:#06150b}
-.version{color:#8e85a8}
+.beta-access button{background:#29232e;border:2px solid var(--px-border);color:var(--px-text)}
+.menu-buttons{justify-content:center;margin:26px auto 0}
+.menu-buttons button{min-width:190px;min-height:52px;background:#493a55;border:2px solid #89739a;color:var(--px-text);font-size:12px;letter-spacing:0}
+.menu-buttons button:first-child{background:#465b43;border-color:#788b69;color:#f0eadc}
+.version{color:var(--px-muted)}
 
-/* Command hub: strong top-level navigation and a clear primary action */
-.hub-screen{background:#0b0914;color:var(--px-text)}
-.hub-topbar{background:#171326;border-bottom:3px solid #6c579f;box-shadow:none}
-.hub-brand-mark{background:#2b2045!important;border:2px solid var(--px-gold);box-shadow:none;color:var(--px-gold)}
-.hub-brand strong{color:white;font-family:"Courier New",monospace!important}
-.hub-brand small{color:var(--px-cyan)}
-.hub-topbar-right{color:#c6bbdf}
-.hub-topbar-right button,.hub-return{background:#354b91;border:2px solid #91a9ff;color:white}
+/* Command hub */
+.hub-screen{background:var(--px-bg);color:var(--px-text)}
+.hub-topbar{background:#17131c;border-bottom:3px solid #514657;box-shadow:none}
+.hub-brand-mark{background:#302638!important;border:2px solid var(--px-gold);box-shadow:none;color:var(--px-gold)}
+.hub-brand strong{color:var(--px-text);font-family:"Courier New",monospace!important}
+.hub-brand small{color:var(--px-muted)}
+.hub-topbar-right{color:#c6bbad}
+.hub-topbar-right button,.hub-return{background:#3d3549;border:2px solid #75647d;color:var(--px-text)}
 .hub-layout{grid-template-columns:224px minmax(0,1fr)}
-.hub-sidebar{background:#131022;border-right:3px solid #40335f;box-shadow:none}
-.hub-side-label{color:var(--px-cyan)}
-.hub-nav-button{min-height:46px;color:#c5bddc;border:2px solid transparent;font-size:10px}
+.hub-sidebar{background:#15121a;border-right:3px solid #403641;box-shadow:none}
+.hub-side-label{color:var(--px-gold)}
+.hub-nav-button{min-height:46px;color:#c5bbaf;border:2px solid transparent;font-size:10px}
 .hub-nav-button span{color:var(--px-gold)}
-.hub-nav-button:hover,.hub-nav-button.active{background:#2a2145;border:2px solid #8e70c7;box-shadow:inset 4px 0 var(--px-gold);color:white}
+.hub-nav-button:hover,.hub-nav-button.active{background:#29232e;border:2px solid #76677a;box-shadow:none;color:#f1e8d8}
 .hub-main{max-width:1600px}
-.hub-view>h1,#hub-home-view h1{color:#fff2b0;font-family:"Courier New",monospace!important;font-size:clamp(32px,5vw,58px);letter-spacing:.04em;text-shadow:4px 4px #4e367e}
-.hub-intro{color:#bdb4d4}
+.hub-view>h1,#hub-home-view h1{color:var(--px-gold-light);font-family:"Courier New",monospace!important;font-size:clamp(30px,4vw,48px);letter-spacing:0;text-shadow:none}
+.hub-intro{color:#b9aea3}
 .hub-feature-grid{gap:12px}
-.hub-feature{border:3px solid #5b4b83;background:#1a1530;box-shadow:6px 6px 0 #080711;padding:22px}
+.hub-feature{border:3px solid #55495a;background:#1b1821;box-shadow:none;padding:22px}
 .hub-feature:before,.hub-feature:after{display:none}
-.hub-feature-play{background:#242044;border-color:#e0bb45;min-height:270px}
-.hub-feature-kicker{color:var(--px-cyan)}
-.hub-feature h2{color:white;font-size:20px}
-.hub-feature p{color:#c1b9d6}
+.hub-feature-play{background:#211c27;border-color:#a1844c;min-height:250px}
+.hub-feature-kicker{color:var(--px-gold)}
+.hub-feature h2{color:var(--px-text);font-size:20px}
+.hub-feature p{color:#c1b9ae}
 .hub-feature-icon{color:var(--px-gold);text-shadow:none}
-.hub-feature button,.hub-feature-actions button{background:var(--px-green);border:3px solid #9af0b2;color:#07150c;padding:12px 18px;font-size:11px}
-.hub-feature-commander button,.hub-feature-skills button{background:#51418a;border-color:#a78de0;color:white}
-.hub-bottom-note{color:#857aa2}
+.hub-feature button,.hub-feature-actions button{background:#465b43;border:2px solid #788b69;color:#f0eadc;padding:12px 18px;font-size:11px}
+.hub-feature-commander button,.hub-feature-skills button{background:#493a55;border-color:#89739a;color:var(--px-text)}
+.hub-bottom-note{color:var(--px-muted)}
 
-/* Shared panels and controls */
+/* Shared panels: stone/iron borders and square corners. */
 .settings-panel,.tower-info-panel,.prep-column,.preparation-footer,.commander-selection,
 .class-fork,.trait-summon-stage,.trait-roll-panel,.developer-panel,.card-screen,.overlay-panel,.destination-option,
 .hub-feature,.summon-banner,.summon-results,.summon-rates,.summon-pity,.team-screen{
-  border-radius:0!important;box-shadow:5px 5px 0 #080711!important;
+ border-radius:0!important;box-shadow:none!important;
 }
-.settings-panel,.prep-column,.trait-roll-panel{background:#19142b;border:2px solid #57477f}
-input,select,textarea{border-radius:0!important;background:#100d1c!important;border:2px solid #514477!important;color:white!important}
-button:disabled{opacity:.42}
+.settings-panel,.prep-column,.trait-roll-panel{background:#1b1821;border:2px solid #514657}
+button:disabled{opacity:.45}
 
 /* Summoning hall */
-.tower-page-heading{border-color:#514477}
-.tower-page-heading h2{font-family:"Courier New",monospace!important;color:#fff1b1;font-size:clamp(25px,4vw,38px);letter-spacing:1px}
-.tower-page-heading p:last-child{color:#bdb4d4}
-.tower-collection-count{background:#211a38;border:2px solid #8068b5}
-.tower-collection-count strong{color:var(--px-cyan);font-family:"Courier New",monospace}
-.summon-banner{grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);background:#19142b;border:3px solid #725aa8;box-shadow:7px 7px 0 #080711}
-.summon-banner-art{background:#211a38;border-right:2px solid #514477}
-.summon-gate{border:7px solid #b18bea;border-radius:0;box-shadow:8px 8px 0 #0a0712;background:#4a3275}
-.summon-gate:before{border:2px solid #e8d9ff;border-radius:0}
-.summon-gate span{font-family:"Courier New",monospace;color:#fff2a7;text-shadow:3px 3px #4c3379}
-.summon-orbit{border-radius:0;border-style:dashed;box-shadow:none}
-.summon-banner-copy h3{font-family:"Courier New",monospace!important;color:white;font-size:clamp(22px,3vw,32px);letter-spacing:1px}
-.summon-banner-copy>p:not(.prep-eyebrow){color:#c1b8d5}
-.summon-odds div{background:#211a38;border:2px solid #514477}
-.summon-odds span{color:#bdb4d4}
-.summon-odds strong{font-family:"Courier New",monospace;color:var(--px-gold)}
-.summon-actions button{background:#7546b6;border:3px solid #b18bea;color:white}
-.summon-actions button:last-child{background:#d69b27;border-color:#ffda69;color:#1a1204}
-.summon-pity,.summon-rates,.summon-results{background:#171326;border:2px solid #514477}
+.tower-page-heading{border-color:#514657}
+.tower-page-heading h2{font-family:"Courier New",monospace!important;color:var(--px-gold-light);font-size:clamp(24px,3vw,34px);letter-spacing:0}
+.tower-page-heading p:last-child{color:#b9aea3}
+.tower-collection-count{background:#211c27;border:2px solid #625363}
+.tower-collection-count strong{color:var(--px-gold);font-family:"Courier New",monospace}
+.summon-banner{grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);background:#1b1821;border:3px solid #69576d;box-shadow:none}
+.summon-banner-art{background:#211c27;border-right:2px solid #514657}
+.summon-gate{border:5px solid #8a7394;border-radius:0;box-shadow:none;background:#44364f}
+.summon-gate:before{border:2px solid #bca8c2;border-radius:0}
+.summon-gate span{font-family:"Courier New",monospace;color:var(--px-gold-light);text-shadow:none}
+.summon-orbit{border-radius:0;border-style:solid;box-shadow:none}
+.summon-banner-copy h3{font-family:"Courier New",monospace!important;color:var(--px-text);font-size:clamp(20px,3vw,30px);letter-spacing:0}
+.summon-banner-copy>p:not(.prep-eyebrow){color:#c1b8ad}
+.summon-odds div{background:#211c27;border:2px solid #514657}
+.summon-odds span{color:#bdb2a8}
+.summon-odds strong{font-family:"Courier New",monospace;color:var(--px-gold-light)}
+.summon-actions button{background:#493a55;border:2px solid #89739a;color:var(--px-text)}
+.summon-actions button:last-child{background:#80602d;border-color:#b99552;color:#fff0d0}
+.summon-pity,.summon-rates,.summon-results{background:#17141c;border:2px solid #514657}
 .summon-pity strong,.summon-rates strong{color:var(--px-gold)}
-.summon-pity-track{height:10px;border:1px solid #5b4b83;border-radius:0}
-.summon-pity-track i{background:var(--px-purple);box-shadow:none}
-.summon-rates h3,.summon-results-heading h3{font-family:"Courier New",monospace!important;color:white}
-.summon-result{background:#211a38;border:2px solid #514477;border-radius:0}
-.summon-result strong{color:white}
+.summon-pity-track{height:10px;border:1px solid #625363;border-radius:0}
+.summon-pity-track i{background:#8b6a43;box-shadow:none}
+.summon-rates h3,.summon-results-heading h3{font-family:"Courier New",monospace!important;color:var(--px-text)}
+.summon-result{background:#211c27;border:2px solid #514657;border-radius:0}
+.summon-result strong{color:var(--px-text)}
 
 /* Trait workbench */
-.trait-summon-stage{background:#201a35;border:3px solid #6d589f;box-shadow:7px 7px 0 #080711}
-.trait-roll-panel{background:#171326;border:3px solid #6d589f}
-.trait-art{border-radius:0!important;box-shadow:5px 5px 0 #080711!important}
+.trait-summon-stage{background:#211c27;border:3px solid #69576d;box-shadow:none}
+.trait-roll-panel{background:#19161e;border:3px solid #514657}
+.trait-art{border-radius:0!important;box-shadow:none!important}
 .trait-art:before,.trait-art:after{transform:none!important;border-radius:0!important}
 .trait-orbit-ring{border-radius:0;box-shadow:none}
-.trait-orbit-core{border-radius:0;box-shadow:5px 5px 0 #080711;transform:none}
+.trait-orbit-core{border-radius:0;box-shadow:none;transform:none}
 .trait-orbit-core span,.trait-orbit-core small{transform:none}
-.trait-stage-actions button,.trait-index-heading button{background:#4b3b80;border:2px solid #a48ad9;color:white}
-#trait-roll-button{background:#35a85e;border:3px solid #91e6aa;color:#07150b;box-shadow:4px 4px 0 #080711}
-.trait-equipped,.tower-trait-selected,.trait-empty-slot,.trait-slot-filled{border-radius:0;background:#211a38;border:2px solid #65518f}
+.trait-stage-actions button,.trait-index-heading button{background:#493a55;border:2px solid #89739a;color:var(--px-text)}
+#trait-roll-button{background:#465b43;border:2px solid #788b69;color:#f0eadc;box-shadow:none}
+.trait-equipped,.tower-trait-selected,.trait-empty-slot,.trait-slot-filled{border-radius:0;background:#211c27;border:2px solid #655768}
 .trait-empty-slot{border-style:dashed}
-.trait-unit-picker-card{background:#171326;border:3px solid #8068b5;box-shadow:7px 7px 0 #080711}
-.trait-unit-choice{background:#211a38;border:2px solid #514477}
+.trait-unit-picker-card{background:#19161e;border:3px solid #69576d;box-shadow:none}
+.trait-unit-choice{background:#211c27;border:2px solid #514657}
 
-/* Mobile: keep navigation and summon actions usable */
+/* Mobile layout remains controlled by the existing mobile stylesheet. */
 @media(max-width:760px){
  .hub-topbar{position:relative}
  .hub-layout{display:block}
- .hub-sidebar{position:sticky;top:0;height:auto;display:flex;flex-direction:row;overflow-x:auto;gap:5px;padding:8px;background:#131022;z-index:20}
+ .hub-sidebar{position:sticky;top:0;height:auto;display:flex;flex-direction:row;overflow-x:auto;gap:5px;padding:8px;background:#15121a;z-index:20}
  .hub-nav-button{flex:0 0 auto;min-height:40px;padding:0 10px;white-space:nowrap;font-size:8px}
  .hub-main{padding:18px 12px 30px}
  .hub-feature-grid{grid-template-columns:1fr}
  .summon-banner{grid-template-columns:1fr;padding:12px}
- .summon-banner-art{min-height:190px;border-right:0;border-bottom:2px solid #514477}
+ .summon-banner-art{min-height:190px;border-right:0;border-bottom:2px solid #514657}
  .summon-actions{grid-template-columns:1fr}
  .summon-pity-grid{grid-template-columns:1fr}
 }
