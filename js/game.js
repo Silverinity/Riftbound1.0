@@ -1453,7 +1453,7 @@ function damageEnemy(e,dmg,applyPassive=true){
     const deathColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
     const burstCount=Math.min(e.isBoss?12:7,Math.max(0,220-currentRun.vfxParticles.length));
     for(let i=0;i<burstCount;i++){const angle=Math.random()*Math.PI*2,speed=28+Math.random()*(e.isBoss?100:65);currentRun.vfxParticles.push({x:e.x,y:e.y-8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-16,life:.32+Math.random()*.22,maxLife:.54,size:2+Math.random()*2.5,color:deathColor});}
-    window.riftboundPlaySfx?.("defeat");
+    if(!currentRun.lastDefeatSfxAt||performance.now()-currentRun.lastDefeatSfxAt>110){window.riftboundPlaySfx?.("defeat");currentRun.lastDefeatSfxAt=performance.now();}
     const cardBonus=currentRun.cards.filter(c=>c==="greed").length*3;
     const commanderBonus=getRunCommanderId()==="treasurer"?2:0;
     const goldMultiplier=1+(bonuses.goldBonus||0)+(trait.goldBonus||0)+(e.maxHealth>=150?(bonuses.eliteGold||0):0);
