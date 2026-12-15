@@ -1,9 +1,9 @@
 (()=>{
 "use strict";
 const stages=[
- {name:"SHARDFALL PASS",subtitle:"THE BROKEN APPROACH",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"A forgotten woodland pass where the first rift fissures have split the old forest roads.",map:"assets/maps/verdant-reach/background.png",mapLabel:"THE VERDANT RIFT",boss:"Hollow Bear",index:"01",type:"THE APPROACH"},
- {name:"CORE OF RUIN",subtitle:"THE SUNKEN FORGE",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"A scorched ruin built around a collapsed forge. The rift burns through the old stonework.",map:"assets/maps/ashen-wastes/background.png",mapLabel:"THE ASHEN FORGE",boss:"Ash Colossus",index:"02",type:"THE FORGE"},
- {name:"VAEL’S DOMINION",subtitle:"THE SOVEREIGN THRONE",waves:20,drop:"Vael’Zhar",chance:"5%",copy:"Beyond the final breach lies the frozen throne. The strongest forces of the Shattered Rift gather here.",map:"assets/maps/frostbound-expanse/background.png",mapLabel:"THE VOID THRONE",boss:"Riftbound Knight",index:"03",type:"THE THRONE",void:true}
+ {name:"SHARDFALL PASS",subtitle:"THE BROKEN CANOPY",waves:15,drop:"1–2 Void Shards",chance:"50%",copy:"A fractured woodland suspended over a deep rift. Ancient roots and broken stone bridges form a dangerous approach.",map:"assets/maps/raid-shardfall/background.svg",mapLabel:"THE SHATTERED CANOPY",boss:"Hollow Bear",index:"01",type:"THE APPROACH",music:"raid1"},
+ {name:"CORE OF RUIN",subtitle:"THE SUNKEN FOUNDRY",waves:15,drop:"Rift Core ×1",chance:"15%",copy:"A buried forge split open by a molten fault. Obsidian towers and rivers of ember surround the ruined core.",map:"assets/maps/raid-emberfall/background.svg",mapLabel:"THE EMBER FOUNDRY",boss:"Ash Colossus",index:"02",type:"THE FORGE",music:"raid2"},
+ {name:"VAEL’S DOMINION",subtitle:"THE DROWNED THRONE",waves:20,drop:"Vael’Zhar",chance:"5%",copy:"A frozen citadel drowned in the void. Its shattered halls lead toward the sovereign throne at the heart of the rift.",map:"assets/maps/raid-drowned-throne/background.svg",mapLabel:"THE DROWNED THRONE",boss:"Riftbound Knight",index:"03",type:"THE THRONE",void:true,music:"raid3"}
 ];
 let selectedStage=1;
 function render(){
@@ -48,7 +48,7 @@ function render(){
   document.getElementById("mode-screen").hidden=true;
   document.getElementById("hub-screen").hidden=true;
   document.getElementById("game-screen").hidden=false;
-  window.riftboundSetMusicTrack?.("battle");
+  window.riftboundSetMusicTrack?.(stage.music);
   window.initRiftboundBattlefield?.();
  });
 }
