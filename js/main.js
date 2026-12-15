@@ -576,32 +576,29 @@
   });
 
   const MAIN_STAGE_DATA = [
-    {area:1,name:"Verdant Woods",subtitle:"The Last Fortress",boss:"Ursakar, the Hollow Bear",routes:[
-      {name:"The Outskirts",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
-      {name:"The Briar Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
-      {name:"The Ancient Grove",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Fallen Keep",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
-      {name:"The Guardian's Approach",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
-      {name:"Ursakar, the Hollow Bear",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
+    {area:1,name:"Verdant Woods",subtitle:"THE LAST FORTRESS",map:"assets/maps/verdant-reach/background.png",acts:[
+      {name:"The Outskirts",boss:"Ursakar, the Hollow Bear",bossId:"hollow-bear"},
+      {name:"The Briar Road",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
+      {name:"The Ancient Grove",boss:"The Ancient Treant",bossId:"treant"}
     ]},
-    {area:2,name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"The Ashen Colossus",routes:[
-      {name:"The Cinder March",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
-      {name:"The Scavenger Road",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
-      {name:"The Ashen Ruins",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Molten Approach",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
-      {name:"The Colossus Gate",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
-      {name:"The Ashen Colossus",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
+    {area:2,name:"Ashen Wastes",subtitle:"THE SCORCHED CROSSING",map:"assets/maps/ashen-wastes/background.png",acts:[
+      {name:"The Cinder March",boss:"The Ashen Colossus",bossId:"ash-colossus"},
+      {name:"The Scavenger Road",boss:"The Goblin Warlord",bossId:"goblin-warlord"},
+      {name:"The Molten Approach",boss:"The Cinder Revenant",bossId:"cinder-revenant-boss"}
     ]},
-    {area:3,name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"The Riftbound Knight",routes:[
-      {name:"The Frozen Pass",kind:"STAGE",reward:"Waves 1–5 · +2 gems · +25 gold"},
-      {name:"The Wraithwood",kind:"STAGE",reward:"Waves 6–10 · +3 gems · +30 gold"},
-      {name:"The Shattered Road",kind:"STAGE",reward:"Waves 11–15 · +3 gems · +35 gold"},
-      {name:"The Frozen Citadel",kind:"STAGE",reward:"Waves 16–20 · +4 gems · +40 gold"},
-      {name:"The Rift Gate",kind:"STAGE",reward:"Waves 21–25 · +4 gems · +45 gold"},
-      {name:"The Riftbound Knight",kind:"BOSS",reward:"Wave 30 · +100 gems · +600 gold on first clear"}
+    {area:3,name:"Frostbound Kingdom",subtitle:"THE FROZEN CITADEL",map:"assets/maps/frostbound-expanse/background.png",acts:[
+      {name:"The Frozen Pass",boss:"The Frost Wyrm",bossId:"frost-wyrm"},
+      {name:"The Wraithwood",boss:"The Glacier Wraith",bossId:"glacier-wraith-boss"},
+      {name:"The Shattered Road",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
+    ]},
+    {area:4,name:"The Hollow Crown",subtitle:"THE FRACTURED REALM",map:"assets/maps/hollow-crown/background.svg",acts:[
+      {name:"The Split March",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
+      {name:"The Converging Paths",boss:"The Ashen Colossus",bossId:"ash-colossus"},
+      {name:"The Hollow Throne",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
     ]}
   ];
   let selectedMainArea = 1;
+  let selectedMainAct = 1;
 
   function openModeSelector() {
     modeScreen.hidden = false;
@@ -615,47 +612,72 @@
     modeScreen.querySelectorAll("[data-mode]").forEach(card => card.setAttribute("aria-pressed","false"));
   }
 
+  function storyProgress(){return window.getRiftboundStoryProgress?.()||{acts:Array.from({length:4},()=>[0,0,0])};}
+  function storyActUnlocked(progress,area,act){return act===1||((progress.acts?.[area-1]?.[act-2]||0)>0);}
+  function nextAvailableStoryAct(progress,area){
+    const row=progress.acts?.[area-1]||[0,0,0];
+    const next=row.findIndex(count=>!count);
+    return next<0?3:next+1;
+  }
   function renderMainAreaList() {
     const list = byId("mode-area-list");
-    const storyProgress=window.getRiftboundStoryProgress?.()||{clears:[0,0,0]};
+    const progress=storyProgress();
     list.innerHTML = MAIN_STAGE_DATA.map(area => {
-      const cleared=(storyProgress.clears||[])[area.area-1]||0;
+      const cleared=(progress.acts?.[area.area-1]||[0,0,0]).filter(count=>count>0).length;
       return `
-      <button class="mode-area-card${selectedMainArea===area.area?" selected":""}" data-area="${area.area}" type="button" aria-pressed="${selectedMainArea===area.area}">
-        <span class="mode-area-number">ACT 0${area.area} ${cleared?"· CLEARED ×"+cleared:"· FIRST CLEAR AVAILABLE"}</span>
+      <button class="mode-area-card story-map-card${selectedMainArea===area.area?" selected":""}" data-area="${area.area}" type="button" aria-pressed="${selectedMainArea===area.area}">
+        <span class="mode-area-number">STORY 0${area.area} · ${cleared}/3 ACTS CLEARED</span>
         <strong>${area.name}</strong>
         <small>${area.subtitle}</small>
-        <span class="mode-area-meta">30 WAVES · ACT BOSS: ${area.boss}</span>
-        <span class="mode-area-reward">${cleared?"REPEAT CLEAR · 50 GEMS · 300 GOLD":"FIRST CLEAR · 100 GEMS · 600 GOLD"}</span>
+        <span class="mode-area-meta">3 ACTS · 45 WAVES · 3 BOSSES</span>
       </button>`;
     }).join("");
     list.querySelectorAll("[data-area]").forEach(button => button.addEventListener("click", () => {
       selectedMainArea = Number(button.dataset.area);
+      selectedMainAct = nextAvailableStoryAct(progress,selectedMainArea);
       renderMainAreaList();
       renderMainAreaDetail();
     }));
   }
 
   function renderMainAreaDetail() {
+    const progress=storyProgress();
     const area = MAIN_STAGE_DATA.find(item => item.area === selectedMainArea) || MAIN_STAGE_DATA[0];
+    const clears=progress.acts?.[area.area-1]||[0,0,0];
+    const act=Math.max(1,Math.min(3,selectedMainAct));
+    const selected=area.acts[act-1];
+    const unlocked=storyActUnlocked(progress,area.area,act);
+    const clearCount=clears[act-1]||0;
     byId("mode-stage-detail").innerHTML = `
-      <p class="hub-eyebrow">REGION 0${area.area} · 30 WAVES</p>
+      <p class="hub-eyebrow">STORY 0${area.area} · THREE-ACT CAMPAIGN</p>
       <h2>${area.name}</h2>
       <p class="mode-detail-subtitle">${area.subtitle}</p>
-      <div class="mode-detail-stat"><span>EXPEDITION LENGTH</span><strong>30 WAVES</strong></div>
-      <div class="mode-detail-stat"><span>ACT BOSS</span><strong>${area.boss}</strong></div>
-      <div class="mode-detail-stat"><span>FIRST CLEAR REWARD</span><strong>${((window.getRiftboundStoryProgress?.().clears||[])[area.area-1]||0)>0?"50 GEMS · 300 GOLD":"100 GEMS · 600 GOLD"}</strong></div>
-      <div class="mode-route-list">
-        <h3>ACT STAGES · BOSS AT WAVE 30</h3>
-        ${area.routes.map(route => `
-          <article class="mode-route-row ${route.kind==="BOSS"?"boss":""}">
-            <span class="mode-route-kind">${route.kind==="BOSS"?"BOSS":"STAGE"}</span>
-            <div><strong>${route.name}</strong><small>${route.reward}</small></div>
-          </article>`).join("")}
+      <div class="story-act-grid">
+        ${area.acts.map((item,index)=>{
+          const actNumber=index+1,done=clears[index]||0,isUnlocked=storyActUnlocked(progress,area.area,actNumber),isSelected=act===actNumber;
+          return `<button class="story-act-card ${isSelected?"selected":""} ${isUnlocked?"":"locked"} ${done?"cleared":""}" type="button" data-story-act="${actNumber}" aria-pressed="${isSelected}">
+            <span class="story-act-kicker">ACT 0${actNumber} · ${done?"CLEARED ×"+done:isUnlocked?"AVAILABLE":"LOCKED"}</span>
+            <strong>${item.name}</strong>
+            <span class="story-act-boss">BOSS · ${item.boss}</span>
+            <span class="story-act-reward">FIRST CLEAR · 100 GEMS · 600 GOLD</span>
+            <small>REPLAY · 50 GEMS · 300 GOLD</small>
+          </button>`;
+        }).join("")}
       </div>
-      <p class="mode-reward-note">Defeat the act boss at wave 30. First completion grants double the displayed reward; later clears grant the standard act reward.</p>
-      <button id="mode-enter-stage" class="mode-enter-stage" type="button">BEGIN THIS REGION <span>→</span></button>`;
-    byId("mode-enter-stage").addEventListener("click", () => startMainExpedition(selectedMainArea));
+      <div class="story-act-detail">
+        <div class="mode-detail-stat"><span>SELECTED ACT</span><strong>ACT 0${act} · 15 WAVES</strong></div>
+        <div class="mode-detail-stat"><span>ACT GUARDIAN</span><strong>${selected.boss}</strong></div>
+        <div class="mode-detail-stat"><span>COMPLETION REWARD</span><strong>${clearCount?"50 GEMS · 300 GOLD":"100 GEMS · 600 GOLD"}</strong></div>
+        <p class="mode-reward-note">${unlocked?(clearCount?"This act is cleared. Replay it for the standard reward.":"Clear all 15 waves and defeat the act guardian to earn the first-clear reward."):"Defeat Act 0"+(act-1)+" in this story to unlock this act."}</p>
+        <button id="mode-enter-stage" class="mode-enter-stage" type="button" ${unlocked?"":"disabled"}>${unlocked?(clearCount?"REPLAY ACT 0"+act:"BEGIN ACT 0"+act):"ACT LOCKED"} <span>→</span></button>
+      </div>`;
+    byId("mode-stage-detail").querySelectorAll("[data-story-act]").forEach(button=>button.addEventListener("click",()=>{
+      selectedMainAct=Number(button.dataset.storyAct);
+      renderMainAreaDetail();
+    }));
+    byId("mode-enter-stage").addEventListener("click", () => {
+      if(unlocked)startMainExpedition(area.area,act);
+    });
   }
 
   function openModeDetails(mode) {
@@ -673,7 +695,7 @@
     } else if (mode === "main") {
       byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
       byId("mode-stage-title").textContent = "CHOOSE A REGION";
-      byId("mode-stage-intro").textContent = "Choose an act. Defend through 30 waves, claim stage rewards, then face its boss.";
+      byId("mode-stage-intro").textContent = "Choose a story and clear its three 15-wave acts in order. Every act ends with a guardian and its own rewards.";
       renderMainAreaList();
       renderMainAreaDetail();
     } else {
@@ -698,7 +720,7 @@
     openModeDetails("raids");
   };
 
-  function startMainExpedition(area = 1) {
+  function startMainExpedition(area = 1, act = 1) {
     const activeRun=!!window.isRiftboundRunActive?.();
     if (activeRun && !window.confirm("Starting a new expedition will abandon your current expedition. Continue?")) return;
     try {
@@ -707,8 +729,10 @@
       }
       modeScreen.hidden = true;
       stopMenuMusic();
+      const progress=storyProgress();
+      if(!storyActUnlocked(progress,area,act))return;
       setMusicTrack("battle");
-      window.startRiftboundNewRun(area);
+      window.startRiftboundNewRun(area,act);
       hideScreens();
       gameScreen.hidden = false;
       document.documentElement.classList.add("expedition-active");
@@ -725,6 +749,18 @@
       console.error("Riftbound could not start the expedition.");
     }
   }
+
+  window.returnRiftboundToStoryMenu=function(){
+    document.documentElement.classList.remove("expedition-active");
+    document.body.classList.remove("expedition-active");
+    gameScreen.hidden=true;
+    hubScreen.hidden=true;
+    modeScreen.hidden=false;
+    setMusicTrack("menu");
+    openModeDetails("main");
+    renderMainAreaList();
+    renderMainAreaDetail();
+  };
 
   byId("new-run").addEventListener("click", openHub);
   byId("mode-back").addEventListener("click", closeModeSelector);
