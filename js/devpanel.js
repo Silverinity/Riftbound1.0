@@ -120,11 +120,6 @@
     window.renderRiftboundTowerTraitHall?.();
     say("SUCCESS · Added "+n.toLocaleString()+" trait rerolls · NEW TOTAL "+after.toLocaleString()+".");
   });
-  $("dev-test-campfire").addEventListener("click",()=>{
-    if(!active())return;
-    if(window.devRiftboundForceCampfire?.()){say("Campfire checkpoint opened. Continue Run will now resume here.");}
-    else say("Could not open a campfire checkpoint.");
-  });
   $("dev-apply-speed").addEventListener("click",()=>{if(!active())return;currentRun.devGameSpeed=Math.max(.5,Math.min(3,Number($("dev-speed").value)||1));say("Game speed set to "+currentRun.devGameSpeed+"×.");});
 
   // Drag by the title bar; clamp the panel so its header remains reachable.
