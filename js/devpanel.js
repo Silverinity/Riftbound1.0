@@ -107,6 +107,14 @@
     const total=window.devRiftboundGrantSkillPoints?.(id,n);
     say("Granted "+n+" skill points to "+id.toUpperCase()+" · TOTAL "+total+".");
   });
+  $("dev-grant-trait-rolls").addEventListener("click",()=>{
+    if(!enabled()){say("Enable Developer Mode in Settings first.");return;}
+    const n=amount("dev-trait-rolls-amount",10,100000);
+    const total=window.devRiftboundGrantTraitRolls?.(n);
+    if(typeof total!=="number"){say("Could not grant trait rerolls.");return;}
+    window.renderRiftboundTowerTraitHall?.();
+    say("Granted "+n.toLocaleString()+" trait rerolls · TOTAL "+total.toLocaleString()+".");
+  });
   $("dev-test-campfire").addEventListener("click",()=>{
     if(!active())return;
     if(window.devRiftboundForceCampfire?.()){say("Campfire checkpoint opened. Continue Run will now resume here.");}
