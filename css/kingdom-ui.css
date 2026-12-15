@@ -1567,3 +1567,29 @@ html:not(:fullscreen) #game-screen:not([hidden])>.battlefield-area:has(#tower-in
 
 /* Final visibility guard: fullscreen layout rules must never reveal a hidden game screen. */
 #game-screen[hidden]{display:none!important;}
+
+
+/* During an expedition, leaving browser fullscreen presents a blocking
+   re-entry prompt instead of exposing a scrollable in-page battle layout. */
+body.fullscreen-required{overflow:hidden!important;height:100vh!important;}
+#fullscreen-required-overlay[hidden]{display:none!important;}
+#fullscreen-required-overlay{
+ position:fixed!important;inset:0!important;z-index:2147483000!important;
+ display:grid;place-items:center;padding:24px;
+ background:rgba(5,6,9,.97);
+}
+#fullscreen-required-overlay .fullscreen-required-card{
+ width:min(440px,calc(100vw - 40px));padding:34px 30px;text-align:center;
+ background:#111117;border:1px solid rgba(195,170,125,.35);
+ box-shadow:0 18px 60px rgba(0,0,0,.55);
+}
+#fullscreen-required-overlay .fullscreen-required-eyebrow{
+ display:block;margin-bottom:14px;color:#b9a17a;font-size:10px;letter-spacing:2px;
+}
+#fullscreen-required-overlay h2{margin:0 0 10px;color:#f0e5d0;font:600 27px Georgia,serif;}
+#fullscreen-required-overlay p{margin:0 0 24px;color:#b8b2ad;font-size:14px;line-height:1.6;}
+#return-to-fullscreen{
+ min-height:46px;padding:0 22px;background:#a88755;color:#100e0b;
+ border:1px solid #d0b17d;font-weight:700;letter-spacing:1px;cursor:pointer;
+}
+#return-to-fullscreen:hover{background:#c2a16b;}
