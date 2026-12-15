@@ -1758,7 +1758,7 @@ function checkWaveCompletion(){
       document.getElementById("result-continue").textContent="RETURN TO MENU";document.getElementById("result-overlay").hidden=false;return;
     }
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
-    if(currentRun.currentWave%5===0){showCardSelection();return;}
+    // Raid runs do not use the five-wave card draft; continue directly to the next wave.
     startWave();return;
   }
   if(currentRun.story&&currentRun.currentWave>=currentRun.waveLimit){
