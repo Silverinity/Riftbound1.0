@@ -185,7 +185,7 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm route is traced independently against its own illustrated causeway.
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
-  [{x:0,y:219},{x:188,y:219},{x:218,y:248},{x:218,y:277},{x:390,y:277},{x:419,y:248},{x:419,y:173},{x:448,y:150},{x:551,y:150},{x:580,y:179},{x:580,y:231},{x:608,y:260},{x:689,y:260},{x:717,y:288},{x:717,y:335},{x:746,y:364},{x:907,y:364},{x:936,y:335},{x:936,y:306},{x:907,y:277},{x:875,y:270}],
+  [{x:0,y:214},{x:168,y:214},{x:186,y:232},{x:186,y:244},{x:204,y:262},{x:368,y:262},{x:386,y:244},{x:386,y:177},{x:404,y:159},{x:535,y:159},{x:553,y:177},{x:553,y:207},{x:571,y:225},{x:677,y:225},{x:695,y:243},{x:695,y:280},{x:713,y:298},{x:807,y:298},{x:825,y:280},{x:825,y:262},{x:843,y:262},{x:872,y:270}],
   // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
