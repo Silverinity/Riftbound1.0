@@ -2020,7 +2020,7 @@ function canvasPoint(e){
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
   const hit=[...currentRun.towers].reverse().find(t=>Math.abs(p.x-t.x)<=20&&Math.abs(p.y-t.y)<=20);
-  if(hit){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
+  if(hit){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   const type=towerTypes[selectedTower];
   if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower,selectedTowerUnitUid)+"/"+getTowerLimit(selectedTower,selectedTowerUnitUid));updateTowerButtons();return;}
