@@ -182,15 +182,14 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
   image.onload = () => { if (currentRun) drawBattlefield(); };
 });
 
-// Each realm has its own route. All routes share the same portal and castle endpoints,
-// but their bends and tactical build spaces are deliberately different.
+// Each realm route is traced independently against its own illustrated causeway.
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
   [{x:0,y:219},{x:188,y:219},{x:218,y:248},{x:218,y:277},{x:390,y:277},{x:419,y:248},{x:419,y:173},{x:448,y:150},{x:551,y:150},{x:580,y:179},{x:580,y:231},{x:608,y:260},{x:689,y:260},{x:717,y:288},{x:717,y:335},{x:746,y:364},{x:907,y:364},{x:936,y:335},{x:936,y:306},{x:960,y:288},{x:875,y:270}],
   // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300},{x:875,y:282}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
-  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300}],
+  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300},{x:875,y:282}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
   [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312},{x:875,y:312}]
 ];
