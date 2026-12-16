@@ -2105,14 +2105,8 @@ function drawVaelZhar(t){
   const x=t.x,y=t.y,evolved=!!t.evolved;
   const sprite=evolved?vaelZharSpriteImages.evolved:vaelZharSpriteImages.normal;
   ctx.save();
-  ctx.globalAlpha=1;
-  ctx.globalCompositeOperation="source-over";
-  ctx.filter="none";
   ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
-    // Vael's supplied body art is deliberately near-black; lift its midtones
-    // slightly so the torso reads clearly against dark battlefield terrain.
-    ctx.filter="brightness(1.85) contrast(1.12) saturate(1.45)";
     ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
     ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
