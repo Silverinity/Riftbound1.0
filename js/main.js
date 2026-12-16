@@ -187,12 +187,22 @@
       // the cloud profile, rather than replacing valid local clears with zeroes.
       const localCollection = window.getRiftboundTowerCollectionExport?.();
       if (progression?.towerCollection && localCollection) {
-        if (!Array.isArray(progression.towerCollection.storyActClears) && Array.isArray(localCollection.storyActClears)) {
-          progression.towerCollection.storyActClears = localCollection.storyActClears.map(row => [...row]);
-        }
-        if (!Array.isArray(progression.towerCollection.storyClears) && Array.isArray(localCollection.storyClears)) {
-          progression.towerCollection.storyClears = [...localCollection.storyClears];
-        }
+        const cloudCollection = progression.towerCollection;
+        const cloudActs = Array.isArray(cloudCollection.storyActClears) ? cloudCollection.storyActClears : [];
+        const localActs = Array.isArray(localCollection.storyActClears) ? localCollection.storyActClears : [];
+        const mergedActs = Array.from({ length: 4 }, (_, area) =>
+          Array.from({ length: 3 }, (_, act) =>
+            Math.max(0, Number(cloudActs[area]?.[act]) || 0, Number(localActs[area]?.[act]) || 0)
+          )
+        );
+        cloudCollection.storyActClears = mergedActs;
+        cloudCollection.storyClears = Array.from({ length: 4 }, (_, area) =>
+          Math.max(
+            mergedActs[area].reduce((sum, count) => sum + count, 0),
+            Number(cloudCollection.storyClears?.[area]) || 0,
+            Number(localCollection.storyClears?.[area]) || 0
+          )
+        );
       }
       if (progression && typeof window.loadRiftboundProgression === "function") {
         window.loadRiftboundProgression(progression);
