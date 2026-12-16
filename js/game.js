@@ -186,13 +186,13 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
-  [{x:0,y:219},{x:188,y:219},{x:218,y:248},{x:218,y:277},{x:390,y:277},{x:419,y:248},{x:419,y:173},{x:448,y:150},{x:551,y:150},{x:580,y:179},{x:580,y:231},{x:608,y:260},{x:689,y:260},{x:717,y:288},{x:717,y:335},{x:746,y:364},{x:907,y:364},{x:936,y:335},{x:936,y:306},{x:960,y:288}],
+  [{x:0,y:219},{x:188,y:219},{x:218,y:248},{x:218,y:277},{x:390,y:277},{x:419,y:248},{x:419,y:173},{x:448,y:150},{x:551,y:150},{x:580,y:179},{x:580,y:231},{x:608,y:260},{x:689,y:260},{x:717,y:288},{x:717,y:335},{x:746,y:364},{x:907,y:364},{x:936,y:335},{x:936,y:306},{x:960,y:288},{x:875,y:270}],
   // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
-  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300}],
+  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300},{x:875,y:282}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
-  [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312}]
+  [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312},{x:875,y:312}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
@@ -578,10 +578,22 @@ function drawTerrainDetails(target=ctx){
   target.save();target.strokeStyle=area===4?"rgba(188,151,219,.24)":area===3?"rgba(167,207,232,.22)":area===2?"rgba(195,112,78,.2)":"rgba(151,174,119,.2)";target.lineWidth=3;target.strokeRect(7,7,946,526);target.strokeStyle="rgba(0,0,0,.22)";target.lineWidth=1;target.strokeRect(12,12,936,516);target.restore();
 }
 function drawPath(){
-  // Story artwork contains its own road; the simulation follows the matching coordinate route.
   if(currentRun?.raid)return;
   const storyBackground=backgroundImages[currentRun.area];
-  if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0)return;
+  if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0){
+    // The authored maps' road stops just short of the fortress gate. Draw only
+    // the short final stone causeway so enemy movement visibly reaches the gate.
+    const points=getPathPoints(),from=points[points.length-2],to=points[points.length-1];
+    if(from&&to){
+      ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);
+      ctx.strokeStyle="rgba(0,0,0,.32)";ctx.lineWidth=28;ctx.stroke();
+      ctx.strokeStyle="#8C735A";ctx.lineWidth=23;ctx.stroke();
+      ctx.strokeStyle="#B59A76";ctx.lineWidth=18;ctx.stroke();
+      ctx.strokeStyle="#927655";ctx.lineWidth=14;ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
   const palette=currentRun?.raid?{...environmentPalette(),pathDark:"#111a35",pathEdge:"#6f8db8",path:"#2a3859"}:environmentPalette(),points=getPathPoints();
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
@@ -2081,6 +2093,9 @@ function drawVaelZhar(t){
   ctx.filter="none";
   ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
+    // Vael's supplied body art is deliberately near-black; lift its midtones
+    // slightly so the torso reads clearly against dark battlefield terrain.
+    ctx.filter="brightness(1.42) saturate(1.18)";
     ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
     ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
