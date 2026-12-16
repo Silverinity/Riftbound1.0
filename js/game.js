@@ -430,6 +430,11 @@ function updateTowerButtons(){
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
+document.getElementById("tower-options")?.addEventListener("click",event=>{
+  const button=event.target.closest(".tower-button");
+  if(!button||button.disabled)return;
+  selectTower(button.dataset.tower,button.dataset.unitUid);
+});
 let battleMessageTimeout=null;
 function showBattleMessage(s){
   const message=document.getElementById("battle-message");if(!message)return;
@@ -516,8 +521,13 @@ function drawBattlefield(){
   }
   // Keep the route and all interactive game elements above the background artwork.
   drawPath();
-  drawPortal();
-  drawCastle();
+  // Story map artwork already includes its portal and fortress; do not paint
+  // a second set of structures over the authored landmarks.
+  const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
+  if (!illustratedStoryMap) {
+    drawPortal();
+    drawCastle();
+  }
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
@@ -2014,10 +2024,14 @@ function handleBattlefieldClick(e){
   window.riftboundPlaySfx?.("build");
   updateGameDisplay();persistRunCheckpoint("battle");showBattleMessage(type.name.toUpperCase()+" BUILT");
 }
+function updatePlacementControlsHint(){
+  const hint=document.getElementById("placement-controls-hint");
+  if(hint)hint.hidden=!selectedTower;
+}
 function selectTower(type,unitUid){
   if(!towerTypes[type])return;selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type&&b.dataset.unitUid===selectedTowerUnitUid));
-  updateTowerPanel();showBattleMessage(type.toUpperCase()+" SELECTED — CLICK AN OPEN AREA TO BUILD");
+  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — LEFT CLICK TO PLACE · RIGHT CLICK TO CANCEL");
 }
 function getTowerInvestment(t){
   if(Number.isFinite(t.investedGold))return Math.max(0,t.investedGold);
@@ -2062,6 +2076,9 @@ function drawVaelZhar(t){
   const x=t.x,y=t.y,evolved=!!t.evolved;
   const sprite=evolved?vaelZharSpriteImages.evolved:vaelZharSpriteImages.normal;
   ctx.save();
+  ctx.globalAlpha=1;
+  ctx.globalCompositeOperation="source-over";
+  ctx.filter="none";
   ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
     ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
@@ -2112,9 +2129,9 @@ function updateTowerPanel(){
 canvas.addEventListener("pointermove",e=>{if(!gameScreenIsHidden())pointerWorld=canvasPoint(e);});
 canvas.addEventListener("pointerleave",()=>pointerWorld=null);
 canvas.addEventListener("pointerdown",e=>{if(!currentRun||currentRun.gameOver||gameScreenIsHidden())return;e.preventDefault();if(e.pointerType!=="mouse"&&canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId);}catch(_error){}}handleBattlefieldClick(e);});
-canvas.addEventListener("contextmenu",e=>{e.preventDefault();selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();});
+canvas.addEventListener("contextmenu",e=>{e.preventDefault();selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();});
 function gameScreenIsHidden(){const s=document.getElementById("game-screen");return !s||s.hidden;}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&& !gameScreenIsHidden()){selectedTowerEntity=null;selectedTower=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&& !gameScreenIsHidden()){selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();}});
 document.getElementById("start-wave").addEventListener("click",()=>startWave(false));
 document.getElementById("commander-ability-button").addEventListener("click",activateCommanderAbility);
 document.addEventListener("keydown",event=>{
