@@ -182,6 +182,18 @@
       // older deployments. The tower collection is restored explicitly so it
       // cannot be lost if the progression wrapper is unavailable or stale.
       const progression = data.progression || data.save?.progression || null;
+      // Older server versions omitted Story Act counters from sanitized cloud saves.
+      // Recover those counters from this account's scoped local cache before loading
+      // the cloud profile, rather than replacing valid local clears with zeroes.
+      const localCollection = window.getRiftboundTowerCollectionExport?.();
+      if (progression?.towerCollection && localCollection) {
+        if (!Array.isArray(progression.towerCollection.storyActClears) && Array.isArray(localCollection.storyActClears)) {
+          progression.towerCollection.storyActClears = localCollection.storyActClears.map(row => [...row]);
+        }
+        if (!Array.isArray(progression.towerCollection.storyClears) && Array.isArray(localCollection.storyClears)) {
+          progression.towerCollection.storyClears = [...localCollection.storyClears];
+        }
+      }
       if (progression && typeof window.loadRiftboundProgression === "function") {
         window.loadRiftboundProgression(progression);
       }
@@ -621,7 +633,7 @@
       {name:"The Wraithwood",boss:"The Glacier Wraith",bossId:"glacier-wraith-boss"},
       {name:"The Shattered Road",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
     ]},
-    {area:4,name:"The Hollow Crown",subtitle:"THE FRACTURED REALM",map:"assets/maps/hollow-crown/background.svg",acts:[
+    {area:4,name:"The Hollow Crown",subtitle:"THE FRACTURED REALM",map:"assets/maps/hollow-crown/background.png",acts:[
       {name:"The Split March",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
       {name:"The Converging Paths",boss:"The Ashen Colossus",bossId:"ash-colossus"},
       {name:"The Hollow Throne",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
