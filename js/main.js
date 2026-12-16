@@ -418,7 +418,9 @@
           status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
         } else {
           const cloudProgression = cloud.progression || cloud.save?.progression || null;
-          if (cloud.hasSave === false || !cloudProgression) switchProfileScope(accountScope, { fresh: true });
+          // The account-scoped local profile was loaded before the cloud request.
+          // An empty/older cloud response must not erase that valid local profile;
+          // the normal cloud save below will seed the server with it if needed.
           if (cloud?.save?.settings) {
             window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
             persistSettings();
