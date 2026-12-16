@@ -765,3 +765,12 @@ html.expedition-active #game-screen>#commander-ability-button{
   html.expedition-active #game-screen>#commander-ability-button{top:auto!important;bottom:15px!important;left:8px!important;transform:none!important;width:170px!important}
   .placement-controls-hint{bottom:100px;gap:10px;padding:6px 8px}
 }
+
+/* Keep the compact battlefield labels readable at 1080p as well. */
+html.expedition-active #game-screen .battle-bottom-bar .tower-button small,
+html.expedition-active #game-screen .battle-bottom-bar .resource span,
+html.expedition-active #game-screen>.wave-controls #wave-status,
+html.expedition-active #game-screen #commander-ability-name,
+html.expedition-active #game-screen #commander-ability-cooldown{
+  font-size:10px!important;line-height:1.3!important;
+}
