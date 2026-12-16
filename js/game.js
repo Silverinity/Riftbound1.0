@@ -2022,23 +2022,39 @@ function handleBattlefieldClick(e){
   const hit=[...currentRun.towers].reverse().find(t=>Math.abs(p.x-t.x)<=20&&Math.abs(p.y-t.y)<=20);
   if(hit){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
+  if(!towerPlacementArmed){showBattleMessage("CHOOSE PLACE TO POSITION THIS UNIT");return;}
   const type=towerTypes[selectedTower];
   if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower,selectedTowerUnitUid)+"/"+getTowerLimit(selectedTower,selectedTowerUnitUid));updateTowerButtons();return;}
   if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
   if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
   window.riftboundPlaySfx?.("build");
-  updateGameDisplay();persistRunCheckpoint("battle");showBattleMessage(type.name.toUpperCase()+" BUILT");
+  selectedTower=null;selectedTowerUnitUid=null;towerPlacementArmed=false;
+  document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
+  updateGameDisplay();updatePlacementControlsHint();persistRunCheckpoint("battle");showBattleMessage(type.name.toUpperCase()+" BUILT");
 }
+let towerPlacementArmed=false;
 function updatePlacementControlsHint(){
-  const hint=document.getElementById("placement-controls-hint");
-  if(hint)hint.hidden=!selectedTower;
+  const panel=document.getElementById("placement-action-panel");
+  if(panel)panel.hidden=!selectedTower||towerPlacementArmed;
+}
+function cancelTowerPlacement(){
+  selectedTower=null;selectedTowerUnitUid=null;towerPlacementArmed=false;
+  document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
+  updatePlacementControlsHint();showBattleMessage("PLACEMENT CANCELLED");
 }
 function selectTower(type,unitUid){
-  if(!towerTypes[type])return;selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;
+  if(!towerTypes[type])return;
+  selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;towerPlacementArmed=false;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type&&b.dataset.unitUid===selectedTowerUnitUid));
-  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — LEFT CLICK TO PLACE · RIGHT CLICK TO CANCEL");
+  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED");
 }
+document.getElementById("placement-place-button")?.addEventListener("click",()=>{
+  if(!selectedTower)return;
+  towerPlacementArmed=true;updatePlacementControlsHint();
+  showBattleMessage("CHOOSE AN OPEN LOCATION FOR "+selectedTower.toUpperCase());
+});
+document.getElementById("placement-cancel-button")?.addEventListener("click",cancelTowerPlacement);
 function getTowerInvestment(t){
   if(Number.isFinite(t.investedGold))return Math.max(0,t.investedGold);
   const type=towerTypes[t.type],base=type?.cost||0;let total=base;
@@ -2089,7 +2105,7 @@ function drawVaelZhar(t){
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
     // Vael's supplied body art is deliberately near-black; lift its midtones
     // slightly so the torso reads clearly against dark battlefield terrain.
-    ctx.filter="brightness(1.35) contrast(.78) saturate(1.16)";
+    ctx.filter="brightness(1.55) contrast(1.25) saturate(1.2)";
     ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
     ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
@@ -2138,9 +2154,9 @@ function updateTowerPanel(){
 canvas.addEventListener("pointermove",e=>{if(!gameScreenIsHidden())pointerWorld=canvasPoint(e);});
 canvas.addEventListener("pointerleave",()=>pointerWorld=null);
 canvas.addEventListener("pointerdown",e=>{if(!currentRun||currentRun.gameOver||gameScreenIsHidden())return;e.preventDefault();if(e.pointerType!=="mouse"&&canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId);}catch(_error){}}handleBattlefieldClick(e);});
-canvas.addEventListener("contextmenu",e=>{e.preventDefault();selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();});
+canvas.addEventListener("contextmenu",e=>{e.preventDefault();if(selectedTower){cancelTowerPlacement();return;}selectedTowerEntity=null;updateTowerPanel();updatePlacementControlsHint();});
 function gameScreenIsHidden(){const s=document.getElementById("game-screen");return !s||s.hidden;}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&& !gameScreenIsHidden()){selectedTowerEntity=null;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&& !gameScreenIsHidden()){if(selectedTower){cancelTowerPlacement();return;}selectedTowerEntity=null;updateTowerPanel();updatePlacementControlsHint();}});
 document.getElementById("start-wave").addEventListener("click",()=>startWave(false));
 document.getElementById("commander-ability-button").addEventListener("click",activateCommanderAbility);
 document.addEventListener("keydown",event=>{
