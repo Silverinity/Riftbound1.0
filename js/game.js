@@ -527,7 +527,8 @@ function drawBattlefield(){
   drawProjectiles();
   drawSpectralAllies();
   drawCommanderEffects();
-  drawPlacementPreview();
+  const renderDiag=window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__||{};
+  if(!renderDiag.disableGhost||!renderDiag.disableRange)drawPlacementPreview();
 }
 function drawGroundTexture(target=ctx){
   const p=environmentPalette();
@@ -815,6 +816,7 @@ function drawSpecialTower(t,selected){
   ctx.restore();
 }
 function drawTowerTraitVfx(t,trait){
+  if(window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableTint)return;
   if(!trait)return;
   const colors={"keen-edge":"#D9D5E8","long-sight":"#8FD8E8","swift-mechanism":"#B9D7FF","reinforced-craft":"#A6B8C6","prosperity":"#E6C978","piercing-volley":"#E4D7B5","arcane-resonance":"#8EC8FF","siegecraft":"#D69A6E","royal-ledger":"#E8C879","overclocked":"#9DE8F0","kings-tribute":"#F0D18B","rift-infusion":"#9B8BFA","sovereign-might":"#E8B27B","endless-fortune":"#9DDBA2","gilded":"#FFD76A","rift-ascendant":"#D1A0FF","titans-dominion":"#F08B72","chronoheart":"#83E7E0"};
   const color=colors[trait.id]||"#B99AE8",pulse=1+Math.sin(performance.now()/210)*.08;
@@ -825,14 +827,30 @@ function drawTowerTraitVfx(t,trait){
   else if(trait.id==="rift-ascendant"||trait.id==="titans-dominion"){ctx.globalAlpha=.45;for(let i=0;i<4;i++){const x=t.x+(i-1.5)*12;ctx.fillRect(x,t.y-42-(i%2)*7,2,12);}}
   ctx.globalAlpha=.9;ctx.font="bold 12px Georgia";ctx.textAlign="center";ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillText(trait.icon||"✦",t.x,t.y-48);ctx.restore();
 }
+function logTowerRenderDiagnostic(t,sprite,frame,drawKind){
+  const diag=window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__;
+  if(!diag?.log)return;
+  const key=t.type==="vael-zhar"?"vael":t.type==="archer"?"working":null;
+  if(!key)return;
+  const now=performance.now(),last=diag.lastLogAt||{};
+  if(now-(last[key]||0)<1000)return;
+  diag.lastLogAt={...last,[key]:now};
+  console.log("[Riftbound tower render diagnostic]",{
+    unit:key,type:t.type,drawKind,
+    context:{globalAlpha:ctx.globalAlpha,globalCompositeOperation:ctx.globalCompositeOperation,filter:ctx.filter},
+    tower:{alpha:t.alpha,opacity:t.opacity,tint:t.tint,isGhost:t.isGhost,preview:t.preview,evolved:t.evolved},
+    sprite:{src:sprite?.currentSrc||sprite?.src||null,complete:sprite?.complete,naturalWidth:sprite?.naturalWidth,naturalHeight:sprite?.naturalHeight,width:sprite?.width,height:sprite?.height},
+    frame
+  });
+}
 function drawTowers(){
   if(!currentRun)return;
   currentRun.towers.forEach(t=>{
     const s=getTowerStats(t),selected=t===selectedTowerEntity,traitInfo=window.getRiftboundUnitTraitInfo?.(t.unitUid);
-    drawTowerTraitVfx(t,traitInfo);
+    if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableTint)drawTowerTraitVfx(t,traitInfo);
     if(t.type==="vael-zhar"){drawVaelZhar(t);return;}
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);return;}
-    if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
+    if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableRange&&(getSettings().towerRanges||selected)){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     const archerAttack=t.type==="archer"&&t.archerAnimation?.mode==="attack";
     const arcaneAttack=t.type==="arcane"&&t.arcaneAnimation?.mode==="attack";
     const cannonAttack=t.type==="cannon"&&t.cannonAnimation?.mode==="attack";
@@ -848,12 +866,14 @@ function drawTowers(){
       const frame=newTowerAnimation
         ?Math.floor(performance.now()/1000*newTowerAnimation.fps)%newTowerAnimation.frames
         :activeAttack?Math.min(animationConfig.attack.frames-1,Math.floor(towerAnimation.elapsed*animationConfig.attack.fps)):Math.floor(performance.now()/1000*animationConfig.idle.fps)%animationConfig.idle.frames;
-      ctx.save();ctx.imageSmoothingEnabled=false;if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
+      ctx.save();ctx.imageSmoothingEnabled=false;if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableTint&&traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
+      logTowerRenderDiagnostic(t,animationSheet,frame,"animated-sheet");
       ctx.drawImage(animationSheet,frame*96,0,96,112,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else if(sprite&&sprite.complete&&sprite.naturalWidth>0){
       ctx.save();
-      ctx.imageSmoothingEnabled=false;if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
+      ctx.imageSmoothingEnabled=false;if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableTint&&traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
+      logTowerRenderDiagnostic(t,sprite,null,"static-sprite");
       ctx.drawImage(sprite,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else{
@@ -1249,8 +1269,8 @@ function drawCommanderEffects(){
 function drawPlacementPreview(){
   if(!pointerWorld||!currentRun||!selectedTower)return;
   const s=towerTypes[selectedTower];const valid=canBuild(pointerWorld.x,pointerWorld.y,false);
-  if(s.range>0){const range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
-  ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;
+  if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableRange&&s.range>0){const range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
+  if(!window.__RIFTBOUND_TOWER_RENDER_DIAGNOSTICS__?.disableGhost){ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;}
 }
 function getTotalPathLength(branch){const points=getPathPoints(branch);let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
 function getPathPosition(progress,branch){
@@ -2064,7 +2084,7 @@ function drawVaelZhar(t){
   ctx.save();
   ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
+    ctx.imageSmoothingEnabled=false;logTowerRenderDiagnostic(t,sprite,null,"vael-special-sprite");ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
     ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
     ctx.fillStyle="#2D2144";ctx.fillRect(x-30,y-35,60,31);
