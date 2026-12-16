@@ -22,7 +22,7 @@ const ctx = canvas.getContext("2d");
 // Each story realm has its own standalone pixel-art map.
 const areaBackgrounds = {
   1: "assets/maps/verdant-reach/694113DC-F5EF-4E35-9A67-CF7714E3AE8F.png?v=story1-map-1",
-  2: "assets/maps/ashen-wastes/background.png",
+  2: "assets/maps/ashen-wastes/Mapa pixel art de fortaleza volcánica.png?v=ashen-wastes-map-2",
   3: "assets/maps/frostbound-expanse/background.png",
   4: "assets/maps/hollow-crown/background.png"
 };
@@ -186,9 +186,10 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
   [{x:0,y:267},{x:462,y:267},{x:462,y:181},{x:738,y:181},{x:738,y:267},{x:896,y:267}],
-  // Ashen Wastes — centreline traced to the uploaded lava map (836×468 art scaled to 960×540).
-  // Starts at the left portal, follows the centre of every paved turn, and reaches the fortress gate.
-  [{x:94,y:244},{x:195,y:244},{x:216,y:263},{x:216,y:304},{x:420,y:304},{x:439,y:284},{x:439,y:202},{x:574,y:202},{x:595,y:221},{x:595,y:263},{x:699,y:263},{x:720,y:284},{x:720,y:374},{x:741,y:395},{x:844,y:395},{x:865,y:374},{x:865,y:305},{x:883,y:285},{x:870,y:290}],
+  // Ashen Wastes — centreline traced against the actual 1628×899 volcanic map,
+  // then scaled to the 960×540 battlefield. Waypoints follow the middle of
+  // each rounded bend so enemies do not cut across the inside of the corners.
+  [{x:0,y:259},{x:196,y:259},{x:206,y:263},{x:215,y:272},{x:222,y:286},{x:233,y:306},{x:242,y:321},{x:250,y:327},{x:413,y:327},{x:422,y:321},{x:427,y:312},{x:427,y:234},{x:427,y:222},{x:432,y:213},{x:441,y:207},{x:640,y:207},{x:649,y:210},{x:655,y:219},{x:660,y:234},{x:667,y:261},{x:674,y:285},{x:681,y:294},{x:691,y:299},{x:837,y:299},{x:849,y:295},{x:858,y:288},{x:867,y:273},{x:876,y:261},{x:884,y:258},{x:880,y:259},{x:870,y:290}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
