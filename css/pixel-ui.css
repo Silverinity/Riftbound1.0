@@ -843,3 +843,21 @@ html body .team-slot small{font-size:10px!important}
 /* The markup supplies left/right-specific mouse glyphs; suppress the generic fallback glyphs. */
 .placement-controls-hint kbd:before,
 .placement-controls-hint kbd:after{content:none!important;display:none!important}
+
+
+/* Explicit two-action unit placement prompt. */
+.placement-action-panel{
+  position:absolute;z-index:30;left:50%;bottom:116px;transform:translateX(-50%);
+  display:flex;gap:10px;padding:8px;
+  background:rgba(13,10,19,.97);border:1px solid #76569a;
+  box-shadow:0 4px 16px rgba(0,0,0,.55);pointer-events:auto;
+}
+.placement-action-panel[hidden]{display:none!important}
+.placement-action-panel button{
+  min-width:112px;padding:10px 18px;border:1px solid #8063a2;
+  background:#281d36;color:#eee5fa;font:500 12px/1.2 var(--px-font-body);
+  letter-spacing:.6px;cursor:pointer;
+}
+.placement-action-panel button:first-child{background:#46315f;border-color:#b99ae8;color:#fff}
+.placement-action-panel button:hover{filter:brightness(1.18)}
+@media(max-width:850px){.placement-action-panel{bottom:100px}.placement-action-panel button{min-width:96px;padding:9px 14px}}
