@@ -692,3 +692,76 @@ body #trait-collection .trait-heading p,
 body #trait-collection .tower-trait-selected p{
  font-family:var(--px-font-body)!important
 }
+
+
+/* Readable pixel typography: keep the display face for headings, not every control. */
+html body button,
+html body input,
+html body select,
+html body textarea{
+  font-family:var(--px-font-body)!important;
+  font-weight:400!important;
+}
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6,
+html body .hub-brand,
+html body .hub-eyebrow,
+html body .hub-side-label,
+html body .prep-eyebrow,
+html body .subtitle,
+html body .trait-rarity-label,
+html body .trait-chance-label,
+html body .tower-trait-overview,
+html body .trait-stage-top,
+html body .trait-pity-heading,
+html body .trait-roll-total,
+html body .trait-index-heading,
+html body .trait-index-card-title{
+  font-weight:400!important;
+}
+html body small{font-size:max(10px,.82em)!important;line-height:1.35!important}
+html body .hub-feature{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0}
+html body .hub-feature-icon{position:relative!important;display:grid!important;flex:0 0 44px!important;margin:0 0 15px!important;line-height:1!important}
+html body .hub-feature-kicker{display:block!important;position:relative!important;width:100%;line-height:1.5!important;clear:both}
+
+/* Pixel art should remain crisp when the canvas is scaled to a 1080p display. */
+#battlefield{image-rendering:pixelated;}
+
+/* Larger six-unit loadout at desktop 1080p without changing mobile sizing. */
+@media(min-width:1000px) and (max-width:1600px){
+  html.expedition-active #game-screen .battle-bottom-bar .tower-button:not(.tower-button-text-only){
+    flex:0 0 88px!important;width:88px!important;min-width:88px!important;min-height:92px!important;
+  }
+  html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon{
+    width:48px!important;height:46px!important;
+  }
+  html.expedition-active #game-screen .battle-bottom-bar .tower-button .tower-icon img{
+    width:46px!important;height:46px!important;object-fit:contain;image-rendering:pixelated;
+  }
+  html.expedition-active #game-screen .battle-bottom-bar .tower-options{gap:8px!important}
+}
+
+/* Keep the commander ability in the visible side-middle of the battlefield. */
+html.expedition-active #game-screen>#commander-ability-button{
+  top:50%!important;bottom:auto!important;left:14px!important;right:auto!important;
+  transform:translateY(-50%)!important;
+}
+.placement-controls-hint{
+  position:absolute;z-index:20;left:50%;bottom:116px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:18px;padding:8px 12px;
+  color:#e8ddf5;background:rgba(13,10,19,.94);
+  border:1px solid rgba(185,154,232,.55);box-shadow:0 4px 14px rgba(0,0,0,.4);
+  pointer-events:none;white-space:nowrap;
+}
+.placement-controls-hint[hidden]{display:none!important}
+.placement-controls-hint span{display:flex;align-items:center;gap:8px;font-size:10px}
+.placement-controls-hint b{font:400 10px/1 var(--px-font-body);letter-spacing:.5px}
+.placement-controls-hint kbd{padding:4px 7px;color:#f0e8fa;background:#241932;border:1px solid #62447f;font:400 9px/1.2 var(--px-font-body)}
+@media(max-width:850px){
+  html.expedition-active #game-screen>#commander-ability-button{top:auto!important;bottom:15px!important;left:8px!important;transform:none!important;width:170px!important}
+  .placement-controls-hint{bottom:100px;gap:10px;padding:6px 8px}
+}
