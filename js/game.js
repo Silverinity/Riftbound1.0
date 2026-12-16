@@ -186,8 +186,9 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
   [{x:0,y:267},{x:462,y:267},{x:462,y:181},{x:738,y:181},{x:738,y:267},{x:896,y:267}],
-  // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
-  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
+  // Ashen Wastes — centreline traced to the uploaded lava map (836×468 art scaled to 960×540).
+  // Starts at the left portal, follows the centre of every paved turn, and reaches the fortress gate.
+  [{x:94,y:244},{x:195,y:244},{x:216,y:263},{x:216,y:304},{x:420,y:304},{x:439,y:284},{x:439,y:202},{x:574,y:202},{x:595,y:221},{x:595,y:263},{x:699,y:263},{x:720,y:284},{x:720,y:374},{x:741,y:395},{x:844,y:395},{x:865,y:374},{x:865,y:305},{x:883,y:285},{x:870,y:290}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
@@ -519,8 +520,8 @@ function drawBattlefield(){
   // a second set of structures over the authored landmarks.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
-  // Story 1 map has no painted fortress: render the separate game fortress at the route endpoint.
-  if (!illustratedStoryMap || currentRun.area===1) drawCastle();
+  // Story 1 and Story 2 render the separate game fortress at their route endpoint.
+  if (!illustratedStoryMap || currentRun.area===2 || currentRun.area===1) drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
@@ -711,7 +712,9 @@ function drawPortal(){
 }
 function drawCastle(){
   const routeEnd=getPathPoints().at(-1)||{x:896,y:270};
-  ctx.save();ctx.translate(routeEnd.x-896,routeEnd.y-270);
+  // Use the existing animated fortress at the Ashen Wastes landmark.
+  const castleAnchor=currentRun?.story&&currentRun.area===2?{x:870,y:243}:routeEnd;
+  ctx.save();ctx.translate(castleAnchor.x-896,castleAnchor.y-270);
   // Prefer the animated sprite sheet, then the static PNG, and finally
   // the original canvas castle so the fortress is always visible.
   const sheet=fortressAnimation.image;
@@ -1964,7 +1967,7 @@ function gameLoop(timestamp){
 function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();lastRenderTime=0;animationFrame=requestAnimationFrame(gameLoop);}
 function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}}
 function isOnPath(x,y){
-  const clearance=currentRun?.raid?34:20,routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
+  const clearance=currentRun?.raid?34:(currentRun?.story&&currentRun.area===2?34:20),routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
   for(const points of routes)for(let i=0;i<points.length-1;i++){
     const a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
     let t=((x-a.x)*dx+(y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));
