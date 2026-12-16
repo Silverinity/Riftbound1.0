@@ -293,9 +293,9 @@
             <span class="ability-button-copy"><strong id="commander-ability-name">IRON BASTION</strong><small id="commander-ability-cooldown">READY · Q</small></span>
             <kbd>Q</kbd>
         </button>
-        <div id="placement-controls-hint" class="placement-controls-hint" hidden aria-live="polite">
-            <span><b>PLACE</b><kbd><i class="mouse-icon left" aria-hidden="true"></i> LEFT CLICK</kbd></span>
-            <span><b>CANCEL</b><kbd><i class="mouse-icon right" aria-hidden="true"></i> RIGHT CLICK</kbd></span>
+        <div id="placement-action-panel" class="placement-action-panel" hidden aria-label="Unit placement options">
+            <button id="placement-place-button" type="button">PLACE</button>
+            <button id="placement-cancel-button" type="button">CANCEL</button>
         </div>
         <button id="dev-panel-toggle" type="button" hidden>DEV PANEL</button>
         <section id="developer-panel" class="developer-panel" hidden aria-label="Developer panel">
@@ -474,7 +474,7 @@
     <script src="js/commanders.js"></script>
     <script src="js/progression.js?v=profile-scope-2"></script>
     <script src="js/tower-collection.js?v=profile-scope-2"></script>
-    <script src="js/game.js?v=story-map-routes-7"></script>
+    <script src="js/game.js?v=story-map-routes-8"></script>
     <script src="js/main.js?v=story-cloud-save-5"></script>
     <script src="js/raids.js?v=raid-exact-artwork-1"></script>
     <script src="js/commander-audio.js?v=summon-audio-1"></script>
