@@ -185,7 +185,7 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm route is traced independently against its own illustrated causeway.
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
-  [{x:0,y:267},{x:462,y:267},{x:462,y:181},{x:738,y:181},{x:738,y:267},{x:896,y:267}],
+  [{x:0,y:267},{x:462,y:267},{x:462,y:203},{x:738,y:203},{x:738,y:267},{x:896,y:267}],
   // Ashen Wastes — centreline traced against the actual 1628×899 volcanic map,
   // then scaled to the 960×540 battlefield. Waypoints follow the middle of
   // each rounded bend so enemies do not cut across the inside of the corners.
@@ -576,8 +576,11 @@ function drawPath(){
   if(currentRun?.raid)return;
   const storyBackground=backgroundImages[currentRun.area];
   if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0){
-    // The authored maps' road stops just short of the fortress gate. Draw only
-    // the short final stone causeway so enemy movement visibly reaches the gate.
+    // Verdant Reach already carries its road all the way to the fortress side;
+    // painting another causeway here creates a stray brown strip over the map.
+    if(currentRun.area===1)return;
+    // The other authored maps' roads stop just short of the fortress gate.
+    // Draw only the short final stone causeway so enemies visibly reach it.
     const points=getPathPoints(),from=points[points.length-2],to=points[points.length-1];
     if(from&&to){
       ctx.save();ctx.lineCap="square";ctx.lineJoin="miter";ctx.beginPath();ctx.moveTo(Math.round(from.x),Math.round(from.y));ctx.lineTo(Math.round(to.x),Math.round(to.y));
