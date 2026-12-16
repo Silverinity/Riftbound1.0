@@ -21,7 +21,7 @@ const ctx = canvas.getContext("2d");
 
 // Each story realm has its own standalone pixel-art map.
 const areaBackgrounds = {
-  1: "assets/maps/verdant-reach/background.png",
+  1: "assets/maps/verdant-reach/694113DC-F5EF-4E35-9A67-CF7714E3AE8F.png?v=story1-map-1",
   2: "assets/maps/ashen-wastes/background.png",
   3: "assets/maps/frostbound-expanse/background.png",
   4: "assets/maps/hollow-crown/background.png"
@@ -185,7 +185,7 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm route is traced independently against its own illustrated causeway.
 const pathsByArea = [
   // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
-  [{x:0,y:214},{x:168,y:214},{x:186,y:232},{x:186,y:244},{x:204,y:262},{x:368,y:262},{x:386,y:244},{x:386,y:177},{x:404,y:159},{x:535,y:159},{x:553,y:177},{x:553,y:207},{x:571,y:225},{x:677,y:225},{x:695,y:243},{x:695,y:280},{x:713,y:298},{x:807,y:298},{x:825,y:280},{x:825,y:262},{x:843,y:262},{x:872,y:270}],
+  [{x:0,y:267},{x:462,y:267},{x:462,y:181},{x:738,y:181},{x:738,y:267},{x:896,y:267}],
   // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
@@ -518,10 +518,9 @@ function drawBattlefield(){
   // Story map artwork already includes its portal and fortress; do not paint
   // a second set of structures over the authored landmarks.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
-  if (!illustratedStoryMap) {
-    drawPortal();
-    drawCastle();
-  }
+  if (!illustratedStoryMap) drawPortal();
+  // Story 1 map has no painted fortress: render the separate game fortress at the route endpoint.
+  if (!illustratedStoryMap || currentRun.area===1) drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
