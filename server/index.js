@@ -357,6 +357,8 @@ function cleanSave(body) {
     towerCollection = {
       owned: ownedUnits,
       team: Array.isArray(sourceCollection.team) ? sourceCollection.team.filter(x => typeof x === "string").slice(0, 6) : [],
+      storyClears: Array.from({ length: 4 }, (_, i) => Math.max(0, Math.min(1000000, Math.floor(Number(sourceCollection.storyClears?.[i]) || 0)))),
+      storyActClears: Array.from({ length: 4 }, (_, i) => Array.from({ length: 3 }, (_, j) => Math.max(0, Math.min(1000000, Math.floor(Number(sourceCollection.storyActClears?.[i]?.[j] ?? (j === 0 ? sourceCollection.storyClears?.[i] : 0)) || 0))))),
       gems: Number.isFinite(Number(sourceCollection.gems)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.gems)))) : 150,
       walletGold: Number.isFinite(Number(sourceCollection.walletGold)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.walletGold)))) : 500,
       voidShards: Number.isFinite(Number(sourceCollection.voidShards)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.voidShards)))) : 0,
