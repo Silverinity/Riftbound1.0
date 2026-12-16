@@ -429,11 +429,6 @@ function updateTowerButtons(){
     b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
   });
 }
-document.getElementById("tower-options")?.addEventListener("click",event=>{
-  const button=event.target.closest(".tower-button");
-  if(!button||button.disabled)return;
-  selectTower(button.dataset.tower,button.dataset.unitUid);
-});
 let battleMessageTimeout=null;
 function showBattleMessage(s){
   const message=document.getElementById("battle-message");if(!message)return;
