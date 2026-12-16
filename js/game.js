@@ -185,14 +185,14 @@ cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
 // Each realm has its own route. All routes share the same portal and castle endpoints,
 // but their bends and tactical build spaces are deliberately different.
 const pathsByArea = [
-  // Verdant Woods — portal mouth through the winding stone road to the fortress.
-  [{x:92,y:190},{x:103,y:224},{x:206,y:224},{x:229,y:241},{x:229,y:299},{x:252,y:322},{x:390,y:322},{x:419,y:299},{x:419,y:167},{x:442,y:149},{x:551,y:149},{x:574,y:172},{x:574,y:253},{x:597,y:276},{x:712,y:276},{x:734,y:299},{x:734,y:368},{x:757,y:391},{x:849,y:391},{x:872,y:368},{x:872,y:310},{x:895,y:287},{x:895,y:270}],
-  // Ashen Wastes — follows the pale switchback road from the left portal to the keep.
-  [{x:92,y:190},{x:103,y:224},{x:206,y:224},{x:229,y:241},{x:229,y:299},{x:252,y:322},{x:390,y:322},{x:419,y:299},{x:419,y:167},{x:442,y:149},{x:551,y:149},{x:574,y:172},{x:574,y:253},{x:597,y:276},{x:712,y:276},{x:734,y:299},{x:734,y:368},{x:757,y:391},{x:849,y:391},{x:872,y:368},{x:872,y:310},{x:895,y:287},{x:895,y:270}],
-  // Frostbound Kingdom — stone road across the frozen pools and up to the citadel.
-  [{x:92,y:190},{x:103,y:224},{x:206,y:224},{x:229,y:241},{x:229,y:299},{x:252,y:322},{x:390,y:322},{x:419,y:299},{x:419,y:167},{x:442,y:149},{x:551,y:149},{x:574,y:172},{x:574,y:253},{x:597,y:276},{x:712,y:276},{x:734,y:299},{x:734,y:368},{x:757,y:391},{x:849,y:391},{x:872,y:368},{x:872,y:310},{x:895,y:287},{x:895,y:270}],
-  // Hollow Crown — follows the suspended causeway from the portal to the fortress.
-  [{x:92,y:190},{x:115,y:230},{x:206,y:253},{x:252,y:276},{x:390,y:276},{x:425,y:253},{x:425,y:184},{x:448,y:161},{x:574,y:161},{x:620,y:184},{x:643,y:218},{x:643,y:287},{x:689,y:322},{x:803,y:322},{x:849,y:299},{x:872,y:276},{x:895,y:270}]
+  // Verdant Woods — centreline traced from the authored stone road (836×468 art -> 960×540 canvas).
+  [{x:0,y:219},{x:188,y:219},{x:218,y:248},{x:218,y:277},{x:390,y:277},{x:419,y:248},{x:419,y:173},{x:448,y:150},{x:551,y:150},{x:580,y:179},{x:580,y:231},{x:608,y:260},{x:689,y:260},{x:717,y:288},{x:717,y:335},{x:746,y:364},{x:907,y:364},{x:936,y:335},{x:936,y:306},{x:960,y:288}],
+  // Ashen Wastes — lower first switchback and central rise from the lava-field causeway.
+  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:196},{x:459,y:167},{x:551,y:167},{x:580,y:196},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300}],
+  // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
+  [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:960,y:300}],
+  // Hollow Crown — winding floating-island causeway, traced independently from its map art.
+  [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
