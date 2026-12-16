@@ -839,3 +839,7 @@ html body .team-slot small{font-size:10px!important}
 .placement-controls-hint .mouse-icon.right{
   background:linear-gradient(90deg,transparent 0 50%,rgba(185,154,232,.58) 50%);
 }
+
+/* The markup supplies left/right-specific mouse glyphs; suppress the generic fallback glyphs. */
+.placement-controls-hint kbd:before,
+.placement-controls-hint kbd:after{content:none!important;display:none!important}
