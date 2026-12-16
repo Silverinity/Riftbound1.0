@@ -825,3 +825,17 @@ html body .team-slot small{font-size:10px!important}
 .placement-controls-hint span:first-child kbd:after{
   content:"";position:absolute;width:3px;height:4px;margin:2px 0 0 -10px;background:currentColor;
 }
+
+.placement-controls-hint .mouse-icon{
+  display:inline-block;position:relative;vertical-align:-3px;width:10px;height:14px;
+  margin-right:4px;border:1px solid #d8c8e8;border-radius:5px;
+}
+.placement-controls-hint .mouse-icon::before{
+  content:"";position:absolute;left:4px;top:0;width:1px;height:5px;background:#d8c8e8;
+}
+.placement-controls-hint .mouse-icon.left{
+  background:linear-gradient(90deg,rgba(185,154,232,.58) 0 50%,transparent 50%);
+}
+.placement-controls-hint .mouse-icon.right{
+  background:linear-gradient(90deg,transparent 0 50%,rgba(185,154,232,.58) 50%);
+}
