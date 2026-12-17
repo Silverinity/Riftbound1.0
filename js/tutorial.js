@@ -141,7 +141,7 @@ document.addEventListener("riftbound:hub-view",e=>{
 window.riftboundTutorialExport=function(){syncScope();return readState();};
 window.riftboundTutorialImport=function(data){
  syncScope();if(!data||typeof data!=="object")return false;
- const local=readState();const merged={...data,...local,completed:!!(data.completed||local.completed)};
+ const local=readState();const merged={...data,...local,completed:!!(data.completed||local.completed)};freeSummonGranted=!!merged.freeSummonGranted;
  try{localStorage.setItem(storageKey(),JSON.stringify(merged));return true;}catch(error){console.warn("Could not restore tutorial progress:",error);return false;}
 };
 window.riftboundTutorialShouldStart=function(){
