@@ -176,7 +176,38 @@ huntmasterMarkedPreyImage.src="assets/commanders/huntmaster/marked_prey_effect.p
 huntmasterPassiveCueImage.onerror=()=>console.warn("Huntmaster passive cue could not be loaded.");
 huntmasterPassiveCueImage.src="assets/commanders/huntmaster/huntmaster_passive_cue.png";
 
-
+// Treasurer artwork: six individual transparent idle frames, portrait/full-model
+// fallback, Royal Decree effect and Golden Fortune passive cue.
+const treasurerIdleImages=Array.from({length:6},()=>new Image());
+const treasurerIdleFrameBounds=Array(6).fill(null);
+const treasurerFullImage=new Image();
+const treasurerRoyalDecreeImage=new Image();
+const treasurerPassiveCueImage=new Image();
+function scanTreasurerIdleFrame(image,index){
+  if(!image.naturalWidth||!image.naturalHeight)return;
+  const scan=document.createElement("canvas");scan.width=image.naturalWidth;scan.height=image.naturalHeight;
+  const scanCtx=scan.getContext("2d",{willReadFrequently:true});scanCtx.drawImage(image,0,0);
+  const pixels=scanCtx.getImageData(0,0,scan.width,scan.height).data;
+  let minX=scan.width,minY=scan.height,maxX=-1,maxY=-1;
+  for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
+    if(pixels[(y*scan.width+x)*4+3]>24){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+  }
+  treasurerIdleFrameBounds[index]=maxX>=minX?{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight};
+  if(currentRun)drawBattlefield();
+}
+treasurerIdleImages.forEach((image,index)=>{
+  image.onload=()=>scanTreasurerIdleFrame(image,index);
+  image.onerror=()=>console.warn("Treasurer idle frame "+(index+1)+" could not be loaded.");
+  image.src="assets/commanders/treasurer/treasurer_idle_0"+(index+1)+".png";
+});
+treasurerFullImage.onload=()=>{if(currentRun)drawBattlefield();};
+treasurerFullImage.onerror=()=>console.warn("The Treasurer full model could not be loaded.");
+treasurerFullImage.src="assets/commanders/treasurer/treasurer_full.png";
+treasurerRoyalDecreeImage.onload=()=>{if(currentRun)drawBattlefield();};
+treasurerRoyalDecreeImage.onerror=()=>console.warn("The Treasurer Royal Decree artwork could not be loaded.");
+treasurerRoyalDecreeImage.src="assets/commanders/treasurer/royal_decree_effect.png";
+treasurerPassiveCueImage.onerror=()=>console.warn("The Treasurer passive cue could not be loaded.");
+treasurerPassiveCueImage.src="assets/commanders/treasurer/treasurer_passive_cue.png";
 
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
@@ -1183,22 +1214,26 @@ function drawSpectralAllies(){
 }
 function drawCommanderModel(){
   if(!currentRun)return;
-  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",sprite=commanderSprites.get(id);
+  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",isTreasurer=id==="treasurer",sprite=commanderSprites.get(id);
   const useWardenIdle=isWarden&&wardenIdleImage.complete&&wardenIdleImage.naturalWidth>0&&wardenIdleFrameBounds.length===4;
   const useArcanistIdle=isArcanist&&arcanistIdleImage.complete&&arcanistIdleImage.naturalWidth>0&&arcanistIdleFrameBounds.length===4;
   const useHuntmasterIdle=isHuntmaster&&huntmasterIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&huntmasterIdleFrameBounds[index]);
+  const useTreasurerIdle=isTreasurer&&treasurerIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&treasurerIdleFrameBounds[index]);
+  const useTreasurerFull=isTreasurer&&!useTreasurerIdle&&treasurerFullImage.complete&&treasurerFullImage.naturalWidth>0;
   const useUploadedWarden=isWarden&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
-  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useUploadedWarden)return;
+  // Treasurer never falls back to the old procedural/SVG-style commander sprite.
+  if(isTreasurer&&!useTreasurerIdle&&!useTreasurerFull)return;
+  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useTreasurerIdle&&!useTreasurerFull&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
-  const huntmasterFrame=Math.floor(now/260)%6;
+  const huntmasterFrame=Math.floor(now/260)%6,treasurerFrame=Math.floor(now/260)%6;
   const frame=useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:useHuntmasterIdle?huntmasterFrame:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
   const sx=frame*commanderFrameWidth;
   const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#ffc46b",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
   const color=colors[id]||"#d8d5e8",x=816,y=354;
   // Warden feet remain anchored to the ground. Other commanders keep their existing motion.
-  const bob=(isWarden||useHuntmasterIdle)?0:Math.sin(now/420)*2.2;
-  const lift=(isWarden||useHuntmasterIdle)?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
-  const scale=isWarden?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
+  const bob=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull)?0:Math.sin(now/420)*2.2;
+  const lift=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull)?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
+  const scale=(isWarden||useTreasurerIdle||useTreasurerFull)?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
   ctx.save();ctx.globalAlpha=.82;ctx.fillStyle="rgba(0,0,0,.42)";
   ctx.beginPath();ctx.ellipse(x,y+2,isWarden?35:30,isWarden?7:9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const auraY=isWarden?y-72:y-43;
@@ -1223,6 +1258,13 @@ function drawCommanderModel(){
     const image=huntmasterIdleImages[huntmasterFrame],bounds=huntmasterIdleFrameBounds[huntmasterFrame];
     const targetH=120,targetW=targetH*(bounds.w/bounds.h);
     ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(useTreasurerIdle){
+    const image=treasurerIdleImages[treasurerFrame],bounds=treasurerIdleFrameBounds[treasurerFrame];
+    const targetH=120,targetW=targetH*(bounds.w/bounds.h);
+    ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(useTreasurerFull){
+    const targetH=132,targetW=targetH*(treasurerFullImage.naturalWidth/treasurerFullImage.naturalHeight);
+    ctx.drawImage(treasurerFullImage,-targetW/2,-targetH,targetW,targetH);
   }else if(useUploadedWarden){
     ctx.drawImage(wardenModelImage,-56,-132,112,132);
   }else{
@@ -1387,11 +1429,11 @@ function drawCommanderEffects(){
       glow(x,y,125,"rgba(255,205,83,ALPHA)",fade);
       runeRing(x,y,35+progress*50,now/800,"#FFD979",fade,12);
       runeRing(x,y,66+progress*28,-now/1050,"#E7A83C",fade*.7,16);
-      ctx.save();ctx.translate(x,y-4-progress*15);ctx.globalAlpha=fade;ctx.shadowColor="#FFD46C";ctx.shadowBlur=22;
-      ctx.fillStyle="#FFF0B4";ctx.strokeStyle="#A96822";ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(-28,8);ctx.lineTo(-24,-15);ctx.lineTo(-8,-3);ctx.lineTo(0,-25);ctx.lineTo(9,-3);ctx.lineTo(25,-15);ctx.lineTo(28,8);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle="#F4BD4D";ctx.fillRect(-24,10,48,5);
-      ctx.restore();
+      if(treasurerRoyalDecreeImage.complete&&treasurerRoyalDecreeImage.naturalWidth>0){
+        const artSize=164+Math.sin(now/95)*5;
+        ctx.save();ctx.globalAlpha=fade;ctx.imageSmoothingEnabled=false;ctx.shadowColor="#FFD46C";ctx.shadowBlur=18;
+        ctx.drawImage(treasurerRoyalDecreeImage,x-artSize/2,y-artSize/2-progress*10,artSize,artSize);ctx.restore();
+      }
       for(let i=0;i<18;i++){
         const a=now/460+i*Math.PI*2/18,orbit=32+progress*70+Math.sin(now/180+i)*5;
         const cx=x+Math.cos(a)*orbit,cy=y+Math.sin(a)*orbit*.58;
@@ -1852,6 +1894,7 @@ function updateCommanderAbilityButton(){
     if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
     else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
     else if(getRunCommanderId()==="huntmaster"&&huntmasterHudIconImage.complete&&huntmasterHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/huntmaster/huntmaster_hud_icon.png" alt="">';
+    else if(getRunCommanderId()==="treasurer"&&treasurerPassiveCueImage.complete&&treasurerPassiveCueImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/treasurer/treasurer_hud_icon.png" alt="">';
     else icon.textContent="✦";
   }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
@@ -1933,7 +1976,7 @@ function updateCommanderHud(){
   };
   const entry=details[getRunCommanderId()]||details.warden;
   const commanderId=getRunCommanderId();
-  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<img class="huntmaster-hud-art" src="assets/commanders/huntmaster/huntmaster_passive_cue.png" alt="" aria-hidden="true">':"";
+  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<img class="huntmaster-hud-art" src="assets/commanders/huntmaster/huntmaster_passive_cue.png" alt="" aria-hidden="true">':commanderId==="treasurer"?'<img class="treasurer-hud-art" src="assets/commanders/treasurer/treasurer_passive_cue.png" alt="" aria-hidden="true">':"";
   hud.innerHTML=hudArt+"<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
   updateCommanderAbilityButton();
 }
