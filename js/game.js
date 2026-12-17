@@ -25,7 +25,7 @@ function getCanvasTextScale(){
   const viewportWidth=Math.max(320,window.innerWidth||document.documentElement.clientWidth||960);
   return Math.min(1.2,Math.max(.95,.9+viewportWidth/6400));
 }
-function canvasFont(size,family="Arial",weight="bold"){
+function canvasFont(size,family="Georgia",weight="bold"){
   return `${weight} ${(size*getCanvasTextScale()).toFixed(2)}px ${family}`;
 }
 
@@ -1024,7 +1024,7 @@ function drawCastle(){
     }
     ctx.restore();
   }
-  ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.lineWidth=3;
+  ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.lineWidth=3;
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
@@ -1174,7 +1174,7 @@ function drawEnemies(){
         ctx.strokeStyle="#D84A4A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
       }
       ctx.restore();
-      ctx.fillStyle="#F18A75";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
+      ctx.fillStyle="#F18A75";ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
     }
     const w=e.isBoss?88:(e.type==="treant"?72:48),p=Math.max(0,e.health/e.maxHealth),barY=e.y-size-17;
     ctx.fillStyle="rgba(8,6,12,.96)";ctx.fillRect(e.x-w/2-2,barY-2,w+4,12);
@@ -1186,7 +1186,7 @@ function drawEnemies(){
       ctx.drawImage(huntmasterPassiveCueImage,e.x-w/2-15,barY-5,16,16);
       ctx.restore();
     }
-    ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
+    ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
     if(e.isBoss){ctx.font=canvasFont(11,"Georgia");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
   });
@@ -2094,7 +2094,7 @@ function checkWaveCompletion(){
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
+    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?50+(t.level-1)*30:t.type==="skyscraper"?190+(t.level-1)*90:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
     if(unitIncome>0){awardBattleGold(unitIncome);showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");}
   }
   if(currentRun.raid){
