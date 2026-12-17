@@ -33,3 +33,29 @@
 .rift-tutorial-free-summon{display:block;width:min(100%,420px);margin:0 auto 20px;padding:15px 20px;background:#60427D;border:1px solid #D8C0FF;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.6px;cursor:pointer;animation:rift-tutorial-pulse 1.35s ease-in-out infinite}
 .rift-tutorial-free-summon:hover{background:#79549A}
 .summon-animation-overlay{z-index:10060!important}
+
+
+/* Mobile: keep the tutorial dialogue away from the battlefield controls. */
+@media (max-width: 700px) {
+  .rift-tutorial-card {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .rift-tutorial-card {
+    width: min(620px, calc(100vw - 20px));
+    max-height: 48dvh;
+    padding: 8px 12px;
+  }
+  .rift-tutorial-body { gap: 8px; padding: 7px 0; }
+  .rift-tutorial-portrait { width: 38px; height: 38px; flex-basis: 38px; font-size: 22px; }
+  .rift-tutorial-copy h2 { margin-bottom: 4px; font-size: 12px; }
+  .rift-tutorial-copy p { font-size: 11px; line-height: 1.35; }
+  .rift-tutorial-footer { padding-top: 6px; }
+  .rift-tutorial-footer button { min-height: 34px; padding: 7px 10px; }
+}
