@@ -78,7 +78,7 @@ let state,selectedUid=null,selectedTraitUid=null,searchText="",rarityFilter="ALL
 const EVOLUTION_REQUIREMENTS={bankedGold:15000,voidShards:10,riftCores:3};
 function unitTowerIdFromList(owned,uid){return owned.find(x=>x.uid===uid)?.towerId||null;}
 function normalize(raw){
- const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:starter;
+ const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:[];
  let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
  const owned=[];
  source.forEach(item=>{
@@ -89,19 +89,19 @@ function normalize(raw){
   const match=uid.match(/^unit-(\d+)$/);if(match)next=Math.max(next,Number(match[1])+1);
   owned.push({uid,towerId:id,traitId:typeof item==="object"&&towerTraitById[item?.traitId]?item.traitId:null,evolved:!!(typeof item==="object"&&item?.evolved)});
  });
- starter.forEach(id=>{if(!owned.some(x=>x.towerId===id)){owned.push({uid:"unit-"+next++,towerId:id});}});
- const teamSource=Array.isArray(s.team)?s.team:starter;
- const team=[];
- teamSource.forEach(item=>{
-  if(team.length>=TEAM_LIMIT)return;
+ const teamSource=Array.isArray(s.team)?s.team:[];
+ const team=Array.from({length:TEAM_LIMIT},(_,index)=>{
+  let item=teamSource[index];
   if(typeof item==="object"&&item?.uid)item=String(item.uid);
-  if(typeof item==="string"&&owned.some(x=>x.uid===item)){const selected=owned.find(x=>x.uid===item);if(!team.includes(item)&&!team.some(uid=>unitTowerIdFromList(owned,uid)===selected.towerId))team.push(item);return;}
-  const match=owned.find(x=>x.towerId===item&&!team.includes(x.uid)&&!team.some(uid=>unitTowerIdFromList(owned,uid)===x.towerId));
-  if(match)team.push(match.uid);
+  if(typeof item!=="string")return null;
+  const selected=owned.find(x=>x.uid===item)||owned.find(x=>x.towerId===item);
+  if(!selected||teamSource.slice(0,index).some(previous=>{
+   const prior=typeof previous==="object"&&previous?.uid?String(previous.uid):previous;
+   const match=owned.find(x=>x.uid===prior)||owned.find(x=>x.towerId===prior);
+   return match?.uid===selected.uid||match?.towerId===selected.towerId;
+  }))return null;
+  return selected.uid;
  });
- if(!Array.isArray(s.team)||!s.team.length){
-  starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
- }
  return{owned,team,storyClears:Array.from({length:4},(_,i)=>Math.max(0,Math.floor(Number(s.storyClears?.[i]??(s.storyActClears?.[i]||[]).reduce((a,b)=>a+b,0))||0))),
  storyActClears:Array.isArray(s.storyActClears)?Array.from({length:4},(_,i)=>Array.from({length:3},(_,j)=>Math.max(0,Math.floor(Number(s.storyActClears?.[i]?.[j])||0)))):Array.from({length:4},(_,i)=>[Math.max(0,Math.floor(Number(s.storyClears?.[i])||0)),0,0]),gems:Math.max(0,Math.floor(Number(s.gems)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(249,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),tutorialSummonClaimed:!!s.tutorialSummonClaimed,tutorialSummonUnitUid:typeof s.tutorialSummonUnitUid==="string"?s.tutorialSummonUnitUid:null,skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
@@ -180,7 +180,7 @@ function selectAllUnitsOfRarity(rarity){
  state.owned.filter(u=>towerFor(u)?.rarity===rarity).forEach(u=>{
   if(selectedSellUids.has(u.uid)||state.team.includes(u.uid))return;
   const copies=state.owned.filter(x=>x.towerId===u.towerId).length,already=selectedCounts[u.towerId]||0;
-  if(starter.includes(u.towerId)&&already>=copies-1)return;
+  
   selectedSellUids.add(u.uid);selectedCounts[u.towerId]=already+1;added++;
  });
  if(!added)window.alert("There are no additional sellable "+rarity.toLowerCase()+" units to select.");
@@ -198,7 +198,7 @@ function renderUnitGrid(){
    if(selectedSellUids.has(uid))selectedSellUids.delete(uid);
    else{
     const candidate=unit(uid),copies=candidate?state.owned.filter(x=>x.towerId===candidate.towerId).length:0,already=[...selectedSellUids].filter(x=>unit(x)?.towerId===candidate?.towerId).length;
-    if(!candidate||state.team.includes(uid)||window.isRiftboundRunActive?.()||(starter.includes(candidate.towerId)&&already>=copies-1)){window.alert("Equipped units and the final copy of each starter tower cannot be sold.");return;}
+    if(!candidate||state.team.includes(uid)||window.isRiftboundRunActive?.()){window.alert("Equipped units cannot be sold.");return;}
     selectedSellUids.add(uid);
    }
   }else{selectedUid=uid;evolutionExpandedUid=null;}
@@ -207,7 +207,7 @@ function renderUnitGrid(){
  const u=unit(selectedUid),t=towerFor(u);
  updateBulkSellControls();
  if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
- const equipped=state.team.includes(u.uid),full=state.team.length>=TEAM_LIMIT,starterProtected=starter.includes(u.towerId)&&state.owned.filter(x=>x.towerId===u.towerId).length<=1;
+ const equipped=state.team.includes(u.uid),full=state.team.filter(Boolean).length>=TEAM_LIMIT,starterProtected=false;
  const evolutionOpen=evolutionExpandedUid===u.uid;
  const evolutionReady=state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold&&state.voidShards>=EVOLUTION_REQUIREMENTS.voidShards&&state.riftCores>=EVOLUTION_REQUIREMENTS.riftCores;
  const evolutionPanel=t.evolvedImage&&!u.evolved&&evolutionOpen?'<section class="evolution-requirements-panel" role="dialog" aria-modal="true" aria-label="Evolution requirements"><header class="evolution-modal-header"><div><small>UNIT ASCENSION</small><h3>EVOLUTION REQUIREMENTS</h3></div><button type="button" class="evolution-modal-close" data-close-evolution aria-label="Close evolution preview">×</button></header><div class="evolution-modal-content"><div class="evolution-model-row"><div class="evolution-model"><small>YOUR UNIT</small><img src="'+t.image+'" alt="'+t.name+' current form"><strong>BASE FORM</strong></div><span class="evolution-arrow">➜</span><div class="evolution-model evolved"><small>EVOLUTION</small><img src="'+t.evolvedImage+'" alt="'+t.name+' evolved form"><strong>ASCENDED FORM</strong></div></div><div class="evolution-materials"><h4>EVOLUTION REQUIREMENTS</h4><div class="evolution-cost-row '+(state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold?"met":"missing")+'"><span>Banked Gold</span><strong>'+state.walletGold.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.bankedGold.toLocaleString()+'</strong></div><div class="evolution-cost-row '+(state.voidShards>=EVOLUTION_REQUIREMENTS.voidShards?"met":"missing")+'"><span>Void Shards</span><strong>'+state.voidShards.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.voidShards.toLocaleString()+'</strong></div><div class="evolution-cost-row '+(state.riftCores>=EVOLUTION_REQUIREMENTS.riftCores?"met":"missing")+'"><span>Rift Cores</span><strong>'+state.riftCores.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.riftCores.toLocaleString()+'</strong></div><button type="button" class="inventory-evolve-action evolution-confirm-action" data-confirm-evolve '+(evolutionReady?"":"disabled")+'>EVOLVE UNIT</button></div></div></section>':'';
@@ -226,18 +226,17 @@ function renderTeamBar(){
   return '<button type="button" class="inventory-team-slot '+(u?"filled rarity-"+t.rarity.toLowerCase():"empty")+'" '+(u?'data-team-remove="'+u.uid+'"':'disabled')+'><span class="inventory-team-index">0'+(i+1)+'</span>'+(u?'<span class="inventory-team-art">'+getIconMarkup(t,"",u.evolved)+'</span><strong>'+t.short+'</strong><small>'+t.rarity+'</small><span class="inventory-team-remove">×</span>':'<span class="inventory-team-plus">+</span><strong>EMPTY</strong><small>OPEN SLOT</small>')+'</button>';
  }).join("");
  bar.querySelectorAll("[data-team-remove]").forEach(b=>b.addEventListener("click",()=>unequipUnit(b.dataset.teamRemove)));
- const summary=document.getElementById("inventory-team-count");if(summary)summary.textContent=state.team.length+" / "+TEAM_LIMIT+" EQUIPPED";
+ const summary=document.getElementById("inventory-team-count");if(summary)summary.textContent=state.team.filter(Boolean).length+" / "+TEAM_LIMIT+" EQUIPPED";
 }
 function canSellUnit(uid){
  const u=unit(uid);if(!u||window.isRiftboundRunActive?.()||state.team.includes(uid))return false;
- return !(starter.includes(u.towerId)&&state.owned.filter(x=>x.towerId===u.towerId).length<=1);
+ return true;
 }
 function sellUnit(uid){
  if(window.isRiftboundRunActive?.())return false;
  const u=unit(uid);if(!u)return false;
  if(state.team.includes(uid)){window.alert("Unequip this unit before selling it.");return false;}
- const t=towerFor(u),copies=state.owned.filter(x=>x.towerId===u.towerId).length;
- if(starter.includes(u.towerId)&&copies<=1){window.alert("You must keep at least one copy of each starter tower.");return false;}
+ const t=towerFor(u);
  const value=SELL_VALUES[t.rarity]||0;
  if((t.rarity==="LEGENDARY"||t.rarity==="MYTHIC")&&!window.confirm("Sell "+t.name+" for "+value.toLocaleString()+" gold? This cannot be undone."))return false;
  state.owned=state.owned.filter(x=>x.uid!==uid);state.walletGold+=value;
@@ -273,10 +272,12 @@ function evolveUnit(uid){
 function equipUnit(uid){
  const candidate=unit(uid);if(!candidate||state.team.includes(uid)||state.team.length>=TEAM_LIMIT)return;
  if(state.team.some(equippedUid=>unit(equippedUid)?.towerId===candidate.towerId)){window.alert("Your team can only equip one copy of each tower type.");return;}
- state.team.push(uid);save();renderInventory();
+ const emptySlot=state.team.findIndex(slot=>!slot);if(emptySlot<0)return;
+ state.team[emptySlot]=uid;save();renderInventory();
 }
 function unequipUnit(uid){
- state.team=state.team.filter(x=>x!==uid);save();renderInventory();
+ const slot=state.team.indexOf(uid);if(slot<0)return;
+ state.team[slot]=null;save();renderInventory();
 }
 function renderWallet(){
  let tray=document.getElementById("riftbound-wallet");
@@ -390,7 +391,7 @@ function renderInventory(){
  const root=document.getElementById("tower-inventory");if(!root)return;
  const tabs='<nav class="inventory-tabs" aria-label="Inventory category"><button type="button" data-inventory-tab="units" class="'+(activeInventoryTab==="units"?"active":"")+'" aria-pressed="'+(activeInventoryTab==="units")+'">UNITS</button><button type="button" data-inventory-tab="items" class="'+(activeInventoryTab==="items"?"active":"")+'" aria-pressed="'+(activeInventoryTab==="items")+'">ITEMS</button></nav>';
  if(activeInventoryTab==="items"){renderItemInventory(root,tabs);return;}
- root.innerHTML=tabs+'<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · UNIT MANAGEMENT</p><h2>YOUR UNITS</h2><p>Manage your collection and prepare the six defenders for your next expedition.</p></div><div class="inventory-heading-count"><strong id="inventory-total-count">'+state.owned.length+' UNITS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-search" type="search" placeholder="Search your units..." value="'+searchText.replace(/"/g,"&quot;")+'"></label><label class="inventory-filter"><span>RARITY</span><select id="inventory-rarity"><option value="ALL">ALL RARITIES</option><option>MYTHIC</option><option>LEGENDARY</option><option>EPIC</option><option>RARE</option></select></label><label class="inventory-filter"><span>SORT BY</span><select id="inventory-sort"><option value="rarity">RARITY</option><option value="recent">RECENT</option><option value="name">NAME</option></select></label><div class="inventory-bulk-actions"><button type="button" id="inventory-multi-sell">MULTI SELL</button><select id="inventory-bulk-rarity" aria-label="Select all units by rarity" hidden><option value="">SELECT RARITY</option><option value="MYTHIC">ALL MYTHIC</option><option value="LEGENDARY">ALL LEGENDARY</option><option value="EPIC">ALL EPIC</option><option value="RARE">ALL RARE</option></select><button type="button" id="inventory-sell-selected" hidden disabled>SELL SELECTED (0)</button><button type="button" id="inventory-cancel-sell" hidden>CANCEL</button></div></div><div class="inventory-workspace"><div id="inventory-unit-grid" class="inventory-unit-grid"></div><aside id="inventory-unit-detail" class="inventory-unit-detail"></aside></div><section class="inventory-loadout"><div class="inventory-loadout-heading"><div><p class="prep-eyebrow">EXPEDITION LOADOUT</p><h3>YOUR EQUIPPED TEAM</h3></div><strong id="inventory-team-count">'+state.team.length+' / '+TEAM_LIMIT+' EQUIPPED</strong></div><p class="inventory-loadout-hint">Select a unit above and equip it. Select an occupied slot below to remove it. Duplicate units can each occupy their own slot.</p><div id="inventory-team-slots" class="inventory-team-slots"></div></section>';
+ root.innerHTML=tabs+'<div class="inventory-heading"><div><p class="prep-eyebrow">ROYAL ARMOURY · UNIT MANAGEMENT</p><h2>YOUR UNITS</h2><p>Manage your collection and prepare the six defenders for your next expedition.</p></div><div class="inventory-heading-count"><strong id="inventory-total-count">'+state.owned.length+' UNITS</strong><span>IN YOUR COLLECTION</span></div></div><div class="inventory-toolbar"><label class="inventory-search"><span>⌕</span><input id="inventory-search" type="search" placeholder="Search your units..." value="'+searchText.replace(/"/g,"&quot;")+'"></label><label class="inventory-filter"><span>RARITY</span><select id="inventory-rarity"><option value="ALL">ALL RARITIES</option><option>MYTHIC</option><option>LEGENDARY</option><option>EPIC</option><option>RARE</option></select></label><label class="inventory-filter"><span>SORT BY</span><select id="inventory-sort"><option value="rarity">RARITY</option><option value="recent">RECENT</option><option value="name">NAME</option></select></label><div class="inventory-bulk-actions"><button type="button" id="inventory-multi-sell">MULTI SELL</button><select id="inventory-bulk-rarity" aria-label="Select all units by rarity" hidden><option value="">SELECT RARITY</option><option value="MYTHIC">ALL MYTHIC</option><option value="LEGENDARY">ALL LEGENDARY</option><option value="EPIC">ALL EPIC</option><option value="RARE">ALL RARE</option></select><button type="button" id="inventory-sell-selected" hidden disabled>SELL SELECTED (0)</button><button type="button" id="inventory-cancel-sell" hidden>CANCEL</button></div></div><div class="inventory-workspace"><div id="inventory-unit-grid" class="inventory-unit-grid"></div><aside id="inventory-unit-detail" class="inventory-unit-detail"></aside></div><section class="inventory-loadout"><div class="inventory-loadout-heading"><div><p class="prep-eyebrow">EXPEDITION LOADOUT</p><h3>YOUR EQUIPPED TEAM</h3></div><strong id="inventory-team-count">'+state.team.filter(Boolean).length+' / '+TEAM_LIMIT+' EQUIPPED</strong></div><p class="inventory-loadout-hint">Select a unit above and equip it. Select an occupied slot below to remove it. Duplicate units can each occupy their own slot.</p><div id="inventory-team-slots" class="inventory-team-slots"></div></section>';
  root.querySelectorAll("[data-inventory-tab]").forEach(button=>button.addEventListener("click",()=>{activeInventoryTab=button.dataset.inventoryTab;renderInventory();}));
  const rarity=document.getElementById("inventory-rarity"),sort=document.getElementById("inventory-sort");
  rarity.value=rarityFilter;sort.value=sortMode;
@@ -495,7 +496,7 @@ window.devRiftboundGrantCurrency=function(kind,amount){const n=Math.max(0,Math.f
 window.getRiftboundTowerCatalogue=()=>catalogue.map(t=>({...t,evolvable:!!t.evolvedImage,owned:state.owned.some(u=>u.towerId===t.id),ownedCount:state.owned.filter(u=>u.towerId===t.id).length,equippedCount:state.team.filter(uid=>unit(uid)?.towerId===t.id).length}));
 window.getRiftboundUnitEvolution=uid=>{const u=unit(uid);return u?{evolvable:!!towerFor(u)?.evolvedImage,evolved:!!u.evolved}:null;};
 window.getRiftboundUnitTraitInfo=uid=>{const u=unit(uid),trait=u&&towerTraitById[u.traitId];return trait?{id:trait.id,name:trait.name,rarity:trait.rarity,icon:trait.icon}:null;};
-window.getRiftboundTowerTeam=()=>[...new Set(state.team.map(uid=>unit(uid)?.towerId).filter(Boolean))];
+window.getRiftboundTowerTeam=()=>[...new Set(state.team.filter(Boolean).map(uid=>unit(uid)?.towerId).filter(Boolean))];
 window.getRiftboundTowerTeamInstances=()=>state.team.map(uid=>{const u=unit(uid);return u?{...u,tower:{...towerFor(u)}}:null;}).filter(Boolean);
 window.isRiftboundTowerOwned=id=>state.owned.some(u=>u.towerId===id);
 function init(){renderWallet();renderInventory();renderSummoning();renderTowerTraitHall();}
