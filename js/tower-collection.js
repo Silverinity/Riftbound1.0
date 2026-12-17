@@ -152,7 +152,7 @@ window.loadRiftboundTowerCollection=function(raw){
 const oldExport=window.getRiftboundProgressionExport;
 if(typeof oldExport==="function")window.getRiftboundProgressionExport=function(){const data=oldExport();data.towerCollection=window.getRiftboundTowerCollectionExport();return data;};
 const oldLoad=window.loadRiftboundProgression;
-if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){oldLoad(data);if(data?.towerCollection)window.loadRiftboundTowerCollection(data.towerCollection);};
+if(typeof oldLoad==="function")window.loadRiftboundProgression=function(data){const loaded=oldLoad(data);if(data?.towerCollection)window.loadRiftboundTowerCollection(data.towerCollection);return loaded;};
 function unit(uid){return state.owned.find(x=>x.uid===uid)||null;}
 function towerFor(unitData){return unitData?byId[unitData.towerId]:null;}
 function getIconMarkup(t,extra="",evolved=false){
