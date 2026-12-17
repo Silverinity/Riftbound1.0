@@ -97,7 +97,7 @@
       equippedTrait=null;
       delete owned["bulwarks-oath"];
     }
-    const next={classes:{},equippedTrait,traits:{rolls:Math.max(0,Math.floor(Number(oldTraits.rolls)||0))+traitMigrationGrant,towerTraitSystemVersion:2,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(oldTraits.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(1499,Math.floor(Number(oldTraits.pityMythic)||0))),totalRolls,owned,redeemedCodes:Array.isArray(oldTraits.redeemedCodes)?oldTraits.redeemedCodes.filter(x=>typeof x==="string").slice(0,50):[]}};
+    const next={classes:{},equippedTrait,traits:{rolls:Math.max(0,Math.floor(Number(oldTraits.rolls)||0))+traitMigrationGrant,towerTraitSystemVersion:2,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(oldTraits.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(499,Math.floor(Number(oldTraits.pityMythic)||0))),totalRolls,owned,redeemedCodes:Array.isArray(oldTraits.redeemedCodes)?oldTraits.redeemedCodes.filter(x=>typeof x==="string").slice(0,50):[]}};
     CLASS_IDS.forEach(id=>{
       const c=raw?.classes?.[id]||{};
       const tree=coreTrees[id],rawChoices=c.choices&&typeof c.choices==="object"?c.choices:{},choices={};
@@ -134,7 +134,7 @@
   window.getRiftboundTraitEffects=getTraitEffects;
   window.getRiftboundTraitRollState=()=>({rolls:profile.traits.rolls,pityLegendary:profile.traits.pityLegendary,pityMythic:profile.traits.pityMythic,totalRolls:profile.traits.totalRolls});
   window.consumeRiftboundTraitRoll=function(){if(profile.traits.rolls<1)return false;profile.traits.rolls--;profile.traits.totalRolls++;save();return true;};
-  window.recordRiftboundTraitRarity=function(rarity){profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(1499,profile.traits.pityMythic+1);profile.traits.pityLegendary=(rarity==="MYTHIC"||rarity==="LEGENDARY")?0:Math.min(49,profile.traits.pityLegendary+1);save();return window.getRiftboundTraitRollState();};
+  window.recordRiftboundTraitRarity=function(rarity){profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(499,profile.traits.pityMythic+1);profile.traits.pityLegendary=(rarity==="MYTHIC"||rarity==="LEGENDARY")?0:Math.min(49,profile.traits.pityLegendary+1);save();return window.getRiftboundTraitRollState();};
   window.devRiftboundGrantTraitRolls=function(amount){
     const grant=Math.max(0,Math.min(100000,Math.floor(Number(amount)||0)));
     if(!grant)return profile.traits.rolls;
@@ -221,7 +221,7 @@
     if(profile.traits.rolls<1||window.isRiftboundRunActive?.())return null;
     profile.traits.rolls--;
     let rarity;
-    if(profile.traits.pityMythic>=1499)rarity="MYTHIC";
+    if(profile.traits.pityMythic>=499)rarity="MYTHIC";
     else{
       const roll=Math.random()*100;
       rarity=roll<.5?"MYTHIC":roll<3.5?"LEGENDARY":roll<15.5?"EPIC":roll<45?"RARE":"COMMON";
@@ -230,7 +230,7 @@
     const pool=traitList.filter(t=>t.rarity===rarity);
     const trait=pool[Math.floor(Math.random()*pool.length)];
     profile.traits.totalRolls++;
-    profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(1499,profile.traits.pityMythic+1);
+    profile.traits.pityMythic=rarity==="MYTHIC"?0:Math.min(499,profile.traits.pityMythic+1);
     profile.traits.pityLegendary=(rarity==="MYTHIC"||rarity==="LEGENDARY")?0:Math.min(49,profile.traits.pityLegendary+1);
     const duplicate=traitOwned(trait.id)>0;
     if(!duplicate)profile.traits.owned[trait.id]=1;
@@ -305,7 +305,7 @@
     const resultMarkup=result?"<div class='trait-roll-result rarity-"+rarityClass(result.trait.rarity)+"'><div class='trait-art trait-art-result'><span>"+result.trait.icon+"</span></div><div><small>"+(result.duplicate?"DUPLICATE · ALREADY OWNED · NO BONUS ROLLS":"NEW TRAIT DISCOVERED")+"</small><strong>"+result.trait.name+"</strong><em>"+result.trait.rarity+"</em></div><button type='button' data-result-details='"+result.trait.id+"'>VIEW DETAILS</button></div>":"";
     root.innerHTML="<div class='trait-heading'><div><p class='prep-eyebrow'>THE RIFTBOUND TRAIT HALL</p><h2>TRAIT SUMMONING HALL</h2><p>Spend a roll to discover a trait. Your new trait becomes active automatically.</p></div><span>15 TRAITS · 5 RARITIES</span></div>"+
       "<div class='trait-summon-layout'><section class='trait-summon-stage'><div class='trait-stage-top'><span>ACTIVE TRAIT</span><span>"+(locked?"EXPEDITION ACTIVE":"SANCTUM READY")+"</span></div><div class='trait-equipped-large rarity-"+rarityClass(equipped.rarity)+"'><div class='trait-art trait-art-equipped'><span>"+equipped.icon+"</span></div><div><small>EQUIPPED · "+equipped.rarity+"</small><h3>"+equipped.name+"</h3><p>"+equipped.description+"</p></div></div><div class='trait-summon-orbit'><div class='trait-orbit-ring ring-one'></div><div class='trait-orbit-ring ring-two'></div><div class='trait-orbit-core'><span>✧</span><small>RIFT<br>RESONANCE</small></div></div>"+resultMarkup+"<div class='trait-stage-actions'><button type='button' id='trait-index-open'>✧ OPEN TRAIT INDEX</button><span>Discoveries are permanent · Duplicates do not grant bonus rolls</span></div></section>"+
-      "<aside class='trait-roll-panel'><p class='prep-eyebrow'>SUMMONING RITES</p><h3>RIFT ROLLS</h3><div class='trait-roll-count'><strong>"+state.rolls+"</strong><span>AVAILABLE ROLLS</span></div><button type='button' id='trait-roll-button' "+(state.rolls<1||locked?"disabled":"")+">✦ SUMMON TRAIT · 1 ROLL</button><p class='trait-roll-lock'>"+(locked?"Trait rolls are unavailable during an expedition.":"Duplicates do not grant bonus rolls. Every summon costs exactly 1 roll.")+"</p><div class='trait-pity-block'><div class='trait-pity-heading'><span>LEGENDARY PITY</span><strong>"+state.pityLegendary+" / 50</strong></div><div class='trait-pity-track'><i style='width:"+(state.pityLegendary/50*100)+"%'></i></div><small>Legendary or Mythic guaranteed by roll 50</small></div><div class='trait-pity-block mythic-pity'><div class='trait-pity-heading'><span>MYTHIC PITY</span><strong>"+state.pityMythic.toLocaleString()+" / 1,500</strong></div><div class='trait-pity-track'><i style='width:"+(state.pityMythic/1500*100)+"%'></i></div><small>Mythic guaranteed by roll 1,500</small></div><div class='trait-roll-total'><span>TOTAL ROLLS USED</span><strong>"+state.totalRolls.toLocaleString()+"</strong></div></aside></div>"+
+      "<aside class='trait-roll-panel'><p class='prep-eyebrow'>SUMMONING RITES</p><h3>RIFT ROLLS</h3><div class='trait-roll-count'><strong>"+state.rolls+"</strong><span>AVAILABLE ROLLS</span></div><button type='button' id='trait-roll-button' "+(state.rolls<1||locked?"disabled":"")+">✦ SUMMON TRAIT · 1 ROLL</button><p class='trait-roll-lock'>"+(locked?"Trait rolls are unavailable during an expedition.":"Duplicates do not grant bonus rolls. Every summon costs exactly 1 roll.")+"</p><div class='trait-pity-block'><div class='trait-pity-heading'><span>LEGENDARY PITY</span><strong>"+state.pityLegendary+" / 50</strong></div><div class='trait-pity-track'><i style='width:"+(state.pityLegendary/50*100)+"%'></i></div><small>Legendary or Mythic guaranteed by roll 50</small></div><div class='trait-pity-block mythic-pity'><div class='trait-pity-heading'><span>MYTHIC PITY</span><strong>"+state.pityMythic.toLocaleString()+" / 500</strong></div><div class='trait-pity-track'><i style='width:"+(state.pityMythic/500*100)+"%'></i></div><small>Mythic guaranteed by roll 500</small></div><div class='trait-roll-total'><span>TOTAL ROLLS USED</span><strong>"+state.totalRolls.toLocaleString()+"</strong></div></aside></div>"+
       "<div id='trait-index-panel' class='trait-index-panel' hidden><div class='trait-index-heading'><div><p class='prep-eyebrow'>TRAIT ARCHIVE</p><h3>TRAIT INDEX</h3><p>Every trait, its rarity, and its exact chance per roll. Select any trait to inspect its effects and synergies.</p></div><button type='button' id='trait-index-close'>CLOSE INDEX</button></div><div class='trait-index-legend'>COMMON 55% · RARE 29.5% · EPIC 12% · LEGENDARY 3% · MYTHIC 0.5%</div><div class='trait-index-grid'>"+traitList.map(t=>"<button type='button' class='trait-index-card rarity-"+rarityClass(t.rarity)+"' data-trait-detail='"+t.id+"'><span class='trait-art trait-art-index'><span>"+t.icon+"</span></span><span class='trait-index-copy'><strong>"+t.name+"</strong><small>"+t.rarity+" · "+traitChance(t)+"</small><span class='trait-index-buffs'>"+t.stats.join(" · ")+"</span><em>"+(traitOwned(t.id)>0?"OWNED":"UNDISCOVERED")+"</em></span><span class='trait-index-arrow'>›</span></button>").join("")+"</div></div>"+
       "<div id='trait-detail-overlay' class='trait-detail-overlay' hidden></div>";
     root.querySelector("#trait-index-open").addEventListener("click",()=>{root.querySelector("#trait-index-panel").hidden=false;root.querySelector("#trait-index-panel").scrollIntoView({behavior:"smooth",block:"start"});});
