@@ -61,7 +61,7 @@
  }
  function drawPortal(time,rarity,phase){
   const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=Math.round(w/2),cy=Math.round(h*.49),colors=palette(rarity);
-  const p=clamp(time,0,1),open=phase==="CRACK"?p*.35:phase==="TENSION"?.35+p*.55:phase==="SILENCE"?.9:phase==="IMPACT"?1:phase==="SILHOUETTE"||phase==="REVEAL"?1:0;
+  const p=clamp(time,0,1),frame=phase==="CRACK"?Math.min(CONFIG.frames.crack-1,Math.floor(p*CONFIG.frames.crack)):phase==="TENSION"?Math.floor(p*CONFIG.frames.loop):phase==="SILENCE"?CONFIG.frames.open-1:phase==="SILHOUETTE"?Math.min(CONFIG.frames.collapse-1,Math.floor(p*CONFIG.frames.collapse)):phase==="IMPACT"?Math.min(CONFIG.frames.burst-1,Math.floor(p*CONFIG.frames.burst)):0,open=phase==="CRACK"?p*.35:phase==="TENSION"?.35+p*.55:phase==="SILENCE"?.9:phase==="IMPACT"?1:phase==="SILHOUETTE"?1-p*.45:phase==="REVEAL"?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
   if(phase==="PRESS"){ctx.fillStyle="#000";ctx.fillRect(cx-2,cy-2,4,4);ctx.strokeStyle=colors[2];ctx.lineWidth=2;ctx.strokeRect(cx-12,cy-12,24,24);}
   else{
@@ -69,15 +69,16 @@
    ctx.fillStyle=CONFIG.colors.void;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle=colors[2];ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
    ctx.strokeStyle=colors[1];ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,Math.max(3,radius-7),0,Math.PI*2);ctx.stroke();
-   const spokes=phase==="CRACK"?6:phase==="TENSION"?10:14;
+   const spokes=phase==="CRACK"?6+frame:phase==="TENSION"?10+frame:phase==="SILHOUETTE"?Math.max(4,14-frame*2):14;
    ctx.strokeStyle=colors[0];ctx.lineWidth=2;
    for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes+time*1.4,x1=Math.round(cx+Math.cos(a)*(radius-4)),y1=Math.round(cy+Math.sin(a)*(radius-4)),x2=Math.round(cx+Math.cos(a+0.12)*(radius+7)),y2=Math.round(cy+Math.sin(a+0.12)*(radius+7));ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
    if(phase==="SILHOUETTE"||phase==="REVEAL"){ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-2,cy-radius+3,4,radius*2-6);}
+   if(phase==="CRACK"){ctx.fillStyle=colors[0];for(let i=0;i<frame+1;i++){const a=i*Math.PI*2/6;ctx.fillRect(Math.round(cx+Math.cos(a)*(radius+5)),Math.round(cy+Math.sin(a)*(radius+5)),3,3);}}
   }
   ctx.restore();
  }
  function drawUnit(result,black,scale){
-  const ctx=state.ctx,img=new Image();const src=getImage(result);if(!src)return;
+  const ctx=state.ctx;const src=getImage(result);if(!src)return;
   // Images are cached per result; the actual sprite is painted without smoothing.
   let cached=result.__rtImage;if(!cached){cached=new Image();cached.src=src;result.__rtImage=cached;}if(!cached.complete||!cached.naturalWidth)return;
   const w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=w/2,cy=h*.49,max=Math.min(w*.42,h*.55)*scale,ratio=cached.naturalWidth/cached.naturalHeight,dw=Math.round(Math.min(max,max*ratio)),dh=Math.round(dw/ratio);
@@ -87,13 +88,20 @@
  }
  function flash(ctx,w,h,alpha,color){ctx.save();ctx.globalAlpha=clamp(alpha,0,1);ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;ctx.fillRect(0,0,w,h);ctx.restore();}
  function ring(ctx,cx,cy,r,color,width){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ function drawMultiRifts(time,phase,rarity){
+  const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,colors=palette(rarity),count=10;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation="source-over";
+  for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=Math.round(w*(.1+col*.2)),cy=Math.round(h*(.39+row*.2)),p=clamp(time,0,1),r=Math.round(5+p*Math.min(w/14,h/5));ctx.fillStyle=CONFIG.colors.void;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=colors[1];ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=colors[0];const frame=Math.floor(p*CONFIG.frames.open);for(let k=0;k<frame+1;k++)ctx.fillRect(cx-1,cy-r-3-k*2,3,3);}
+  ctx.restore();
+ }
  function drawFrame(dt){
   const ctx=state.ctx,c=state.canvas,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   ctx.save();ctx.setTransform((window.devicePixelRatio||1),0,0,(window.devicePixelRatio||1),0,0);ctx.clearRect(0,0,w,h);ctx.restore();
   const result=state.results[0]||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
   drawShards(dt);
-  if(phase==="PRESS"){drawPortal(t,rarity,phase);}
-  if(phase==="CRACK"||phase==="TENSION"||phase==="SILENCE"){drawPortal(t,rarity,phase);if(phase==="CRACK"||phase==="TENSION")spawnCrackPixels(t,colors);}
+  if(state.results.length===10){if(phase==="PRESS"||phase==="CRACK"||phase==="TENSION"||phase==="SILENCE")drawMultiRifts(t,phase,rarity);}
+  else if(phase==="PRESS"){drawPortal(t,rarity,phase);}
+  if(phase==="CRACK"||phase==="TENSION"||phase==="SILENCE"){if(state.results.length!==10)drawPortal(t,rarity,phase);if(phase==="CRACK"||phase==="TENSION")spawnCrackPixels(t,colors);}
   if(phase==="IMPACT"){
    const frame=Math.min(4,Math.floor(t*5));if(frame<2)flash(ctx,w,h,frame===0?.95:.55,colors[0]);else if(frame===2)flash(ctx,w,h,.28,"#FFFFFF");
    ring(ctx,cx,cy,Math.round(20+t*Math.min(w,h)*.35),colors[1],4);
@@ -102,6 +110,7 @@
    drawPortal(1,rarity,phase);const scale=phase==="SILHOUETTE"?.9+.1*ease(t):1;drawUnit(result,phase==="SILHOUETTE",scale);
   }
   if(phase==="IMPACT"||phase==="SILHOUETTE"||phase==="REVEAL")drawRarityFlair(ctx,w,h,rarity,t,phase);
+  const shake=phase==="IMPACT"?(CONFIG.shake[rarity]||0):0;state.overlay.querySelector(".rt-stage").style.transform=shake?"translate("+Math.round((Math.random()-.5)*shake*2)+"px,"+Math.round((Math.random()-.5)*shake*2)+"px)":"none";
   drawShards(dt);
  }
  function spawnCrackPixels(t,colors){
@@ -113,7 +122,7 @@
  function drawRarityFlair(ctx,w,h,r,t,phase){
   const rank=RANK[r]||0,cx=w/2,cy=h*.49;
   if(rank>=3){ctx.save();ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(0,0,0,"+(r==="MYTHIC"?.48:.24)+")";ctx.fillRect(0,0,w,h);ctx.restore();ring(ctx,cx,cy,Math.round(22+t*Math.min(w,h)*.4),r==="MYTHIC"?CONFIG.colors.crimson:CONFIG.colors.gold,4);}
-  if(r==="MYTHIC"&&phase==="IMPACT"){flash(ctx,w,h,t<.5?.92:.12,t<.5?"#FFFFFF":CONFIG.colors.crimson);ring(ctx,cx,cy,Math.round(16+t*90),CONFIG.colors.crimson,5);ring(ctx,cx,cy,Math.round(8+t*60),"#FFFFFF",2);}
+  if(r==="MYTHIC"&&(phase==="IMPACT"||(phase==="SILHOUETTE"&&t<.46))){flash(ctx,w,h,phase==="IMPACT"?.98:.995,"#000000");if(phase==="IMPACT"){flash(ctx,w,h,t<.5?.92:.12,t<.5?"#FFFFFF":CONFIG.colors.crimson);ring(ctx,cx,cy,Math.round(16+t*90),CONFIG.colors.crimson,5);ring(ctx,cx,cy,Math.round(8+t*60),"#FFFFFF",2);}}
  }
  function durationFor(p){return CONFIG.duration[p]||1;}
  function nextPhase(){
@@ -124,7 +133,7 @@
   if(state.phase==="TENSION")play("tension");
   if(state.phase==="SILENCE")play("silence");
   if(state.phase==="IMPACT"){play("impact-"+r.toLowerCase());state.hitstop=r==="MYTHIC"?CONFIG.mythicHitstopFrames:CONFIG.hitstopFrames;}
-  if(state.phase==="REVEAL"){state.revealed=true;play("reveal-"+r.toLowerCase());renderReveal();}
+  if(state.phase==="REVEAL"){state.revealed=true;play("reveal-"+r.toLowerCase());play("collapse");renderReveal();}
   if(state.phase==="DONE")finish();
  }
  function tensionRarity(t,target){const max=RANK[target]||0,step=Math.min(max,Math.floor(t*4));return CONFIG.rarityOrder[step]||"COMMON";}
@@ -180,6 +189,7 @@
  function visibility(){state.hidden=document.hidden;state.last=performance.now();}
  function start(results){
   if(!Array.isArray(results)||!results.length)return;
+  if(window.riftboundSettings?.skipSummonAnimation)return;
   cleanup();state.results=results.map(r=>({...r}));state.ordered=sortTen(state.results);
   state.phase="PRESS";state.phaseTime=0;state.elapsed=0;state.last=performance.now();state.revealed=false;state.skipAll=false;state.hitstop=0;state.particles.length=0;
   const overlay=makeOverlay(results);window.__riftTearActive=true;
