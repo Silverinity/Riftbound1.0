@@ -20,7 +20,7 @@
   lowEffectsFactor:.5,mobileFactor:.5,hitstopFrames:3,mythicHitstopFrames:6
  };
  const RANK=Object.fromEntries(CONFIG.rarityOrder.map((r,i)=>[r,i]));
- const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,dpr:1,rafActive:false,startedAt:0};
+ const state={overlay:null,raf:0,last:0,lastDraw:0,lastStatusPhase:"",elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,dpr:1,width:0,height:0,stageEl:null,statusEl:null,shakeActive:false,renderFailed:false,rafActive:false,startedAt:0};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const reduced=()=>{const s=window.riftboundSettings||{};return !!(s.lowEffects||s.reducedEffects||s.reduceEffects||s.lowPerformance||s.effectsQuality==="low"||s.effects==="low"||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches));};
@@ -40,13 +40,13 @@
  function makeOverlay(results){
   const overlay=document.createElement("div");overlay.className="rt-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Rift Tear summon reveal");
   overlay.innerHTML='<div class="rt-backdrop"></div><div class="rt-stage"><header class="rt-header"><p>THE RIFTBOUND SUMMONING GATE</p><h2>RIFT TEAR</h2></header><canvas class="rt-canvas" aria-hidden="true"></canvas><div class="rt-status" aria-live="polite">THE VEIL IS THINNING</div><div class="rt-single-reveal"></div><div class="rt-grid" hidden></div><div class="rt-controls"><button type="button" class="rt-skip">SKIP</button><button type="button" class="rt-skip-all" hidden>SKIP ALL</button></div><p class="rt-hint">THE RIFT REMEMBERS EVERY OFFERING</p></div>';
-  document.body.appendChild(overlay);state.overlay=overlay;overlay.style.setProperty("--rt-card-reveal-ms",CONFIG.cardRevealMs+"ms");overlay.style.setProperty("--rt-card-stagger-ms",CONFIG.cardStaggerMs+"ms");state.canvas=overlay.querySelector("canvas");state.ctx=state.canvas.getContext("2d",{alpha:true});resize();
+  document.body.appendChild(overlay);state.overlay=overlay;overlay.style.setProperty("--rt-card-reveal-ms",CONFIG.cardRevealMs+"ms");overlay.style.setProperty("--rt-card-stagger-ms",CONFIG.cardStaggerMs+"ms");state.stageEl=overlay.querySelector(".rt-stage");state.statusEl=overlay.querySelector(".rt-status");state.canvas=overlay.querySelector("canvas");state.ctx=state.canvas.getContext("2d",{alpha:true,desynchronized:true});resize();
   return overlay;
  }
- function resize(){if(!state.canvas||!state.overlay)return;const rect=state.overlay.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);state.dpr=dpr;state.canvas.width=Math.max(1,Math.floor(rect.width*dpr));state.canvas.height=Math.max(1,Math.floor(rect.height*dpr));state.canvas.style.width=rect.width+"px";state.canvas.style.height=rect.height+"px";state.ctx.setTransform(dpr,0,0,dpr,0,0);state.ctx.imageSmoothingEnabled=false;}
+ function resize(){if(!state.canvas||!state.overlay)return;const rect=state.overlay.getBoundingClientRect(),area=Math.max(1,rect.width*rect.height),mobileMode=mobile(),pixelBudget=1800000,dpr=Math.min(mobileMode?1:1.25,window.devicePixelRatio||1,Math.sqrt(pixelBudget/area));state.width=rect.width;state.height=rect.height;state.dpr=Math.max(.5,dpr);state.canvas.width=Math.max(1,Math.floor(rect.width*state.dpr));state.canvas.height=Math.max(1,Math.floor(rect.height*state.dpr));state.canvas.style.width=rect.width+"px";state.canvas.style.height=rect.height+"px";state.ctx.setTransform(state.dpr,0,0,state.dpr,0,0);state.ctx.imageSmoothingEnabled=false;}
  function spawnParticles(rarity,countOverride){
   const c=state.canvas,ctx=state.ctx;if(!c||!ctx)return;
-  const w=c.clientWidth,h=c.clientHeight,cx=w/2,cy=h*.49;
+  const w=state.width,h=state.height,cx=w/2,cy=h*.49;
   const amount=Math.min(CONFIG.particles.max,Math.floor((countOverride??CONFIG.particles[rarity]??28)*factor()));
   for(let i=0;i<amount;i++){
    let p=state.pool.pop()||{};const angle=Math.random()*Math.PI*2,dist=Math.min(w,h)*(.28+Math.random()*.22);
@@ -56,13 +56,13 @@
   if(state.particles.length>CONFIG.particles.max)state.particles.splice(0,state.particles.length-CONFIG.particles.max);
  }
  function drawShards(dt){
-  const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight;
+  const ctx=state.ctx,w=state.width,h=state.height;
   ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
   for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.life-=dt;if(p.life<=0){state.particles.splice(i,1);state.pool.push(p);continue;}p.x=Math.round(p.x+p.vx*dt);p.y=Math.round(p.y+p.vy*dt);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);}
   ctx.restore();
  }
  function drawPortal(time,rarity,phase){
-  const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=Math.round(w/2),cy=Math.round(h*.49),colors=palette(rarity);
+  const ctx=state.ctx,w=state.width,h=state.height,cx=Math.round(w/2),cy=Math.round(h*.49),colors=palette(rarity);
   const p=clamp(time,0,1),frame=phase==="CRACK"?Math.min(CONFIG.frames.crack-1,Math.floor(p*CONFIG.frames.crack)):phase==="TENSION"?Math.floor(p*CONFIG.frames.loop):phase==="SILENCE"?CONFIG.frames.open-1:phase==="SILHOUETTE"?Math.min(CONFIG.frames.collapse-1,Math.floor(p*CONFIG.frames.collapse)):phase==="IMPACT"?Math.min(CONFIG.frames.burst-1,Math.floor(p*CONFIG.frames.burst)):0,open=phase==="CRACK"?p*.35:phase==="TENSION"?.35+p*.55:phase==="SILENCE"?.9:phase==="IMPACT"?1:phase==="SILHOUETTE"?1-p*.45:phase==="REVEAL"?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
   if(phase==="PRESS"){ctx.fillStyle=CONFIG.colors.silhouette;ctx.fillRect(cx-2,cy-2,4,4);pixelLine(ctx,cx-12,cy-12,cx+12,cy-12,colors[2],2);pixelLine(ctx,cx-12,cy+12,cx+12,cy+12,colors[2],2);pixelLine(ctx,cx-12,cy-12,cx-12,cy+12,colors[2],2);pixelLine(ctx,cx+12,cy-12,cx+12,cy+12,colors[2],2);}
@@ -81,23 +81,23 @@
   const ctx=state.ctx;const src=getImage(result);if(!src)return;
   // Images are cached per result; the actual sprite is painted without smoothing.
   let cached=result.__rtImage;if(!cached){cached=new Image();cached.src=src;result.__rtImage=cached;}if(!cached.complete||!cached.naturalWidth)return;
-  const w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=w/2,cy=h*.49,max=Math.min(w*.42,h*.55)*scale,ratio=cached.naturalWidth/cached.naturalHeight,dw=Math.round(Math.min(max,max*ratio)),dh=Math.round(dw/ratio);
+  const w=state.width,h=state.height,cx=w/2,cy=h*.49,max=Math.min(w*.42,h*.55)*scale,ratio=cached.naturalWidth/cached.naturalHeight,dw=Math.round(Math.min(max,max*ratio)),dh=Math.round(dw/ratio);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.filter="none";ctx.drawImage(cached,Math.round(cx-dw/2),Math.round(cy-dh/2),dw,dh);
   if(black){ctx.globalCompositeOperation="source-in";ctx.fillStyle="#000";ctx.fillRect(Math.round(cx-dw/2),Math.round(cy-dh/2),dw,dh);}
   ctx.restore();
  }
  function flash(ctx,w,h,alpha,color){ctx.save();ctx.globalAlpha=clamp(alpha,0,1);ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;ctx.fillRect(0,0,w,h);ctx.restore();}
- function pixelLine(ctx,x0,y0,x1,y1,color,size){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;while(true){ctx.fillRect(x0,y0,size,size);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}ctx.restore();}
- function pixelRing(ctx,cx,cy,r,color,size){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;const steps=Math.max(16,Math.floor(r*1.1));for(let i=0;i<steps;i++){const a=i*Math.PI*2/steps,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);ctx.fillRect(x,y,size,size);}ctx.restore();}
+ function pixelLine(ctx,x0,y0,x1,y1,color,size){ctx.fillStyle=color;let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;while(true){ctx.fillRect(x0,y0,size,size);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}}
+ function pixelRing(ctx,cx,cy,r,color,size){ctx.fillStyle=color;const steps=Math.min(56,Math.max(12,Math.floor(r*.72)));for(let i=0;i<steps;i++){const a=i*Math.PI*2/steps,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);ctx.fillRect(x,y,size,size);}}
  function ring(ctx,cx,cy,r,color,width){pixelRing(ctx,cx,cy,r,color,Math.max(2,Math.round(width)));}
  function drawMultiRifts(time,phase,rarity){
-  const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,colors=palette(rarity),count=10;
+  const ctx=state.ctx,w=state.width,h=state.height,colors=palette(rarity),count=10;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation="source-over";
   for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=Math.round(w*(.1+col*.2)),cy=Math.round(h*(.39+row*.2)),p=clamp(time,0,1),r=Math.round(5+p*Math.min(w/14,h/5));ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-r,cy-r,r*2,r*2);pixelRing(ctx,cx,cy,r,colors[1],2);ctx.fillStyle=colors[0];const frame=Math.floor(p*CONFIG.frames.open);for(let k=0;k<frame+1;k++)ctx.fillRect(cx-1,cy-r-3-k*2,3,3);}
   ctx.restore();
  }
  function drawFrame(dt){
-  const ctx=state.ctx,c=state.canvas,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const ctx=state.ctx,w=state.width,h=state.height;if(!w||!h)return;
   ctx.save();ctx.setTransform(state.dpr,0,0,state.dpr,0,0);ctx.clearRect(0,0,w,h);ctx.restore();
   const result=primaryResult()||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
   if(state.results.length===10){if(phase==="PRESS"||phase==="CRACK"||phase==="TENSION"||phase==="SILENCE")drawMultiRifts(t,phase,rarity);}
@@ -111,11 +111,11 @@
    drawPortal(1,rarity,phase);const scale=phase==="SILHOUETTE"?.9+.1*ease(t):1;drawUnit(result,phase==="SILHOUETTE",scale);
   }
   if(phase==="IMPACT"||phase==="SILHOUETTE"||phase==="REVEAL")drawRarityFlair(ctx,w,h,rarity,t,phase);
-  const shake=phase==="IMPACT"&&window.riftboundSettings?.screenShake!==false?(CONFIG.shake[rarity]||0):0;state.overlay.querySelector(".rt-stage").style.transform=shake?"translate("+Math.round((Math.random()-.5)*shake*2)+"px,"+Math.round((Math.random()-.5)*shake*2)+"px)":"none";
+  const shake=phase==="IMPACT"&&window.riftboundSettings?.screenShake!==false?(CONFIG.shake[rarity]||0):0;if(shake){state.stageEl.style.transform="translate("+Math.round((Math.random()-.5)*shake*2)+"px,"+Math.round((Math.random()-.5)*shake*2)+"px)";state.shakeActive=true;}else if(state.shakeActive){state.stageEl.style.transform="none";state.shakeActive=false;}
   drawShards(dt);
  }
  function spawnCrackPixels(t,colors){
-  const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=w/2,cy=h*.49;
+  const ctx=state.ctx,w=state.width,h=state.height,cx=w/2,cy=h*.49;
   ctx.save();ctx.fillStyle=colors[0];ctx.globalAlpha=.85;ctx.globalCompositeOperation="source-over";
   for(let i=0;i<12;i++){const a=i*Math.PI/6,dist=20+t*65;ctx.fillRect(Math.round(cx+Math.cos(a)*dist),Math.round(cy+Math.sin(a)*dist),3,3);}
   ctx.restore();
@@ -141,9 +141,9 @@
  function tick(now){
   if(!state.overlay?.isConnected){cleanup();return;}
   if(state.hidden){state.last=now;state.raf=requestAnimationFrame(tick);return;}
-  let dt=clamp((now-state.last)/1000,0,.5);state.last=now;
+  let dt=clamp((now-state.last)/1000,0,10);state.last=now;
   if(state.hitstop>0){state.hitstop--;drawFrame(0);state.raf=requestAnimationFrame(tick);return;}
-  state.elapsed+=dt;let remaining=dt,transitions=0;
+  const phaseBefore=state.phase;state.elapsed+=dt;let remaining=dt,transitions=0;
   while(remaining>0&&transitions++<8&&state.phase!=="DONE"){
    const left=Math.max(0,durationFor(state.phase)-state.phaseTime);
    if(remaining<left){state.phaseTime+=remaining;remaining=0;}
@@ -152,9 +152,9 @@
   if(!state.overlay?.isConnected)return;
   const phase=state.phase;
   if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
-  const status=state.overlay.querySelector(".rt-status");if(status)status.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");
+  if(phase!==state.lastStatusPhase){state.statusEl.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");state.lastStatusPhase=phase;}
   if(phase==="TENSION"&&Math.random()<dt*CONFIG.tensionParticleRate)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{})),CONFIG.tensionParticleBatch);
-  drawFrame(dt);
+  if(!state.renderFailed&&(now-state.lastDraw>=33||phase!==phaseBefore)){try{drawFrame(dt);state.lastDraw=now;}catch(error){state.renderFailed=true;console.warn("Rift Tear rendering was stopped to preserve the summon reveal:",error);state.phase="REVEAL";state.phaseTime=0;state.revealed=true;renderReveal();}}
   state.raf=requestAnimationFrame(tick);
  }
  function renderReveal(){
@@ -189,7 +189,7 @@
   if(state.raf)cancelAnimationFrame(state.raf);
   state.raf=0;state.rafActive=false;
   if(state.overlay){state.overlay.remove();state.overlay=null;}
-  state.canvas=null;state.ctx=null;state.results=[];state.ordered=[];state.particles.length=0;state.phase="DONE";state.revealed=false;state.hidden=false;
+  state.canvas=null;state.ctx=null;state.stageEl=null;state.statusEl=null;state.width=0;state.height=0;state.results=[];state.ordered=[];state.particles.length=0;state.phase="DONE";state.revealed=false;state.hidden=false;state.renderFailed=false;state.lastStatusPhase="";state.shakeActive=false;
   window.removeEventListener("resize",resize);document.removeEventListener("visibilitychange",visibility);
   if(window.__riftTearActive)window.__riftTearActive=false;
  }
@@ -198,7 +198,7 @@
   if(!Array.isArray(results)||!results.length)return;
   if(window.riftboundSettings?.skipSummonAnimation)return;
   cleanup();state.results=results.map(r=>({...r}));state.ordered=sortTen(state.results);
-  state.phase="PRESS";state.phaseTime=0;state.elapsed=0;state.last=performance.now();state.revealed=false;state.skipAll=false;state.shortSkip=false;state.hitstop=0;state.particles.length=0;
+  state.phase="PRESS";state.phaseTime=0;state.elapsed=0;state.last=performance.now();state.lastDraw=0;state.lastStatusPhase="";state.renderFailed=false;state.revealed=false;state.skipAll=false;state.shortSkip=false;state.hitstop=0;state.particles.length=0;
   const overlay=makeOverlay(results);window.__riftTearActive=true;
   const skipBtn=overlay.querySelector(".rt-skip"),skipAll=overlay.querySelector(".rt-skip-all");
   skipBtn.addEventListener("click",e=>{e.stopPropagation();skip();});
