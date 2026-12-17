@@ -285,6 +285,11 @@
   };
 
   window.riftboundCloudSaveProfile = async () => window.riftboundCloudSave();
+  window.riftboundAcceptCloudSaveRevision = revision => {
+    if (!Number.isSafeInteger(revision) || revision < 1 || !discordAuthenticated || !cloudProfileReady) return false;
+    cloudSaveRevision = revision;
+    return true;
+  };
 
 
   function sendPlaytimePulse(action, sessionId) {
