@@ -1630,7 +1630,15 @@ function startWave(automatic=false){
   if(!currentRun||currentRun.gameOver||currentRun.currentWave>=waveLimit)return;
   if(currentRun.waveActive&&!automatic)return;
   currentRun.currentWave++;
-  awardBattleGold(350);
+  const economyIncome=(currentRun.towers||[]).reduce((sum,t)=>{
+    const level=Math.max(1,Number(t.level)||1);
+    const base=t.type==="bank"?100+(level-1)*60:t.type==="skyscraper"?350+(level-1)*180:0;
+    if(!base)return sum;
+    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+    return sum+Math.floor(base*(1+(trait.income||0)));
+  },0);
+  awardBattleGold(350+economyIncome);
+  if(economyIncome>0)showBattleMessage("WAVE REWARD · +350 GOLD +"+economyIncome+" ECONOMY");
   if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
@@ -2095,16 +2103,7 @@ function checkWaveCompletion(){
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const economyIncome=(currentRun.towers||[]).reduce((sum,t)=>{
-      const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;
-      if(!base)return sum;
-      const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-      return sum+Math.floor(base*(1+(trait.income||0)));
-    },0);
-    if(economyIncome>0){
-      awardBattleGold(economyIncome);
-      showBattleMessage("WAVE INCOME · +"+(350+economyIncome)+" GOLD (INCLUDING +"+economyIncome+" ECONOMY)");
-    }
+
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
