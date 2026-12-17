@@ -664,7 +664,7 @@ function getTowerStats(t){
     const upgradedRange=baseRange+(u.range||0)*22;
     const upgradedCooldown=Math.max(.18,baseCooldown-(u.speed||0)*.16);
     const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0));
-    return {...base,damage:(evolved?52:15)*(1+(u.damage||0)*.3)*(1+(trait.damage||0)),range:upgradedRange*(1+(trait.range||0)),fireRate,cooldown:1/fireRate};
+    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)),range:upgradedRange*(1+(trait.range||0)),fireRate,cooldown:1/fireRate};
   }
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
@@ -690,6 +690,8 @@ function getTowerStats(t){
   if(t.type==="arcane")damage+=currentRun.cards.filter(c=>c==="arcane").length*10;
   if(t.type==="cannon")range+=currentRun.cards.filter(c=>c==="siege").length*25;
   damage+=currentRun.towerDamageBonus;
+  // Global +20% damage buff for all offensive tower types.
+  damage*=1.2;
   return {...base,damage,range,fireRate,cooldown};
 }
 function environmentPalette(){
@@ -1970,7 +1972,7 @@ function updateSpectralAllies(dt){
 }
 function spawnGoblinUnit(camp){
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
-  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*(1+(trait.goblinDamage||0)));
+  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
   currentRun.goblinUnits.push({camp,progress:.94,pathBranch,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
@@ -2099,7 +2101,7 @@ function updateProjectiles(dt){
     if(p.isArcaneOrb||p.isVaelOrb)p.animationTime=(p.animationTime||0)+dt;
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){damageEnemy(e,p.damage);
-      if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<48+(trait.cannonSplash||0))damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
+      if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<56+(trait.cannonSplash||0))damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
       return false;
     }p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;return true;
   });currentRun.enemies=currentRun.enemies.filter(e=>e.health>0);
