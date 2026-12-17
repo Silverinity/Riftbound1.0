@@ -1787,7 +1787,7 @@ function updateTowers(dt){
     if(kind.economy)return;
     if(kind.summoner){
       if(currentRun.waveActive){t.goblinTimer=(t.goblinTimer??2)-dt;const alive=currentRun.goblinUnits.filter(u=>u.camp===t).length;
-        const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};const maxUnits=3+(trait.summonCountBonus||0);if(t.goblinTimer<=0&&alive<maxUnits){spawnGoblinUnit(t);t.goblinTimer=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0)));}}
+        const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};const maxUnits=2;if(t.goblinTimer<=0&&alive<maxUnits){spawnGoblinUnit(t);t.goblinTimer=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0)));}}
       return;
     }
     // Advance animated attacks and release their projectiles on the authored frame.
@@ -1988,6 +1988,14 @@ function spawnGoblinUnit(camp){
 }
 function updateGoblinUnits(dt){
   if(!currentRun?.goblinUnits?.length)return;
+  // Enforce the two-goblin cap even for saves created before this change.
+  const campCounts=new Map();
+  currentRun.goblinUnits=currentRun.goblinUnits.filter(u=>{
+    const count=campCounts.get(u.camp)||0;
+    if(count>=2)return false;
+    campCounts.set(u.camp,count+1);
+    return true;
+  });
   currentRun.goblinUnits=currentRun.goblinUnits.filter(u=>{
     u.animationTime+=dt;u.cooldown=Math.max(0,u.cooldown-dt);u.hitCooldown=Math.max(0,u.hitCooldown-dt);
     const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
@@ -2397,7 +2405,7 @@ function gameLoop(timestamp){
   if(gameRunning)animationFrame=requestAnimationFrame(gameLoop);
 }
 function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();lastRenderTime=0;animationFrame=requestAnimationFrame(gameLoop);}
-function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}}
+function stopGameLoop(){gameRunning=false;if(animationFrame!==null){cancelAnimationFrame(animationFrame);animationFrame=null;}document.getElementById("vael-eclipse-overlay")?.remove();}
 function isOnPath(x,y){
   const clearance=currentRun?.raid?34:(currentRun?.story&&currentRun.area===2?34:20),routes=currentRun?.story&&currentRun.area===4?[getPathPoints("upper"),getPathPoints("lower")]:[getPathPoints()];
   for(const points of routes)for(let i=0;i<points.length-1;i++){
@@ -2487,8 +2495,9 @@ function handleBattlefieldClick(e){
   const touchPadding=touchMode&&rect.width?20*canvas.width/rect.width:0;
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
-    const dx=Math.max(Math.abs(p.x-t.x)-48,0);
-    const dy=Math.max((t.y-100)-p.y,0,p.y-(t.y+18));
+    // Tight selection bounds: keep clicks close to the visible tower sprite.
+    const dx=Math.max(Math.abs(p.x-t.x)-34,0);
+    const dy=Math.max((t.y-76)-p.y,0,p.y-(t.y+12));
     return {tower:t,distance:Math.hypot(dx,dy)};
   }).filter(item=>item.distance<=touchPadding)
     .sort((a,b)=>a.distance-b.distance)[0]?.tower;
@@ -2551,7 +2560,7 @@ function getTowerUpgradeCost(t){
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const reduction=Math.min(.6,(trait.costReduction||0)+(currentRun?.skillBonuses?.costReduction||0));
   const type=towerTypes[t.type],base=type.upgradeCosts?.[t.level-1]??(type.upgradeCost+(t.level-1)*35);
-  return Math.max(1,Math.ceil(base*(1-reduction)));
+  return Math.max(1,Math.ceil(base*(1-reduction)*1.1));
 }
 function upgradeSelectedTower(stat){
   const t=selectedTowerEntity;if(!t||!currentRun)return;const cost=getTowerUpgradeCost(t);
@@ -2563,10 +2572,17 @@ function activateVaelUltimate(){
   const t=selectedTowerEntity;if(!currentRun||!t||t.type!=="vael-zhar"||!t.evolved||currentRun.vaelUltimateUsed||currentRun.vaelEclipseTimer>0)return;
   if(!currentRun.waveActive){showBattleMessage("TOTAL ECLIPSE REQUIRES AN ACTIVE WAVE");return;}
   currentRun.vaelUltimateUsed=true;currentRun.vaelEclipseTimer=10;currentRun.vaelBeams=currentRun.vaelBeams||[];
-  let overlay=document.getElementById("vael-eclipse-overlay");if(!overlay){overlay=document.createElement("div");overlay.id="vael-eclipse-overlay";overlay.className="vael-eclipse-overlay";overlay.innerHTML='<div class="vael-eclipse-sun"><i></i><b></b></div><div class="vael-eclipse-caption">TOTAL ECLIPSE</div>';document.body.appendChild(overlay);}
+  // Keep the battlefield visible during Total Eclipse; the ability is shown
+  // through its attack beams instead of a full-screen blackout overlay.
+  document.getElementById("vael-eclipse-overlay")?.remove();
   window.riftboundPlayCommanderSfx?.("vael-zhar");updateTowerPanel();showBattleMessage("TOTAL ECLIPSE · THE WORLD FALLS SILENT");
 }
-function updateVaelUltimateState(rawDt){if(!currentRun||!(currentRun.vaelEclipseTimer>0))return;currentRun.vaelEclipseTimer=Math.max(0,currentRun.vaelEclipseTimer-rawDt);if(currentRun.vaelEclipseTimer<=0){document.getElementById("vael-eclipse-overlay")?.remove();updateTowerPanel();}}
+function updateVaelUltimateState(rawDt){
+  if(!currentRun){document.getElementById("vael-eclipse-overlay")?.remove();return;}
+  if(!(currentRun.vaelEclipseTimer>0)){document.getElementById("vael-eclipse-overlay")?.remove();return;}
+  currentRun.vaelEclipseTimer=Math.max(0,currentRun.vaelEclipseTimer-rawDt);
+  if(currentRun.vaelEclipseTimer<=0){document.getElementById("vael-eclipse-overlay")?.remove();updateTowerPanel();}
+}
 function updateVaelBeams(dt){if(currentRun?.vaelBeams)currentRun.vaelBeams=currentRun.vaelBeams.filter(b=>(b.life-=dt)>0);}
 function drawVaelBeams(){if(!currentRun?.vaelBeams?.length)return;currentRun.vaelBeams.forEach(b=>{ctx.save();ctx.globalAlpha=Math.max(0,b.life/(b.ultimate?.19:.3));ctx.lineCap="square";ctx.strokeStyle=b.ultimate?"#D8C6FF":"#A68BEA";ctx.lineWidth=b.ultimate?9:6;ctx.shadowColor="#8E63D8";ctx.shadowBlur=b.ultimate?26:15;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#100D18";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.restore();});}
 function drawVaelZhar(t){
@@ -2638,8 +2654,8 @@ function updateTowerPanel(){
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("income"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
   if(t.type==="goblin-camp"){
-    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},damage=Math.round((20+(t.level-1)*6)*(1+(trait.goblinDamage||0))),hp=Math.round((90+t.level*18)*.65*(1+(trait.goblinHealth||0))),interval=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0))),maxUnits=3+(trait.summonCountBonus||0),traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
-    panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">♟</span><div><small>MYTHIC · LEVEL '+t.level+'</small><strong>Goblin Camp</strong></div></div><div class="tower-stat"><span>Goblin damage</span><strong>'+damage+'</strong></div><div class="tower-stat"><span>Goblin HP</span><strong>'+hp+'</strong></div><div class="tower-stat"><span>Summon interval</span><strong>'+interval.toFixed(1)+'s</strong></div><div class="tower-stat"><span>Maximum goblins</span><strong>'+maxUnits+'</strong></div>'+(traitInfo?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+traitInfo.name+'</strong></div>':"")+'<p class="panel-upgrade-title">CAMP TRAINING · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="training">Train tougher goblins <span>Improve damage, health and training speed</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three training upgrades available · Up to three goblins can fight at once.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE CAMP · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
+    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},damage=Math.round((20+(t.level-1)*6)*(1+(trait.goblinDamage||0))),hp=Math.round((90+t.level*18)*.65*(1+(trait.goblinHealth||0))),interval=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0))),maxUnits=2,traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
+    panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">♟</span><div><small>MYTHIC · LEVEL '+t.level+'</small><strong>Goblin Camp</strong></div></div><div class="tower-stat"><span>Goblin damage</span><strong>'+damage+'</strong></div><div class="tower-stat"><span>Goblin HP</span><strong>'+hp+'</strong></div><div class="tower-stat"><span>Summon interval</span><strong>'+interval.toFixed(1)+'s</strong></div><div class="tower-stat"><span>Maximum goblins</span><strong>'+maxUnits+'</strong></div>'+(traitInfo?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+traitInfo.name+'</strong></div>':"")+'<p class="panel-upgrade-title">CAMP TRAINING · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="training">Train tougher goblins <span>Improve damage, health and training speed</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three training upgrades available · A maximum of two goblins can fight at once.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE CAMP · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("training"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
   panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="archer"?"♜":t.type==="arcane"?"✧":"◆")+'</span><div><small>LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div>'+
