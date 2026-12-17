@@ -303,3 +303,27 @@
   display:block;width:100%;height:100%;object-fit:contain;
   image-rendering:pixelated;
 }
+
+
+/* Warden art integration */
+.commander-card-art-warden{
+  height:clamp(170px,20vw,235px);
+  background:radial-gradient(ellipse at 50% 78%,rgba(82,151,194,.24),rgba(8,12,20,.05) 72%);
+  border-color:rgba(151,184,215,.3);
+}
+.commander-card-art-warden img{
+  width:100%;height:100%;object-fit:contain;object-position:center bottom;
+}
+.warden-hud-art{
+  display:block;width:76px;height:48px;object-fit:contain;
+  image-rendering:pixelated;flex:0 0 auto;
+}
+.ability-button-icon img{
+  display:block;width:30px;height:30px;object-fit:contain;image-rendering:pixelated;
+}
+.commander-ability-button:has(.ability-button-icon img){
+  border-color:#AFCDE0;background:linear-gradient(145deg,#294765,#172A40);
+  box-shadow:0 0 16px rgba(106,174,220,.16);
+}
+.commander-ability-button:has(.ability-button-icon img) .ability-button-copy strong{color:#E1F2FF}
+.commander-ability-button:has(.ability-button-icon img) .ability-button-copy small{color:#B9D7E9}
