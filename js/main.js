@@ -29,19 +29,25 @@
 
   window.riftboundSettings = loadSettings();
 
-  // Central audio manager. All tracks are local WAV files in assets/audio.
+  // Audio files are fetched only when playback is requested, not during page startup.
+  const createDeferredAudio = source => {
+    const audio = createDeferredAudio();
+    audio.preload = "none";
+    audio.src = source;
+    return audio;
+  };
   const musicTracks = {
-    menu: new Audio("assets/audio/music/menu.wav"),
-    battle: new Audio("assets/audio/music/battle.wav"),
-    boss: new Audio("assets/audio/music/boss.wav"),
-    campfire: new Audio("assets/audio/music/campfire.wav"),
-    raid1: new Audio("assets/audio/music/raid-shardfall.wav"),
-    raid2: new Audio("assets/audio/music/raid-emberfall.wav"),
-    raid3: new Audio("assets/audio/music/raid-drowned-throne.wav"),
-    exploration: new Audio("https://opengameart.org/sites/default/files/Exploration_0.mp3"),
-    harvest: new Audio("https://opengameart.org/sites/default/files/harvestseason_2.mp3"),
-    medievalBattle: new Audio("https://opengameart.org/sites/default/files/battle_8.mp3"),
-    minstrel: new Audio("https://opengameart.org/sites/default/files/Minstrel_Dance_0.mp3")
+    menu: createDeferredAudio("assets/audio/music/menu.wav"),
+    battle: createDeferredAudio("assets/audio/music/battle.wav"),
+    boss: createDeferredAudio("assets/audio/music/boss.wav"),
+    campfire: createDeferredAudio("assets/audio/music/campfire.wav"),
+    raid1: createDeferredAudio("assets/audio/music/raid-shardfall.wav"),
+    raid2: createDeferredAudio("assets/audio/music/raid-emberfall.wav"),
+    raid3: createDeferredAudio("assets/audio/music/raid-drowned-throne.wav"),
+    exploration: createDeferredAudio("https://opengameart.org/sites/default/files/Exploration_0.mp3"),
+    harvest: createDeferredAudio("https://opengameart.org/sites/default/files/harvestseason_2.mp3"),
+    medievalBattle: createDeferredAudio("https://opengameart.org/sites/default/files/battle_8.mp3"),
+    minstrel: createDeferredAudio("https://opengameart.org/sites/default/files/Minstrel_Dance_0.mp3")
   };
   const musicPlaylists = {
     menu: ["menu","exploration","minstrel","harvest","campfire"],
@@ -54,15 +60,16 @@
   };
   Object.values(musicTracks).forEach(track => {
     track.loop = false;
-    track.preload = track.src.startsWith("http") ? "none" : "auto";
+    track.preload = "none";
   });
   const soundEffects = {
-    click: new Audio("assets/audio/sfx/ui-click.wav"),
-    build: new Audio("assets/audio/sfx/tower-build.wav"),
-    defeat: new Audio("assets/audio/sfx/enemy-defeat.wav"),
-    impact: new Audio("assets/audio/sfx/heavy-impact.wav"),
-    wave: new Audio("assets/audio/sfx/wave-start.wav")
+    click: createDeferredAudio("assets/audio/sfx/ui-click.wav"),
+    build: createDeferredAudio("assets/audio/sfx/tower-build.wav"),
+    defeat: createDeferredAudio("assets/audio/sfx/enemy-defeat.wav"),
+    impact: createDeferredAudio("assets/audio/sfx/heavy-impact.wav"),
+    wave: createDeferredAudio("assets/audio/sfx/wave-start.wav")
   };
+  Object.values(soundEffects).forEach(sound => { sound.preload = "none"; });
   let activePlaylistName = "menu";
   let activeMusicName = "menu";
   let audioUnlocked = false;
