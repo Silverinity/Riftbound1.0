@@ -1348,3 +1348,41 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     max-height: 64dvh !important;
   }
 }
+
+
+/* The mobile tower inspector is portalled to the document root so it cannot
+   be trapped by transforms or stacking contexts on the page body. */
+@media (max-width: 700px) {
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: auto 8px auto 8px !important;
+    top: max(72px, calc(env(safe-area-inset-top) + 64px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(48dvh, 390px) !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+    z-index: 2147483647 !important;
+    padding: 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    background: #171022 !important;
+    color: #E5DDF0 !important;
+    border: 2px solid #B99AE8 !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.85) !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-upgrade-button,
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-sell-button {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+}
