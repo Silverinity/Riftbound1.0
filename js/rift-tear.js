@@ -68,9 +68,8 @@
   if(phase==="PRESS"){ctx.fillStyle=CONFIG.colors.silhouette;ctx.fillRect(cx-2,cy-2,4,4);ctx.strokeStyle=colors[2];ctx.lineWidth=2;ctx.strokeRect(cx-12,cy-12,24,24);}
   else{
    const radius=Math.round(8+Math.min(w,h)*.25*ease(open));
-   ctx.fillStyle=CONFIG.colors.void;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=colors[2];ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
-   ctx.strokeStyle=colors[1];ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,Math.max(3,radius-7),0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);
+   pixelRing(ctx,cx,cy,radius,colors[2],4);pixelRing(ctx,cx,cy,Math.max(3,radius-7),colors[1],2);
    const spokes=phase==="CRACK"?6+frame:phase==="TENSION"?10+frame:phase==="SILHOUETTE"?Math.max(4,14-frame*2):14;
    ctx.strokeStyle=colors[0];ctx.lineWidth=2;
    for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes+time*1.4,x1=Math.round(cx+Math.cos(a)*(radius-4)),y1=Math.round(cy+Math.sin(a)*(radius-4)),x2=Math.round(cx+Math.cos(a+0.12)*(radius+7)),y2=Math.round(cy+Math.sin(a+0.12)*(radius+7));ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
@@ -89,11 +88,12 @@
   ctx.restore();
  }
  function flash(ctx,w,h,alpha,color){ctx.save();ctx.globalAlpha=clamp(alpha,0,1);ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;ctx.fillRect(0,0,w,h);ctx.restore();}
- function ring(ctx,cx,cy,r,color,width){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ function pixelRing(ctx,cx,cy,r,color,size){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;const steps=Math.max(16,Math.floor(r*1.1));for(let i=0;i<steps;i++){const a=i*Math.PI*2/steps,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);ctx.fillRect(x,y,size,size);}ctx.restore();}
+ function ring(ctx,cx,cy,r,color,width){pixelRing(ctx,cx,cy,r,color,Math.max(2,Math.round(width)));}
  function drawMultiRifts(time,phase,rarity){
   const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,colors=palette(rarity),count=10;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation="source-over";
-  for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=Math.round(w*(.1+col*.2)),cy=Math.round(h*(.39+row*.2)),p=clamp(time,0,1),r=Math.round(5+p*Math.min(w/14,h/5));ctx.fillStyle=CONFIG.colors.void;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=colors[1];ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=colors[0];const frame=Math.floor(p*CONFIG.frames.open);for(let k=0;k<frame+1;k++)ctx.fillRect(cx-1,cy-r-3-k*2,3,3);}
+  for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=Math.round(w*(.1+col*.2)),cy=Math.round(h*(.39+row*.2)),p=clamp(time,0,1),r=Math.round(5+p*Math.min(w/14,h/5));ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-r,cy-r,r*2,r*2);pixelRing(ctx,cx,cy,r,colors[1],2);ctx.fillStyle=colors[0];const frame=Math.floor(p*CONFIG.frames.open);for(let k=0;k<frame+1;k++)ctx.fillRect(cx-1,cy-r-3-k*2,3,3);}
   ctx.restore();
  }
  function drawFrame(dt){
