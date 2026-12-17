@@ -70,6 +70,13 @@ const commanderFrameHeight=commanderSprites.frameHeight;
 const commanderIdleFrames=commanderSprites.idleFrames;
 const commanderCastFrames=commanderSprites.castFrames;
 
+// The Warden uses the uploaded in-game character model; other commanders retain
+// their existing procedural sprites until their dedicated art is available.
+const wardenModelImage = new Image();
+wardenModelImage.onload = () => { if (currentRun) drawBattlefield(); };
+wardenModelImage.onerror = () => console.warn("The Warden model could not be loaded.");
+wardenModelImage.src = "assets/commanders/warden/Caballero%20pixelado%20con%20escudo%20dorado.png";
+
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
   archer: "assets/towers/archer.png",
@@ -1045,7 +1052,8 @@ function drawCommanderModel(){
   if(!currentRun)return;
   const id=getRunCommanderId();
   const sprite=commanderSprites.get(id);
-  if(!sprite||!sprite.width)return;
+  const useUploadedWarden=id==="warden"&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
+  if((!sprite||!sprite.width)&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
   const frame=cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames;
   const sx=frame*commanderFrameWidth;
@@ -1073,7 +1081,13 @@ function drawCommanderModel(){
   ctx.translate(x,y-8-bob-lift);ctx.rotate(cast>0?Math.sin((1-cast)*Math.PI*2)*.09:Math.sin(now/700)*.012);ctx.scale(scale,scale);
   // Pixel art must stay crisp: crop the active frame and scale without interpolation.
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sprite,sx,0,commanderFrameWidth,commanderFrameHeight,-43,-99,86,104);
+  if(useUploadedWarden){
+    // Preserve the model's proportions and keep the silhouette crisp.
+    const targetW=112,targetH=132;
+    ctx.drawImage(wardenModelImage,-targetW/2,-targetH+8,targetW,targetH);
+  }else{
+    ctx.drawImage(sprite,sx,0,commanderFrameWidth,commanderFrameHeight,-43,-99,86,104);
+  }
   ctx.restore();
 }
 function drawCommanderEffects(){
@@ -1149,7 +1163,14 @@ function drawCommanderEffects(){
         const x=fortress.x+Math.cos(a)*62,y=fortress.y+Math.sin(a)*62;
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*24,y+Math.sin(a)*24);ctx.stroke();
       }
-      ctx.fillStyle="rgba(175,225,255,"+(fade*.12)+")";ctx.beginPath();ctx.arc(fortress.x,fortress.y,56,0,Math.PI*2);ctx.fill();
+      // Blue-gold translucent fortress dome, matching the Warden's palette.
+      const dome=ctx.createRadialGradient(fortress.x,fortress.y-18,12,fortress.x,fortress.y,92);
+      dome.addColorStop(0,"rgba(145,205,255,"+(fade*.17)+")");
+      dome.addColorStop(.72,"rgba(82,151,224,"+(fade*.12)+")");
+      dome.addColorStop(1,"rgba(222,190,112,0)");
+      ctx.fillStyle=dome;ctx.beginPath();ctx.arc(fortress.x,fortress.y,70,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(231,198,120,"+(fade*.78)+")";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(fortress.x,fortress.y,68+Math.sin(now/210)*2,0,Math.PI*2);ctx.stroke();
 
     }else if(effect.type==="rift"){
       const waveRadius=25+progress*120;
