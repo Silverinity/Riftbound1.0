@@ -12,8 +12,50 @@ root.hidden=true;
 root.innerHTML='<div class="rift-tutorial-scrim"></div><section class="rift-tutorial-card" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="rift-tutorial-title"><div class="rift-tutorial-top"><span class="rift-tutorial-kicker">RIFTBOUND · FIELD GUIDE</span><button type="button" class="rift-tutorial-skip" id="rift-tutorial-skip">SKIP TUTORIAL</button></div><div class="rift-tutorial-body"><div class="rift-tutorial-portrait" aria-hidden="true"><span>R</span></div><div class="rift-tutorial-copy"><h2 id="rift-tutorial-title">WELCOME TO RIFTBOUND</h2><p id="rift-tutorial-text"></p></div></div><div class="rift-tutorial-footer"><span id="rift-tutorial-step">INTRODUCTION</span><button type="button" id="rift-tutorial-next">CONTINUE <span aria-hidden="true">→</span></button></div></section><div class="rift-tutorial-skip-confirm" id="rift-tutorial-skip-confirm" hidden role="dialog" aria-modal="true"><section><p class="rift-tutorial-kicker">LEAVE THE FIELD GUIDE?</p><h3>Skip the tutorial?</h3><p>You can explore Riftbound on your own. The free tutorial summon will not be granted.</p><div><button type="button" id="rift-tutorial-skip-cancel">CONTINUE TUTORIAL</button><button type="button" id="rift-tutorial-skip-confirmed">SKIP TUTORIAL</button></div></section></div>';
 document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(root));
 if(document.body)document.body.appendChild(root);
-let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit";
+let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit",positionFrame=0;
 const $=id=>document.getElementById(id);
+const battleSteps=new Set(["place-select","archer-selected","place-unit","tower-placed","start-wave","wave-started","select-placed","tower-selected","upgrade-damage","tower-upgraded","battle-finish","battle-won","return-lobby"]);
+function scheduleDialogPosition(){
+ if(positionFrame)cancelAnimationFrame(positionFrame);
+ positionFrame=requestAnimationFrame(()=>{positionFrame=0;positionDialog();});
+}
+function positionDialog(){
+ if(!active||root.hidden)return;
+ const panel=root.querySelector(".rift-tutorial-card");
+ if(!panel)return;
+ const viewportHeight=window.visualViewport?.height||window.innerHeight;
+ const margin=8;
+ panel.style.maxHeight="calc(100dvh - 16px)";
+ panel.style.top="8px";
+ const target=highlight&&highlight.isConnected?highlight:null;
+ let top=margin;
+ if(target){
+  const rect=target.getBoundingClientRect();
+  const above=Math.max(0,rect.top-margin);
+  const below=Math.max(0,viewportHeight-rect.bottom-margin);
+  const needed=panel.offsetHeight;
+  if(above>=needed){
+   top=margin;
+   panel.style.maxHeight=above+"px";
+  }else if(below>=needed){
+   top=rect.bottom+margin;
+   panel.style.maxHeight=below+"px";
+  }else if(above>=below){
+   top=margin;
+   panel.style.maxHeight=Math.max(96,above)+"px";
+  }else{
+   top=rect.bottom+margin;
+   panel.style.maxHeight=Math.max(96,below)+"px";
+  }
+ }else if(!battleSteps.has(step)){
+  top=Math.max(margin,viewportHeight-panel.offsetHeight-margin);
+ }
+ const maxTop=Math.max(margin,viewportHeight-Math.min(panel.offsetHeight,viewportHeight-2*margin)-margin);
+ panel.style.top=Math.min(top,maxTop)+"px";
+ root.dataset.dialogPosition=target?(top<=margin?"above-target":"below-target"):(battleSteps.has(step)?"battle-clearance":"default");
+}
+window.addEventListener("resize",scheduleDialogPosition,{passive:true});
+window.visualViewport?.addEventListener("resize",scheduleDialogPosition,{passive:true});
 const isAuthed=()=>!!window.riftboundIsDiscordAuthenticated?.();
 function storageKey(){return KEY+"::"+accountScope;}
 function readState(){
@@ -47,6 +89,7 @@ function show({title="FIELD GUIDE",text="",label="TUTORIAL",button="CONTINUE",ta
  $("rift-tutorial-step").textContent=label;
  $("rift-tutorial-next").innerHTML=button+' <span aria-hidden="true">→</span>';
  $("rift-tutorial-next").hidden=!!wait;
+ scheduleDialogPosition();
  writeState({step,completed:false});
 }
 function finishStep(nextStep){step=nextStep;writeState({step,completed:false});}
