@@ -50,6 +50,23 @@ function show({title="FIELD GUIDE",text="",label="TUTORIAL",button="CONTINUE",ta
 }
 function finishStep(nextStep){step=nextStep;writeState({step,completed:false});}
 function beginBattle(){
+ const saved=readState();
+ const lobbySteps=["lobby-intro","open-summon","summoning-opened","free-summon","summon-revealed","open-inventory","inventory-opened","inventory-explain","complete"];
+ if(saved.step&&lobbySteps.includes(saved.step)&&!saved.completed){
+  window.riftboundTutorialReturnToHub?.();active=true;step=saved.step;
+  const resume={
+   "lobby-intro":()=>show({title:"THE COMMAND SANCTUM",text:"Welcome to the main lobby! This is where you'll prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"}),
+   "open-summon":()=>show({title:"DISCOVER SUMMONING",text:"You can obtain new units through Summoning. Let's open the Summoning page.",label:"7 · SUMMONING",target:'[data-hub-view="summoning"]',wait:"summoning-opened"}),
+   "summoning-opened":()=>show({title:"YOUR FIRST SUMMON",text:"Your free tutorial summon is ready. Click the free single summon button to reveal your unit.",label:"8 · FREE TUTORIAL SUMMON",target:"#riftbound-tutorial-free-summon",wait:"tutorial-summon-completed"}),
+   "free-summon":()=>{installTutorialSummonButton();show({title:"YOUR FIRST SUMMON",text:"Your free tutorial summon is ready. Click the free single summon button to reveal your unit.",label:"8 · FREE TUTORIAL SUMMON",target:"#riftbound-tutorial-free-summon",wait:"tutorial-summon-completed"});},
+   "summon-revealed":()=>show({title:"YOUR COLLECTION",text:"Open Inventory to see your units and manage your team.",label:"10 · INVENTORY",target:'[data-hub-view="inventory"]',wait:"inventory-opened"}),
+   "open-inventory":()=>show({title:"YOUR COLLECTION",text:"Open Inventory to see your units and manage your team.",label:"10 · INVENTORY",target:'[data-hub-view="inventory"]',wait:"inventory-opened"}),
+   "inventory-opened":()=>show({title:"MANAGE YOUR UNITS",text:"This is your Inventory. Here you can view the units you've collected, equip units for expeditions and manage your collection. Equipping your new unit is optional for this tutorial.",label:"11 · INVENTORY",button:"CONTINUE"}),
+   "inventory-explain":()=>show({title:"MANAGE YOUR UNITS",text:"This is your Inventory. Here you can view the units you've collected, equip units for expeditions and manage your collection. Equipping your new unit is optional for this tutorial.",label:"11 · INVENTORY",button:"CONTINUE"}),
+   "complete":()=>show({title:"YOUR JOURNEY BEGINS",text:"And that's everything you need to know to get started! There's much more to discover, powerful units to collect, and challenging stages waiting for you. I hope you enjoy your journey through Riftbound.\\n\\n- Silv",label:"TUTORIAL COMPLETE",button:"START PLAYING"})
+  };
+  (resume[step]||resume["lobby-intro"])();return;
+ }
  step="welcome";writeState({step,completed:false});
  window.startRiftboundTutorialBattle?.();
  show({title:"WELCOME TO RIFTBOUND",text:"Hello, and welcome to Riftbound! I'll be guiding you through the basics so you can get started on your journey.",label:"YOUR FIRST EXPEDITION",button:"LET'S BEGIN"});
