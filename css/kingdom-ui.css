@@ -2019,3 +2019,14 @@ html.expedition-active #game-screen>#commander-combat-hud{
 }
 html.expedition-active #game-screen>#battle-message.wave-announcement{animation:wave-announcement-enter 1s cubic-bezier(.18,.72,.24,1) both!important}
 @media(prefers-reduced-motion:reduce){html.expedition-active #game-screen>#battle-message.wave-announcement{animation:none!important}}
+
+
+/* Raid selector: one Drowned Throne stage containing three selectable acts. */
+.raid-single-stage{min-height:190px;justify-content:center;padding:20px}
+.raid-single-stage strong{font-size:20px}
+.raid-return-stage{min-height:132px}
+.raid-act-grid{margin:14px 0 16px}
+.raid-act-detail{padding-top:14px;border-top:1px solid var(--rk-line)}
+.raid-act-detail>.hub-eyebrow{margin-top:12px}
+.raid-act-detail .raid-stage-preview{margin-top:0}
+.raid-act-detail .mode-detail-stat{margin-top:0}
