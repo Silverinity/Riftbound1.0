@@ -446,7 +446,7 @@ function getTowerStats(t){
   if(base.economy||base.summoner)return {...base,damage:0,range:0,fireRate:0,cooldown:Infinity};
   if(t.type==="vael-zhar"){
     const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-    const baseRange=evolved?1100:300,baseCooldown=evolved?1.65:3.45;
+    const baseRange=300,baseCooldown=evolved?1.65:3.45;
     const upgradedRange=baseRange+(u.range||0)*22;
     const upgradedCooldown=Math.max(.18,baseCooldown-(u.speed||0)*.16);
     const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0));
@@ -851,7 +851,10 @@ function drawTowers(){
   currentRun.towers.forEach(t=>{
     const s=getTowerStats(t),selected=t===selectedTowerEntity,traitInfo=window.getRiftboundUnitTraitInfo?.(t.unitUid);
     drawTowerTraitVfx(t,traitInfo);
-    if(t.type==="vael-zhar"){drawVaelZhar(t);return;}
+    if(t.type==="vael-zhar"){
+       if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
+       drawVaelZhar(t);return;
+     }
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     const archerAttack=t.type==="archer"&&t.archerAnimation?.mode==="attack";
@@ -1412,12 +1415,13 @@ function getEnemyDamageMultiplier(target){
   return multiplier;
 }
 function fireVaelBeam(t,power=1,ultimate=false){
-  const targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
-  const target=targets[0],dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1,ux=dx/length,uy=dy/length;
-  const edgeX=ux>0?(960-t.x)/ux:ux<0?(0-t.x)/ux:1200,edgeY=uy>0?(540-t.y)/uy:uy<0?(0-t.y)/uy:1200,endDistance=Math.max(0,Math.min(1200,Math.max(0,Math.min(edgeX,edgeY))));
-  const hits=targets.map(e=>({e,along:(e.x-t.x)*ux+(e.y-t.y)*uy,side:Math.abs((e.x-t.x)*uy-(e.y-t.y)*ux)})).filter(h=>h.along>0&&h.along<=endDistance+12&&h.side<=(ultimate?25:18)).sort((a,b)=>a.along-b.along);
-  hits.forEach((h,i)=>damageEnemy(h.e,getTowerStats(t).damage*power*(1+i*.035)*getEnemyDamageMultiplier(h.e)));
-  currentRun.vaelBeams=currentRun.vaelBeams||[];currentRun.vaelBeams.push({x:t.x,y:t.y,endX:t.x+ux*endDistance,endY:t.y+uy*endDistance,life:ultimate?.19:.3,ultimate});
+   const range=getTowerStats(t).range;
+   const targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&Math.hypot(e.x-t.x,e.y-t.y)<=range).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
+   const target=targets[0],dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1,ux=dx/length,uy=dy/length;
+   const edgeX=ux>0?(960-t.x)/ux:ux<0?(0-t.x)/ux:1200,edgeY=uy>0?(540-t.y)/uy:uy<0?(0-t.y)/uy:1200,endDistance=Math.max(0,Math.min(range,Math.max(0,Math.min(edgeX,edgeY))));
+   const hits=targets.map(e=>({e,along:(e.x-t.x)*ux+(e.y-t.y)*uy,side:Math.abs((e.x-t.x)*uy-(e.y-t.y)*ux),distance:Math.hypot(e.x-t.x,e.y-t.y)})).filter(h=>h.along>0&&h.along<=endDistance+12&&h.distance<=range&&h.side<=(ultimate?25:18)).sort((a,b)=>a.along-b.along);
+   hits.forEach((h,i)=>damageEnemy(h.e,getTowerStats(t).damage*power*(1+i*.035)*getEnemyDamageMultiplier(h.e)));
+   currentRun.vaelBeams=currentRun.vaelBeams||[];currentRun.vaelBeams.push({x:t.x,y:t.y,endX:t.x+ux*endDistance,endY:t.y+uy*endDistance,life:ultimate?.19:.3,ultimate});
 }
 function updateTowers(dt){
   currentRun.towers.forEach(t=>{
@@ -1426,7 +1430,7 @@ function updateTowers(dt){
       const eclipse=currentRun.vaelEclipseTimer>0;if(!currentRun.waveActive&&!eclipse)return;
       if(eclipse){t.vaelUltimateFireTimer=(t.vaelUltimateFireTimer??0)-dt;if(t.vaelUltimateFireTimer<=0){fireVaelBeam(t,1.85,true);t.vaelUltimateFireTimer=.2;}return;}
       t.cooldown=(t.cooldown||0)-dt;if(t.cooldown>0)return;
-      const range=getTowerStats(t).range,targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&(t.evolved||Math.hypot(e.x-t.x,e.y-t.y)<=range)).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
+      const range=getTowerStats(t).range,targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&Math.hypot(e.x-t.x,e.y-t.y)<=range).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
       if(t.evolved)fireVaelBeam(t,1,false);else{const target=targets[0];currentRun.projectiles.push({x:t.x,y:t.y-27,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),color:"#15121E",speed:175,towerType:"vael-zhar",isVaelOrb:true,animationTime:0});}
       t.cooldown=getTowerStats(t).cooldown;return;
     }
