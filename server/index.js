@@ -318,6 +318,7 @@ function cleanSave(body) {
       pityLegendary: Number.isFinite(sourceTraits.pityLegendary) ? Math.max(0, Math.min(49, Math.floor(sourceTraits.pityLegendary))) : 0,
       pityMythic: Number.isFinite(sourceTraits.pityMythic) ? Math.max(0, Math.min(1499, Math.floor(sourceTraits.pityMythic))) : 0,
       totalRolls: Number.isFinite(sourceTraits.totalRolls) ? Math.max(0, Math.min(100000000, Math.floor(sourceTraits.totalRolls))) : 0,
+      towerTraitSystemVersion: 2,
       owned,
       redeemedCodes: Array.isArray(sourceTraits.redeemedCodes) ? sourceTraits.redeemedCodes.filter(code => typeof code === "string").map(code => code.toUpperCase()).slice(0, 100) : []
     },
@@ -475,7 +476,23 @@ app.post("/api/traits/redeem", async (req, res) => {
   try {
     client = await pool.connect();
     await client.query("BEGIN");
-    await client.query("INSERT INTO player_saves (discord_user_id, save_data) VALUES ($1, $2::jsonb) ON CONFLICT (discord_user_id) DO NOTHING", [auth.userId, JSON.stringify({ version: 1, run: null, settings: {}, progression: { equippedTrait: null, traits: { rolls: 0, pityLegendary: 0, pityMythic: 0, totalRolls: 0, owned: {}, redeemedCodes: [] }, classes: {} } })]);
+    await client.query("INSERT INTO player_saves (discord_user_id, save_data, revision) VALUES ($1, $2::jsonb, 1) ON CONFLICT (discord_user_id) DO NOTHING", [auth.userId, JSON.stringify({
+      version: 1, run: null, settings: {},
+      progression: {
+        equippedTrait: null,
+        traits: { rolls: 0, pityLegendary: 0, pityMythic: 0, totalRolls: 0, towerTraitSystemVersion: 2, owned: {}, redeemedCodes: [] },
+        classes: {},
+        commanderProfile: { selectedId: "warden", progression: { points: 0, commanders: {} } },
+        towerCollection: {
+          owned: [{ uid: "unit-1", towerId: "archer" }, { uid: "unit-2", towerId: "arcane" }, { uid: "unit-3", towerId: "cannon" }],
+          team: ["unit-1", "unit-2", "unit-3"],
+          storyClears: [0, 0, 0, 0], storyActClears: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]],
+          gems: 0, walletGold: 0, voidShards: 0, riftCores: 0, raidUnlockedStage: 1, vaelPity: 0,
+          raidClears: [0, 0, 0], nextUnitId: 4, pityLegendary: 0, pityMythic: 0, totalSummons: 0,
+          skipTraitConfirmIds: [], autoSell: { enabled: false, rarities: [] }
+        }
+      }
+    })]);
     const saveResult = await client.query("SELECT save_data FROM player_saves WHERE discord_user_id = $1 FOR UPDATE", [auth.userId]);
     const existingSave = saveResult.rows[0].save_data || {};
     const previousCodes = existingSave.progression?.traits?.redeemedCodes;
