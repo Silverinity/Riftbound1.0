@@ -1303,7 +1303,8 @@ function startWave(automatic=false){
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
   currentRun.waitingForWave=false;
-  currentRun.waveStarted=true;\n  if(!automatic)document.dispatchEvent(new CustomEvent("riftbound:wave-started"));
+  currentRun.waveStarted=true;
+  if(!automatic)document.dispatchEvent(new CustomEvent("riftbound:wave-started"));
   currentRun.spawnBatches.push({wave:currentRun.currentWave,queue:createWaveQueue(currentRun.currentWave),timer:0});
   currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?7.5:0);
   const total=currentRun.currentWave;
@@ -2079,7 +2080,8 @@ function selectTower(type,unitUid){
   if(!towerTypes[type])return;
   selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;pendingTowerPlacement=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type&&b.dataset.unitUid===selectedTowerUnitUid));
-  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — CHOOSE A LOCATION");\n  document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"build",type}}));
+  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — CHOOSE A LOCATION");
+  document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"build",type}}));
 }
 document.getElementById("placement-place-button")?.addEventListener("click",()=>{
   if(!selectedTower||!pendingTowerPlacement||!currentRun)return;
@@ -2089,7 +2091,8 @@ document.getElementById("placement-place-button")?.addEventListener("click",()=>
   if(!canBuild(p.x,p.y)){pendingTowerPlacement=null;updatePlacementControlsHint();showBattleMessage("THAT LOCATION IS NO LONGER AVAILABLE — CHOOSE ANOTHER");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;
   const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);
-  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});\n  document.dispatchEvent(new CustomEvent("riftbound:tower-placed",{detail:{type:selectedTower}}));
+  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
+  document.dispatchEvent(new CustomEvent("riftbound:tower-placed",{detail:{type:selectedTower}}));
   window.riftboundPlaySfx?.("build");
   selectedTower=null;selectedTowerUnitUid=null;pendingTowerPlacement=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
@@ -2266,7 +2269,8 @@ function showActRewardScreen(){
   completedRun.waveActive=false;
   completedRun.runFinished=true;
   const overlay=document.getElementById("act-reward-overlay");
-  if(overlay)overlay.hidden=false;\n  if(completedRun.story && completedRun.area===1 && (completedRun.storyAct||1)===1 && window.riftboundTutorialIsActive?.())document.dispatchEvent(new CustomEvent("riftbound:act-completed"));
+  if(overlay)overlay.hidden=false;
+  if(completedRun.story && completedRun.area===1 && (completedRun.storyAct||1)===1 && window.riftboundTutorialIsActive?.())document.dispatchEvent(new CustomEvent("riftbound:act-completed"));
   const area=completedRun.area,act=completedRun.storyAct||1;
   const areaName=areas[area-1]?.name||("STORY "+area);
   const setText=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value;};
