@@ -863,7 +863,7 @@
     document.documentElement.classList.remove("expedition-active"); document.body.classList.remove("expedition-active");
     openHub();
   };
-  window.riftboundAbandonTutorialBattle = function(){ window.abandonRiftboundRun?.(); };
+  window.riftboundAbandonTutorialBattle = function(){ if(window.isRiftboundRunActive?.())window.abandonRiftboundRun?.(); };
 
   function startMainExpedition(area = 1, act = 1) {
     const activeRun=!!window.isRiftboundRunActive?.();
