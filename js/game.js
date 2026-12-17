@@ -50,7 +50,7 @@ function ensureAreaBackgroundLoaded(area){
   requestedAreaBackgrounds.add(key);
   image.onload=()=>{if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();};
   image.onerror=()=>console.warn("Riftbound map background could not be loaded:",source);
-  deferBattlefieldImage(image,source);
+  image.src=source;
 }
 
 // Fortress artwork: an 8-frame, 160x160 transparent idle loop.
