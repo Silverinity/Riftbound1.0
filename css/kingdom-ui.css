@@ -942,7 +942,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 .vael-panel-heading .panel-symbol{color:#CBB5F5;text-shadow:0 0 14px #9A72D8}
 .vael-ultimate-button{display:grid;gap:8px;width:100%;padding:13px 12px;text-align:left;border:1px solid #BDA0EA;background:radial-gradient(ellipse at 50% 0,rgba(170,126,230,.25),transparent 65%),linear-gradient(145deg,#282037,#100D18);color:#E8D8FF;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 18px rgba(135,94,196,.16)}
 .vael-ultimate-button strong{font-size:clamp(9.5px, calc(9px + 0.16vw), 12px);letter-spacing:1.4px}.vael-ultimate-button span{color:#BBAFCB;font-size:clamp(8.55px, calc(8.1px + 0.14vw), 10.8px);line-height:1.5}.vael-ultimate-button:disabled{opacity:.55;cursor:default}
-.vael-eclipse-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:rgba(2,1,7,.965);animation:vael-eclipse-in .3s ease both}
+.vael-eclipse-overlay{display:none!important}
 .vael-eclipse-sun{position:relative;width:min(42vw,310px);aspect-ratio:1;border:3px solid rgba(214,157,91,.62);border-radius:50%;box-shadow:0 0 35px rgba(193,111,63,.32),inset 0 0 35px rgba(164,95,59,.18);animation:vael-sun-pulse 2.4s ease-in-out infinite alternate}
 .vael-eclipse-sun:before,.vael-eclipse-sun:after{content:"";position:absolute;inset:-13%;border:2px solid rgba(170,113,83,.25);border-radius:50%;transform:rotate(-18deg) scaleY(.42)}.vael-eclipse-sun:after{inset:-23%;border-color:rgba(222,173,110,.18);transform:rotate(24deg) scaleY(.32)}
 .vael-eclipse-sun i{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,#090711 0 57%,#261528 59% 65%,#B36B45 68%,#5A302A 73%,transparent 77%);box-shadow:0 0 40px rgba(180,103,65,.24)}
