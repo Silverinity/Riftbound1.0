@@ -164,6 +164,7 @@
   let cloudProfileReady = false;
   let discordUserId = null;
   let authGeneration = 0;
+  let playerStartedBeforeAuth = false;
   let cloudSaveRevision = null;
   let playtimeSessionId = null;
   let playtimeTimer = null;
@@ -443,8 +444,10 @@
     const logout = byId("discord-logout");
     const userLabel = byId("auth-user");
 
-    // Riftbound is public: Discord is optional and is only used for cloud profiles.
-    byId("new-run").disabled = true;
+    // Riftbound is public: initialize a guest session immediately. Discord is optional
+    // and may finish restoring a cloud profile in the background.
+    switchProfileScope("guest", { fresh: true });
+    byId("new-run").disabled = false;
     login.hidden = false;
     logout.hidden = true;
     userLabel.hidden = true;
@@ -459,6 +462,11 @@
       if (authGeneration !== sessionCheckGeneration) return;
       const data = await response.json();
       if (authGeneration !== sessionCheckGeneration) return;
+      // Never replace a guest profile after the player has already started using it.
+      if (playerStartedBeforeAuth) {
+        status.textContent = "PUBLIC ACCESS · PLAYING WITH GUEST PROGRESS";
+        return;
+      }
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
         cloudProfileReady = false;
@@ -509,6 +517,10 @@
         byId("new-run").disabled = false;
       }
     } catch (error) {
+      if (playerStartedBeforeAuth) {
+        status.textContent = "PUBLIC ACCESS · CLOUD SAVES TEMPORARILY UNAVAILABLE";
+        return;
+      }
       if (authGeneration !== activeCheckGeneration) return;
       // A login or cloud-save outage must never prevent anyone from playing.
       discordAuthenticated = false;
@@ -916,6 +928,7 @@
   };
 
   byId("new-run").addEventListener("click", () => {
+    playerStartedBeforeAuth = true;
     const equipped=(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId);
     // Players with no equipped units must be able to enter the guided tutorial,
     // even if an older save marked the tutorial as completed or skipped.
@@ -970,8 +983,7 @@
   });
 
   displaySettings();
-  // Keep the entry point closed until the guest profile is freshly initialized
-  // or the authenticated cloud profile has been restored successfully.
-  byId("new-run").disabled = true;
+  // Guest play is available immediately; optional Discord restoration continues in the background.
+  byId("new-run").disabled = false;
   checkDiscordSession();
 })();
