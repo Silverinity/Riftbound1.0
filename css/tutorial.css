@@ -59,3 +59,31 @@
   .rift-tutorial-footer { padding-top: 6px; }
   .rift-tutorial-footer button { min-height: 34px; padding: 7px 10px; }
 }
+
+
+/* Compact portrait tutorial: keep its dialogue clear of battle actions. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .riftbound-tutorial { z-index: 10050; }
+  .rift-tutorial-card {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    width: calc(100vw - 16px);
+    max-width: 520px;
+    max-height: min(210px, 27dvh);
+    overflow-y: auto;
+    padding: 9px 11px 8px;
+    box-sizing: border-box;
+  }
+  .rift-tutorial-body { gap: 9px; padding: 7px 0; }
+  .rift-tutorial-portrait {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 22px;
+  }
+  .rift-tutorial-copy h2 { margin-bottom: 4px; font-size: 12px; }
+  .rift-tutorial-copy p { font-size: 11px; line-height: 1.35; }
+  .rift-tutorial-footer { padding-top: 6px; gap: 8px; }
+  .rift-tutorial-footer>span { font-size: 7px; }
+  .rift-tutorial-footer button { min-width: 112px; min-height: 38px; padding: 7px 9px; }
+}
