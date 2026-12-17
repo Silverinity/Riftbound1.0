@@ -2173,11 +2173,14 @@ function syncTowerPanelViewport(){
   if(!towerInfoPanel||!towerPanelHome)return;
   const mobile=window.matchMedia("(max-width: 700px)").matches;
   if(mobile&&!towerInfoPanel.classList.contains("mobile-tower-inspector")){
-    document.body.appendChild(towerInfoPanel);
+    document.documentElement.appendChild(towerInfoPanel);
     towerInfoPanel.classList.add("mobile-tower-inspector");
   }else if(!mobile&&towerInfoPanel.classList.contains("mobile-tower-inspector")){
     towerPanelHome.insertBefore(towerInfoPanel,towerPanelAnchor);
     towerInfoPanel.classList.remove("mobile-tower-inspector");
+    towerInfoPanel.style.removeProperty("display");
+    towerInfoPanel.style.removeProperty("visibility");
+    towerInfoPanel.style.removeProperty("opacity");
   }
 }
 window.addEventListener("resize",syncTowerPanelViewport,{passive:true});
@@ -2195,7 +2198,13 @@ syncTowerPanelViewport();
 
 function updateTowerPanel(){
   const panel=document.getElementById("tower-info-panel");if(!panel)return;
+  syncTowerPanelViewport();
   panel.hidden=!selectedTowerEntity;
+  if(selectedTowerEntity&&window.matchMedia("(max-width: 700px)").matches){
+    panel.style.setProperty("display","block","important");
+    panel.style.setProperty("visibility","visible","important");
+    panel.style.setProperty("opacity","1","important");
+  }
   if(!selectedTowerEntity){panel.innerHTML="";return;}
   const t=selectedTowerEntity,s=getTowerStats(t),cost=getTowerUpgradeCost(t),disabled=t.level>=4||currentRun.gold<cost;
   if(t.type==="vael-zhar"){
