@@ -342,3 +342,24 @@
   display:block;width:76px;height:20px;object-fit:contain;
   image-rendering:pixelated;flex:0 0 auto;opacity:.72;
 }
+
+
+/* Huntmaster portrait and combat HUD art */
+.commander-card-art-huntmaster{
+  height:clamp(170px,20vw,235px);
+  background:radial-gradient(ellipse at 50% 72%,rgba(104,111,57,.22),rgba(8,12,20,.05) 72%);
+  border-color:rgba(166,112,72,.34);
+}
+.commander-card-art-huntmaster img{
+  width:100%;height:100%;object-fit:contain;object-position:center bottom;
+}
+.huntmaster-hud-art{
+  display:block;width:26px;height:26px;object-fit:contain;
+  image-rendering:pixelated;flex:0 0 auto;margin-right:8px;
+}
+.commander-ability-button:has(.ability-button-icon img[src*="huntmaster"]){
+  border-color:#A64B43;background:linear-gradient(145deg,#4A2927,#24191B);
+  box-shadow:0 0 16px rgba(205,73,65,.16);
+}
+.commander-ability-button:has(.ability-button-icon img[src*="huntmaster"]) .ability-button-copy strong{color:#FFD6C9}
+.commander-ability-button:has(.ability-button-icon img[src*="huntmaster"]) .ability-button-copy small{color:#D8A39A}
