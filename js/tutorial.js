@@ -153,7 +153,7 @@ window.riftboundStartTutorial=beginBattle;
 window.riftboundTutorialIsActive=()=>active;
 window.riftboundTutorialComplete=complete;
 window.riftboundTutorialReturnFromBattle=()=>{
- clearHighlight();root.hidden=true;active=false;window.riftboundTutorialReturnToHub?.();
+ clearHighlight();root.hidden=true;active=true;window.riftboundTutorialReturnToHub?.();
  document.dispatchEvent(new CustomEvent("riftbound:lobby-returned"));
 };
 window.riftboundTutorialMarkExistingPlayer=function(){syncScope();if(accountScope!=="guest"&&!readState().step)writeState({step:"complete",completed:true,skipped:true,legacyPlayer:true});};
