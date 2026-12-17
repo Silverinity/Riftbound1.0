@@ -486,6 +486,7 @@
           // rerolls, unit traits, currency or ownership into a Discord account.
           cloudProfileReady = true;
           const initialSaveSucceeded = await window.riftboundCloudSaveProfile?.();
+          if (authGeneration !== activeCheckGeneration || !discordAuthenticated || discordUserId !== String(data.user?.id || "")) return;
           if (!initialSaveSucceeded) {
             status.textContent = "CLOUD SAVE FAILED · RELOAD TO RETRY OR LOG OUT";
             return;
