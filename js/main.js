@@ -225,6 +225,7 @@
       if (progression?.towerCollection && typeof window.loadRiftboundTowerCollection === "function") {
         window.loadRiftboundTowerCollection(progression.towerCollection);
       }
+      window.riftboundTutorialImport?.(progression?.tutorial);
       if (data.hasSave === true || data.progression || data.save?.progression) window.riftboundTutorialMarkExistingPlayer?.();
       return data;
     } catch (error) {
@@ -256,6 +257,9 @@
       // explicit in every cloud save.
       if (progression && typeof window.getRiftboundTowerCollectionExport === "function") {
         progression.towerCollection = window.getRiftboundTowerCollectionExport();
+      }
+      if (progression && typeof window.riftboundTutorialExport === "function") {
+        progression.tutorial = window.riftboundTutorialExport();
       }
       const saveRequest = {
         save: {
