@@ -176,7 +176,9 @@
     const scopedOptions = { ...options, fresh: scope === "guest" || !!options.fresh };
     window.setRiftboundProgressionScope?.(scope, scopedOptions);
     window.setRiftboundTowerCollectionScope?.(scope, scopedOptions);
-    window.setRiftboundCommanderProfileScope?.(scope, scopedOptions);
+    // Keep a per-Discord local fallback for legacy servers that do not yet return commanderProfile.
+    // The cloud payload, when present, always replaces this fallback.
+    window.setRiftboundCommanderProfileScope?.(scope, { fresh: scope === "guest" });
     if (scope === "guest") {
       // Remove legacy guest snapshots left by older builds. Current guest data
       // exists only in memory and is recreated on every page load.
