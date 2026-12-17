@@ -410,4 +410,9 @@
 .commander-card[data-commander-id="treasurer"] .commander-card-art img[src$=".svg"],
 .commander-card[data-commander-id="pyromancer"] .commander-card-art img[src$=".svg"],
 .commander-card[data-commander-id="treasurer"] > img[src$=".svg"],
-.commander-card[data-commander-id="pyromancer"] > img[src$=".svg"]{display:none!important}
+.commander-card[data-commander-id="pyromancer"] > img[src$=".svg"],
+/* Legacy models are inline SVG elements, not necessarily external .svg images. */
+.commander-card[data-commander-id="treasurer"] svg,
+.commander-card[data-commander-id="pyromancer"] svg,
+.commander-card[data-commander-id="treasurer"] .commander-card-art svg,
+.commander-card[data-commander-id="pyromancer"] .commander-card-art svg{display:none!important}
