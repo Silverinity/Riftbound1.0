@@ -141,6 +141,42 @@ arcanistHudIconImage.onload=()=>updateCommanderAbilityButton();
 arcanistHudIconImage.onerror=()=>console.warn("The Arcanist HUD icon could not be loaded.");
 arcanistHudIconImage.src="assets/commanders/arcanist/arcanist_hud_icon.png";
 
+// Huntmaster artwork: six individually exported transparent idle frames plus
+// dedicated ability, mark and passive artwork. Failed images leave the
+// existing procedural commander rendering available as a safe fallback.
+const huntmasterIdleImages=Array.from({length:6},()=>new Image());
+const huntmasterIdleFrameBounds=Array(6).fill(null);
+const huntmasterHudIconImage=new Image();
+const huntmasterMarkedPreyImage=new Image();
+const huntmasterPassiveCueImage=new Image();
+function scanHuntmasterIdleFrame(image,index){
+  if(!image.naturalWidth||!image.naturalHeight)return;
+  const scan=document.createElement("canvas");
+  scan.width=image.naturalWidth;scan.height=image.naturalHeight;
+  const scanCtx=scan.getContext("2d",{willReadFrequently:true});
+  scanCtx.drawImage(image,0,0);
+  const pixels=scanCtx.getImageData(0,0,scan.width,scan.height).data;
+  let minX=scan.width,minY=scan.height,maxX=-1,maxY=-1;
+  for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
+    if(pixels[(y*scan.width+x)*4+3]>24){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+  }
+  huntmasterIdleFrameBounds[index]=maxX>=minX?{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight};
+  if(currentRun)drawBattlefield();
+}
+huntmasterIdleImages.forEach((image,index)=>{
+  image.onload=()=>scanHuntmasterIdleFrame(image,index);
+  image.onerror=()=>console.warn("Huntmaster idle frame "+(index+1)+" could not be loaded.");
+  image.src="assets/commanders/huntmaster/huntmaster_idle_0"+(index+1)+".png";
+});
+huntmasterHudIconImage.onload=()=>updateCommanderAbilityButton();
+huntmasterHudIconImage.onerror=()=>console.warn("Huntmaster HUD icon could not be loaded.");
+huntmasterHudIconImage.src="assets/commanders/huntmaster/huntmaster_hud_icon.png";
+huntmasterMarkedPreyImage.onerror=()=>console.warn("Huntmaster Marked Prey artwork could not be loaded; using the procedural effect.");
+huntmasterMarkedPreyImage.src="assets/commanders/huntmaster/marked_prey_effect.png";
+huntmasterPassiveCueImage.onerror=()=>console.warn("Huntmaster passive cue could not be loaded.");
+huntmasterPassiveCueImage.src="assets/commanders/huntmaster/huntmaster_passive_cue.png";
+
+
 
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
@@ -1037,9 +1073,16 @@ function drawEnemies(){
       }
     }
     if(currentRun.markedEnemy===e&&currentRun.markedTimer>0){
-      const pulse=1+Math.sin(performance.now()/90)*.12;
-      ctx.strokeStyle="#F0D58A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
-      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
+      const pulse=1+Math.sin(performance.now()/90)*.08;
+      ctx.save();ctx.globalAlpha=.92;ctx.imageSmoothingEnabled=false;
+      if(huntmasterMarkedPreyImage.complete&&huntmasterMarkedPreyImage.naturalWidth>0){
+        const markerSize=(size+35)*pulse;
+        ctx.drawImage(huntmasterMarkedPreyImage,e.x-markerSize/2,e.y-markerSize/2,markerSize,markerSize);
+      }else{
+        ctx.strokeStyle="#D84A4A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle="#F18A75";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
     }
     const w=e.isBoss?88:(e.type==="treant"?72:48),p=Math.max(0,e.health/e.maxHealth),barY=e.y-size-17;
     ctx.fillStyle="rgba(8,6,12,.96)";ctx.fillRect(e.x-w/2-2,barY-2,w+4,12);
@@ -1135,19 +1178,21 @@ function drawSpectralAllies(){
 }
 function drawCommanderModel(){
   if(!currentRun)return;
-  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",sprite=commanderSprites.get(id);
+  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",sprite=commanderSprites.get(id);
   const useWardenIdle=isWarden&&wardenIdleImage.complete&&wardenIdleImage.naturalWidth>0&&wardenIdleFrameBounds.length===4;
   const useArcanistIdle=isArcanist&&arcanistIdleImage.complete&&arcanistIdleImage.naturalWidth>0&&arcanistIdleFrameBounds.length===4;
+  const useHuntmasterIdle=isHuntmaster&&huntmasterIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&huntmasterIdleFrameBounds[index]);
   const useUploadedWarden=isWarden&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
-  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useUploadedWarden)return;
+  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
-  const frame=useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
+  const huntmasterFrame=Math.floor(now/260)%6;
+  const frame=useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:useHuntmasterIdle?huntmasterFrame:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
   const sx=frame*commanderFrameWidth;
   const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#ffc46b",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
   const color=colors[id]||"#d8d5e8",x=816,y=354;
   // Warden feet remain anchored to the ground. Other commanders keep their existing motion.
-  const bob=isWarden?0:Math.sin(now/420)*2.2;
-  const lift=isWarden?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
+  const bob=(isWarden||useHuntmasterIdle)?0:Math.sin(now/420)*2.2;
+  const lift=(isWarden||useHuntmasterIdle)?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
   const scale=isWarden?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
   ctx.save();ctx.globalAlpha=.82;ctx.fillStyle="rgba(0,0,0,.42)";
   ctx.beginPath();ctx.ellipse(x,y+2,isWarden?35:30,isWarden?7:9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -1168,6 +1213,10 @@ function drawCommanderModel(){
     const image=useArcanistIdle?arcanistIdleImage:wardenIdleImage;
     const bounds=(useArcanistIdle?arcanistIdleFrameBounds:wardenIdleFrameBounds)[frame];
     const targetH=useArcanistIdle?154:148,targetW=targetH*(bounds.w/bounds.h);
+    ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(useHuntmasterIdle){
+    const image=huntmasterIdleImages[huntmasterFrame],bounds=huntmasterIdleFrameBounds[huntmasterFrame];
+    const targetH=154,targetW=targetH*(bounds.w/bounds.h);
     ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
   }else if(useUploadedWarden){
     ctx.drawImage(wardenModelImage,-56,-132,112,132);
@@ -1308,19 +1357,23 @@ function drawCommanderEffects(){
     }else if(effect.type==="mark"&&effect.target){
       const target=effect.target,x=target.x,y=target.y;
       const r=32+Math.sin(now/85)*4+progress*14;
-      glow(x,y,66,"rgba(255,202,93,ALPHA)",fade);
-      runeRing(x,y,r,now/550,"#F8D27D",fade,8);
-      ctx.save();ctx.translate(x,y);ctx.rotate(-now/700);ctx.strokeStyle="#FFF0BD";ctx.lineWidth=3;ctx.shadowColor="#FFC95F";ctx.shadowBlur=18;
+      glow(x,y,70,"rgba(210,55,55,ALPHA)",fade);
+      if(huntmasterMarkedPreyImage.complete&&huntmasterMarkedPreyImage.naturalWidth>0){
+        const markerSize=112+progress*28;
+        ctx.save();ctx.globalAlpha=fade*.9;ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(huntmasterMarkedPreyImage,x-markerSize/2,y-markerSize/2,markerSize,markerSize);ctx.restore();
+      }else{
+        runeRing(x,y,r,now/550,"#E65C58",fade,8);
+      }
+      ctx.save();ctx.translate(x,y);ctx.rotate(-now/700);ctx.strokeStyle="#FFB2A5";ctx.lineWidth=2.5;ctx.shadowColor="#E34E48";ctx.shadowBlur=18;
       const arm=22+progress*8,gap=11;
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{
         ctx.beginPath();ctx.moveTo(sx*gap,sy*(arm+7));ctx.lineTo(sx*arm,sy*(arm+7));ctx.lineTo(sx*arm,sy*gap);ctx.stroke();
       });
-      ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(5,0);ctx.moveTo(0,-5);ctx.lineTo(0,5);ctx.stroke();
       ctx.restore();
       currentRun.towers.forEach((tower,i)=>{
         if(i%2!==0)return;
-        ctx.strokeStyle="rgba(255,218,139,"+(fade*.18)+")";ctx.lineWidth=1;
+        ctx.strokeStyle="rgba(229,77,70,"+(fade*.2)+")";ctx.lineWidth=1;
         ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(tower.x,tower.y-12);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
       });
 
@@ -1793,6 +1846,7 @@ function updateCommanderAbilityButton(){
   if(icon){
     if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
     else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
+    else if(getRunCommanderId()==="huntmaster"&&huntmasterHudIconImage.complete&&huntmasterHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/huntmaster/huntmaster_hud_icon.png" alt="">';
     else icon.textContent="✦";
   }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
@@ -1874,7 +1928,7 @@ function updateCommanderHud(){
   };
   const entry=details[getRunCommanderId()]||details.warden;
   const commanderId=getRunCommanderId();
-  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':"";
+  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<img class="huntmaster-hud-art" src="assets/commanders/huntmaster/huntmaster_passive_cue.png" alt="" aria-hidden="true">':"";
   hud.innerHTML=hudArt+"<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
   updateCommanderAbilityButton();
 }
