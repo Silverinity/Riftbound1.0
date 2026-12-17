@@ -450,31 +450,10 @@ function summon(count){
 }
 function showSummonAnimation(results){
  if(window.riftboundSettings?.skipSummonAnimation)return;
- if(activeSummonOverlay)activeSummonOverlay.remove();
- if(summonAnimationTimer)clearTimeout(summonAnimationTimer);
- const overlay=document.createElement("div");overlay.className="summon-animation-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Summon reveal");
- overlay.innerHTML='<div class="summon-animation-backdrop"></div><div class="summon-animation-content"><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2 class="summon-animation-title">THE RIFT ANSWERS</h2><div class="summon-animation-portal"><div class="summon-portal-aura"></div><div class="summon-portal-ring ring-one"></div><div class="summon-portal-ring ring-two"></div><div class="summon-portal-ring ring-three"></div><div class="summon-portal-runes">✦　ᛟ　✧　ᚱ　✦　ᛟ　✧</div><div class="summon-portal-core"><span>R</span></div><div class="summon-portal-sparks">✦　✧　✦</div><div class="summon-portal-flare"></div></div><p class="summon-animation-status">CALLING NEW DEFENDERS...</p><div class="summon-animation-reveals"></div></div>';
- document.body.appendChild(overlay);activeSummonOverlay=overlay;
- window.riftboundPlayCommanderSfx?.("summon-open");
- let hasRevealed=false;
- const reveal=()=>{
-  if(!overlay.isConnected)return;
-  if(hasRevealed){overlay.remove();activeSummonOverlay=null;return;}
-  hasRevealed=true;
-  if(summonAnimationTimer)clearTimeout(summonAnimationTimer);summonAnimationTimer=null;
-  const cards=results.map((result,i)=>'<article class="summon-reveal-card rarity-'+result.tower.rarity.toLowerCase()+'" style="--reveal-delay:'+(i*75)+'ms"><div class="summon-reveal-art">'+getIconMarkup(result.tower)+'</div><strong>'+result.tower.short+'</strong><span>'+result.tower.rarity+'</span><small>'+(result.sold?'AUTO SOLD · +◈ '+result.gold.toLocaleString()+' GOLD':'UNIT #'+result.unit.uid.replace("unit-",""))+'</small></article>').join("");
-  overlay.classList.add("summon-animation-revealed");overlay.querySelector(".summon-animation-status").textContent=results.length+" SUMMON"+(results.length===1?"":"S")+" REVEALED";
-  const highest=results.some(r=>r.tower.rarity==="MYTHIC")?"summon-mythic":results.some(r=>r.tower.rarity==="LEGENDARY")?"summon-legendary":"summon-reveal";
-  window.riftboundPlayCommanderSfx?.(highest);
-  overlay.querySelector(".summon-animation-reveals").innerHTML=cards;
-  
- };
- overlay.addEventListener("click",()=>{
-  if(summonAnimationTimer)clearTimeout(summonAnimationTimer);summonAnimationTimer=null;
-  overlay.remove();if(activeSummonOverlay===overlay)activeSummonOverlay=null;
- });
- summonAnimationTimer=setTimeout(reveal,results.length===10?1800:1250);
+ if(typeof window.riftboundShowRiftTear==="function")window.riftboundShowRiftTear(results);
+ else window.riftboundPlayCommanderSfx?.("summon-open");
 }
+
 function renderSummoning(){
  const root=document.getElementById("tower-summoning");if(!root)return;
  const results="";
