@@ -2092,21 +2092,27 @@ function updateProjectiles(dt){
 function checkEconomyWavePayouts(){
   if(!currentRun?.waveActive)return;
   if(!Array.isArray(currentRun._economyPaidWaves))currentRun._economyPaidWaves=[];
+  const stageKey=currentRun.raid
+    ?"raid:"+currentRun.raid.stage
+    :"story:"+currentRun.area+":"+(currentRun.storyAct||1);
   for(let wave=1;wave<=currentRun.currentWave;wave++){
-    if(currentRun._economyPaidWaves.includes(wave))continue;
+    const payoutKey=stageKey+":"+wave;
+    if(currentRun._economyPaidWaves.includes(payoutKey))continue;
     const stillSpawning=currentRun.spawnBatches.some(batch=>batch.wave===wave&&batch.queue.length>0);
     const enemiesRemain=currentRun.enemies.some(enemy=>enemy.waveNumber===wave);
     if(stillSpawning||enemiesRemain)continue;
-    currentRun._economyPaidWaves.push(wave);
-    const unitIncome=currentRun.towers.reduce((sum,t)=>{
+    const unitIncome=(currentRun.towers||[]).reduce((sum,t)=>{
       const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;
+      if(!base)return sum;
       const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
       return sum+Math.floor(base*(1+(trait.income||0)));
     },0);
-    if(unitIncome>0){
-      awardBattleGold(unitIncome);
-      showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");
-    }
+    // Do not consume the wave's payout slot when no economy tower is present.
+    // This lets a tower placed later in the run begin earning on the next check.
+    if(unitIncome<=0)continue;
+    currentRun._economyPaidWaves.push(payoutKey);
+    awardBattleGold(unitIncome);
+    showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");
   }
 }
 function checkWaveCompletion(){
