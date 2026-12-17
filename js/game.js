@@ -189,7 +189,7 @@ const pathsByArea = [
   // Ashen Wastes — centreline traced against the actual 1628×899 volcanic map,
   // then scaled to the 960×540 battlefield. Waypoints follow the middle of
   // each rounded bend so enemies do not cut across the inside of the corners.
-  [{x:0,y:259},{x:196,y:259},{x:206,y:263},{x:215,y:272},{x:222,y:286},{x:233,y:306},{x:242,y:321},{x:250,y:327},{x:413,y:327},{x:422,y:321},{x:427,y:312},{x:427,y:234},{x:427,y:222},{x:432,y:213},{x:441,y:207},{x:640,y:207},{x:649,y:210},{x:655,y:219},{x:660,y:234},{x:667,y:261},{x:674,y:285},{x:681,y:294},{x:691,y:299},{x:837,y:299},{x:849,y:295},{x:858,y:288},{x:867,y:273},{x:876,y:261},{x:884,y:258},{x:880,y:259},{x:870,y:290}],
+  [{x:0,y:259},{x:196,y:259},{x:206,y:263},{x:215,y:272},{x:222,y:286},{x:233,y:306},{x:242,y:321},{x:250,y:327},{x:413,y:327},{x:422,y:321},{x:427,y:312},{x:427,y:234},{x:427,y:222},{x:432,y:213},{x:441,y:207},{x:640,y:207},{x:649,y:210},{x:655,y:219},{x:660,y:234},{x:667,y:261},{x:674,y:285},{x:681,y:294},{x:691,y:299},{x:837,y:299},{x:849,y:295},{x:858,y:288},{x:867,y:273},{x:876,y:261},{x:870,y:258}],
   // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
   [{x:0,y:219},{x:184,y:219},{x:212,y:248},{x:212,y:300},{x:241,y:329},{x:402,y:329},{x:430,y:300},{x:430,y:190},{x:459,y:162},{x:551,y:162},{x:580,y:190},{x:580,y:242},{x:608,y:271},{x:689,y:271},{x:717,y:300},{x:717,y:358},{x:746,y:387},{x:895,y:387},{x:924,y:358},{x:924,y:323},{x:907,y:294},{x:875,y:270}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
@@ -717,7 +717,7 @@ function drawPortal(){
 function drawCastle(){
   const routeEnd=getPathPoints().at(-1)||{x:896,y:270};
   // Use the existing animated fortress at the Ashen Wastes landmark.
-  const castleAnchor=currentRun?.story&&currentRun.area===2?{x:870,y:243}:routeEnd;
+  const castleAnchor=currentRun?.story&&currentRun.area===2?{x:870,y:258}:routeEnd;
   ctx.save();ctx.translate(castleAnchor.x-896,castleAnchor.y-270);
   // Prefer the animated sprite sheet, then the static PNG, and finally
   // the original canvas castle so the fortress is always visible.
