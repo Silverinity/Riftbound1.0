@@ -1638,7 +1638,6 @@ function startWave(automatic=false){
     return sum+Math.floor(base*(1+(trait.income||0)));
   },0);
   awardBattleGold(350+economyIncome);
-  if(economyIncome>0)showBattleMessage("WAVE REWARD · +350 GOLD +"+economyIncome+" ECONOMY");
   if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
@@ -1657,6 +1656,7 @@ function startWave(automatic=false){
     setWaveStatus("WAVE "+total+" / "+(currentRun.totalWaves||15)+" IN PROGRESS");
     showBattleMessage("WAVE "+total+" HAS BEGUN");
   }
+  if(economyIncome>0)showBattleMessage("WAVE REWARD · +350 GOLD +"+economyIncome+" ECONOMY");
   updateGameDisplay();
   persistRunCheckpoint("battle");
 }
