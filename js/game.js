@@ -22,7 +22,7 @@ const ctx = canvas.getContext("2d");
 
 const deferredBattlefieldImageLoads=[];
 let battlefieldAssetsStarted=false;
-function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push(()=>{deferBattlefieldImage(image,source);});}
+function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push(()=>{image.src=source;});}
 function loadBattlefieldAssets(){if(battlefieldAssetsStarted)return;battlefieldAssetsStarted=true;deferredBattlefieldImageLoads.forEach(load=>load());}
 
 // Keep canvas typography responsive independently of the fixed 960x540 game world.
