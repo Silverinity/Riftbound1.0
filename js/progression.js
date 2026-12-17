@@ -282,6 +282,7 @@
       if(response.status===409)return {ok:false,message:"THIS DISCORD ACCOUNT HAS ALREADY REDEEMED THIS CODE"};
       if(response.status===400)return {ok:false,message:"INVALID CODE"};
       if(!response.ok)throw new Error(data.error||"Code redemption failed.");
+      if(!window.riftboundAcceptCloudSaveRevision?.(data.revision))throw new Error("The cloud save revision could not be synchronized. Reload before continuing.");
       profile.traits.rolls+=Math.max(0,Math.floor(Number(data.rollsGranted)||0));
       if(Number(data.gemsGranted)>0){
         if(typeof window.devRiftboundGrantCurrency!=="function")throw new Error("Gem wallet is unavailable.");
