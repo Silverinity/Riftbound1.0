@@ -517,12 +517,11 @@ function drawBattlefield(){
   }
   // Keep the route and all interactive game elements above the background artwork.
   drawPath();
-  // Story map artwork already includes its portal and fortress; do not paint
-  // a second set of structures over the authored landmarks.
+  // Illustrated map backgrounds provide the terrain; the fortress remains a separate model.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
-  // Story 1 and Story 2 render the separate game fortress at their route endpoint.
-  if (!illustratedStoryMap || currentRun.area===2) drawCastle();
+  // Keep the separate fortress model visible on Story 1 and Story 2.
+  if (!illustratedStoryMap || currentRun.area===1 || currentRun.area===2) drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
