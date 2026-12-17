@@ -644,7 +644,7 @@
       {name:"The Wraithwood",boss:"The Glacier Wraith",bossId:"glacier-wraith-boss"},
       {name:"The Shattered Road",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
     ]},
-    {area:4,name:"The Hollow Crown",subtitle:"THE FRACTURED REALM",map:"assets/maps/hollow-crown/background.png",acts:[
+    {area:4,name:"The Hollow Crown",subtitle:"THE FRACTURED REALM",map:"assets/maps/hollow-crown/0059A546-C38F-40A5-9553-638C7B07B9E0.png?v=hollow-crown-map-0059A546",acts:[
       {name:"The Split March",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
       {name:"The Converging Paths",boss:"The Ashen Colossus",bossId:"ash-colossus"},
       {name:"The Hollow Throne",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
