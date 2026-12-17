@@ -134,8 +134,9 @@ function next(){
  case"welcome":step="place-select";show({title:"PLACE YOUR FIRST UNIT",text:"You can defend your fortress by placing units along the battlefield. Select the Archer to get started.",label:"1 · UNIT PLACEMENT",target:'.tower-button[data-tower="archer"]',wait:"archer-selected"});break;
  case"archer-selected":step="place-unit";show({title:"CHOOSE A POSITION",text:"Now click an open spot on the battlefield, then confirm the placement.",label:"1 · UNIT PLACEMENT",wait:"tower-placed"});break;
  case"tower-placed":step="start-wave";show({title:"START THE WAVES",text:"Your Archer is ready. Press Start Wave to send the first enemies onto the battlefield.",label:"2 · START THE BATTLE",target:"#start-wave",wait:"wave-started"});break;
- case"wave-started":step="select-placed";show({title:"MAKE YOUR ARCHER STRONGER",text:"Your units attack enemies automatically. Select your Archer on the battlefield to open its upgrade panel.",label:"3 · TOWER UPGRADES",target:"#battlefield",wait:"tower-selected"});break;
- case"tower-selected":step="upgrade-damage";show({title:"UPGRADE DAMAGE",text:"Upgrades improve your units. Choose the damage upgrade to increase your Archer's attack power.",label:"3 · TOWER UPGRADES",target:'.tower-upgrade-button[data-upgrade="damage"]',wait:"tower-upgraded"});break;
+ case"wave-started":step="select-placed";show({title:"MAKE YOUR ARCHER STRONGER",text:"Your units attack enemies automatically. Select your Archer on the battlefield to open its upgrade panel. You can continue whenever you're ready.",label:"3 · TOWER UPGRADES",button:"GOT IT"});break;
+ case"select-placed":step="upgrade-damage";show({title:"UPGRADE DAMAGE",text:"Select your Archer on the battlefield to open its upgrade panel, then choose the damage upgrade to increase its attack power.",label:"3 · TOWER UPGRADES",target:"#battlefield",wait:"tower-selected"});break;
+ case"tower-selected":step="upgrade-damage";show({title:"UPGRADE DAMAGE",text:"Choose the damage upgrade to increase your Archer's attack power.",label:"3 · TOWER UPGRADES",target:'.tower-upgrade-button[data-upgrade="damage"]',wait:"tower-upgraded"});break;
  case"tower-upgraded":step="battle-finish";show({title:"YOUR TURN",text:"Great work! Your Archer is stronger. Now defeat the remaining enemies and complete the stage.",label:"4 · COMPLETE THE STAGE",button:"",wait:"boss-defeated"});break;
  case"battle-finish":step="battle-finish";show({title:"YOUR TURN",text:"Defeat the remaining enemies and complete the stage. Your field guide will be here when you need it.",label:"4 · COMPLETE THE STAGE",button:"",wait:"boss-defeated"});break;
  case"battle-won":step="return-lobby";show({title:"WELL DONE!",text:"You've completed your first stage. Let's head back to the lobby to discover the rest of Riftbound.",label:"5 · RETURN TO THE LOBBY",target:"#act-reward-continue",wait:"lobby-returned"});break;
@@ -183,6 +184,15 @@ document.addEventListener("riftbound:wave-started",()=>event("wave-started"));
 document.addEventListener("riftbound:tower-upgraded",e=>{if(e.detail?.type==="archer"&&e.detail?.stat==="damage")event("tower-upgraded");});
 document.addEventListener("riftbound:tutorial-summon-completed",()=>event("tutorial-summon-completed"));
 document.addEventListener("riftbound:act-completed",()=>{if(active){clearHighlight();waitFor=null;step="battle-won";next();}});
+document.getElementById("result-continue")?.addEventListener("click",()=>{
+ if(!active||!document.getElementById("result-title")?.textContent?.includes("DEFEAT"))return;
+ clearHighlight();waitFor=null;step="lobby-intro";writeState({step,completed:false});
+ root.hidden=true;
+ window.setTimeout(()=>{
+  if(!active)return;
+  show({title:"THE COMMAND SANCTUM",text:"Your first attempt didn't go as planned, but that's okay. Welcome back to the lobby! From here you can prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"});
+ },80);
+});
 document.addEventListener("riftbound:lobby-returned",()=>event("lobby-returned"));
 document.addEventListener("riftbound:hub-view",e=>{
  if(e.detail?.view==="summoning")event("summoning-opened");
