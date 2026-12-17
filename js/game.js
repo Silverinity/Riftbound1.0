@@ -1972,7 +1972,7 @@ function updateSpectralAllies(dt){
 }
 function spawnGoblinUnit(camp){
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
-  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
+  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*.65*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
   currentRun.goblinUnits.push({camp,progress:.94,pathBranch,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
@@ -2603,7 +2603,7 @@ function updateTowerPanel(){
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("income"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
   if(t.type==="goblin-camp"){
-    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},damage=Math.round((20+(t.level-1)*6)*(1+(trait.goblinDamage||0))),hp=Math.round((90+t.level*18)*(1+(trait.goblinHealth||0))),interval=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0))),maxUnits=3+(trait.summonCountBonus||0),traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
+    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},damage=Math.round((20+(t.level-1)*6)*(1+(trait.goblinDamage||0))),hp=Math.round((90+t.level*18)*.65*(1+(trait.goblinHealth||0))),interval=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0))),maxUnits=3+(trait.summonCountBonus||0),traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
     panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">♟</span><div><small>MYTHIC · LEVEL '+t.level+'</small><strong>Goblin Camp</strong></div></div><div class="tower-stat"><span>Goblin damage</span><strong>'+damage+'</strong></div><div class="tower-stat"><span>Goblin HP</span><strong>'+hp+'</strong></div><div class="tower-stat"><span>Summon interval</span><strong>'+interval.toFixed(1)+'s</strong></div><div class="tower-stat"><span>Maximum goblins</span><strong>'+maxUnits+'</strong></div>'+(traitInfo?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+traitInfo.name+'</strong></div>':"")+'<p class="panel-upgrade-title">CAMP TRAINING · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="training">Train tougher goblins <span>Improve damage, health and training speed</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three training upgrades available · Up to three goblins can fight at once.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE CAMP · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("training"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
