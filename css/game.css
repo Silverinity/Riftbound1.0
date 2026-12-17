@@ -1220,3 +1220,55 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     transform: translateX(-50%);
   }
 }
+
+
+/* Mobile controls: keep placement actions fully inside the viewport and above the unit bar. */
+@media (max-width: 700px) {
+  #game-screen #placement-action-panel:not([hidden]) {
+    position: fixed !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom) + 150px) !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: stretch;
+    transform: none !important;
+    z-index: 10060 !important;
+    background: rgba(15, 11, 23, .98);
+    border: 1px solid #8E72A7;
+  }
+  #game-screen #placement-action-panel:not([hidden]) button {
+    flex: 1 1 0;
+    width: 50%;
+    min-width: 0;
+    max-width: 50%;
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 4px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  /* The tutorial card must never make the primary wave action unreachable. */
+  #game-screen .wave-controls,
+  #game-screen #start-wave {
+    position: relative;
+    z-index: 10052;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  #game-screen #placement-action-panel:not([hidden]) {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom) + 84px) !important;
+    width: auto !important;
+    transform: none !important;
+  }
+}
