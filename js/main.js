@@ -171,7 +171,7 @@
   let playtimeAnalytics = null;
   // Serialize profile writes so a slower, older request can never overwrite a newer save.
   let cloudSaveQueue = Promise.resolve();
-  window.riftboundIsDiscordAuthenticated = () => discordAuthenticated;
+  window.riftboundIsDiscordAuthenticated = () => discordAuthenticated;\n  window.riftboundGetDiscordUserId = () => discordUserId;
   function switchProfileScope(scope, options = {}) {
     const scopedOptions = { ...options, fresh: scope === "guest" || !!options.fresh };
     window.setRiftboundProgressionScope?.(scope, scopedOptions);
@@ -842,7 +842,7 @@
     openModeDetails("raids");
   };
 
-  function startMainExpedition(area = 1, act = 1) {
+  window.startRiftboundTutorialBattle = function(){\n    try {\n      if (typeof window.startRiftboundNewRun !== "function") throw new Error("Game engine unavailable.");\n      modeScreen.hidden = true; stopMenuMusic(); setMusicTrack("battle");\n      window.startRiftboundNewRun(1,1); hideScreens(); gameScreen.hidden = false;\n      document.documentElement.classList.add("expedition-active"); document.body.classList.add("expedition-active");\n      initBattlefield();\n    } catch(error) { console.error("Could not start tutorial battle:",error); openHub(); }\n  };\n  window.riftboundTutorialReturnToHub = function(){\n    document.documentElement.classList.remove("expedition-active"); document.body.classList.remove("expedition-active");\n    openHub();\n  };\n  window.riftboundAbandonTutorialBattle = function(){ window.abandonRiftboundRun?.(); };\n\n  function startMainExpedition(area = 1, act = 1) {
     const activeRun=!!window.isRiftboundRunActive?.();
     if (activeRun && !window.confirm("Starting a new expedition will abandon your current expedition. Continue?")) return;
     try {
@@ -887,7 +887,7 @@
     openModeDetails("main");
   };
 
-  byId("new-run").addEventListener("click", openHub);
+  byId("new-run").addEventListener("click", () => {\n    if (window.riftboundTutorialShouldStart?.()) { window.riftboundStartTutorial?.(); return; }\n    openHub();\n  });
   byId("mode-back").addEventListener("click", closeModeSelector);
   byId("mode-screen").addEventListener("click", event => {
     if (event.target === modeScreen) closeModeSelector();
