@@ -1023,3 +1023,162 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 .card-overlay .card-screen{background:linear-gradient(155deg,rgba(39,31,48,.98),rgba(17,14,22,.99));}
 @media(max-width:850px){.battle-bottom-bar{flex-wrap:wrap;justify-content:center;gap:10px;padding:8px;}.battle-bottom-bar .tower-selection{flex:1 1 100%;order:1;}.battle-bottom-bar .resource-display{order:2;border-left:0;padding:4px 8px;}.battle-utility-buttons{order:3;}.battle-bottom-bar .tower-options{justify-content:flex-start;}}
 @media(max-width:560px){.battle-bottom-bar .tower-button{min-width:66px;min-height:60px;}.battle-bottom-bar .resource-display{gap:10px;}.battle-bottom-bar .resource strong{font-size:17px;}}
+
+
+/* Mobile battlefield layout: keep every control reachable without shrinking the playfield. */
+@media (max-width: 700px) and (orientation: portrait) {
+  html, body { min-height: 100%; overflow-x: hidden; }
+  body.expedition-active { overflow-y: auto; }
+  #game-screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #game-screen .battle-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    min-height: 0;
+    padding: 9px 11px;
+  }
+  #game-screen .battle-region span,
+  #game-screen .wave-counter span {
+    margin-bottom: 3px;
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+  #game-screen .battle-region h1 {
+    font-size: 11px;
+    line-height: 1.25;
+    letter-spacing: .5px;
+  }
+  #game-screen .wave-counter { width: auto; min-width: 0; }
+  #game-screen .wave-counter-heading { gap: 3px 7px; }
+  #game-screen .wave-counter strong { font-size: 16px; }
+  #game-screen .wave-counter-heading small { font-size: 7px; letter-spacing: .5px; }
+  #game-screen .act-timer-row { margin-top: 3px; font-size: 7px; }
+
+  #game-screen .battlefield-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+    width: 100%;
+    min-height: 0;
+    gap: 7px;
+    padding: 5px;
+  }
+  #game-screen #battlefield {
+    order: 1;
+    display: block;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+  #game-screen .tower-info-panel {
+    order: 2;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    align-self: auto;
+    padding: 11px;
+  }
+  #game-screen .tower-panel-empty { min-height: 68px; gap: 5px; }
+  #game-screen .tower-panel-heading { margin-bottom: 8px; padding-bottom: 8px; }
+  #game-screen .tower-panel-heading .panel-symbol { font-size: 24px; }
+  #game-screen .tower-stat { padding: 7px 0; font-size: 11px; }
+  #game-screen .panel-upgrade-title { margin: 11px 0 6px; font-size: 9px; }
+  #game-screen .tower-upgrade-button { min-height: 44px; margin: 4px 0; padding: 9px; font-size: 11px; }
+  #game-screen .tower-sell-summary { margin-top: 10px; padding: 9px; }
+
+  #game-screen .wave-controls {
+    display: grid;
+    grid-template-columns: minmax(112px, .85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 10px;
+  }
+  #game-screen #start-wave { width: 100%; min-height: 48px; padding: 10px 8px; font-size: 10px; letter-spacing: 1px; }
+  #game-screen #wave-status { width: auto; min-width: 0; font-size: 8px; line-height: 1.35; text-align: center; }
+  #game-screen #commander-ability-button { width: calc(100% - 20px); min-height: 48px; margin: 5px 10px; }
+  #game-screen .placement-action-panel { position: sticky; bottom: 0; z-index: 15; }
+
+  #game-screen .battle-bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 0;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+    background: rgba(11, 8, 18, .98);
+    border-top: 1px solid rgba(164, 148, 174, .25);
+  }
+  #game-screen .battle-bottom-bar .tower-selection {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  #game-screen .battle-bottom-bar .tower-selection-title { margin: 0 0 4px 2px; font-size: 8px; }
+  #game-screen .battle-bottom-bar .tower-options {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 7px;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 6px;
+  }
+  #game-screen .battle-bottom-bar .tower-button {
+    flex: 0 0 76px;
+    min-width: 76px;
+    max-width: 76px;
+    min-height: 68px;
+    padding: 6px;
+    scroll-snap-align: start;
+  }
+  #game-screen .battle-bottom-bar .resource-display {
+    display: flex;
+    width: auto;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+  }
+  #game-screen .battle-bottom-bar .resource {
+    min-width: 76px;
+    padding: 7px 8px;
+  }
+  #game-screen .battle-bottom-bar .resource span { font-size: 7px; letter-spacing: .5px; }
+  #game-screen .battle-bottom-bar .resource strong { font-size: 17px; }
+  #game-screen .battle-utility-buttons { justify-self: end; gap: 5px; }
+  #game-screen .battle-bottom-bar .leave-battle-button { min-height: 42px; padding: 8px 10px; font-size: 9px; }
+  #game-screen .battle-message { margin: 0; padding: 8px 10px; font-size: 8px; line-height: 1.4; text-align: center; }
+
+  #game-screen .game-overlay { position: fixed; overflow-y: auto; -webkit-overflow-scrolling: touch; align-items: flex-start; }
+  #game-screen .act-reward-panel,
+  #game-screen .card-overlay .card-screen { margin: auto 0; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  #game-screen .card-overlay .card-options { grid-template-columns: 1fr; }
+  #game-screen .card-overlay .reward-card { min-height: 0; }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+  #game-screen .battle-topbar { padding: 8px; }
+  #game-screen .battle-region h1 { font-size: 10px; }
+  #game-screen .wave-counter strong { font-size: 14px; }
+  #game-screen .battle-bottom-bar .tower-button { flex-basis: 70px; min-width: 70px; max-width: 70px; }
+}
