@@ -192,9 +192,14 @@
       // Accept both the current API response and the nested save shape used by
       // older deployments. The tower collection is restored explicitly so it
       // cannot be lost if the progression wrapper is unavailable or stale.
-      const progression = data.progression || data.save?.progression || null;
-      // The server is authoritative for signed-in accounts. Never restore an
-      // account from browser cache or merge guest/local data into its cloud save.
+      let progression = data.progression || data.save?.progression || null;
+      // A genuinely new Discord account has no row yet. Seed it from the fresh,
+      // zeroed in-memory profile, but never do this for a damaged existing save.
+      if (data.hasSave === false && !progression) {
+        progression = window.getRiftboundProgressionExport?.() || null;
+      }
+      // Existing account saves must contain the complete permanent collection.
+      // Refuse to overwrite an incomplete save with defaults.
       if (!progression || typeof progression !== "object" || !progression.towerCollection || typeof progression.towerCollection !== "object") {
         throw new Error("The cloud profile is incomplete. Local data was not used as a replacement.");
       }
