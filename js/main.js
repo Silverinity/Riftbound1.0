@@ -190,10 +190,11 @@
       const response = await fetch(API_BASE + "/api/save", { credentials: "include" });
       if (!response.ok) throw new Error("Player profile could not be loaded.");
       const data = await response.json();
+      // Newer deployments return a revision. Older live deployments are
+      // supported in legacy mode until the Render service is updated.
       cloudSaveRevision = Number.isSafeInteger(data.revision) && data.revision >= 0
         ? data.revision
-        : data.hasSave === false ? 0 : null;
-      if (cloudSaveRevision === null) throw new Error("The cloud service did not provide a save revision.");
+        : -1;
       // Accept both the current API response and the nested save shape used by
       // older deployments. The tower collection is restored explicitly so it
       // cannot be lost if the progression wrapper is unavailable or stale.
@@ -245,15 +246,16 @@
       if (progression && typeof window.getRiftboundTowerCollectionExport === "function") {
         progression.towerCollection = window.getRiftboundTowerCollectionExport();
       }
-      const payload = JSON.stringify({
-        expectedRevision: cloudSaveRevision,
+      const saveRequest = {
         save: {
           version: 1,
           run: null,
           settings: window.riftboundSettings,
           progression
         }
-      });
+      };
+      if (cloudSaveRevision >= 0) saveRequest.expectedRevision = cloudSaveRevision;
+      const payload = JSON.stringify(saveRequest);
       if (!discordAuthenticated || !cloudProfileReady || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
       const response = await fetch(API_BASE + "/api/save", {
         method: "PUT",
@@ -270,9 +272,9 @@
         throw conflict;
       }
       if (!response.ok) throw new Error("Save request failed (" + response.status + ").");
-      if (!Number.isSafeInteger(saveResult.revision)) throw new Error("The cloud service did not confirm the save revision.");
+      if (Number.isSafeInteger(saveResult.revision)) cloudSaveRevision = saveResult.revision;
+      else if (cloudSaveRevision >= 0) throw new Error("The cloud service did not confirm the save revision.");
       if (!discordAuthenticated || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
-      cloudSaveRevision = saveResult.revision;
       byId("auth-status").textContent = "CLOUD PROFILE SAVED";
       return true;
     }).catch(error => {
@@ -286,6 +288,7 @@
 
   window.riftboundCloudSaveProfile = async () => window.riftboundCloudSave();
   window.riftboundAcceptCloudSaveRevision = revision => {
+    if (cloudSaveRevision === -1 && revision == null && discordAuthenticated && cloudProfileReady) return true;
     if (!Number.isSafeInteger(revision) || revision < 1 || !discordAuthenticated || !cloudProfileReady) return false;
     cloudSaveRevision = revision;
     return true;
