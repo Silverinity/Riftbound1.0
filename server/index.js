@@ -323,6 +323,26 @@ function cleanSave(body) {
     },
     classes: {}
   };
+  const commanderInput = input.commanderProfile && typeof input.commanderProfile === "object" ? input.commanderProfile : null;
+  if (commanderInput) {
+    const commanderIds = classIds;
+    const sourceCommanderProgress = commanderInput.progression && typeof commanderInput.progression === "object" ? commanderInput.progression : {};
+    const commanderSkills = {};
+    for (const id of commanderIds) {
+      const source = sourceCommanderProgress.commanders?.[id] || {};
+      commanderSkills[id] = {};
+      for (const key of ["fortressHp", "cooldown", "damage", "range"]) {
+        if (Number.isFinite(Number(source[key]))) commanderSkills[id][key] = Math.max(0, Math.min(5, Math.floor(Number(source[key]))));
+      }
+    }
+    progression.commanderProfile = {
+      selectedId: commanderIds.includes(commanderInput.selectedId) ? commanderInput.selectedId : "warden",
+      progression: {
+        points: Number.isFinite(Number(sourceCommanderProgress.points)) ? Math.max(0, Math.min(10000, Math.floor(Number(sourceCommanderProgress.points)))) : 0,
+        commanders: commanderSkills
+      }
+    };
+  }
   for (const id of classIds) {
     const source = input.classes?.[id] || {};
     const nodes = {};
@@ -359,8 +379,8 @@ function cleanSave(body) {
       team: Array.isArray(sourceCollection.team) ? sourceCollection.team.filter(x => typeof x === "string").slice(0, 6) : [],
       storyClears: Array.from({ length: 4 }, (_, i) => Math.max(0, Math.min(1000000, Math.floor(Number(sourceCollection.storyClears?.[i]) || 0)))),
       storyActClears: Array.from({ length: 4 }, (_, i) => Array.from({ length: 3 }, (_, j) => Math.max(0, Math.min(1000000, Math.floor(Number(sourceCollection.storyActClears?.[i]?.[j] ?? (j === 0 ? sourceCollection.storyClears?.[i] : 0)) || 0))))),
-      gems: Number.isFinite(Number(sourceCollection.gems)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.gems)))) : 150,
-      walletGold: Number.isFinite(Number(sourceCollection.walletGold)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.walletGold)))) : 500,
+      gems: Number.isFinite(Number(sourceCollection.gems)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.gems)))) : 0,
+      walletGold: Number.isFinite(Number(sourceCollection.walletGold)) ? Math.max(0, Math.min(1000000000, Math.floor(Number(sourceCollection.walletGold)))) : 0,
       voidShards: Number.isFinite(Number(sourceCollection.voidShards)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.voidShards)))) : 0,
       riftCores: Number.isFinite(Number(sourceCollection.riftCores)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.riftCores)))) : 0,
       raidUnlockedStage: Number.isFinite(Number(sourceCollection.raidUnlockedStage)) ? Math.max(1, Math.min(3, Math.floor(Number(sourceCollection.raidUnlockedStage)))) : 1,
