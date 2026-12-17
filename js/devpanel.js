@@ -18,12 +18,19 @@
   function openPanel() {
     if (!enabled() || $("game-screen").hidden) return;
     panel.hidden = false;
-    const r = panel.getBoundingClientRect();
-    if (r.right > innerWidth || r.bottom > innerHeight) {
-      panel.style.left = Math.max(8, innerWidth-r.width-8)+"px";
-      panel.style.top = "80px";
-      panel.style.right = "auto";
-    }
+    // Recalculate on every open so dragging, rotation, or a viewport change
+    // cannot leave the panel partly outside the visible screen.
+    const mobile = innerWidth <= 560;
+    const margin = 8;
+    const width = Math.max(240, Math.min(430, innerWidth - margin * 2));
+    const top = Math.min(mobile ? 75 : 110, Math.max(margin, innerHeight - 160));
+    panel.style.position = "fixed";
+    panel.style.width = width + "px";
+    panel.style.maxWidth = "calc(100vw - 16px)";
+    panel.style.maxHeight = Math.max(140, innerHeight - top - margin) + "px";
+    panel.style.left = Math.max(margin, innerWidth - width - (mobile ? margin : 24)) + "px";
+    panel.style.right = "auto";
+    panel.style.top = top + "px";
   }
   toggle.addEventListener("click", () => panel.hidden ? openPanel() : panel.hidden = true);
   $("dev-panel-close").addEventListener("click", () => panel.hidden = true);
