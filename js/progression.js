@@ -5,7 +5,7 @@
   const MILESTONES=[5,10,15,20];
   const STORAGE_KEY="riftbound-class-progression-v1";
   let storageScope="guest";
-  function scopedStorageKey(){return storageScope==="guest"?STORAGE_KEY:STORAGE_KEY+"::"+storageScope;}
+  function scopedStorageKey(){return storageScope==="guest"?null:STORAGE_KEY+"::"+storageScope;}
   const legacyBonuses=window.getRiftboundSkillBonuses;
   const traitList=[
     {index:"01",id:"bulwarks-oath",name:"Bulwark's Oath",rarity:"COMMON",icon:"⬡",description:"A sturdy ward reinforces the fortress, giving every commander a little more room for mistakes.",synergy:"Warden, Necromancer and any commander built around long defensive runs",good:["warden","necromancer","arcanist","huntmaster","treasurer","pyromancer"],stats:["+4% maximum fortress health"],effects:{"fortressHp":0.04}},
@@ -90,7 +90,7 @@
       if(traitList.some(t=>t.id===id)&&Number(count)>0)owned[id]=Math.max(1,Math.floor(Number(count)||1));
     });
     const totalRolls=Math.max(0,Math.floor(Number(oldTraits.totalRolls)||0));
-    const traitMigrationGrant=oldTraits.towerTraitSystemVersion===2?0:10;
+    const traitMigrationGrant=oldTraits&&oldTraits.towerTraitSystemVersion!==2?10:0;
     let equippedTrait=traitList.some(t=>t.id===raw?.equippedTrait)?raw.equippedTrait:null;
     // Older profiles automatically received Bulwark's Oath. Remove that free starter trait during migration.
     if(equippedTrait==="bulwarks-oath"&&totalRolls===0&&Object.keys(owned).every(id=>id==="bulwarks-oath")){
@@ -107,21 +107,21 @@
     return next;
   }
   function loadScopedProfile(fresh=false){
-    if(fresh){profile=normalizeProfile({});return;}
+    if(fresh||storageScope==="guest"){profile=normalizeProfile({});return;}
     try{profile=normalizeProfile(JSON.parse(localStorage.getItem(scopedStorageKey())||"null")||{});}
     catch(e){profile=normalizeProfile({});}
   }
   loadScopedProfile();
   window.setRiftboundProgressionScope=function(scope,options={}){
     storageScope=typeof scope==="string"&&scope?scope:"guest";
-    loadScopedProfile(!!options.fresh);
-    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not store scoped progression:",e);}
+    loadScopedProfile(storageScope==="guest"||!!options.fresh);
+    if(storageScope!=="guest")try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not store scoped progression:",e);}
     renderSkillTree();renderTraits();window.renderRiftboundCommanders?.();
     return window.getRiftboundProgressionExport();
   };
   function save(){
     profile=normalizeProfile(profile);
-    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not save class progression:",e);}
+    if(storageScope!=="guest")try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){console.warn("Could not save class progression:",e);}
     if(typeof window.persistRiftboundCheckpoint==="function")window.persistRiftboundCheckpoint("battle");
     if(typeof window.riftboundCloudSaveProfile==="function")window.riftboundCloudSaveProfile();
     renderSkillTree();renderTraits();window.renderRiftboundCommanders?.();
@@ -149,11 +149,12 @@
   };
   window.getRiftboundTrait=function(){return {...getTrait()};};
   window.getRiftboundClassProfile=function(id){const c=classData(id);return JSON.parse(JSON.stringify(c));};
-  window.getRiftboundProgressionExport=()=>JSON.parse(JSON.stringify(profile));
+  window.getRiftboundProgressionExport=()=>{const data=JSON.parse(JSON.stringify(profile));if(window.getRiftboundCommanderProfileExport)data.commanderProfile=window.getRiftboundCommanderProfileExport();return data;};
   window.loadRiftboundProgression=function(data){
     if(!data||typeof data!=="object")return false;
     profile=normalizeProfile(data);
-    try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){}
+    if(storageScope!=="guest")try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(e){}
+    if(data.commanderProfile)window.loadRiftboundCommanderProfile?.(data.commanderProfile);
     renderSkillTree();renderTraits();
     return true;
   };
