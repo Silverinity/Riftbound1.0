@@ -744,9 +744,9 @@
     byId("riftbound-raid-map").hidden = mode !== "raids";
     byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids";
     if (mode === "raids") {
-      byId("mode-stage-eyebrow").textContent = "ENDGAME · THREE STAGES";
+      byId("mode-stage-eyebrow").textContent = "ENDGAME · ONE STAGE · THREE ACTS";
       byId("mode-stage-title").textContent = "THE SHATTERED RIFT";
-      byId("mode-stage-intro").textContent = "Clear each stage to unlock the next. Earn rare materials and challenge Vael’Zhar.";
+      byId("mode-stage-intro").textContent = "Enter the Drowned Throne and progress through its three raid acts. Earn rare materials and challenge Vael’Zhar.";
       window.renderRiftboundRaidMap?.();
     } else if (mode === "main") {
       byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
