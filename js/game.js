@@ -2734,7 +2734,10 @@ function showActRewardScreen(){
     setText("act-reward-first-clear",reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD");
     setText("act-reward-gems","+"+reward.gems.toLocaleString());
     setText("act-reward-gold","+"+reward.gold.toLocaleString());
-    if(continueButton){continueButton.textContent="RETURN TO STORY SELECT";continueButton.disabled=false;}
+    if(continueButton){continueButton.textContent=area===4&&act===3?"COMPLETE EXPEDITION":"RETURN TO STORY SELECT";continueButton.disabled=false;}
+    // The final Story Act ends the campaign. Show the expedition victory screen
+    // after its rewards have been processed, rather than returning to act select.
+    if(area===4&&act===3)window.setTimeout(()=>showRunCompleteScreen(),0);
   },0);
 }
 window.continueRiftboundAfterActReward=continueAfterActReward;
@@ -2746,6 +2749,8 @@ function continueAfterActReward(){
 }
 function showRunCompleteScreen(){
   stopGameLoop();
+  const actRewardOverlay=document.getElementById("act-reward-overlay");
+  if(actRewardOverlay)actRewardOverlay.hidden=true;
   document.getElementById("main-menu").style.display="none";
   document.getElementById("game-screen").hidden=true;
   document.getElementById("campsite-screen").hidden=true;
