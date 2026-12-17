@@ -20,6 +20,11 @@ function getSettings(){ return window.riftboundSettings || { towerRanges:false }
 const canvas = document.getElementById("battlefield");
 const ctx = canvas.getContext("2d");
 
+const deferredBattlefieldImageLoads=[];
+let battlefieldAssetsStarted=false;
+function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push(()=>{deferBattlefieldImage(image,source);});}
+function loadBattlefieldAssets(){if(battlefieldAssetsStarted)return;battlefieldAssetsStarted=true;deferredBattlefieldImageLoads.forEach(load=>load());}
+
 // Keep canvas typography responsive independently of the fixed 960x540 game world.
 // The battlefield dimensions and gameplay coordinates remain unchanged.
 function getCanvasTextScale(){
@@ -37,14 +42,16 @@ const areaBackgrounds = {
   3: "assets/maps/frostbound-expanse/BE8371FF-F43A-4084-8936-4D476EB41552.png?v=frostbound-map-BE8371FF",
   4: "assets/maps/hollow-crown/0059A546-C38F-40A5-9553-638C7B07B9E0.png?v=hollow-crown-map-0059A546"
 };
-const backgroundImages = {};
-Object.entries(areaBackgrounds).forEach(([area, source]) => {
-  const image = new Image();
-  image.onload = () => { if (currentRun && currentRun.area === Number(area)) drawBattlefield(); };
-  image.onerror = () => console.warn("Riftbound map background could not be loaded:", source);
-  image.src = source;
-  backgroundImages[area] = image;
-});
+const backgroundImages = Object.fromEntries(Object.keys(areaBackgrounds).map(area=>[area,new Image()]));
+const requestedAreaBackgrounds=new Set();
+function ensureAreaBackgroundLoaded(area){
+  const key=String(area),image=backgroundImages[key],source=areaBackgrounds[key];
+  if(!image||!source||requestedAreaBackgrounds.has(key))return;
+  requestedAreaBackgrounds.add(key);
+  image.onload=()=>{if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();};
+  image.onerror=()=>console.warn("Riftbound map background could not be loaded:",source);
+  deferBattlefieldImage(image,source);
+}
 
 // Fortress artwork: an 8-frame, 160x160 transparent idle loop.
 // The standalone PNG is retained as a fallback while the sheet loads or if it fails.
@@ -61,8 +68,8 @@ fortressAnimation.image.onload = () => { if (currentRun) drawBattlefield(); };
 fortressAnimation.image.onerror = () => console.warn("Riftbound fortress animation could not be loaded.");
 fortressAnimation.fallback.onload = () => { if (currentRun) drawBattlefield(); };
 fortressAnimation.fallback.onerror = () => console.warn("Riftbound fortress fallback image could not be loaded.");
-fortressAnimation.image.src = "assets/fortress/fortress-animation.png";
-fortressAnimation.fallback.src = "assets/fortress/fortress.png";
+deferBattlefieldImage(fortressAnimation.image,"assets/fortress/fortress-animation.png");
+deferBattlefieldImage(fortressAnimation.fallback,"assets/fortress/fortress.png");
 
 // Native-resolution pixel-art sprite sheets, generated once per commander.
 const commanderSprites = window.RiftboundCommanderSprites;
@@ -76,7 +83,7 @@ const commanderCastFrames=commanderSprites.castFrames;
 const wardenModelImage = new Image();
 wardenModelImage.onload = () => { if (currentRun) drawBattlefield(); };
 wardenModelImage.onerror = () => console.warn("The Warden model could not be loaded.");
-wardenModelImage.src = "assets/commanders/warden/Caballero%20pixelado%20con%20escudo%20dorado.png";
+deferBattlefieldImage(wardenModelImage,"assets/commanders/warden/Caballero%20pixelado%20con%20escudo%20dorado.png");
 const wardenIdleImage=new Image(),wardenPortraitImage=new Image(),wardenBarrierImage=new Image(),wardenHudPassiveImage=new Image();
 const wardenIdleFrameBounds=[],wardenHudIconCanvas=document.createElement("canvas"),wardenHealthTextureCanvas=document.createElement("canvas");
 let wardenHudArtReady=false;
@@ -99,11 +106,11 @@ function scanWardenIdleFrames(){
 }
 wardenIdleImage.onload=scanWardenIdleFrames;
 wardenIdleImage.onerror=()=>console.warn("The Warden idle sheet could not be loaded.");
-wardenIdleImage.src="assets/commanders/warden/warden_idle_sheet.png";
-wardenPortraitImage.src="assets/commanders/warden/warden_portrait.png";
+deferBattlefieldImage(wardenIdleImage,"assets/commanders/warden/warden_idle_sheet.png");
+deferBattlefieldImage(wardenPortraitImage,"assets/commanders/warden/warden_portrait.png");
 wardenBarrierImage.onload=()=>{if(currentRun)drawBattlefield();};
 wardenBarrierImage.onerror=()=>console.warn("The Warden barrier artwork could not be loaded.");
-wardenBarrierImage.src="assets/commanders/warden/iron_bastion_barrier.png";
+deferBattlefieldImage(wardenBarrierImage,"assets/commanders/warden/iron_bastion_barrier.png");
 wardenHudPassiveImage.onload=()=>{
   const half=Math.floor(wardenHudPassiveImage.naturalWidth/2);
   wardenHudIconCanvas.width=half;wardenHudIconCanvas.height=wardenHudPassiveImage.naturalHeight;
@@ -113,7 +120,7 @@ wardenHudPassiveImage.onload=()=>{
   wardenHudArtReady=true;if(currentRun)drawBattlefield();
 };
 wardenHudPassiveImage.onerror=()=>console.warn("The Warden HUD/passive artwork could not be loaded.");
-wardenHudPassiveImage.src="assets/commanders/warden/warden_hud_and_passive.png";
+deferBattlefieldImage(wardenHudPassiveImage,"assets/commanders/warden/warden_hud_and_passive.png");
 
 const arcanistIdleImage=new Image(),arcanistRiftImage=new Image(),arcanistHudIconImage=new Image();
 const arcanistIdleFrameBounds=[];
@@ -134,13 +141,13 @@ function scanArcanistIdleFrames(){
 }
 arcanistIdleImage.onload=scanArcanistIdleFrames;
 arcanistIdleImage.onerror=()=>console.warn("The Arcanist idle sheet could not be loaded; using the procedural fallback.");
-arcanistIdleImage.src="assets/commanders/arcanist/arcanist_idle_sheet.png";
+deferBattlefieldImage(arcanistIdleImage,"assets/commanders/arcanist/arcanist_idle_sheet.png");
 arcanistRiftImage.onload=()=>{if(currentRun)drawBattlefield();};
 arcanistRiftImage.onerror=()=>console.warn("The Arcanist Rift Surge artwork could not be loaded; using the procedural effect.");
-arcanistRiftImage.src="assets/commanders/arcanist/rift_surge_effect.png";
+deferBattlefieldImage(arcanistRiftImage,"assets/commanders/arcanist/rift_surge_effect.png");
 arcanistHudIconImage.onload=()=>updateCommanderAbilityButton();
 arcanistHudIconImage.onerror=()=>console.warn("The Arcanist HUD icon could not be loaded.");
-arcanistHudIconImage.src="assets/commanders/arcanist/arcanist_hud_icon.png";
+deferBattlefieldImage(arcanistHudIconImage,"assets/commanders/arcanist/arcanist_hud_icon.png");
 
 // Huntmaster artwork: six individually exported transparent idle frames plus
 // dedicated ability, mark and passive artwork. Failed images leave the
@@ -167,15 +174,15 @@ function scanHuntmasterIdleFrame(image,index){
 huntmasterIdleImages.forEach((image,index)=>{
   image.onload=()=>scanHuntmasterIdleFrame(image,index);
   image.onerror=()=>console.warn("Huntmaster idle frame "+(index+1)+" could not be loaded.");
-  image.src="assets/commanders/huntmaster/huntmaster_idle_0"+(index+1)+".png";
+  deferBattlefieldImage(image,"assets/commanders/huntmaster/huntmaster_idle_0"+(index+1)+".png");
 });
 huntmasterHudIconImage.onload=()=>updateCommanderAbilityButton();
 huntmasterHudIconImage.onerror=()=>console.warn("Huntmaster HUD icon could not be loaded.");
-huntmasterHudIconImage.src="assets/commanders/huntmaster/huntmaster_hud_icon.png";
+deferBattlefieldImage(huntmasterHudIconImage,"assets/commanders/huntmaster/huntmaster_hud_icon.png");
 huntmasterMarkedPreyImage.onerror=()=>console.warn("Huntmaster Marked Prey artwork could not be loaded; using the procedural effect.");
-huntmasterMarkedPreyImage.src="assets/commanders/huntmaster/marked_prey_effect.png";
+deferBattlefieldImage(huntmasterMarkedPreyImage,"assets/commanders/huntmaster/marked_prey_effect.png");
 huntmasterPassiveCueImage.onerror=()=>console.warn("Huntmaster passive cue could not be loaded.");
-huntmasterPassiveCueImage.src="assets/commanders/huntmaster/huntmaster_passive_cue.png";
+deferBattlefieldImage(huntmasterPassiveCueImage,"assets/commanders/huntmaster/huntmaster_passive_cue.png");
 
 // Treasurer artwork: six individual transparent idle frames, portrait/full-model
 // fallback, Royal Decree effect and Golden Fortune passive cue.
@@ -200,19 +207,19 @@ function scanTreasurerIdleFrame(image,index){
 treasurerIdleImages.forEach((image,index)=>{
   image.onload=()=>scanTreasurerIdleFrame(image,index);
   image.onerror=()=>console.warn("Treasurer idle frame "+(index+1)+" could not be loaded.");
-  image.src="assets/commanders/treasurer/treasurer_idle_0"+(index+1)+".png";
+  deferBattlefieldImage(image,"assets/commanders/treasurer/treasurer_idle_0"+(index+1)+".png");
 });
 treasurerFullImage.onload=()=>{if(currentRun)drawBattlefield();};
 treasurerFullImage.onerror=()=>console.warn("The Treasurer full model could not be loaded.");
-treasurerFullImage.src="assets/commanders/treasurer/treasurer_full.png";
+deferBattlefieldImage(treasurerFullImage,"assets/commanders/treasurer/treasurer_full.png");
 treasurerHudIconImage.onload=()=>updateCommanderAbilityButton();
 treasurerHudIconImage.onerror=()=>console.warn("The Treasurer HUD icon could not be loaded.");
-treasurerHudIconImage.src="assets/commanders/treasurer/treasurer_hud_icon.png";
+deferBattlefieldImage(treasurerHudIconImage,"assets/commanders/treasurer/treasurer_hud_icon.png");
 treasurerRoyalDecreeImage.onload=()=>{if(currentRun)drawBattlefield();};
 treasurerRoyalDecreeImage.onerror=()=>console.warn("The Treasurer Royal Decree artwork could not be loaded.");
-treasurerRoyalDecreeImage.src="assets/commanders/treasurer/royal_decree_effect.png";
+deferBattlefieldImage(treasurerRoyalDecreeImage,"assets/commanders/treasurer/royal_decree_effect.png");
 treasurerPassiveCueImage.onerror=()=>console.warn("The Treasurer passive cue could not be loaded.");
-treasurerPassiveCueImage.src="assets/commanders/treasurer/treasurer_passive_cue.png";
+deferBattlefieldImage(treasurerPassiveCueImage,"assets/commanders/treasurer/treasurer_passive_cue.png");
 
 // Pyromancer artwork: six transparent idle frames, full-model fallback,
 // Inferno ability effect and Eternal Flame passive cue.
@@ -237,19 +244,19 @@ function scanPyromancerIdleFrame(image,index){
 pyromancerIdleImages.forEach((image,index)=>{
   image.onload=()=>scanPyromancerIdleFrame(image,index);
   image.onerror=()=>console.warn("Pyromancer idle frame "+(index+1)+" could not be loaded.");
-  image.src="assets/commanders/pyromancer/pyromancer_idle_0"+(index+1)+".png";
+  deferBattlefieldImage(image,"assets/commanders/pyromancer/pyromancer_idle_0"+(index+1)+".png");
 });
 pyromancerFullImage.onload=()=>{if(currentRun)drawBattlefield();};
 pyromancerFullImage.onerror=()=>console.warn("The Pyromancer full model could not be loaded.");
-pyromancerFullImage.src="assets/commanders/pyromancer/pyromancer_full.png";
+deferBattlefieldImage(pyromancerFullImage,"assets/commanders/pyromancer/pyromancer_full.png");
 pyromancerHudIconImage.onload=()=>updateCommanderAbilityButton();
 pyromancerHudIconImage.onerror=()=>console.warn("The Pyromancer HUD icon could not be loaded.");
-pyromancerHudIconImage.src="assets/commanders/pyromancer/pyromancer_hud_icon.png";
+deferBattlefieldImage(pyromancerHudIconImage,"assets/commanders/pyromancer/pyromancer_hud_icon.png");
 pyromancerInfernoImage.onload=()=>{if(currentRun)drawBattlefield();};
 pyromancerInfernoImage.onerror=()=>console.warn("The Pyromancer Inferno artwork could not be loaded; using the canvas effect.");
-pyromancerInfernoImage.src="assets/commanders/pyromancer/inferno_effect.png";
+deferBattlefieldImage(pyromancerInfernoImage,"assets/commanders/pyromancer/inferno_effect.png");
 pyromancerPassiveCueImage.onerror=()=>console.warn("The Pyromancer passive cue could not be loaded.");
-pyromancerPassiveCueImage.src="assets/commanders/pyromancer/pyromancer_passive_cue.png";
+deferBattlefieldImage(pyromancerPassiveCueImage,"assets/commanders/pyromancer/pyromancer_passive_cue.png");
 
 
 // Necromancer artwork: six idle frames, full model, HUD icon, ability art and wraith.
@@ -264,12 +271,12 @@ function scanNecromancerIdleFrame(image,index){
   necromancerIdleFrameBounds[index]=maxX>=minX?{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight};
   if(currentRun)drawBattlefield();
 }
-necromancerIdleImages.forEach((image,index)=>{image.onload=()=>scanNecromancerIdleFrame(image,index);image.onerror=()=>console.warn("Necromancer idle frame "+(index+1)+" failed to load.");image.src="assets/commanders/necromancer/necromancer_idle_0"+(index+1)+".png";});
-necromancerFullImage.onload=()=>{if(currentRun)drawBattlefield();};necromancerFullImage.src="assets/commanders/necromancer/necromancer_full.png";
-necromancerHudIconImage.onload=()=>updateCommanderAbilityButton();necromancerHudIconImage.src="assets/commanders/necromancer/necromancer_hud_icon.png";
-necromancerRaiseFallenImage.onload=()=>{if(currentRun)drawBattlefield();};necromancerRaiseFallenImage.src="assets/commanders/necromancer/raise_the_fallen_effect.png";
-necromancerPassiveCueImage.src="assets/commanders/necromancer/necromancer_passive_cue.png";
-spectralWraithImage.onload=()=>{if(currentRun)drawBattlefield();};spectralWraithImage.src="assets/commanders/necromancer/spectral_wraith.png";
+necromancerIdleImages.forEach((image,index)=>{image.onload=()=>scanNecromancerIdleFrame(image,index);image.onerror=()=>console.warn("Necromancer idle frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/commanders/necromancer/necromancer_idle_0"+(index+1)+".png");});
+necromancerFullImage.onload=()=>{if(currentRun)drawBattlefield();};deferBattlefieldImage(necromancerFullImage,"assets/commanders/necromancer/necromancer_full.png");
+necromancerHudIconImage.onload=()=>updateCommanderAbilityButton();deferBattlefieldImage(necromancerHudIconImage,"assets/commanders/necromancer/necromancer_hud_icon.png");
+necromancerRaiseFallenImage.onload=()=>{if(currentRun)drawBattlefield();};deferBattlefieldImage(necromancerRaiseFallenImage,"assets/commanders/necromancer/raise_the_fallen_effect.png");
+deferBattlefieldImage(necromancerPassiveCueImage,"assets/commanders/necromancer/necromancer_passive_cue.png");
+spectralWraithImage.onload=()=>{if(currentRun)drawBattlefield();};deferBattlefieldImage(spectralWraithImage,"assets/commanders/necromancer/spectral_wraith.png");
 
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
@@ -284,14 +291,14 @@ const towerSprites = {};
 Object.entries(towerSpritePaths).forEach(([type, source]) => {
   const sprite = new Image();
   sprite.onload = () => { if (currentRun) drawBattlefield(); };
-  sprite.src = source;
+  deferBattlefieldImage(sprite,source);
   towerSprites[type] = sprite;
 });
 const vaelZharSpriteImages = { normal: new Image(), evolved: new Image() };
 vaelZharSpriteImages.normal.onload = () => { if (currentRun) drawBattlefield(); };
 vaelZharSpriteImages.evolved.onload = () => { if (currentRun) drawBattlefield(); };
-vaelZharSpriteImages.normal.src = "assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2";
-vaelZharSpriteImages.evolved.src = "assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2";
+deferBattlefieldImage(vaelZharSpriteImages.normal,"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2");
+deferBattlefieldImage(vaelZharSpriteImages.evolved,"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2");
 
 // Animated enemy sprite sheets. Each sheet contains eight 96x96 walk frames.
 
@@ -303,7 +310,7 @@ const newTowerAnimations={};
   const image=new Image();
   image.onload=()=>{if(currentRun)drawBattlefield();};
   image.onerror=()=>console.warn("Tower animation failed to load:",src);
-  image.src=src;
+  deferBattlefieldImage(image,src);
   newTowerAnimations[type]={frameWidth:96,frameHeight:112,frames:8,fps:8,image};
 });
 
@@ -330,7 +337,7 @@ const enemySpriteImages = {};
   const sprite = new Image();
   sprite.onload = () => { if (currentRun) drawBattlefield(); };
   sprite.onerror = () => console.warn("Riftbound enemy sprite could not be loaded:", family);
-  sprite.src = `assets/enemies/${family}_walk.svg`;
+  deferBattlefieldImage(sprite,`assets/enemies/${family}_walk.svg`);
   enemySpriteImages[family] = sprite;
 });
 const enemySpriteFrame = { width: 96, height: 96, frames: 8, fps: 10 };
@@ -346,9 +353,9 @@ const archerAnimation = {
   scaleX: 76 / 96,
   scaleY: 88 / 112
 };
-archerAnimation.idle.image.src = "assets/towers/archer/archer_idle_sheet.png";
-archerAnimation.attack.image.src = "assets/towers/archer/archer_attack_sheet.png";
-archerAnimation.arrow.src = "assets/towers/archer/archer_arrow_projectile.png";
+deferBattlefieldImage(archerAnimation.idle.image,"assets/towers/archer/archer_idle_sheet.png");
+deferBattlefieldImage(archerAnimation.attack.image,"assets/towers/archer/archer_attack_sheet.png");
+deferBattlefieldImage(archerAnimation.arrow,"assets/towers/archer/archer_arrow_projectile.png");
 [archerAnimation.idle.image, archerAnimation.attack.image, archerAnimation.arrow].forEach(image => {
   image.onload = () => { if (currentRun) drawBattlefield(); };
 });
@@ -365,9 +372,9 @@ const arcaneAnimation = {
   projectileOriginX: 47,
   projectileOriginY: 20
 };
-arcaneAnimation.idle.image.src = "assets/towers/arcane/arcane_idle_sheet.png";
-arcaneAnimation.attack.image.src = "assets/towers/arcane/arcane_attack_sheet.png";
-arcaneAnimation.orb.image.src = "assets/towers/arcane/arcane_orb_projectile_sheet.png";
+deferBattlefieldImage(arcaneAnimation.idle.image,"assets/towers/arcane/arcane_idle_sheet.png");
+deferBattlefieldImage(arcaneAnimation.attack.image,"assets/towers/arcane/arcane_attack_sheet.png");
+deferBattlefieldImage(arcaneAnimation.orb.image,"assets/towers/arcane/arcane_orb_projectile_sheet.png");
 [arcaneAnimation.idle.image, arcaneAnimation.attack.image, arcaneAnimation.orb.image].forEach(image => {
   image.onload = () => { if (currentRun) drawBattlefield(); };
 });
@@ -386,9 +393,9 @@ const cannonAnimation = {
   projectileWidth: 20,
   projectileHeight: 20
 };
-cannonAnimation.idle.image.src = "assets/towers/cannon/cannon_idle_sheet.png";
-cannonAnimation.attack.image.src = "assets/towers/cannon/cannon_attack_sheet.png";
-cannonAnimation.ball.src = "assets/towers/cannon/cannon_ball_projectile.png";
+deferBattlefieldImage(cannonAnimation.idle.image,"assets/towers/cannon/cannon_idle_sheet.png");
+deferBattlefieldImage(cannonAnimation.attack.image,"assets/towers/cannon/cannon_attack_sheet.png");
+deferBattlefieldImage(cannonAnimation.ball,"assets/towers/cannon/cannon_ball_projectile.png");
 [cannonAnimation.idle.image, cannonAnimation.attack.image, cannonAnimation.ball].forEach(image => {
   image.onload = () => { if (currentRun) drawBattlefield(); };
 });
@@ -419,7 +426,14 @@ const storySplitPaths={
   upper:[{x:72,y:270},{x:205,y:270},{x:295,y:190},{x:415,y:150},{x:545,y:165},{x:655,y:230},{x:760,y:270},{x:880,y:270}],
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
-const raidMapImage=new Image();raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
+const raidMapImage=new Image();
+let raidMapRequested=false;
+function ensureRaidMapLoaded(){
+  if(raidMapRequested)return;
+  raidMapRequested=true;
+  raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
+  raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";
+}
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   return pathsByArea[getAreaIndex()].map(p=>({...p}));
@@ -604,6 +618,7 @@ function updateAreaLabels(){
 }
 function initBattlefield(){
   if(!currentRun)startNewRun();
+  loadBattlefieldAssets();
   stopGameLoop();selectedTowerEntity=null;updateAreaLabels();updateGameDisplay();drawBattlefield();
   setWaveStatus("READY WHEN YOU ARE");showBattleMessage(window.matchMedia("(pointer: coarse)").matches ? "TAP A TOWER TO SELECT IT, THEN TAP AN OPEN AREA TO BUILD" : "BUILD YOUR DEFENSE, THEN PRESS START WAVE WHEN READY");
   currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();
@@ -705,6 +720,8 @@ function environmentPalette(){
   return {ground:"#263B2B",textureA:"#304632",textureB:"#203326",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#17251B",tree:"#315438",treeLight:"#426443",trunk:"#64472F"};
 }
 function drawBattlefield(){
+  if(currentRun?.raid)ensureRaidMapLoaded();
+  else ensureAreaBackgroundLoaded(currentRun?.area||1);
   const palette=environmentPalette();
   const raidBackground=currentRun?.raid&&raidMapImage.complete&&raidMapImage.naturalWidth>0?raidMapImage:null;
   if(raidBackground?.complete&&raidBackground.naturalWidth>0){ctx.drawImage(raidBackground,0,0,960,540);}
