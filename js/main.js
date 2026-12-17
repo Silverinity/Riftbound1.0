@@ -614,6 +614,9 @@
     byId("progress-overlay").hidden = true;
     resultOverlay.hidden = true;
     settingsOverlay.hidden = true;
+    document.dispatchEvent(new CustomEvent("riftbound:lobby-opened", {
+      detail: { resultTitle: byId("result-title")?.textContent || "" }
+    }));
   }
 
   function returnToMenu() {
