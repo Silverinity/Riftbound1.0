@@ -13,6 +13,8 @@
   const commanderById = id => commanders.find(c=>c.id===id) || commanders[0];
   const storageKey="riftbound-selected-commander";
   const skillStorageKey="riftbound-commander-skill-trees";
+  let storageScope="guest";
+  const scopedKey=key=>storageScope==="guest"?null:key+"::"+storageScope;
   const paths=[
     {id:"fortressHp",name:"FORTRESS VITALITY",stat:"Fortress HP",description:"+5% maximum fortress health per level.",perLevel:.05,format:v=>"+"+Math.round(v*100)+"% HP",icon:"⬡"},
     {id:"cooldown",name:"RIFT ATTUNEMENT",stat:"Ability Cooldown",description:"Commander ability cooldowns are 4% shorter per level.",perLevel:.04,format:v=>"-"+Math.round(v*100)+"% cooldown",icon:"◷"},
@@ -22,25 +24,24 @@
   const MAX_LEVEL=5;
   let selectedId="warden";
   let progression={points:2,commanders:{}};
-  try {
-    const saved=localStorage.getItem(storageKey);
-    if(commanders.some(c=>c.id===saved))selectedId=saved;
-  } catch(error){console.warn("Could not load selected commander:",error);}
-  try {
-    const saved=JSON.parse(localStorage.getItem(skillStorageKey)||"null");
-    if(saved&&typeof saved==="object"){
-      progression.points=Math.max(0,Math.floor(Number(saved.points)||0));
-      progression.commanders=saved.commanders&&typeof saved.commanders==="object"?saved.commanders:{};
-    }
-  } catch(error){console.warn("Could not load commander skill trees:",error);}
+  function loadScopedCommanderProfile(fresh=false){
+    selectedId="warden";progression={points:2,commanders:{}};
+    if(fresh||storageScope==="guest")return;
+    try{const saved=localStorage.getItem(scopedKey(storageKey));if(commanders.some(c=>c.id===saved))selectedId=saved;}catch(error){console.warn("Could not load selected commander:",error);}
+    try{const saved=JSON.parse(localStorage.getItem(scopedKey(skillStorageKey))||"null");if(saved&&typeof saved==="object"){progression.points=Math.max(0,Math.floor(Number(saved.points)||0));progression.commanders=saved.commanders&&typeof saved.commanders==="object"?saved.commanders:{ };}}catch(error){console.warn("Could not load commander skill trees:",error);}
+  }
+  window.setRiftboundCommanderProfileScope=function(scope,options={}){storageScope=typeof scope==="string"&&scope?scope:"guest";loadScopedCommanderProfile(storageScope==="guest"||!!options.fresh);renderSkillTree();refreshCommanderCards();publishSelection();return window.getRiftboundCommanderProfileExport();};
+  window.getRiftboundCommanderProfileExport=()=>({selectedId,progression:JSON.parse(JSON.stringify(progression))});
+  window.loadRiftboundCommanderProfile=function(raw){if(!raw||typeof raw!=="object")return false;const id=raw.selectedId;if(commanders.some(c=>c.id===id))selectedId=id;const p=raw.progression&&typeof raw.progression==="object"?raw.progression:{};progression={points:Math.max(0,Math.floor(Number(p.points)||0)),commanders:p.commanders&&typeof p.commanders==="object"?p.commanders:{}};if(storageScope!=="guest"){try{localStorage.setItem(scopedKey(storageKey),selectedId);localStorage.setItem(scopedKey(skillStorageKey),JSON.stringify(progression));}catch(error){console.warn("Could not cache commander profile:",error);}}publishSelection();renderSkillTree();return true;};
+  loadScopedCommanderProfile(true);
 
   function levelsFor(id){
     const raw=progression.commanders[id]||{};
     return Object.fromEntries(paths.map(path=>[path.id,Math.max(0,Math.min(MAX_LEVEL,Math.floor(Number(raw[path.id])||0)))]));
   }
   function saveProgression(){
-    try{localStorage.setItem(skillStorageKey,JSON.stringify(progression));}
-    catch(error){console.warn("Could not save commander skill trees:",error);}
+    if(storageScope!=="guest"){try{localStorage.setItem(scopedKey(skillStorageKey),JSON.stringify(progression));localStorage.setItem(scopedKey(storageKey),selectedId);}catch(error){console.warn("Could not save commander skill trees:",error);}}
+    window.riftboundCloudSaveProfile?.();
   }
   function getBonuses(id=selectedId){
     const levels=levelsFor(id);
@@ -66,8 +67,8 @@
     const summary=document.getElementById("hub-selected-commander");
     if(summary)summary.textContent=selected.name.toUpperCase()+" SELECTED";
     if(window.renderRiftboundSkillTree)window.renderRiftboundSkillTree();else renderSkillTree();
-    try{localStorage.setItem(storageKey,selectedId);}
-    catch(error){console.warn("Could not save selected commander:",error);}
+    if(storageScope!=="guest"){try{localStorage.setItem(scopedKey(storageKey),selectedId);}catch(error){console.warn("Could not save selected commander:",error);}}
+    window.riftboundCloudSaveProfile?.();
   }
   window.setRiftboundCommanderSelection=function(id){
     if(!commanders.some(c=>c.id===id)||window.isRiftboundRunActive?.())return;
