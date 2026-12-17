@@ -1,0 +1,85 @@
+/* CARD DRAFT SYSTEM — distinct illustrated identity for every card */
+.card-screen{width:min(1120px,96vw);max-height:92vh;overflow:auto;padding:clamp(18px,3vw,34px)}
+.card-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.reward-card{--card-accent:#b9a0e8;--card-ink:#211b2b;position:relative;isolation:isolate;overflow:hidden;min-height:320px;padding:22px 18px 18px;border:1px solid color-mix(in srgb,var(--card-accent) 70%,#ffffff 10%);border-radius:8px;background:linear-gradient(155deg,#29232f 0%,#17151d 58%,#101015 100%);color:#f5f0e7;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:inset 0 0 0 1px #ffffff0a;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.reward-card::before{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--card-accent) 45%,transparent);pointer-events:none;z-index:-1}
+.reward-card::after{content:"";position:absolute;width:170px;height:170px;right:-48px;top:66px;border:1px solid color-mix(in srgb,var(--card-accent) 26%,transparent);transform:rotate(45deg);box-shadow:0 0 0 12px color-mix(in srgb,var(--card-accent) 5%,transparent),0 0 0 26px color-mix(in srgb,var(--card-accent) 4%,transparent);pointer-events:none;z-index:-1}
+.reward-card:hover{transform:translateY(-5px);border-color:var(--card-accent);filter:brightness(1.12)}
+.reward-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
+.reward-card .card-rarity{font-size:10px;letter-spacing:.18em;font-weight:800;color:var(--card-accent)}
+.reward-card .card-icon{width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--card-accent);background:radial-gradient(circle,color-mix(in srgb,var(--card-accent) 20%,#18151e),#141219 72%);color:var(--card-accent);font-size:32px;text-shadow:0 0 18px color-mix(in srgb,var(--card-accent) 45%,transparent)}
+.reward-card strong{font-family:Georgia,serif;font-size:23px;line-height:1.08;max-width:90%}
+.reward-card .card-type{font-size:9px;letter-spacing:.17em;color:#c5b9a4;font-weight:800}
+.reward-card p{font-size:13px;line-height:1.55;color:#d0c8bc;margin:0;max-width:94%}
+.reward-card .card-pick{margin-top:auto;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--card-accent) 40%,transparent);width:100%;font-size:10px;letter-spacing:.16em;color:var(--card-accent);font-weight:800}
+.reward-card.rarity-common{--card-accent:#b6b9b8}
+.reward-card.rarity-rare{--card-accent:#73b7db}
+.reward-card.rarity-epic{--card-accent:#b49aeb}
+.reward-card.rarity-rift{--card-accent:#e08bba;background:linear-gradient(155deg,#39202f,#1c1521 60%,#100e16)}
+.reward-card.category-economy::after{border-radius:50%;transform:rotate(0);border-style:dashed}
+.reward-card.category-fortress::after{transform:rotate(45deg);border-width:3px}
+.reward-card.category-utility::after{transform:rotate(0);border-style:dotted}
+.reward-card.category-commander::after{border-radius:50% 50% 8px 8px;transform:rotate(0)}
+.reward-card.category-rift{box-shadow:inset 0 0 28px #d85b9a18,0 0 22px #d85b9a12}
+.card-draft-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:20px}
+.card-draft-actions button{min-height:42px;padding:0 18px;border:1px solid #665b70;background:#191720;color:#e8e0d4;font-size:10px;font-weight:800;letter-spacing:.12em;cursor:pointer}
+.card-draft-actions button:hover:not(:disabled){border-color:#c5a6ed;color:#fff}
+.card-draft-actions button:disabled{opacity:.35;cursor:not-allowed}
+.card-auto-pick{font-variant-numeric:tabular-nums;letter-spacing:.14em;color:#e0bf83;font-weight:800}
+@media(max-width:720px){.card-options{grid-template-columns:1fr;gap:12px}.reward-card{min-height:220px;padding:18px}.reward-card .card-icon{width:48px;height:48px;font-size:25px}.reward-card strong{font-size:20px}.card-screen{max-height:95vh}.card-draft-actions{flex-direction:column}.card-draft-actions button{width:100%}}
+
+
+/* Each named card gets its own frame treatment in addition to its unique sigil. */
+.reward-card.card-id-t01::before{border-style:double;border-radius:0;transform:rotate(-1deg) scale(.94);}
+.reward-card.card-id-t02::before{border-style:dashed;border-radius:10px;transform:rotate(10deg) scale(.94);}
+.reward-card.card-id-t03::before{border-style:dotted;border-radius:28px;transform:rotate(-4deg) scale(.94);}
+.reward-card.card-id-t04::before{border-style:solid;border-radius:50% 0 50% 0;transform:rotate(7deg) scale(.94);}
+.reward-card.card-id-t05::before{border-style:double;border-radius:0 50% 0 50%;transform:rotate(-7deg) scale(.94);}
+.reward-card.card-id-t06::before{border-style:dashed;border-radius:50%;transform:rotate(4deg) scale(.94);}
+.reward-card.card-id-t07::before{border-style:dotted;border-radius:0;transform:rotate(-10deg) scale(.94);}
+.reward-card.card-id-t08::before{border-style:solid;border-radius:10px;transform:rotate(1deg) scale(.94);}
+.reward-card.card-id-t09::before{border-style:double;border-radius:28px;transform:rotate(12deg) scale(.94);}
+.reward-card.card-id-t10::before{border-style:dashed;border-radius:50% 0 50% 0;transform:rotate(-2deg) scale(.94);}
+.reward-card.card-id-t11::before{border-style:dotted;border-radius:0 50% 0 50%;transform:rotate(9deg) scale(.94);}
+.reward-card.card-id-t12::before{border-style:solid;border-radius:50%;transform:rotate(-5deg) scale(.94);}
+.reward-card.card-id-t13::before{border-style:double;border-radius:0;transform:rotate(6deg) scale(.94);}
+.reward-card.card-id-t14::before{border-style:dashed;border-radius:10px;transform:rotate(-8deg) scale(.94);}
+.reward-card.card-id-t15::before{border-style:dotted;border-radius:28px;transform:rotate(3deg) scale(.94);}
+.reward-card.card-id-e01::before{border-style:double;border-radius:0 50% 0 50%;transform:rotate(7deg) scale(.9);}
+.reward-card.card-id-e02::before{border-style:dashed;border-radius:50%;transform:rotate(-11deg) scale(.9);}
+.reward-card.card-id-e03::before{border-style:dotted;border-radius:0;transform:rotate(2deg) scale(.9);}
+.reward-card.card-id-e04::before{border-style:solid;border-radius:10px;transform:rotate(15deg) scale(.9);}
+.reward-card.card-id-e05::before{border-style:double;border-radius:28px;transform:rotate(-3deg) scale(.9);}
+.reward-card.card-id-e06::before{border-style:dashed;border-radius:50% 0 50% 0;transform:rotate(10deg) scale(.9);}
+.reward-card.card-id-f01::before{border-style:dotted;border-radius:0 50% 0 50%;transform:rotate(-8deg) scale(.9);}
+.reward-card.card-id-f02::before{border-style:solid;border-radius:50%;transform:rotate(5deg) scale(.9);}
+.reward-card.card-id-f03::before{border-style:double;border-radius:0;transform:rotate(-13deg) scale(.9);}
+.reward-card.card-id-f04::before{border-style:dashed;border-radius:10px;transform:rotate(0deg) scale(.9);}
+.reward-card.card-id-f05::before{border-style:dotted;border-radius:28px;transform:rotate(13deg) scale(.9);}
+.reward-card.card-id-f06::before{border-style:solid;border-radius:50% 0 50% 0;transform:rotate(-5deg) scale(.9);}
+.reward-card.card-id-u01::before{border-style:double;border-radius:0 50% 0 50%;transform:rotate(8deg) scale(.9);}
+.reward-card.card-id-u02::before{border-style:dashed;border-radius:50%;transform:rotate(-10deg) scale(.9);}
+.reward-card.card-id-u03::before{border-style:dotted;border-radius:0;transform:rotate(3deg) scale(.9);}
+.reward-card.card-id-u04::before{border-style:solid;border-radius:10px;transform:rotate(-15deg) scale(.9);}
+.reward-card.card-id-u05::before{border-style:double;border-radius:28px;transform:rotate(-2deg) scale(.9);}
+.reward-card.card-id-u06::before{border-style:dashed;border-radius:50% 0 50% 0;transform:rotate(11deg) scale(.9);}
+.reward-card.card-id-r01::before{border-style:dotted;border-radius:0 50% 0 50%;transform:rotate(-7deg) scale(.9);}
+.reward-card.card-id-r02::before{border-style:solid;border-radius:50%;transform:rotate(6deg) scale(.9);}
+.reward-card.card-id-r03::before{border-style:double;border-radius:0;transform:rotate(-12deg) scale(.9);}
+.reward-card.card-id-r04::before{border-style:dashed;border-radius:10px;transform:rotate(1deg) scale(.9);}
+.reward-card.card-id-r05::before{border-style:dotted;border-radius:28px;transform:rotate(14deg) scale(.9);}
+.reward-card.card-id-r06::before{border-style:solid;border-radius:50% 0 50% 0;transform:rotate(-4deg) scale(.9);}
+.reward-card.card-id-c01::before{border-style:double;border-radius:0 50% 0 50%;transform:rotate(9deg) scale(.9);}
+.reward-card.card-id-c02::before{border-style:dashed;border-radius:50%;transform:rotate(-9deg) scale(.9);}
+.reward-card.card-id-c03::before{border-style:dotted;border-radius:0;transform:rotate(4deg) scale(.9);}
+.reward-card.card-id-c04::before{border-style:solid;border-radius:10px;transform:rotate(-14deg) scale(.9);}
+.reward-card.card-id-c05::before{border-style:double;border-radius:28px;transform:rotate(-1deg) scale(.9);}
+.reward-card.card-id-c06::before{border-style:dashed;border-radius:50% 0 50% 0;transform:rotate(12deg) scale(.9);}
+.card-spare-hands-overlay{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:20px;background:#08070beF;backdrop-filter:blur(8px)}
+.card-spare-hands-panel{width:min(520px,94vw);padding:30px;background:#17141d;border:1px solid #8e77a8;color:#f1e9dc;box-shadow:0 20px 70px #000b}
+.card-spare-hands-panel h3{font:700 28px Georgia,serif;margin:8px 0}
+.card-spare-hands-panel p:not(.prep-eyebrow){color:#c8bece;line-height:1.55}
+.card-spare-hands-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.card-spare-hands-options button{min-height:48px;padding:10px;border:1px solid #665b70;background:#211c29;color:#f1e9dc;font-weight:800;cursor:pointer}
+.card-spare-hands-options button:hover{border-color:#c5a6ed;background:#2c2338}
+@media(max-width:520px){.card-spare-hands-options{grid-template-columns:1fr}}
