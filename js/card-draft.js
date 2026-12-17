@@ -67,6 +67,7 @@
     }));
     return cards.filter(card => {
       if ((context.ownedCounts?.[card.id] || 0) >= (card.stackCap || 1)) return false;
+      if (card.id === "R03" && Number(context.currentLives || 0) < 2) return false;
       if (card.commander && card.commander !== context.commander) return false;
       const target = card.target || {};
       if (target.tagsAny?.length && !target.tagsAny.some(tag => teamTags.has(tag))) return false;
@@ -77,13 +78,19 @@
 
   function weightedPick(pool, rng=Math.random) {
     if (!pool.length) return null;
-    const total = pool.reduce((sum, card) => sum + (rarityWeight[card.rarity] || 0), 0);
+    const groups = Object.keys(rarityWeight).map(rarity => ({
+      rarity,
+      cards:pool.filter(card => card.rarity === rarity),
+      weight:rarityWeight[rarity]
+    })).filter(group => group.cards.length);
+    const total = groups.reduce((sum, group) => sum + group.weight, 0);
     let roll = rng() * total;
-    for (const card of pool) {
-      roll -= rarityWeight[card.rarity] || 0;
-      if (roll < 0) return card;
+    for (const group of groups) {
+      roll -= group.weight;
+      if (roll < 0) return group.cards[Math.floor(rng()*group.cards.length)];
     }
-    return pool[pool.length-1];
+    const last=groups[groups.length-1];
+    return last.cards[Math.floor(rng()*last.cards.length)];
   }
 
   function rollOffer(context={}, options={}) {
