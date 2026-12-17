@@ -342,3 +342,15 @@
   display:block;width:76px;height:20px;object-fit:contain;
   image-rendering:pixelated;flex:0 0 auto;opacity:.72;
 }
+
+
+/* Huntmaster forest-green and rust-red commander art */
+.commander-card-art-huntmaster{
+  height:clamp(170px,20vw,235px);
+  background:radial-gradient(ellipse at 50% 78%,rgba(111,139,74,.22),rgba(8,12,10,.05) 72%);
+  border-color:rgba(160,105,73,.34);
+}
+.commander-card-art-huntmaster img{width:100%;height:100%;object-fit:contain;object-position:center bottom;}
+.huntmaster-passive-notch{display:inline-block;width:28px;height:20px;flex:0 0 auto;position:relative;margin-right:3px;}
+.huntmaster-passive-notch::before{content:"";position:absolute;left:12px;top:3px;width:3px;height:14px;background:#D94D4D;box-shadow:0 0 7px rgba(217,77,77,.55);}
+.huntmaster-passive-notch::after{content:"";position:absolute;left:7px;top:8px;width:13px;height:3px;background:#F0B0A0;transform:rotate(-45deg);}
