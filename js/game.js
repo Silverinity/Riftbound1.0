@@ -1668,7 +1668,7 @@ function spawnEnemy(type,waveNumber){
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
   const spawnPoint=getPathPoints(pathBranch)[0];
-  const enemy={type,name:d.name,x:spawnPoint.x,y:spawnPoint.y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,pathBranch,animationTime:Math.random()*.6};
+  const enemy={type,name:d.name,x:spawnPoint.x,y:spawnPoint.y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,pathBranch,waveNumber,animationTime:Math.random()*.6};
 
   currentRun.enemies.push(enemy);
 }
@@ -2089,13 +2089,31 @@ function updateProjectiles(dt){
     }p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;return true;
   });currentRun.enemies=currentRun.enemies.filter(e=>e.health>0);
 }
+function checkEconomyWavePayouts(){
+  if(!currentRun?.waveActive)return;
+  if(!Array.isArray(currentRun._economyPaidWaves))currentRun._economyPaidWaves=[];
+  for(let wave=1;wave<=currentRun.currentWave;wave++){
+    if(currentRun._economyPaidWaves.includes(wave))continue;
+    const stillSpawning=currentRun.spawnBatches.some(batch=>batch.wave===wave&&batch.queue.length>0);
+    const enemiesRemain=currentRun.enemies.some(enemy=>enemy.waveNumber===wave);
+    if(stillSpawning||enemiesRemain)continue;
+    currentRun._economyPaidWaves.push(wave);
+    const unitIncome=currentRun.towers.reduce((sum,t)=>{
+      const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;
+      const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+      return sum+Math.floor(base*(1+(trait.income||0)));
+    },0);
+    if(unitIncome>0){
+      awardBattleGold(unitIncome);
+      showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");
+    }
+  }
+}
 function checkWaveCompletion(){
   if(!currentRun.waveActive||currentRun.spawnBatches.length||currentRun.enemies.length)return;
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
-    if(unitIncome>0){awardBattleGold(unitIncome);showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");}
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
@@ -2337,7 +2355,7 @@ function gameLoop(timestamp){
         setWaveStatus("WAVE "+total+" ACTIVE · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
       }
     }
-    if(!(currentRun.vaelEclipseTimer>0))checkWaveCompletion();
+    if(!(currentRun.vaelEclipseTimer>0)){checkEconomyWavePayouts();checkWaveCompletion();}
   }
   updateActTimer();
   // At 3×, keep simulation updates running every frame but limit expensive canvas redraws to 30 FPS.
@@ -2555,7 +2573,7 @@ function updateTowerPanel(){
     panel.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>upgradeSelectedTower(b.dataset.upgrade)));panel.querySelector("[data-vael-ultimate]")?.addEventListener("click",activateVaelUltimate);panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
   if(t.type==="bank"||t.type==="skyscraper"){
-    const baseIncome=t.type==="bank"?35+(t.level-1)*20:130+(t.level-1)*60,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},income=Math.floor(baseIncome*(1+(trait.income||0))),next=Math.floor((baseIncome+(t.type==="bank"?20:60))*(1+(trait.income||0))),traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
+    const baseIncome=t.type==="bank"?100+(t.level-1)*60:350+(t.level-1)*180,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},income=Math.floor(baseIncome*(1+(trait.income||0))),next=Math.floor((baseIncome+(t.type==="bank"?60:180))*(1+(trait.income||0))),traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
     panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="bank"?"♜":"▥")+'</span><div><small>'+t.type.toUpperCase()+' · LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div><div class="tower-stat"><span>Income per cleared wave</span><strong>+'+income+' G</strong></div><div class="tower-stat"><span>Next level income</span><strong>+'+next+' G</strong></div>'+(traitInfo?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+traitInfo.name+' · +'+Math.round((trait.income||0)*100)+'% INCOME</strong></div>':"")+'<p class="panel-upgrade-title">ECONOMY UPGRADE · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="income">Improve royal revenue <span>Increase gold per wave</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three upgrades available · Income is paid after each cleared wave.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*.5)+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE TOWER · '+Math.floor(getTowerInvestment(t)*.5)+' G</button>';
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("income"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
