@@ -114,7 +114,7 @@ wardenHudPassiveImage.onload=()=>{
 wardenHudPassiveImage.onerror=()=>console.warn("The Warden HUD/passive artwork could not be loaded.");
 wardenHudPassiveImage.src="assets/commanders/warden/warden_hud_and_passive.png";
 
-const arcanistIdleImage=new Image(),arcanistRiftImage=new Image(),arcanistHudIconImage=new Image(),arcanistPassiveCueImage=new Image();
+const arcanistIdleImage=new Image(),arcanistRiftImage=new Image(),arcanistHudIconImage=new Image();
 const arcanistIdleFrameBounds=[];
 function scanArcanistIdleFrames(){
   arcanistIdleFrameBounds.length=0;
@@ -140,7 +140,7 @@ arcanistRiftImage.src="assets/commanders/arcanist/rift_surge_effect.png";
 arcanistHudIconImage.onload=()=>updateCommanderAbilityButton();
 arcanistHudIconImage.onerror=()=>console.warn("The Arcanist HUD icon could not be loaded.");
 arcanistHudIconImage.src="assets/commanders/arcanist/arcanist_hud_icon.png";
-arcanistPassiveCueImage.src="assets/commanders/arcanist/arcane_tower_passive_cue.png";
+
 
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
