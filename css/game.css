@@ -1182,3 +1182,41 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
   #game-screen .wave-counter strong { font-size: 14px; }
   #game-screen .battle-bottom-bar .tower-button { flex-basis: 70px; min-width: 70px; max-width: 70px; }
 }
+
+
+/* Mobile placement confirmation: float the action buttons above the tower toolbar. */
+@media (max-width: 700px) {
+  #game-screen #placement-action-panel:not([hidden]) {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 142px);
+    z-index: 10060;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: auto;
+    padding: 10px;
+    background: rgba(15, 11, 23, .97);
+    border: 1px solid #8E72A7;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .55);
+    pointer-events: auto;
+  }
+  #game-screen #placement-action-panel button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 10px;
+    touch-action: manipulation;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  #game-screen #placement-action-panel:not([hidden]) {
+    left: 50%;
+    right: auto;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 82px);
+    width: min(360px, calc(100vw - 24px));
+    transform: translateX(-50%);
+  }
+}
