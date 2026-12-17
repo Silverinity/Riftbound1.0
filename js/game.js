@@ -1303,7 +1303,7 @@ function startWave(automatic=false){
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
   currentRun.waitingForWave=false;
-  currentRun.waveStarted=true;
+  currentRun.waveStarted=true;\n  if(!automatic)document.dispatchEvent(new CustomEvent("riftbound:wave-started"));
   currentRun.spawnBatches.push({wave:currentRun.currentWave,queue:createWaveQueue(currentRun.currentWave),timer:0});
   currentRun.waveIntervalTimer=currentRun.raid?0:(currentRun.currentWave<waveLimit?7.5:0);
   const total=currentRun.currentWave;
@@ -2079,7 +2079,7 @@ function selectTower(type,unitUid){
   if(!towerTypes[type])return;
   selectedTower=type;selectedTowerUnitUid=unitUid||null;selectedTowerEntity=null;pendingTowerPlacement=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.toggle("selected",b.dataset.tower===type&&b.dataset.unitUid===selectedTowerUnitUid));
-  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — CHOOSE A LOCATION");
+  updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — CHOOSE A LOCATION");\n  document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"build",type}}));
 }
 document.getElementById("placement-place-button")?.addEventListener("click",()=>{
   if(!selectedTower||!pendingTowerPlacement||!currentRun)return;
@@ -2266,7 +2266,7 @@ function showActRewardScreen(){
   completedRun.waveActive=false;
   completedRun.runFinished=true;
   const overlay=document.getElementById("act-reward-overlay");
-  if(overlay)overlay.hidden=false;
+  if(overlay)overlay.hidden=false;\n  if(completedRun.story && completedRun.area===1 && (completedRun.storyAct||1)===1 && window.riftboundTutorialIsActive?.())document.dispatchEvent(new CustomEvent("riftbound:act-completed"));
   const area=completedRun.area,act=completedRun.storyAct||1;
   const areaName=areas[area-1]?.name||("STORY "+area);
   const setText=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value;};
