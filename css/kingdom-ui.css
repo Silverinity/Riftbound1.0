@@ -2032,14 +2032,16 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
 .raid-act-detail .mode-detail-stat{margin-top:0}
 
 
-/* Warden and Arcanist now use their dedicated pixel-art portraits in the card body.
+/* Warden, Arcanist and Huntmaster use dedicated pixel-art portraits in the card body.
    Hide the legacy SVG illustration above the card header to avoid showing two models. */
 .commander-card[data-commander-id="warden"]:before,
-.commander-card[data-commander-id="arcanist"]:before{
+.commander-card[data-commander-id="arcanist"]:before,
+.commander-card[data-commander-id="huntmaster"]:before{
   background-image:none;
   opacity:0;
 }
 .commander-card[data-commander-id="warden"] .commander-card-top,
-.commander-card[data-commander-id="arcanist"] .commander-card-top{
+.commander-card[data-commander-id="arcanist"] .commander-card-top,
+.commander-card[data-commander-id="huntmaster"] .commander-card-top{
   margin-top:12px;
 }
