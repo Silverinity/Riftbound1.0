@@ -2069,18 +2069,11 @@ function handleBattlefieldClick(e){
     .sort((a,b)=>a.distance-b.distance)[0]?.tower;
   if(hit&&!pendingTowerPlacement){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"battlefield",type:hit.type}}));return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
-  if(pendingTowerPlacement){showBattleMessage("CHOOSE PLACE OR CANCEL");return;}
-  const type=towerTypes[selectedTower];
-  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED · "+getTowerLimit(selectedTower,selectedTowerUnitUid)+"/"+getTowerLimit(selectedTower,selectedTowerUnitUid));updateTowerButtons();return;}
-  if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
-  if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
-  pendingTowerPlacement={x:p.x,y:p.y};
-  updatePlacementControlsHint();
-  showBattleMessage("PLACE "+type.name.toUpperCase()+" HERE?");
+  placeSelectedTowerAt(p);
 }
 function updatePlacementControlsHint(){
   const panel=document.getElementById("placement-action-panel");
-  if(panel)panel.hidden=!selectedTower||!pendingTowerPlacement;
+  if(panel)panel.hidden=!selectedTower;
 }
 function cancelTowerPlacement(){
   selectedTower=null;selectedTowerUnitUid=null;pendingTowerPlacement=null;
@@ -2094,12 +2087,14 @@ function selectTower(type,unitUid){
   updateTowerPanel();updatePlacementControlsHint();showBattleMessage(type.toUpperCase()+" SELECTED — CHOOSE A LOCATION");
   document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"build",type}}));
 }
-document.getElementById("placement-place-button")?.addEventListener("click",()=>{
-  if(!selectedTower||!pendingTowerPlacement||!currentRun)return;
-  const type=towerTypes[selectedTower],p=pendingTowerPlacement;
-  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED");updateTowerButtons();cancelTowerPlacement();return;}
-  if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");cancelTowerPlacement();return;}
-  if(!canBuild(p.x,p.y)){pendingTowerPlacement=null;updatePlacementControlsHint();showBattleMessage("THAT LOCATION IS NO LONGER AVAILABLE — CHOOSE ANOTHER");return;}
+function placeSelectedTowerAt(p){
+  if(!selectedTower||!currentRun)return;
+  const type=towerTypes[selectedTower];
+  if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){
+    showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED");updateTowerButtons();return;
+  }
+  if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
+  if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;
   const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);
   currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
@@ -2108,7 +2103,7 @@ document.getElementById("placement-place-button")?.addEventListener("click",()=>
   selectedTower=null;selectedTowerUnitUid=null;pendingTowerPlacement=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
   updateGameDisplay();updatePlacementControlsHint();persistRunCheckpoint("battle");showBattleMessage(type.name.toUpperCase()+" BUILT");
-});
+}
 document.getElementById("placement-cancel-button")?.addEventListener("click",cancelTowerPlacement);
 function getTowerInvestment(t){
   if(Number.isFinite(t.investedGold))return Math.max(0,t.investedGold);
