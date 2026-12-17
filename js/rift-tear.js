@@ -193,7 +193,7 @@
   window.removeEventListener("resize",resize);document.removeEventListener("visibilitychange",visibility);
   if(window.__riftTearActive)window.__riftTearActive=false;
  }
- function visibility(){state.hidden=document.hidden;state.last=performance.now();}
+ function visibility(){state.hidden=document.hidden;state.last=performance.now();if(state.hidden)play("silence");else if(state.phase==="TENSION")play("tension");}
  function start(results){
   if(!Array.isArray(results)||!results.length)return;
   if(window.riftboundSettings?.skipSummonAnimation)return;
