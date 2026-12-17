@@ -108,7 +108,7 @@ function skip(){
 function confirmSkip(){
  $("rift-tutorial-skip-confirm").hidden=true;
  clearHighlight();active=false;root.hidden=true;step="complete";writeState({step,completed:true,skipped:true,freeSummonGranted:false});
- window.riftboundAbandonTutorialBattle?.();
+ if(!document.getElementById("game-screen")?.hidden)window.riftboundAbandonTutorialBattle?.();
  window.riftboundTutorialReturnToHub?.();
 }
 function event(name){if(!active||!waitFor||name!==waitFor)return;waitFor=null;clearHighlight();const map={"archer-selected":"archer-selected","tower-placed":"tower-placed","wave-started":"wave-started","tower-selected":"tower-selected","tower-upgraded":"tower-upgraded","lobby-returned":"lobby-returned","summoning-opened":"summoning-opened","tutorial-summon-completed":"tutorial-summon-completed","inventory-opened":"inventory-opened"};step=map[name]||step;next();}
