@@ -16,7 +16,7 @@
   rarityOrder:["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"],
   frames:{crack:6,open:2,loop:4,collapse:4,burst:5},
   colors:{void:"#07070D",ink:"#09070D",silhouette:"#000000",white:"#FFFFFF",gold:"#FFD34D",crimson:"#FF3B4D"},
-  blackoutMs:300,skipSilhouetteMs:200,tensionParticleRate:18,tensionParticleBatch:4,
+  blackoutMs:300,skipSilhouetteMs:200,tensionParticleRate:18,tensionParticleBatch:4,cardRevealMs:200,cardStaggerMs:70,particleLifeMin:.55,particleLifeRange:.7,
   lowEffectsFactor:.5,mobileFactor:.5,hitstopFrames:3,mythicHitstopFrames:6
  };
  const RANK=Object.fromEntries(CONFIG.rarityOrder.map((r,i)=>[r,i]));
@@ -40,7 +40,7 @@
  function makeOverlay(results){
   const overlay=document.createElement("div");overlay.className="rt-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Rift Tear summon reveal");
   overlay.innerHTML='<div class="rt-backdrop"></div><div class="rt-stage"><header class="rt-header"><p>THE RIFTBOUND SUMMONING GATE</p><h2>RIFT TEAR</h2></header><canvas class="rt-canvas" aria-hidden="true"></canvas><div class="rt-status" aria-live="polite">THE VEIL IS THINNING</div><div class="rt-single-reveal"></div><div class="rt-grid" hidden></div><div class="rt-controls"><button type="button" class="rt-skip">SKIP</button><button type="button" class="rt-skip-all" hidden>SKIP ALL</button></div><p class="rt-hint">THE RIFT REMEMBERS EVERY OFFERING</p></div>';
-  document.body.appendChild(overlay);state.overlay=overlay;state.canvas=overlay.querySelector("canvas");state.ctx=state.canvas.getContext("2d",{alpha:true});resize();
+  document.body.appendChild(overlay);state.overlay=overlay;overlay.style.setProperty("--rt-card-reveal-ms",CONFIG.cardRevealMs+"ms");overlay.style.setProperty("--rt-card-stagger-ms",CONFIG.cardStaggerMs+"ms");state.canvas=overlay.querySelector("canvas");state.ctx=state.canvas.getContext("2d",{alpha:true});resize();
   return overlay;
  }
  function resize(){if(!state.canvas||!state.overlay)return;const rect=state.overlay.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);state.dpr=dpr;state.canvas.width=Math.max(1,Math.floor(rect.width*dpr));state.canvas.height=Math.max(1,Math.floor(rect.height*dpr));state.canvas.style.width=rect.width+"px";state.canvas.style.height=rect.height+"px";state.ctx.setTransform(dpr,0,0,dpr,0,0);state.ctx.imageSmoothingEnabled=false;}
@@ -50,7 +50,7 @@
   const amount=Math.min(CONFIG.particles.max,Math.floor((countOverride??CONFIG.particles[rarity]??28)*factor()));
   for(let i=0;i<amount;i++){
    let p=state.pool.pop()||{};const angle=Math.random()*Math.PI*2,dist=Math.min(w,h)*(.28+Math.random()*.22);
-   Object.assign(p,{x:Math.round(cx+Math.cos(angle)*dist),y:Math.round(cy+Math.sin(angle)*dist),vx:0,vy:0,size:2+Math.floor(Math.random()*4),life:.55+Math.random()*.7,max:.55+Math.random()*.7,color:palette(rarity)[1+Math.floor(Math.random()*3)]});
+   Object.assign(p,{x:Math.round(cx+Math.cos(angle)*dist),y:Math.round(cy+Math.sin(angle)*dist),vx:0,vy:0,size:2+Math.floor(Math.random()*4),life:CONFIG.particleLifeMin+Math.random()*CONFIG.particleLifeRange,max:CONFIG.particleLifeMin+Math.random()*CONFIG.particleLifeRange,color:palette(rarity)[1+Math.floor(Math.random()*3)]});
    p.vx=(cx-p.x)/p.life;p.vy=(cy-p.y)/p.life;state.particles.push(p);
   }
   if(state.particles.length>CONFIG.particles.max)state.particles.splice(0,state.particles.length-CONFIG.particles.max);
