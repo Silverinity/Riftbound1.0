@@ -65,14 +65,13 @@
   const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=Math.round(w/2),cy=Math.round(h*.49),colors=palette(rarity);
   const p=clamp(time,0,1),frame=phase==="CRACK"?Math.min(CONFIG.frames.crack-1,Math.floor(p*CONFIG.frames.crack)):phase==="TENSION"?Math.floor(p*CONFIG.frames.loop):phase==="SILENCE"?CONFIG.frames.open-1:phase==="SILHOUETTE"?Math.min(CONFIG.frames.collapse-1,Math.floor(p*CONFIG.frames.collapse)):phase==="IMPACT"?Math.min(CONFIG.frames.burst-1,Math.floor(p*CONFIG.frames.burst)):0,open=phase==="CRACK"?p*.35:phase==="TENSION"?.35+p*.55:phase==="SILENCE"?.9:phase==="IMPACT"?1:phase==="SILHOUETTE"?1-p*.45:phase==="REVEAL"?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
-  if(phase==="PRESS"){ctx.fillStyle=CONFIG.colors.silhouette;ctx.fillRect(cx-2,cy-2,4,4);ctx.strokeStyle=colors[2];ctx.lineWidth=2;ctx.strokeRect(cx-12,cy-12,24,24);}
+  if(phase==="PRESS"){ctx.fillStyle=CONFIG.colors.silhouette;ctx.fillRect(cx-2,cy-2,4,4);pixelLine(ctx,cx-12,cy-12,cx+12,cy-12,colors[2],2);pixelLine(ctx,cx-12,cy+12,cx+12,cy+12,colors[2],2);pixelLine(ctx,cx-12,cy-12,cx-12,cy+12,colors[2],2);pixelLine(ctx,cx+12,cy-12,cx+12,cy+12,colors[2],2);}
   else{
    const radius=Math.round(8+Math.min(w,h)*.25*ease(open));
    ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);
    pixelRing(ctx,cx,cy,radius,colors[2],4);pixelRing(ctx,cx,cy,Math.max(3,radius-7),colors[1],2);
    const spokes=phase==="CRACK"?6+frame:phase==="TENSION"?10+frame:phase==="SILHOUETTE"?Math.max(4,14-frame*2):14;
-   ctx.strokeStyle=colors[0];ctx.lineWidth=2;
-   for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes+time*1.4,x1=Math.round(cx+Math.cos(a)*(radius-4)),y1=Math.round(cy+Math.sin(a)*(radius-4)),x2=Math.round(cx+Math.cos(a+0.12)*(radius+7)),y2=Math.round(cy+Math.sin(a+0.12)*(radius+7));ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+   for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes+time*1.4,x1=Math.round(cx+Math.cos(a)*(radius-4)),y1=Math.round(cy+Math.sin(a)*(radius-4)),x2=Math.round(cx+Math.cos(a+0.12)*(radius+7)),y2=Math.round(cy+Math.sin(a+0.12)*(radius+7));pixelLine(ctx,x1,y1,x2,y2,colors[0],2);}
    if(phase==="SILHOUETTE"||phase==="REVEAL"){ctx.fillStyle=CONFIG.colors.void;ctx.fillRect(cx-2,cy-radius+3,4,radius*2-6);}
    if(phase==="CRACK"){ctx.fillStyle=colors[0];for(let i=0;i<frame+1;i++){const a=i*Math.PI*2/6;ctx.fillRect(Math.round(cx+Math.cos(a)*(radius+5)),Math.round(cy+Math.sin(a)*(radius+5)),3,3);}}
   }
@@ -88,6 +87,7 @@
   ctx.restore();
  }
  function flash(ctx,w,h,alpha,color){ctx.save();ctx.globalAlpha=clamp(alpha,0,1);ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;ctx.fillRect(0,0,w,h);ctx.restore();}
+ function pixelLine(ctx,x0,y0,x1,y1,color,size){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;while(true){ctx.fillRect(x0,y0,size,size);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}ctx.restore();}
  function pixelRing(ctx,cx,cy,r,color,size){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.fillStyle=color;const steps=Math.max(16,Math.floor(r*1.1));for(let i=0;i<steps;i++){const a=i*Math.PI*2/steps,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);ctx.fillRect(x,y,size,size);}ctx.restore();}
  function ring(ctx,cx,cy,r,color,width){pixelRing(ctx,cx,cy,r,color,Math.max(2,Math.round(width)));}
  function drawMultiRifts(time,phase,rarity){
