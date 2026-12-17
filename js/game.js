@@ -484,8 +484,8 @@ const towerTypes = {
   archer:{name:"Archer Tower",rarity:"RARE",cost:50,damage:10,range:120,fireRate:1,color:"#B99AE8",projectileSpeed:330,upgradeCost:65,maxPlaced:5},
   arcane:{name:"Mage Tower",rarity:"EPIC",cost:100,damage:34,range:112,fireRate:.8,color:"#75B8E8",projectileSpeed:280,upgradeCost:90,maxPlaced:5},
   cannon:{name:"Cannon Tower",rarity:"LEGENDARY",cost:125,damage:48,range:145,fireRate:.4,color:"#D9A56C",projectileSpeed:230,upgradeCost:110,maxPlaced:5},
-  bank:{name:"Royal Bank",rarity:"EPIC",cost:350,damage:0,range:0,fireRate:0,color:"#D9B66D",upgradeCosts:[250,350,450],maxPlaced:3,economy:true},
-  skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:950,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
+  bank:{name:"Royal Bank",rarity:"EPIC",cost:250,damage:0,range:0,fireRate:0,color:"#D9B66D",upgradeCosts:[250,350,450],maxPlaced:3,economy:true},
+  skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:650,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
   "goblin-camp":{name:"Goblin Camp",rarity:"MYTHIC",cost:650,damage:0,range:0,fireRate:0,color:"#91A85C",upgradeCost:500,maxPlaced:1,summoner:true},
   "vael-zhar":{name:"Sovereign Vael’Zhar",rarity:"MYTHIC",cost:900,damage:15,range:300,fireRate:.29,color:"#BBA0F3",projectileSpeed:175,upgradeCost:180,maxPlaced:1}
 };
@@ -1630,6 +1630,7 @@ function startWave(automatic=false){
   if(!currentRun||currentRun.gameOver||currentRun.currentWave>=waveLimit)return;
   if(currentRun.waveActive&&!automatic)return;
   currentRun.currentWave++;
+  awardBattleGold(350);
   if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
@@ -2094,9 +2095,7 @@ function checkWaveCompletion(){
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
     const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?35+(t.level-1)*20:t.type==="skyscraper"?130+(t.level-1)*60:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
-    const baseWaveIncome=350,totalWaveIncome=baseWaveIncome+unitIncome;
-    awardBattleGold(totalWaveIncome);
-    showBattleMessage("WAVE INCOME · +"+baseWaveIncome+" BASE"+(unitIncome>0?" + "+unitIncome+" FROM ECONOMY UNITS":"")+" = "+totalWaveIncome+" GOLD");
+    if(unitIncome>0){awardBattleGold(unitIncome);showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");}
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
