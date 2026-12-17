@@ -468,6 +468,7 @@
         return;
       }
       if (response.ok && data.authenticated) {
+        byId("new-run").disabled = true;
         discordAuthenticated = true;
         cloudProfileReady = false;
         discordUserId = String(data.user?.id || "");
