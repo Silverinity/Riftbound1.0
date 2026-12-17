@@ -670,7 +670,7 @@ function updateGameDisplay(options={}){
   updateCommanderHud();
   if(options.refreshTowers!==false){updateTowerButtons();updateTowerPanel();}
 }
-function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0))+((currentRun?.placementBonusTowerType===type)?1:0);}
+function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0))+((currentRun?.placementBonusTowerType===type)?getCardEffect("placementBonus"):0);}
 function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
 function updateTowerButtons(){
   const root=document.getElementById("tower-options");if(!root)return;
@@ -1698,7 +1698,7 @@ function startWave(automatic=false){
   let cardWaveGold=getCardEffect("goldPerWave");
   if(currentRun.currentWave===1)cardWaveGold+=getCardEffect("firstWaveGold");
   if(hasRunCard("E06"))cardWaveGold+=Math.min(getCardEffect("interestCap"),Math.floor(currentRun.gold*getCardEffect("interestPct")));
-  if(hasRunCard("R05")){currentRun.riftGamblerBad=Math.random()>=.5;if(!currentRun.riftGamblerBad)cardWaveGold+=40;}
+  if(getCardEffect("gamble")>0){currentRun.riftGamblerBad=Math.random()>=.5;if(!currentRun.riftGamblerBad)cardWaveGold+=40;}
   awardBattleGold(350+economyIncome+cardWaveGold);
   if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
@@ -1987,7 +1987,7 @@ function damageEnemy(e,dmg,applyPassive=true){
       if(getCardEffect("bossHeal")>0)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+getCardEffect("bossHeal"));
       showBattleMessage("BOSS DEFEATED · "+(e.name||enemyTypes[e.type].name)+" · BONUS "+bossBonus+" GOLD");
     }
-    if((bonuses.burnSpread||trait.burnSpread||hasRunCard("C05"))&&e.burnTimer>0){const spreadDuration=(trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0))+getCardEffect("infernoBurnDuration");const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
+    if((bonuses.burnSpread||trait.burnSpread||getCardEffect("burnSpread")>0)&&e.burnTimer>0){const spreadDuration=(trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0))+getCardEffect("infernoBurnDuration");const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
     const summonChance=(getRunCommanderId()==="necromancer"?.2:0)+(bonuses.summonChance||0)+(trait.summonChance||0);
     const guaranteedSoul=bonuses.everyFifthSoul&&currentRun.stats.enemiesKilled%5===0;
     if(applyPassive&&(Math.random()<summonChance||guaranteedSoul)){
@@ -2173,7 +2173,7 @@ function activateCommanderAbility(){
   if(window.riftboundPlayCommanderSfx)window.riftboundPlayCommanderSfx(id);
   const cooldownReduction=Math.min(.3,(currentRun.skillBonuses?.cooldown||0)+getCardEffect("commanderCooldownPct"));
   currentRun.abilityCooldown=Math.max(5,ability.cooldown*(1-cooldownReduction)*(1+getCardEffect("commanderCooldownIncrease")));
-  if(hasRunCard("U06")&&!currentRun.abilityRefundUsedThisWave){currentRun.abilityCooldown*=.5;currentRun.abilityRefundUsedThisWave=true;}
+  if(getCardEffect("abilityCooldownRefund")>0&&!currentRun.abilityRefundUsedThisWave){currentRun.abilityCooldown*=1-getCardEffect("abilityCooldownRefund");currentRun.abilityRefundUsedThisWave=true;}
   const abilityButton=document.getElementById("commander-ability-button");
   if(abilityButton){
     abilityButton.classList.remove("ability-activated");
@@ -2408,8 +2408,8 @@ function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
   stopCardDraftClock();
   currentRun.cards.push(id);
-  if(id==="R01")awardBattleGold(150);
-  if(id==="R03"){currentRun.castleHealth=Math.max(1,currentRun.castleHealth-1);currentRun.pendingBloodPactEpic=true;}
+  if(id==="R01")awardBattleGold(getCardEffect("instantGold"));
+  if(id==="R03"){currentRun.castleHealth=Math.max(1,currentRun.castleHealth-getCardEffect("loseLife"));currentRun.pendingBloodPactEpic=getCardEffect("bonusEpicPick")>0;}
   if(cardDraftGuaranteeArea!==null){
     currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
     if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
