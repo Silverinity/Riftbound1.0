@@ -394,7 +394,7 @@ function initBattlefield(){
   currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();
 }
 function updateActTimer(){const timer=document.getElementById("act-timer");if(!timer||!currentRun?.actStartedAt)return;const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
-function awardBattleGold(amount){const value=Math.max(0,Math.floor(Number(amount)||0));if(!value||!currentRun)return;currentRun.gold+=value;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+value;const popup=document.getElementById("gold-gain-popup");if(popup){popup.textContent="+"+value.toLocaleString();popup.classList.remove("show");void popup.offsetWidth;popup.classList.add("show");}}
+function awardBattleGold(amount){const value=Math.max(0,Math.floor(Number(amount)||0));if(!value||!currentRun)return;currentRun.gold+=value;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+value;const display=document.getElementById("gold-display");if(display)display.textContent=Math.floor(currentRun.gold).toLocaleString();if(typeof updateTowerButtons==="function")updateTowerButtons();const popup=document.getElementById("gold-gain-popup");if(popup){popup.textContent="+"+value.toLocaleString();popup.classList.remove("show");void popup.offsetWidth;popup.classList.add("show");}}
 function updateGameDisplay(options={}){
   if(!currentRun)return;
   document.getElementById("gold-display").textContent=Math.floor(currentRun.gold);
