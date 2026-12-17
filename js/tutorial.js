@@ -178,7 +178,7 @@ $("rift-tutorial-next").addEventListener("click",next);
 $("rift-tutorial-skip").addEventListener("click",skip);
 $("rift-tutorial-skip-cancel").addEventListener("click",()=>$("rift-tutorial-skip-confirm").hidden=true);
 $("rift-tutorial-skip-confirmed").addEventListener("click",confirmSkip);
-document.addEventListener("riftbound:tower-selected",e=>{if(e.detail?.source==="build"&&e.detail?.type==="archer")event("archer-selected");else if(step==="select-placed"&&e.detail?.type==="archer")event("tower-selected");});
+document.addEventListener("riftbound:tower-selected",e=>{if(e.detail?.source==="build"&&e.detail?.type==="archer")event("archer-selected");else if((step==="select-placed"||step==="upgrade-damage")&&e.detail?.type==="archer")event("tower-selected");});
 document.addEventListener("riftbound:tower-placed",e=>{if(e.detail?.type==="archer")event("tower-placed");});
 document.addEventListener("riftbound:wave-started",()=>event("wave-started"));
 document.addEventListener("riftbound:tower-upgraded",e=>{if(e.detail?.type==="archer"&&e.detail?.stat==="damage")event("tower-upgraded");});
