@@ -2055,7 +2055,7 @@ let pendingTowerPlacement=null;
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
   const hit=[...currentRun.towers].reverse().find(t=>Math.abs(p.x-t.x)<=20&&Math.abs(p.y-t.y)<=20);
-  if(hit&&!pendingTowerPlacement){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");return;}
+  if(hit&&!pendingTowerPlacement){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"battlefield",type:hit.type}}));return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   if(pendingTowerPlacement){showBattleMessage("CHOOSE PLACE OR CANCEL");return;}
   const type=towerTypes[selectedTower];
@@ -2089,7 +2089,7 @@ document.getElementById("placement-place-button")?.addEventListener("click",()=>
   if(!canBuild(p.x,p.y)){pendingTowerPlacement=null;updatePlacementControlsHint();showBattleMessage("THAT LOCATION IS NO LONGER AVAILABLE — CHOOSE ANOTHER");return;}
   currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;
   const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);
-  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
+  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});\n  document.dispatchEvent(new CustomEvent("riftbound:tower-placed",{detail:{type:selectedTower}}));
   window.riftboundPlaySfx?.("build");
   selectedTower=null;selectedTowerUnitUid=null;pendingTowerPlacement=null;
   document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));
@@ -2123,7 +2123,7 @@ function upgradeSelectedTower(stat){
   const t=selectedTowerEntity;if(!t||!currentRun)return;const cost=getTowerUpgradeCost(t);
   if(t.level>=4){showBattleMessage("THIS TOWER IS FULLY UPGRADED");return;}
   if(currentRun.gold<cost){showBattleMessage("NOT ENOUGH GOLD FOR THIS UPGRADE");return;}
-  currentRun.gold-=cost;currentRun.stats.goldSpent+=cost;t.investedGold=getTowerInvestment(t)+cost;t.upgrades[stat]=(t.upgrades[stat]||0)+1;t.level++;t.cooldown=0;updateGameDisplay();persistRunCheckpoint("battle");showBattleMessage(towerTypes[t.type].name.toUpperCase()+" UPGRADED");
+  currentRun.gold-=cost;currentRun.stats.goldSpent+=cost;t.investedGold=getTowerInvestment(t)+cost;t.upgrades[stat]=(t.upgrades[stat]||0)+1;t.level++;t.cooldown=0;updateGameDisplay();persistRunCheckpoint("battle");showBattleMessage(towerTypes[t.type].name.toUpperCase()+" UPGRADED");document.dispatchEvent(new CustomEvent("riftbound:tower-upgraded",{detail:{stat,type:t.type}}));
 }
 function activateVaelUltimate(){
   const t=selectedTowerEntity;if(!currentRun||!t||t.type!=="vael-zhar"||!t.evolved||currentRun.vaelUltimateUsed||currentRun.vaelEclipseTimer>0)return;
