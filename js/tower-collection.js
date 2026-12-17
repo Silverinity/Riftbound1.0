@@ -103,7 +103,7 @@ function normalize(raw){
   starter.forEach(id=>{const unit=owned.find(x=>x.towerId===id&&!team.includes(x.uid));if(unit&&team.length<TEAM_LIMIT)team.push(unit.uid);});
  }
  return{owned,team,storyClears:Array.from({length:4},(_,i)=>Math.max(0,Math.floor(Number(s.storyClears?.[i]??(s.storyActClears?.[i]||[]).reduce((a,b)=>a+b,0))||0))),
- storyActClears:Array.isArray(s.storyActClears)?Array.from({length:4},(_,i)=>Array.from({length:3},(_,j)=>Math.max(0,Math.floor(Number(s.storyActClears?.[i]?.[j])||0)))):Array.from({length:4},(_,i)=>[Math.max(0,Math.floor(Number(s.storyClears?.[i])||0)),0,0]),gems:Math.max(0,Math.floor(Number(s.gems)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
+ storyActClears:Array.isArray(s.storyActClears)?Array.from({length:4},(_,i)=>Array.from({length:3},(_,j)=>Math.max(0,Math.floor(Number(s.storyActClears?.[i]?.[j])||0)))):Array.from({length:4},(_,i)=>[Math.max(0,Math.floor(Number(s.storyClears?.[i])||0)),0,0]),gems:Math.max(0,Math.floor(Number(s.gems)||0)),walletGold:Math.max(0,Math.floor(Number(s.walletGold)||0)),voidShards:Math.max(0,Math.floor(Number(s.voidShards)||0)),riftCores:Math.max(0,Math.floor(Number(s.riftCores)||0)),raidUnlockedStage:Math.max(1,Math.min(3,Math.floor(Number(s.raidUnlockedStage)||1))),vaelPity:Math.max(0,Math.min(30,Math.floor(Number(s.vaelPity)||0))),raidClears:Array.isArray(s.raidClears)?[0,1,2].map(i=>Math.max(0,Math.floor(Number(s.raidClears[i])||0))):[0,0,0],nextUnitId:next,pityLegendary:Math.max(0,Math.min(49,Math.floor(Number(s.pityLegendary)||0))),pityMythic:Math.max(0,Math.min(399,Math.floor(Number(s.pityMythic)||0))),totalSummons:Math.max(0,Math.floor(Number(s.totalSummons)||0)),tutorialSummonClaimed:!!s.tutorialSummonClaimed,tutorialSummonUnitUid:typeof s.tutorialSummonUnitUid==="string"?s.tutorialSummonUnitUid:null,skipTraitConfirmIds:Array.isArray(s.skipTraitConfirmIds)?[...new Set(s.skipTraitConfirmIds.filter(id=>["sovereign-might","endless-fortune","gilded","rift-ascendant","titans-dominion","chronoheart"].includes(id)))]:[],autoSell:{rarities:Array.isArray(s.autoSell?.rarities)?[...new Set(s.autoSell.rarities.filter(r=>["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"].includes(r)))]:[]}};
 }
 function loadScopedCollection(fresh=false){
  if(fresh||storageScope==="guest"){state=normalize(null);return;}
@@ -421,6 +421,23 @@ function summonOne(){
  state.pityLegendary=(rarity==="LEGENDARY"||rarity==="MYTHIC")?0:Math.min(49,state.pityLegendary+1);
  return autoSold?{unit:null,tower,sold:true,gold:SELL_VALUES[rarity]||0}:{unit:created,tower,sold:false,gold:0};
 }
+window.riftboundPerformTutorialSummon=function(){
+ if(state.tutorialSummonClaimed){
+  const existing=unit(state.tutorialSummonUnitUid);
+  const tower=existing?towerFor(existing):null;
+  return existing&&tower?{unit:{...existing},name:tower.name,rarity:tower.rarity,alreadyClaimed:true}:null;
+ }
+ const pool=catalogue.filter(t=>t.rarity==="RARE"&&t.id!=="vael-zhar");
+ if(!pool.length)return null;
+ const tower=pool[Math.floor(Math.random()*pool.length)];
+ const created={uid:"unit-"+state.nextUnitId++,towerId:tower.id};
+ state.owned.push(created);
+ state.tutorialSummonClaimed=true;
+ state.tutorialSummonUnitUid=created.uid;
+ save();renderInventory();renderSummoning();
+ showSummonAnimation([{unit:created,tower,sold:false,gold:0}]);
+ return{unit:{...created},name:tower.name,rarity:tower.rarity};
+};
 function summon(count){
  if(window.isRiftboundRunActive?.())return;
  const cost=count===10?500:50;
