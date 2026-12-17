@@ -90,7 +90,7 @@
       if(traitList.some(t=>t.id===id)&&Number(count)>0)owned[id]=Math.max(1,Math.floor(Number(count)||1));
     });
     const totalRolls=Math.max(0,Math.floor(Number(oldTraits.totalRolls)||0));
-    const traitMigrationGrant=raw?.traits&&typeof raw.traits==="object"&&raw.traits.towerTraitSystemVersion!==2?10:0;
+    const traitMigrationGrant=0; // Do not repeatedly grant legacy rolls when an older live API drops the migration marker.
     let equippedTrait=traitList.some(t=>t.id===raw?.equippedTrait)?raw.equippedTrait:null;
     // Older profiles automatically received Bulwark's Oath. Remove that free starter trait during migration.
     if(equippedTrait==="bulwarks-oath"&&totalRolls===0&&Object.keys(owned).every(id=>id==="bulwarks-oath")){
