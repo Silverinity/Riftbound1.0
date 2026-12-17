@@ -33,3 +33,95 @@
 #dev-test-campfire{width:100%;min-height:36px;background:linear-gradient(100deg,#49335F,#302044);border-color:#A887CF;color:#F1E7FF}
 #dev-test-campfire:hover{background:#62447F}
 
+
+
+/* Reliable viewport fit and compact controls for the developer panel. */
+.developer-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+}
+.developer-panel-header,
+.developer-panel-content,
+.developer-panel-content * {
+  box-sizing: border-box;
+}
+.developer-panel-content {
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.developer-panel button,
+.developer-panel input,
+.developer-panel select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 560px) {
+  .developer-panel {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 83px - env(safe-area-inset-bottom)) !important;
+  }
+  .developer-panel-header {
+    flex: 0 0 auto;
+    padding: 11px 12px;
+    touch-action: pan-y;
+  }
+  .developer-panel-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 2px 10px max(12px, env(safe-area-inset-bottom));
+  }
+  .dev-section {
+    padding: 10px 0;
+  }
+  .dev-button-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .dev-button-row button {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .dev-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dev-input-row label {
+    flex: 0 0 76px;
+    max-width: 76px;
+    overflow-wrap: anywhere;
+  }
+  .dev-input-row input,
+  .dev-input-row select {
+    flex: 1 1 72px;
+    width: auto;
+    min-width: 0;
+  }
+  .dev-input-row button {
+    flex: 1 1 auto;
+    min-height: 38px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  .developer-panel input[type="number"] {
+    width: auto;
+  }
+}
+@media (max-width: 360px) {
+  .dev-input-row label {
+    flex-basis: 62px;
+    max-width: 62px;
+  }
+  .dev-button-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
