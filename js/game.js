@@ -1613,10 +1613,10 @@ function getPathPosition(progress,branch){
   return points[points.length-1];
 }
 function createWaveQueue(wave){
-  if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const count=6+Math.floor(wave*1.35+currentRun.raid.stage*2),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
+  if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const baseCount=6+Math.floor(wave*1.35+currentRun.raid.stage*2),count=Math.max(1,Math.floor(baseCount*.9)),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
   if(currentRun?.story&&wave===currentRun.waveLimit)return [currentRun.actBoss?.id||"riftbound-knight"];
   const totalWave=(currentRun.area-1)*45+((currentRun.storyAct||1)-1)*15+wave;
-  const count=5+Math.floor(wave*.9)+(currentRun.area-1)*2+((currentRun.storyAct||1)-1),queue=[];
+  const baseCount=5+Math.floor(wave*.9)+(currentRun.area-1)*2+((currentRun.storyAct||1)-1),count=Math.max(1,Math.floor(baseCount*.9)),queue=[];
   for(let i=0;i<count;i++){
     if(currentRun.area===1)queue.push(i%5===0?"briar-stalker":i%3===0?"brute":"riftling");
     else if(currentRun.area===2)queue.push(i%5===0?"brute":i%3===0?"goblin":"riftling");
