@@ -900,3 +900,46 @@ html.expedition-active #commander-ability-cooldown{
   border-color:#8063a2;
   color:#eee5fa;
 }
+
+
+/* Readability pass: stage selection, boss labels and reward information.
+   These values intentionally override the tiny legacy font shorthands above. */
+#mode-screen .mode-card-status{font-size:clamp(10px,calc(9px + .35vw),13px)!important;letter-spacing:.8px!important}
+#mode-screen .mode-card>strong{font-size:clamp(19px,calc(17px + .45vw),24px)!important;letter-spacing:1px!important}
+#mode-screen .mode-card>small{font-size:clamp(11px,calc(10px + .3vw),14px)!important;letter-spacing:.8px!important}
+#mode-screen .mode-card-description{font-size:clamp(13px,calc(12px + .3vw),16px)!important;line-height:1.55!important}
+#mode-screen .mode-card-bottom{font-size:clamp(11px,calc(10px + .3vw),14px)!important;letter-spacing:.8px!important}
+#mode-screen .mode-stage-toolbar>span{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#mode-screen .mode-area-number{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#mode-screen .mode-area-card>strong{font-size:clamp(19px,calc(17px + .45vw),24px)!important;line-height:1.2!important}
+#mode-screen .mode-area-card>small{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#mode-screen .mode-area-meta{font-size:clamp(11px,calc(10px + .3vw),14px)!important;line-height:1.45!important}
+#mode-screen .mode-stage-detail h2{font-size:clamp(25px,calc(22px + .6vw),33px)!important}
+#mode-screen .mode-detail-stat span,#mode-screen .mode-detail-stat strong{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#mode-screen .mode-route-list h3{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#mode-screen .mode-route-kind{font-size:clamp(10px,calc(9px + .25vw),12px)!important;min-width:58px!important}
+#mode-screen .mode-route-row strong{font-size:clamp(14px,calc(13px + .35vw),18px)!important}
+#mode-screen .mode-route-row small{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#mode-screen .mode-reward-note{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#mode-screen .mode-enter-stage{font-size:clamp(12px,calc(11px + .35vw),15px)!important}
+#mode-screen .story-act-kicker{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#mode-screen .story-act-card>strong{font-size:clamp(17px,calc(15px + .4vw),22px)!important}
+#mode-screen .story-act-boss{font-size:clamp(11px,calc(10px + .3vw),14px)!important;line-height:1.45!important}
+#mode-screen .story-act-reward{font-size:clamp(11px,calc(10px + .3vw),14px)!important;line-height:1.45!important}
+#mode-screen .story-act-card>small{font-size:clamp(11px,calc(10px + .3vw),14px)!important;line-height:1.45!important}
+#mode-screen .mode-area-reward{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#game-screen .card-intro{font-size:clamp(14px,calc(13px + .3vw),17px)!important}
+#game-screen .card-rarity,#game-screen .card-type{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#game-screen .reward-card strong{font-size:clamp(19px,calc(17px + .45vw),24px)!important}
+#game-screen .reward-card p{font-size:clamp(13px,calc(12px + .3vw),16px)!important;line-height:1.55!important}
+#game-screen .card-pick{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#game-screen .act-reward-first-clear{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#game-screen .act-reward-items small{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+#game-screen .card-stage-reward{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+#game-screen .result-currency-reward{font-size:clamp(14px,calc(13px + .35vw),18px)!important}
+.destination-card .destination-kind{font-size:clamp(10px,calc(9px + .25vw),13px)!important}
+.destination-card h3{font-size:clamp(16px,calc(15px + .35vw),20px)!important}
+.destination-card p{font-size:clamp(12px,calc(11px + .3vw),15px)!important}
+.destination-card small{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+.destination-card button{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
+
