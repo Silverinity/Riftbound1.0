@@ -873,6 +873,8 @@
   });
 
   displaySettings();
-  byId("new-run").disabled = false;
+  // Keep the entry point closed until the guest profile is freshly initialized
+  // or the authenticated cloud profile has been restored successfully.
+  byId("new-run").disabled = true;
   checkDiscordSession();
 })();
