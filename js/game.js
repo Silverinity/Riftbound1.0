@@ -1669,8 +1669,11 @@ function spawnEnemy(type,waveNumber){
   // Story enemies gain 5% HP per wave within the act. Raids use a steeper
   // curve and independent multipliers so every raid remains endgame content.
   const waveHealthScale=currentRun.raid?Math.pow(1.06,waveNumber-1):Math.pow(1.05,waveNumber-1);
-  const healthScale=currentRun.raid?raidScale*waveHealthScale:areaData().enemyScale*actScale*waveHealthScale;
-  const damageScale=currentRun.raid?raidScale*.65*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1);
+  // Ease the opening five waves in every act/raid, returning to the exact
+  // existing difficulty curve at wave 6 and leaving all later waves untouched.
+  const openingDifficultyScale=waveNumber<=5?.75+(waveNumber-1)*.05:1;
+  const healthScale=(currentRun.raid?raidScale*waveHealthScale:areaData().enemyScale*actScale*waveHealthScale)*openingDifficultyScale;
+  const damageScale=(currentRun.raid?raidScale*.65*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1))*openingDifficultyScale;
   const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001;
   let health=d.health*healthScale*(d.boss?1.12:1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
