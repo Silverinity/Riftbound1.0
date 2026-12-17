@@ -35,7 +35,7 @@
  function resultCard(result,index,total,emphasis){
   const rarity=rarityOf(result),tower=result.tower||{},unit=result.unit;
   const image=getImage(result);
-  return '<article class="rt-card rarity-'+rarity.toLowerCase()+(emphasis?' rt-card-highest':'')+'" style="--rt-card-order:'+index+'"><div class="rt-card-art">'+(image?'<img src="'+safeText(image)+'" alt="" draggable="false">':'<span>'+safeText(tower.icon||"✦")+'</span>')+'</div><p class="rt-card-rarity">'+rarity+'</p><strong>'+safeText(tower.name||tower.short||"Unknown Unit")+'</strong><small>'+(result.sold?'AUTO SOLD · +◈ '+Number(result.gold||0).toLocaleString()+' GOLD':unit?'UNIT #'+safeText(String(unit.uid||"").replace("unit-","")):'REWARD')+'</small>'+(result.isFeatured?'<b class="rt-featured">FEATURED</b>':'')+'</article>';
+  return '<article class="rt-card rarity-'+rarity.toLowerCase()+(emphasis?' rt-card-highest':'')+'" style="--rt-card-order:'+index+'"><div class="rt-card-art">'+(image?'<img src="'+safeText(image)+'" alt="" draggable="false" decoding="async">':'<span>'+safeText(tower.icon||"✦")+'</span>')+'</div><p class="rt-card-rarity">'+rarity+'</p><strong>'+safeText(tower.name||tower.short||"Unknown Unit")+'</strong><small>'+(result.sold?'AUTO SOLD · +◈ '+Number(result.gold||0).toLocaleString()+' GOLD':unit?'UNIT #'+safeText(String(unit.uid||"").replace("unit-","")):'REWARD')+'</small>'+(result.isFeatured?'<b class="rt-featured">FEATURED</b>':'')+'</article>';
  }
  function makeOverlay(results){
   const overlay=document.createElement("div");overlay.className="rt-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Rift Tear summon reveal");
@@ -154,7 +154,7 @@
   if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
   if(phase!==state.lastStatusPhase){state.statusEl.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");state.lastStatusPhase=phase;}
   if(phase==="TENSION"&&Math.random()<dt*CONFIG.tensionParticleRate)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{})),CONFIG.tensionParticleBatch);
-  if(!state.renderFailed&&(now-state.lastDraw>=33||phase!==phaseBefore)){try{drawFrame(dt);state.lastDraw=now;}catch(error){state.renderFailed=true;console.warn("Rift Tear rendering was stopped to preserve the summon reveal:",error);state.phase="REVEAL";state.phaseTime=0;state.revealed=true;renderReveal();}}
+  if(!state.renderFailed&&(now-state.lastDraw>=33||phase!==phaseBefore)){try{const renderDt=clamp((now-state.lastDraw)/1000,0,10);drawFrame(renderDt);state.lastDraw=now;}catch(error){state.renderFailed=true;console.warn("Rift Tear rendering was stopped to preserve the summon reveal:",error);state.phase="REVEAL";state.phaseTime=0;state.revealed=true;renderReveal();}}
   state.raf=requestAnimationFrame(tick);
  }
  function renderReveal(){
@@ -163,7 +163,7 @@
   const list=state.ordered,highest=list[list.length-1],highestR=rarityOf(highest||{});
   if(single){
    const r=state.results[0],tower=r.tower||{};
-   overlay.querySelector(".rt-single-reveal").innerHTML='<div class="rt-result-card rarity-'+rarityOf(r).toLowerCase()+'"><div class="rt-result-art">'+(getImage(r)?'<img src="'+safeText(getImage(r))+'" alt="">':'<span>'+safeText(tower.icon||"✦")+'</span>')+'</div><p>'+rarityOf(r)+'</p><h3>'+safeText(tower.name||tower.short||"UNKNOWN UNIT")+'</h3>'+(r.isFeatured?'<b class="rt-featured">FEATURED</b>':'')+'<small>'+(r.sold?'AUTO SOLD · +◈ '+Number(r.gold||0).toLocaleString()+' GOLD':r.unit?'UNIT #'+safeText(String(r.unit.uid||"").replace("unit-","")):'')+'</small></div>';
+   overlay.querySelector(".rt-single-reveal").innerHTML='<div class="rt-result-card rarity-'+rarityOf(r).toLowerCase()+'"><div class="rt-result-art">'+(getImage(r)?'<img src="'+safeText(getImage(r))+'" alt="" decoding="async">':'<span>'+safeText(tower.icon||"✦")+'</span>')+'</div><p>'+rarityOf(r)+'</p><h3>'+safeText(tower.name||tower.short||"UNKNOWN UNIT")+'</h3>'+(r.isFeatured?'<b class="rt-featured">FEATURED</b>':'')+'<small>'+(r.sold?'AUTO SOLD · +◈ '+Number(r.gold||0).toLocaleString()+' GOLD':r.unit?'UNIT #'+safeText(String(r.unit.uid||"").replace("unit-","")):'')+'</small></div>';
    overlay.querySelector(".rt-hint").textContent="TAP ANYWHERE TO CONTINUE";
   }else{
    const grid=overlay.querySelector(".rt-grid");grid.hidden=false;
