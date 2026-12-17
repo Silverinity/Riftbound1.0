@@ -270,7 +270,7 @@ function evolveUnit(uid){
  u.evolved=true;evolutionExpandedUid=null;save();renderInventory();renderSummoning();return true;
 }
 function equipUnit(uid){
- const candidate=unit(uid);if(!candidate||state.team.includes(uid)||state.team.length>=TEAM_LIMIT)return;
+ const candidate=unit(uid);if(!candidate||state.team.includes(uid)||state.team.filter(Boolean).length>=TEAM_LIMIT)return;
  if(state.team.some(equippedUid=>unit(equippedUid)?.towerId===candidate.towerId)){window.alert("Your team can only equip one copy of each tower type.");return;}
  const emptySlot=state.team.findIndex(slot=>!slot);if(emptySlot<0)return;
  state.team[emptySlot]=uid;save();renderInventory();
