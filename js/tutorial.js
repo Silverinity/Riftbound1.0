@@ -107,7 +107,7 @@ $("rift-tutorial-skip-confirmed").addEventListener("click",confirmSkip);
 document.addEventListener("riftbound:tower-selected",e=>{if(e.detail?.source==="build")event("archer-selected");else if(step==="select-placed")event("tower-selected");});
 document.addEventListener("riftbound:tower-placed",()=>event("tower-placed"));
 document.addEventListener("riftbound:wave-started",()=>event("wave-started"));
-document.addEventListener("riftbound:tower-upgraded",e=>{if(e.detail?.stat==="damage")event("tower-upgraded");});
+document.addEventListener("riftbound:tower-upgraded",e=>{if(e.detail?.stat==="damage")event("tower-upgraded");});\ndocument.addEventListener("riftbound:tutorial-summon-completed",()=>event("tutorial-summon-completed"));
 document.addEventListener("riftbound:act-completed",()=>{if(active){clearHighlight();waitFor=null;step="battle-won";next();}});
 document.addEventListener("riftbound:lobby-returned",()=>event("lobby-returned"));
 document.addEventListener("riftbound:hub-view",e=>{
