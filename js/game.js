@@ -1807,8 +1807,8 @@ function updateEnemies(dt){
   });
   currentRun.enemies=currentRun.enemies.filter(e=>{
     if(e.progress>=1){if(!currentRun.devInvincible){
-      let incomingDamage=e.maxHealth>=150?2:1;
-      if(e.maxHealth>=150&&getCardEffect("eliteLeakReduction")>0)incomingDamage=Math.max(1,incomingDamage-getCardEffect("eliteLeakReduction"));
+      let incomingDamage=!e.isBoss&&e.maxHealth>=150?2:1;
+      if(!e.isBoss&&e.maxHealth>=150&&getCardEffect("eliteLeakReduction")>0)incomingDamage=Math.max(1,incomingDamage-getCardEffect("eliteLeakReduction"));
       if(getCardEffect("ignoreLeaks")>0){const wardIndex=currentRun.cards.lastIndexOf("F02");if(wardIndex>=0){currentRun.cards.splice(wardIndex,1);incomingDamage=0;showBattleMessage("WARD STONE · A LEAK HAS BEEN PREVENTED");}}
       currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);
     }updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
