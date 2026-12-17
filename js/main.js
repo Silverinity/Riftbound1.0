@@ -634,7 +634,7 @@
       {name:"The Briar Road",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
       {name:"The Ancient Grove",boss:"The Ancient Treant",bossId:"treant"}
     ]},
-    {area:2,name:"Ashen Wastes",subtitle:"THE SCORCHED CROSSING",map:"assets/maps/ashen-wastes/background.png",acts:[
+    {area:2,name:"Ashen Wastes",subtitle:"THE SCORCHED CROSSING",map:"assets/maps/ashen-wastes/Mapa pixel art de fortaleza volcánica.png",acts:[
       {name:"The Cinder March",boss:"The Ashen Colossus",bossId:"ash-colossus"},
       {name:"The Scavenger Road",boss:"The Goblin Warlord",bossId:"goblin-warlord"},
       {name:"The Molten Approach",boss:"The Cinder Revenant",bossId:"cinder-revenant-boss"}
