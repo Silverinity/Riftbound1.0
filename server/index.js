@@ -378,6 +378,15 @@ function cleanSave(body) {
       nodes, choices
     };
   }
+  const tutorialInput = input.tutorial && typeof input.tutorial === "object" ? input.tutorial : null;
+  if (tutorialInput) {
+    progression.tutorial = {
+      step: typeof tutorialInput.step === "string" && /^[a-z-]{1,40}$/.test(tutorialInput.step) ? tutorialInput.step : "welcome",
+      completed: !!tutorialInput.completed,
+      skipped: !!tutorialInput.skipped,
+      freeSummonGranted: !!tutorialInput.freeSummonGranted
+    };
+  }
   const sourceCollection = input.towerCollection && typeof input.towerCollection === "object" ? input.towerCollection : null;
   let towerCollection;
   if (sourceCollection) {
