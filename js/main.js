@@ -637,6 +637,7 @@
     document.querySelectorAll("[data-hub-view]").forEach(button => {
       button.classList.toggle("active", button.dataset.hubView === view);
     });
+    document.dispatchEvent(new CustomEvent("riftbound:hub-view", { detail: { view } }));
   }
 
   function openHub() {
