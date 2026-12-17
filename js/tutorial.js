@@ -25,7 +25,10 @@ function positionDialog(){
  if(!panel)return;
  const viewportHeight=window.visualViewport?.height||window.innerHeight;
  const margin=8;
- panel.style.maxHeight="calc(100dvh - 16px)";
+ const compactPortrait=window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+ const compactLandscape=window.matchMedia("(max-width: 700px) and (orientation: landscape)").matches;
+ const cardLimit=compactPortrait?Math.min(210,viewportHeight*.27):compactLandscape?viewportHeight*.48:viewportHeight-16;
+ panel.style.maxHeight=Math.max(96,cardLimit)+"px";
  panel.style.top="8px";
  const target=highlight&&highlight.isConnected?highlight:null;
  let top=margin;
@@ -36,16 +39,16 @@ function positionDialog(){
   const needed=panel.offsetHeight;
   if(above>=needed){
    top=margin;
-   panel.style.maxHeight=above+"px";
+   panel.style.maxHeight=Math.min(cardLimit,above)+"px";
   }else if(below>=needed){
    top=rect.bottom+margin;
-   panel.style.maxHeight=below+"px";
+   panel.style.maxHeight=Math.min(cardLimit,below)+"px";
   }else if(above>=below){
    top=margin;
-   panel.style.maxHeight=Math.max(96,above)+"px";
+   panel.style.maxHeight=Math.max(96,Math.min(cardLimit,above))+"px";
   }else{
    top=rect.bottom+margin;
-   panel.style.maxHeight=Math.max(96,below)+"px";
+   panel.style.maxHeight=Math.max(96,Math.min(cardLimit,below))+"px";
   }
  }else if(!battleSteps.has(step)){
   top=Math.max(margin,viewportHeight-panel.offsetHeight-margin);
