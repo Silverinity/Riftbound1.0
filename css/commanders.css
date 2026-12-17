@@ -290,3 +290,16 @@
 .commander-class-progress-track{height:6px;overflow:hidden;background:#2B2038;border:1px solid #57416F}
 .commander-class-progress-track i{display:block;height:100%;background:linear-gradient(90deg,#7044A0,#C19AF0)}
 .commander-lock-note{margin:0 0 15px;padding:10px 12px;color:#E0C7F7;background:rgba(94,51,137,.16);border:1px solid rgba(185,154,232,.3);font-size:clamp(9.5px, calc(9px + 0.16vw), 12px);line-height:1.5}
+
+
+/* Warden uploaded portrait model */
+.commander-card-art{
+  display:flex;align-items:center;justify-content:center;
+  height:clamp(150px,18vw,210px);margin:8px 0 14px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,rgba(75,111,151,.22),rgba(8,12,20,.08) 68%);
+  border:1px solid rgba(151,184,215,.22);
+}
+.commander-card-art img{
+  display:block;width:100%;height:100%;object-fit:contain;
+  image-rendering:pixelated;
+}
