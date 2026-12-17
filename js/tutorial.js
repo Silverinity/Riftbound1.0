@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(root)
 if(document.body)document.body.appendChild(root);
 let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit",positionFrame=0;
 const $=id=>document.getElementById(id);
-const battleSteps=new Set(["place-select","archer-selected","place-unit","tower-placed","start-wave","wave-started","select-placed","tower-selected","upgrade-damage","tower-upgraded","battle-finish","battle-won","return-lobby"]);
+const battleSteps=new Set(["place-select","archer-selected","place-unit","tower-placed","start-wave","wave-started","select-placed","tower-selected","upgrade-damage","tower-upgraded","battle-ready","battle-finish","battle-won","return-lobby"]);
 function scheduleDialogPosition(){
  if(positionFrame)cancelAnimationFrame(positionFrame);
  positionFrame=requestAnimationFrame(()=>{positionFrame=0;positionDialog();});
@@ -134,10 +134,11 @@ function next(){
  case"welcome":step="place-select";show({title:"PLACE YOUR FIRST UNIT",text:"You can defend your fortress by placing units along the battlefield. Select the Archer to get started.",label:"1 · UNIT PLACEMENT",target:'.tower-button[data-tower="archer"]',wait:"archer-selected"});break;
  case"archer-selected":step="place-unit";show({title:"CHOOSE A POSITION",text:"Now click an open spot on the battlefield, then confirm the placement.",label:"1 · UNIT PLACEMENT",wait:"tower-placed"});break;
  case"tower-placed":step="start-wave";show({title:"START THE WAVES",text:"Your Archer is ready. Press Start Wave to send the first enemies onto the battlefield.",label:"2 · START THE BATTLE",target:"#start-wave",wait:"wave-started"});break;
- case"wave-started":step="select-placed";show({title:"MAKE YOUR ARCHER STRONGER",text:"Your units attack enemies automatically. Select your Archer on the battlefield to open its upgrade panel. You can continue whenever you're ready.",label:"3 · TOWER UPGRADES",button:"GOT IT"});break;
+ case"wave-started":step="select-placed";show({title:"MAKE YOUR ARCHER STRONGER",text:"Your units attack enemies automatically. Select your Archer on the battlefield to open its upgrade panel.",label:"3 · TOWER UPGRADES",target:"#battlefield",wait:"tower-selected"});break;
  case"select-placed":step="upgrade-damage";show({title:"UPGRADE DAMAGE",text:"Select your Archer on the battlefield to open its upgrade panel, then choose the damage upgrade to increase its attack power.",label:"3 · TOWER UPGRADES",target:"#battlefield",wait:"tower-selected"});break;
  case"tower-selected":step="upgrade-damage";show({title:"UPGRADE DAMAGE",text:"Choose the damage upgrade to increase your Archer's attack power.",label:"3 · TOWER UPGRADES",target:'.tower-upgrade-button[data-upgrade="damage"]',wait:"tower-upgraded"});break;
- case"tower-upgraded":step="battle-finish";show({title:"YOUR TURN",text:"Great work! Your Archer is stronger. Now defeat the remaining enemies and complete the stage.",label:"4 · COMPLETE THE STAGE",button:"",wait:"boss-defeated"});break;
+ case"tower-upgraded":step="battle-ready";show({title:"YOUR TURN",text:"Great work! Your Archer is stronger. Now defeat the remaining enemies and complete the stage.",label:"4 · COMPLETE THE STAGE",button:"GOT IT"});break;
+ case"battle-ready":step="battle-finish";show({title:"YOUR TURN",text:"Defeat the remaining enemies and complete the stage. Your field guide will be here when you need it.",label:"4 · COMPLETE THE STAGE",button:"",wait:"boss-defeated"});break;
  case"battle-finish":step="battle-finish";show({title:"YOUR TURN",text:"Defeat the remaining enemies and complete the stage. Your field guide will be here when you need it.",label:"4 · COMPLETE THE STAGE",button:"",wait:"boss-defeated"});break;
  case"battle-won":step="return-lobby";show({title:"WELL DONE!",text:"You've completed your first stage. Let's head back to the lobby to discover the rest of Riftbound.",label:"5 · RETURN TO THE LOBBY",target:"#act-reward-continue",wait:"lobby-returned"});break;
  case"lobby-returned":step="lobby-intro";show({title:"THE COMMAND SANCTUM",text:"Welcome to the main lobby! This is where you'll prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"});break;
