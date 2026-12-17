@@ -14,7 +14,7 @@
   }
 
   button, input, select, textarea {
-    font-size: 16px;
+    font-size: clamp(15.2px, calc(14.4px + 0.25vw), 19.2px);
   }
 
   button {
@@ -48,7 +48,7 @@
   .battle-region span,
   .wave-counter span {
     margin-bottom: 3px;
-    font-size: 7px;
+    font-size: clamp(6.65px, calc(6.3px + 0.11vw), 8.4px);
     letter-spacing: 1px;
   }
 
@@ -67,19 +67,19 @@
   }
 
   .wave-counter strong {
-    font-size: 17px;
+    font-size: clamp(16.15px, calc(15.3px + 0.27vw), 20.4px);
     line-height: 1.1;
   }
 
   #progress-summary {
-    font-size: 7px;
+    font-size: clamp(6.65px, calc(6.3px + 0.11vw), 8.4px);
     letter-spacing: .5px;
   }
 
   .act-timer-row {
     justify-content: flex-end;
     margin-top: 3px;
-    font-size: 7px;
+    font-size: clamp(6.65px, calc(6.3px + 0.11vw), 8.4px);
   }
 
   .battlefield-area {
@@ -122,7 +122,7 @@
   .tower-panel-empty {
     min-height: 0;
     gap: 5px;
-    font-size: 10px;
+    font-size: clamp(9.5px, calc(9px + 0.16vw), 12px);
   }
 
   .tower-panel-empty p {
@@ -135,7 +135,7 @@
 
   .tower-stat {
     padding: 6px 0;
-    font-size: 11px;
+    font-size: clamp(10.45px, calc(9.9px + 0.17vw), 13.2px);
   }
 
   .panel-upgrade-title {
@@ -153,7 +153,7 @@
     gap: 4px 9px;
     margin: 4px auto;
     padding: 6px 8px;
-    font-size: 9px;
+    font-size: clamp(8.55px, calc(8.1px + 0.14vw), 10.8px);
   }
 
   .wave-controls {
@@ -168,12 +168,12 @@
     min-width: 150px;
     min-height: 46px;
     padding: 10px 20px;
-    font-size: 11px;
+    font-size: clamp(10.45px, calc(9.9px + 0.17vw), 13.2px);
   }
 
   #wave-status {
     width: 100%;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     letter-spacing: 1px;
   }
 
@@ -219,7 +219,7 @@
 
   .battle-bottom-bar .tower-selection-title {
     margin: 0 0 4px 2px;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
   }
 
   .battle-bottom-bar .tower-options {
@@ -247,13 +247,13 @@
   }
 
   .battle-bottom-bar .tower-button span:nth-child(2) {
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     line-height: 1.2;
     text-align: center;
   }
 
   .battle-bottom-bar .tower-button strong {
-    font-size: 10px;
+    font-size: clamp(9.5px, calc(9px + 0.16vw), 12px);
   }
 
   .battle-bottom-bar .resource-display {
@@ -272,12 +272,12 @@
   }
 
   .battle-bottom-bar .resource span {
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     margin-bottom: 2px;
   }
 
   .battle-bottom-bar .resource strong {
-    font-size: 17px;
+    font-size: clamp(16.15px, calc(15.3px + 0.27vw), 20.4px);
   }
 
   .battle-utility-buttons {
@@ -292,7 +292,7 @@
 
   .battle-message {
     padding: 7px 10px;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     letter-spacing: 1px;
   }
 
@@ -338,7 +338,7 @@
 
   .preparation-header .rest-status {
     max-width: 42%;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     line-height: 1.5;
     text-align: right;
   }
@@ -420,7 +420,7 @@
 
   .mode-intro {
     max-width: none;
-    font-size: 11px;
+    font-size: clamp(10.45px, calc(9.9px + 0.17vw), 13.2px);
   }
 
   .mode-grid {
@@ -481,7 +481,7 @@
   }
 
   .act-reward-items strong {
-    font-size: 20px;
+    font-size: clamp(19px, calc(18px + 0.31vw), 24px);
   }
 
   /* Command Sanctum: keep navigation and content usable at phone width. */
@@ -499,16 +499,16 @@
   .hub-brand-mark {
     width: 30px;
     height: 30px;
-    font-size: 18px;
+    font-size: clamp(17.1px, calc(16.2px + 0.28vw), 21.6px);
   }
 
   .hub-brand strong {
-    font-size: 10px;
+    font-size: clamp(9.5px, calc(9px + 0.16vw), 12px);
     letter-spacing: 1.5px;
   }
 
   .hub-brand small {
-    font-size: 7px;
+    font-size: clamp(6.65px, calc(6.3px + 0.11vw), 8.4px);
     letter-spacing: 1px;
   }
 
@@ -523,7 +523,7 @@
   .hub-topbar-right button {
     min-height: 40px;
     padding: 7px 9px;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
     letter-spacing: .7px;
   }
 
@@ -560,7 +560,7 @@
     border-left: 0;
     border-bottom: 2px solid transparent;
     white-space: nowrap;
-    font-size: 8px;
+    font-size: clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);
   }
 
   .hub-nav-button span {
@@ -612,7 +612,7 @@
   }
 
   .battle-region { flex: 1 1 auto; min-width: 0; }
-  .battle-region h1 { font-size: 13px; letter-spacing: 1px; }
+  .battle-region h1 { font-size: clamp(12.35px, calc(11.7px + 0.2vw), 15.6px); letter-spacing: 1px; }
   .wave-counter { width: auto; min-width: 112px; max-width: 42%; }
 
   .battlefield-area {
