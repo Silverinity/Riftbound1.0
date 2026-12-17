@@ -15,6 +15,36 @@ let placementValid = false;
 let pendingCards = [];
 let cardAutoPickTimer = null;
 let cardAutoPickCountdown = null;
+let cardDraftIsBonusEpic=false,cardDraftGuaranteeArea=null;
+function getRunCards(){return (currentRun?.cards||[]).map(id=>window.RiftboundCardDraft?.getCard(id)).filter(Boolean);}
+function getCardCount(id){return (currentRun?.cards||[]).filter(cardId=>cardId===id).length;}
+function hasRunCard(id){return getCardCount(id)>0;}
+function getCardEffect(key,tower=null){
+  let total=0;
+  getRunCards().forEach(card=>{
+    if(!Number.isFinite(Number(card.effects?.[key])))return;
+    if(tower){const target=card.target||{},tags=window.getRiftboundTowerTags?.(tower.type)||[];
+      if(target.tagsAny?.length&&!target.tagsAny.some(tag=>tags.includes(tag)))return;
+      if(target.tagsAll?.length&&!target.tagsAll.every(tag=>tags.includes(tag)))return;
+    }
+    total+=Number(card.effects[key]);
+  });
+  const caps={damagePct:.25,attackSpeedPct:.20,rangePct:.15,goldPerWave:30,goldPerKill:2,commanderCooldownPct:.30};
+  return Object.prototype.hasOwnProperty.call(caps,key)?Math.min(caps[key],total):total;
+}
+function getTowerPlacementCost(type){
+  if(!currentRun||!towerTypes[type])return towerTypes[type]?.cost||0;
+  let cost=towerTypes[type].cost;
+  if(!currentRun.firstTowerPlacedThisWave)cost*=1-getCardEffect("firstTowerDiscount");
+  cost*=1+getCardEffect("towerCostPct");
+  return Math.max(1,Math.ceil(cost));
+}
+function getCardDraftContext(){
+  const team=(window.getRiftboundTowerTeamInstances?.()||[]).map(unit=>({...unit,tags:window.getRiftboundTowerTags?.(unit.towerId)||[]}));
+  const ownedCounts={};(currentRun?.cards||[]).forEach(id=>ownedCounts[id]=(ownedCounts[id]||0)+1);
+  return {team,commander:getRunCommanderId(),ownedCounts,currentLives:currentRun?.castleHealth||0};
+}
+function stopCardDraftClock(){if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);cardAutoPickTimer=null;if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
 function getSettings(){ return window.riftboundSettings || { towerRanges:false }; }
 
 const canvas = document.getElementById("battlefield");
@@ -522,13 +552,7 @@ const enemyTypes = {
   "cinder-revenant-boss":{name:"The Cinder Revenant",health:2050,speed:14,reward:290,damage:40,color:"#D36E43",size:31,boss:true},
   "glacier-wraith-boss":{name:"The Glacier Wraith",health:1900,speed:17,reward:310,damage:38,color:"#83C9E5",size:30,boss:true}
 };
-const cardPool = [
-  {id:"arrows",name:"Sharpened Arrows",rarity:"COMMON",type:"TOWER",description:"Archer Towers deal +5 damage per hit.",icon:"➶"},
-  {id:"arcane",name:"Arcane Knowledge",rarity:"RARE",type:"TOWER",description:"Wizard Towers deal +10 damage per hit.",icon:"✧"},
-  {id:"siege",name:"Siege Engineering",rarity:"RARE",type:"TOWER",description:"Cannon Towers gain +25 range.",icon:"◆"},
-  {id:"greed",name:"Greedy Kingdom",rarity:"COMMON",type:"ECONOMY",description:"Earn +3 gold for every enemy defeated.",icon:"♜"},
-  {id:"walls",name:"Reinforced Walls",rarity:"RARE",type:"DEFENSE",description:"Increase maximum castle HP by 20 and restore 20 HP.",icon:"⬟"}
-];
+const cardPool=window.RiftboundCardDraft?.cards||[];
 
 function getRunCommanderId(){return currentRun?.commanderId||window.riftboundCommanderId||"warden";}
 window.isRiftboundRunActive=()=>!!currentRun&&!currentRun.finalized&&!currentRun.runFinished;
@@ -556,6 +580,8 @@ function createNewRun(){
   return {
     commanderId,skillBonuses,gold:1000+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,story:true,storyAct:1,campsite:1,stage:1,currentWave:0,totalWaves:15,waveLimit:15,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
+    rerollUsedThisAct:false,skipUsedThisMatch:false,riftGuaranteeClaimedAreas:[],phoenixReviveUsed:false,
+    firstTowerPlacedThisWave:false,attacksThisWave:0,firstEnemiesSpawnedThisWave:0,hunterEyeTarget:null,placementBonusTowerType:null,abilityRefundUsedThisWave:false,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
     towerDamageBonus:0,cards:[],nextWaveTimer:0,waitingForWave:false,runFinished:false,
@@ -643,7 +669,7 @@ function updateGameDisplay(options={}){
   updateCommanderHud();
   if(options.refreshTowers!==false){updateTowerButtons();updateTowerPanel();}
 }
-function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0));}
+function getTowerLimit(type,unitUid){const base=towerTypes[type]?.maxPlaced||5;const trait=window.getRiftboundUnitTraitEffects?.(unitUid,type)||{};return base+Math.max(0,Math.floor(trait.placementBonus||0))+((currentRun?.placementBonusTowerType===type)?1:0);}
 function getTowerCount(type){return currentRun?.towers?.filter(t=>t.type===type).length||0;}
 function updateTowerButtons(){
   const root=document.getElementById("tower-options");if(!root)return;
@@ -658,7 +684,7 @@ function updateTowerButtons(){
     const counter=b.querySelector("[data-tower-count]"),label=b.querySelector("[data-tower-limit]");
     if(counter)counter.textContent=count+"/"+limit;if(label)label.hidden=!maxed;
     b.classList.toggle("tower-button-maxed",maxed);b.classList.toggle("selected",selectedTower===b.dataset.tower&&selectedTowerUnitUid===b.dataset.unitUid);
-    b.disabled=!currentRun||currentRun.gold<type.cost||currentRun.gameOver||maxed;
+    b.disabled=!currentRun||currentRun.gold<getTowerPlacementCost(b.dataset.tower)||currentRun.gameOver||maxed;
   });
 }
 let battleMessageTimeout=null;
@@ -679,8 +705,8 @@ function getTowerStats(t){
     const baseRange=300,baseCooldown=evolved?1.65:3.45;
     const upgradedRange=baseRange+(u.range||0)*22;
     const upgradedCooldown=Math.max(.18,baseCooldown-(u.speed||0)*.16);
-    const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0));
-    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)),range:upgradedRange*(1+(trait.range||0)),fireRate,cooldown:1/fireRate};
+    const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0))*(1+getCardEffect("attackSpeedPct",t));
+    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0))*(1+getCardEffect("damagePct",t)),range:upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t)),fireRate,cooldown:1/fireRate};
   }
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
@@ -700,11 +726,14 @@ function getTowerStats(t){
   if(currentRun.castleHealth>currentRun.maxCastleHealth*.5)damage*=1+(bonuses.healthyDamage||0);
   if(currentRun.castleHealth<currentRun.maxCastleHealth*.35)fireRate*=1+(bonuses.lowHealthSpeed||0);
   fireRate*=1+(bonuses.towerSpeed||0);
+  damage*=1+getCardEffect("damagePct",t);
+  range*=1+getCardEffect("rangePct",t);
+  fireRate*=1+getCardEffect("attackSpeedPct",t);
+  if(currentRun.castleHealth<=1)damage*=1+getCardEffect("lastStandDamage",t);
+  const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,currentRun.stats.wavesCompleted||0));
+  damage*=1+veteran;
   cooldown=1/fireRate;
   fireRate=1/cooldown;
-  if(t.type==="archer")damage+=currentRun.cards.filter(c=>c==="arrows").length*5;
-  if(t.type==="arcane")damage+=currentRun.cards.filter(c=>c==="arcane").length*10;
-  if(t.type==="cannon")range+=currentRun.cards.filter(c=>c==="siege").length*25;
   damage+=currentRun.towerDamageBonus;
   // Global +20% damage buff for all offensive tower types.
   damage*=1.2;
@@ -1654,6 +1683,7 @@ function startWave(automatic=false){
   if(!currentRun||currentRun.gameOver||currentRun.currentWave>=waveLimit)return;
   if(currentRun.waveActive&&!automatic)return;
   currentRun.currentWave++;
+  currentRun.firstTowerPlacedThisWave=false;currentRun.attacksThisWave=0;currentRun.firstEnemiesSpawnedThisWave=0;currentRun.hunterEyeTarget=null;currentRun.abilityRefundUsedThisWave=false;
   const economyIncome=(currentRun.towers||[]).reduce((sum,t)=>{
     const level=Math.max(1,Number(t.level)||1);
     const base=t.type==="bank"?100+(level-1)*60:t.type==="skyscraper"?350+(level-1)*180:0;
@@ -1661,7 +1691,11 @@ function startWave(automatic=false){
     const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
     return sum+Math.floor(base*(1+(trait.income||0)));
   },0);
-  awardBattleGold(350+economyIncome);
+  let cardWaveGold=getCardEffect("goldPerWave");
+  if(currentRun.currentWave===1)cardWaveGold+=getCardEffect("firstWaveGold");
+  if(hasRunCard("E06"))cardWaveGold+=Math.min(getCardEffect("interestCap"),Math.floor(currentRun.gold*getCardEffect("interestPct")));
+  if(hasRunCard("R05")){currentRun.riftGamblerBad=Math.random()>=.5;if(!currentRun.riftGamblerBad)cardWaveGold+=40;}
+  awardBattleGold(350+economyIncome+cardWaveGold);
   if(!currentRun.actStartedAt)currentRun.actStartedAt=Date.now();
   window.riftboundPlaySfx?.("wave");
   currentRun.waveActive=true;
@@ -1692,23 +1726,25 @@ function spawnEnemy(type,waveNumber){
   const actScale=currentRun.story?1+((currentRun.storyAct||1)-1)*.15:1;
   // Story enemies gain 5% HP per wave within the act. Raids use a steeper
   // curve and independent multipliers so every raid remains endgame content.
-  const waveHealthScale=currentRun.raid?Math.pow(1.06,waveNumber-1):Math.pow(1.05,waveNumber-1);
+  const waveHealthScale=(currentRun.raid?Math.pow(1.06,waveNumber-1):Math.pow(1.05,waveNumber-1))*(1+getCardEffect("enemyHealthPct")+(currentRun.riftGamblerBad?.10:0));
   // Ease the opening five waves in every act/raid, returning to the exact
   // existing difficulty curve at wave 6 and leaving all later waves untouched.
   const openingDifficultyScale=waveNumber<=5?.75+(waveNumber-1)*.05:1;
   const healthScale=(currentRun.raid?raidScale*waveHealthScale:areaData().enemyScale*actScale*waveHealthScale)*openingDifficultyScale;
   const damageScale=(currentRun.raid?raidScale*.65*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1))*openingDifficultyScale;
-  const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001;
+  const speedScale=(1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001)*(1+getCardEffect("enemySpeedPct"));
   let health=d.health*healthScale*(d.boss?1.12:1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
   const spawnPoint=getPathPoints(pathBranch)[0];
   const enemy={type,name:d.name,x:spawnPoint.x,y:spawnPoint.y,health,maxHealth:health,progress:0,reward:d.reward,damage:d.damage*damageScale,speed:d.speed*speedScale,isBoss:!!d.boss,pathBranch,waveNumber,animationTime:Math.random()*.6};
-
+  if(currentRun.firstEnemiesSpawnedThisWave<getCardEffect("firstEnemiesCount")){enemy.speed*=1-getCardEffect("firstEnemiesSlow");currentRun.firstEnemiesSpawnedThisWave++;}
+  if(!currentRun.hunterEyeTarget||enemy.maxHealth>currentRun.hunterEyeTarget.maxHealth)currentRun.hunterEyeTarget=enemy;
   currentRun.enemies.push(enemy);
 }
 function trySoulKingdomRevival(){
   const trait=getRunTraitEffects();
+  if(getCardEffect("phoenixRevive")>0&&!currentRun.phoenixReviveUsed){currentRun.phoenixReviveUsed=true;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,2);showBattleMessage("PHOENIX EMBER · TWO LIVES RESTORED");updateGameDisplay();return true;}
   if(!trait.reviveOnce||currentRun.traitRevivalUsed)return false;
   currentRun.traitRevivalUsed=true;
   currentRun.castleHealth=Math.max(1,Math.ceil(currentRun.maxCastleHealth*.1));
@@ -1766,7 +1802,12 @@ function updateEnemies(dt){
     const p=getPathPosition(e.progress,e.pathBranch);e.x=p.x;e.y=p.y;
   });
   currentRun.enemies=currentRun.enemies.filter(e=>{
-    if(e.progress>=1){if(!currentRun.devInvincible){const incomingDamage=1;currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);}updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
+    if(e.progress>=1){if(!currentRun.devInvincible){
+      let incomingDamage=1;
+      if(e.maxHealth>=150&&getCardEffect("eliteLeakReduction")>0)incomingDamage=Math.max(0,incomingDamage-getCardEffect("eliteLeakReduction"));
+      if(getCardEffect("ignoreLeaks")>0){const wardIndex=currentRun.cards.lastIndexOf("F02");if(wardIndex>=0){currentRun.cards.splice(wardIndex,1);incomingDamage=0;showBattleMessage("WARD STONE · A LEAK HAS BEEN PREVENTED");}}
+      currentRun.stats.damageTaken+=Math.min(currentRun.castleHealth,incomingDamage);currentRun.castleHealth=Math.max(0,currentRun.castleHealth-incomingDamage);
+    }updateGameDisplay();if(currentRun.castleHealth<=0&&!trySoulKingdomRevival())endGame();return false;}return e.health>0;
   });
 }
 function getEnemyDamageMultiplier(target){
@@ -1774,7 +1815,8 @@ function getEnemyDamageMultiplier(target){
   const bonuses=currentRun.skillBonuses||{},trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   let multiplier=1;
   if(getRunCommanderId()==="huntmaster"&&target.maxHealth>=150)multiplier*=1.2*(1+(bonuses.eliteDamage||0));
-  if(target===currentRun.markedEnemy&&currentRun.markedTimer>0)multiplier*=1.6*(1+(bonuses.markedDamage||0));
+  if(target===currentRun.markedEnemy&&currentRun.markedTimer>0)multiplier*=1.6*(1+(bonuses.markedDamage||0)+getCardEffect("markedDamage"));
+  if(target===currentRun.hunterEyeTarget)multiplier*=1+getCardEffect("highestHpDamage");
   if(target.isBoss)multiplier*=1+(bonuses.bossDamage||0)+(trait.bossDamage||0);
   if(target.slowTimer>0)multiplier*=1+(bonuses.slowedDamage||0)+(trait.slowedDamage||0);
   if(target.health/target.maxHealth>.7)multiplier*=1+(bonuses.freshDamage||0);
@@ -1940,9 +1982,10 @@ function damageEnemy(e,dmg,applyPassive=true){
       if(!currentRun.defeatedBosses.includes(e.type))currentRun.defeatedBosses.push(e.type);
       const bossBonus=Math.floor((150+currentRun.area*75)*(1+(trait.bossGold||0)+(bonuses.bossGold||0)))+(bonuses.bossGoldFlat||0);
       awardBattleGold(bossBonus);
+      if(getCardEffect("bossHeal")>0)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+getCardEffect("bossHeal"));
       showBattleMessage("BOSS DEFEATED · "+(e.name||enemyTypes[e.type].name)+" · BONUS "+bossBonus+" GOLD");
     }
-    if((bonuses.burnSpread||trait.burnSpread)&&e.burnTimer>0){const spreadDuration=trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0);const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
+    if((bonuses.burnSpread||trait.burnSpread||hasRunCard("C05"))&&e.burnTimer>0){const spreadDuration=trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0);const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
     const summonChance=(getRunCommanderId()==="necromancer"?.2:0)+(bonuses.summonChance||0)+(trait.summonChance||0);
     const guaranteedSoul=bonuses.everyFifthSoul&&currentRun.stats.enemiesKilled%5===0;
     if(applyPassive&&(Math.random()<summonChance||guaranteedSoul)){
@@ -2090,35 +2133,35 @@ function activateCommanderAbility(){
   currentRun.commanderCastTimer=1.65;
   let effect=null;
   if(id==="warden"){
-    currentRun.bastionTimer=12;
+    currentRun.bastionTimer=12+getCardEffect("bastionDuration");
     effect={type:"bastion",life:2.6,duration:2.6};
     showBattleMessage("IRON BASTION · THE FORTRESS IS WARDED");
   }else if(id==="arcanist"){
-    enemies.forEach(enemy=>{enemy.slowTimer=Math.max(enemy.slowTimer||0,5+(currentRun.skillBonuses?.slowDuration||0));enemy.slowFactor=.55;const amount=120*(1+(currentRun.skillBonuses?.abilityDamage||0));damageEnemy(enemy,amount,false);if(currentRun.skillBonuses?.abilityEcho)damageEnemy(enemy,amount*currentRun.skillBonuses.abilityEcho,false);});
+    enemies.forEach(enemy=>{enemy.slowTimer=Math.max(enemy.slowTimer||0,5+(currentRun.skillBonuses?.slowDuration||0)+getCardEffect("arcanistSlow"));enemy.slowFactor=.55;const amount=(120+getCardEffect("arcanistDamage"))*(1+(currentRun.skillBonuses?.abilityDamage||0));damageEnemy(enemy,amount,false);if(currentRun.skillBonuses?.abilityEcho)damageEnemy(enemy,amount*currentRun.skillBonuses.abilityEcho,false);});
     effect={type:"rift",life:2.1,duration:2.1};
     showBattleMessage("RIFT SURGE · ARCANE ENERGY TEARS THROUGH THE ENEMY");
   }else if(id==="huntmaster"){
     const elites=enemies.filter(enemy=>enemy.maxHealth>=150);
     const candidates=elites.length?elites:enemies;
     const target=candidates.sort((a,b)=>b.progress-a.progress)[0];
-    currentRun.markedEnemy=target;currentRun.markedTimer=10;
+    currentRun.markedEnemy=target;currentRun.markedTimer=10+getCardEffect("markedDuration");
     effect={type:"mark",target,life:1.8,duration:1.8};
     showBattleMessage("MARKED PREY · ALL TOWERS HUNT THE TARGET");
   }else if(id==="treasurer"){
-    const decreeGold=125+(currentRun.skillBonuses?.abilityGold||0);awardBattleGold(decreeGold);
+    const decreeGold=125+(currentRun.skillBonuses?.abilityGold||0)+getCardEffect("decreeGold");awardBattleGold(decreeGold);
     effect={type:"gold",life:2.1,duration:2.1};
     showBattleMessage("ROYAL DECREE · "+decreeGold+" GOLD HAS BEEN GRANTED");
     updateGameDisplay();
   }else if(id==="pyromancer"){
     const trait=getRunTraitEffects();
-    enemies.forEach(enemy=>{enemy.burnTimer=Math.max(enemy.burnTimer||0,5+(currentRun.skillBonuses?.burnDuration||0)+(trait.burnDuration||0));enemy.burnDamage=6+(currentRun.skillBonuses?.burnDamage||0);damageEnemy(enemy,65*(1+(currentRun.skillBonuses?.abilityDamage||0)+(currentRun.skillBonuses?.areaDamage||0)),false);});
+    enemies.forEach(enemy=>{enemy.burnTimer=Math.max(enemy.burnTimer||0,5+(currentRun.skillBonuses?.burnDuration||0)+(trait.burnDuration||0)+getCardEffect("infernoBurnDuration"));enemy.burnDamage=6+(currentRun.skillBonuses?.burnDamage||0);damageEnemy(enemy,65*(1+(currentRun.skillBonuses?.abilityDamage||0)+(currentRun.skillBonuses?.areaDamage||0)),false);});
     effect={type:"inferno",life:3,duration:3};
     showBattleMessage("INFERNO · THE BATTLEFIELD ERUPTS IN FLAME");
   }else if(id==="necromancer"){
     const trait=getRunTraitEffects();
     for(let i=0;i<3+(currentRun.skillBonuses?.extraWraith||0);i++){
       const angle=i*Math.PI*2/3;
-      currentRun.spectralAllies.push({life:12+(currentRun.skillBonuses?.summonDuration||0)+(trait.summonDuration||0),cooldown:.35+i*.18,damage:(18+(currentRun.skillBonuses?.summonDamage||0))*(1+(currentRun.skillBonuses?.summonDamageBonus||0)),interval:.85,
+      currentRun.spectralAllies.push({life:12+(currentRun.skillBonuses?.summonDuration||0)+(trait.summonDuration||0)+getCardEffect("wraithDuration"),cooldown:.35+i*.18,damage:(18+(currentRun.skillBonuses?.summonDamage||0))*(1+(currentRun.skillBonuses?.summonDamageBonus||0)),interval:.85,
         x:895+Math.cos(angle)*24,y:270+Math.sin(angle)*18,orbitAngle:angle,attacking:0});
     }
     effect={type:"spirits",life:2.8,duration:2.8};
@@ -2126,8 +2169,9 @@ function activateCommanderAbility(){
   }
   if(effect)currentRun.abilityEffects.push(effect);
   if(window.riftboundPlayCommanderSfx)window.riftboundPlayCommanderSfx(id);
-  const cooldownReduction=currentRun.skillBonuses?.cooldown||0;
-  currentRun.abilityCooldown=Math.max(5,ability.cooldown*(1-cooldownReduction));
+  const cooldownReduction=Math.min(.3,(currentRun.skillBonuses?.cooldown||0)+getCardEffect("commanderCooldownPct"));
+  currentRun.abilityCooldown=Math.max(5,ability.cooldown*(1-cooldownReduction)*(1+getCardEffect("commanderCooldownIncrease")));
+  if(hasRunCard("U06")&&!currentRun.abilityRefundUsedThisWave){currentRun.abilityCooldown*=.5;currentRun.abilityRefundUsedThisWave=true;}
   const abilityButton=document.getElementById("commander-ability-button");
   if(abilityButton){
     abilityButton.classList.remove("ability-activated");
@@ -2212,14 +2256,14 @@ function checkWaveCompletion(){
       return;
     }
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
-    // Raid runs do not use the five-wave card draft; continue directly to the next wave.
+    if(shouldTriggerCardDraft(currentRun.currentWave)){currentRun.pendingCardSelection=true;showCardSelection();return;}
     startWave();return;
   }
   if(currentRun.story&&currentRun.currentWave>=currentRun.waveLimit){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     updateGameDisplay();showActRewardScreen();return;
   }
-  if(currentRun.currentWave%5===0){
+  if(shouldTriggerCardDraft(currentRun.currentWave)){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     currentRun.pendingCardSelection=true;
     persistRunCheckpoint("reward");showCardSelection();return;
@@ -2544,11 +2588,12 @@ function placeSelectedTowerAt(p){
   if(getTowerCount(selectedTower)>=getTowerLimit(selectedTower,selectedTowerUnitUid)){
     showBattleMessage("MAX "+selectedTower.toUpperCase()+" TOWERS PLACED");updateTowerButtons();return;
   }
-  if(currentRun.gold<type.cost){showBattleMessage("NOT ENOUGH GOLD");return;}
+  const placementCost=getTowerPlacementCost(selectedTower);
+  if(currentRun.gold<placementCost){showBattleMessage("NOT ENOUGH GOLD");return;}
   if(!canBuild(p.x,p.y)){showBattleMessage("THAT LOCATION IS BLOCKED — TRY ANOTHER OPEN AREA");return;}
-  currentRun.gold-=type.cost;currentRun.stats.goldSpent+=type.cost;
+  currentRun.gold-=placementCost;currentRun.stats.goldSpent+=placementCost;currentRun.firstTowerPlacedThisWave=true;
   const evolution=window.getRiftboundUnitEvolution?.(selectedTowerUnitUid);
-  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:type.cost,upgrades:{damage:0,range:0,speed:0}});
+  currentRun.towers.push({type:selectedTower,unitUid:selectedTowerUnitUid,evolved:selectedTower==="vael-zhar"&&!!evolution?.evolved,x:p.x,y:p.y,cooldown:0,level:1,investedGold:placementCost,upgrades:{damage:0,range:0,speed:0}});
   document.dispatchEvent(new CustomEvent("riftbound:tower-placed",{detail:{type:selectedTower}}));
   window.riftboundPlaySfx?.("build");
   selectedTower=null;selectedTowerUnitUid=null;pendingTowerPlacement=null;
@@ -2565,7 +2610,7 @@ function getTowerInvestment(t){
 function sellSelectedTower(){
   const t=selectedTowerEntity;if(!t||!currentRun)return;
   const index=currentRun.towers.indexOf(t);if(index<0)return;
-  const refund=Math.floor(getTowerInvestment(t)*.5);
+  const refund=Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")));
   awardBattleGold(refund);
   currentRun.towers.splice(index,1);
   selectedTowerEntity=null;selectedTower=null;
