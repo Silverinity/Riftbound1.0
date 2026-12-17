@@ -1256,12 +1256,7 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     white-space: nowrap;
     touch-action: manipulation;
   }
-  /* The tutorial card must never make the primary wave action unreachable. */
-  #game-screen .wave-controls,
-  #game-screen #start-wave {
-    position: relative;
-    z-index: 10052;
-  }
+  /* Tutorial dialogue now repositions itself instead of changing battle-control stacking. */
 }
 @media (max-width: 700px) and (orientation: landscape) {
   #game-screen #placement-action-panel:not([hidden]) {
