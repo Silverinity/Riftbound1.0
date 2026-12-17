@@ -1,3 +1,4 @@
+window.addEventListener("error",event=>{window.riftboundLastGameError=(event.message||"Unknown error")+" · "+(event.filename||"")+" · line "+(event.lineno||0);});
 /* RIFTBOUND - AREA, CARD AND TOWER GAMEPLAY UPDATE */
 let currentRun = null;
 let selectedTower = null;
