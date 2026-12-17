@@ -190,7 +190,7 @@ const pathsByArea = [
   // then scaled to the 960×540 battlefield. Waypoints follow the middle of
   // each rounded bend so enemies do not cut across the inside of the corners.
   [{x:0,y:259},{x:196,y:259},{x:206,y:263},{x:215,y:272},{x:222,y:286},{x:233,y:306},{x:242,y:321},{x:250,y:327},{x:413,y:327},{x:422,y:321},{x:427,y:312},{x:427,y:234},{x:427,y:222},{x:432,y:213},{x:441,y:207},{x:640,y:207},{x:649,y:210},{x:655,y:219},{x:660,y:234},{x:667,y:261},{x:674,y:285},{x:681,y:294},{x:691,y:299},{x:837,y:299},{x:849,y:295},{x:858,y:288},{x:867,y:273},{x:876,y:261},{x:870,y:258}],
-  // Frostbound Kingdom — ice-road route with its upper return bend and frozen lower crossing.
+  // Frostbound Kingdom — centreline traced to the new map's three straight road sections and two right-angle turns.
   [{x:0,y:152},{x:298,y:152},{x:298,y:241},{x:603,y:241},{x:603,y:342},{x:896,y:342}],
   // Hollow Crown — winding floating-island causeway, traced independently from its map art.
   [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312},{x:907,y:277},{x:875,y:270}]
