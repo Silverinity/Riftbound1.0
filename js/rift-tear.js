@@ -15,14 +15,15 @@
   },
   rarityOrder:["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"],
   frames:{crack:6,open:2,loop:4,collapse:4,burst:5},
-  colors:{void:"#07070D",ink:"#09070D",white:"#FFFFFF",gold:"#FFD34D",crimson:"#FF3B4D"},
+  colors:{void:"#07070D",ink:"#09070D",silhouette:"#000000",white:"#FFFFFF",gold:"#FFD34D",crimson:"#FF3B4D"},
+  blackoutMs:300,skipSilhouetteMs:200,tensionParticleRate:18,tensionParticleBatch:4,
   lowEffectsFactor:.5,mobileFactor:.5,hitstopFrames:3,mythicHitstopFrames:6
  };
  const RANK=Object.fromEntries(CONFIG.rarityOrder.map((r,i)=>[r,i]));
  const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,rafActive:false,startedAt:0};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
- const reduced=()=>{const s=window.riftboundSettings||{};return !!(s.lowEffects||s.reducedEffects||s.reduceEffects||s.lowPerformance||s.effectsQuality==="low"||s.effects==="low");};
+ const reduced=()=>{const s=window.riftboundSettings||{};return !!(s.lowEffects||s.reducedEffects||s.reduceEffects||s.lowPerformance||s.effectsQuality==="low"||s.effects==="low"||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches));};
  const mobile=()=>!!(window.matchMedia&&window.matchMedia("(max-width: 700px), (pointer: coarse)").matches);
  const factor=()=> (reduced()?CONFIG.lowEffectsFactor:1)*(mobile()?CONFIG.mobileFactor:1);
  const palette=r=>CONFIG.palette[RANK[r]===undefined?"RARE":r]||CONFIG.palette.RARE;
@@ -64,7 +65,7 @@
   const ctx=state.ctx,w=state.canvas.clientWidth,h=state.canvas.clientHeight,cx=Math.round(w/2),cy=Math.round(h*.49),colors=palette(rarity);
   const p=clamp(time,0,1),frame=phase==="CRACK"?Math.min(CONFIG.frames.crack-1,Math.floor(p*CONFIG.frames.crack)):phase==="TENSION"?Math.floor(p*CONFIG.frames.loop):phase==="SILENCE"?CONFIG.frames.open-1:phase==="SILHOUETTE"?Math.min(CONFIG.frames.collapse-1,Math.floor(p*CONFIG.frames.collapse)):phase==="IMPACT"?Math.min(CONFIG.frames.burst-1,Math.floor(p*CONFIG.frames.burst)):0,open=phase==="CRACK"?p*.35:phase==="TENSION"?.35+p*.55:phase==="SILENCE"?.9:phase==="IMPACT"?1:phase==="SILHOUETTE"?1-p*.45:phase==="REVEAL"?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
-  if(phase==="PRESS"){ctx.fillStyle="#000";ctx.fillRect(cx-2,cy-2,4,4);ctx.strokeStyle=colors[2];ctx.lineWidth=2;ctx.strokeRect(cx-12,cy-12,24,24);}
+  if(phase==="PRESS"){ctx.fillStyle=CONFIG.colors.silhouette;ctx.fillRect(cx-2,cy-2,4,4);ctx.strokeStyle=colors[2];ctx.lineWidth=2;ctx.strokeRect(cx-12,cy-12,24,24);}
   else{
    const radius=Math.round(8+Math.min(w,h)*.25*ease(open));
    ctx.fillStyle=CONFIG.colors.void;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fill();
@@ -110,7 +111,7 @@
    drawPortal(1,rarity,phase);const scale=phase==="SILHOUETTE"?.9+.1*ease(t):1;drawUnit(result,phase==="SILHOUETTE",scale);
   }
   if(phase==="IMPACT"||phase==="SILHOUETTE"||phase==="REVEAL")drawRarityFlair(ctx,w,h,rarity,t,phase);
-  const shake=phase==="IMPACT"?(CONFIG.shake[rarity]||0):0;state.overlay.querySelector(".rt-stage").style.transform=shake?"translate("+Math.round((Math.random()-.5)*shake*2)+"px,"+Math.round((Math.random()-.5)*shake*2)+"px)":"none";
+  const shake=phase==="IMPACT"&&window.riftboundSettings?.screenShake!==false?(CONFIG.shake[rarity]||0):0;state.overlay.querySelector(".rt-stage").style.transform=shake?"translate("+Math.round((Math.random()-.5)*shake*2)+"px,"+Math.round((Math.random()-.5)*shake*2)+"px)":"none";
   drawShards(dt);
  }
  function spawnCrackPixels(t,colors){
@@ -122,9 +123,9 @@
  function drawRarityFlair(ctx,w,h,r,t,phase){
   const rank=RANK[r]||0,cx=w/2,cy=h*.49;
   if(rank>=3){ctx.save();ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(0,0,0,"+(r==="MYTHIC"?.48:.24)+")";ctx.fillRect(0,0,w,h);ctx.restore();ring(ctx,cx,cy,Math.round(22+t*Math.min(w,h)*.4),r==="MYTHIC"?CONFIG.colors.crimson:CONFIG.colors.gold,4);}
-  if(r==="MYTHIC"&&(phase==="IMPACT"||(phase==="SILHOUETTE"&&t<.46))){flash(ctx,w,h,phase==="IMPACT"?.98:.995,"#000000");if(phase==="IMPACT"){flash(ctx,w,h,t<.5?.92:.12,t<.5?"#FFFFFF":CONFIG.colors.crimson);ring(ctx,cx,cy,Math.round(16+t*90),CONFIG.colors.crimson,5);ring(ctx,cx,cy,Math.round(8+t*60),"#FFFFFF",2);}}
+  if(r==="MYTHIC"&&(phase==="IMPACT"||(phase==="SILHOUETTE"&&t<CONFIG.blackoutMs/CONFIG.duration.SILHOUETTE))){flash(ctx,w,h,phase==="IMPACT"?.98:.995,CONFIG.colors.ink);if(phase==="IMPACT"){flash(ctx,w,h,t<.5?.92:.12,t<.5?CONFIG.colors.white:CONFIG.colors.crimson);ring(ctx,cx,cy,Math.round(16+t*90),CONFIG.colors.crimson,5);ring(ctx,cx,cy,Math.round(8+t*60),CONFIG.colors.white,2);}}
  }
- function durationFor(p){if(p==="SILHOUETTE"&&state.shortSkip)return .2;return CONFIG.duration[p]||1;}
+ function durationFor(p){if(p==="SILHOUETTE"&&state.shortSkip)return CONFIG.skipSilhouetteMs/1000;return CONFIG.duration[p]||1;}
  function nextPhase(){
   const order=["PRESS","CRACK","TENSION","SILENCE","IMPACT","SILHOUETTE","REVEAL","DONE"],i=order.indexOf(state.phase);
   state.phase=order[Math.min(i+1,order.length-1)];state.phaseTime=0;
@@ -141,7 +142,7 @@
   if(!state.overlay?.isConnected){cleanup();return;}
   if(state.hidden){state.last=now;state.raf=requestAnimationFrame(tick);return;}
   let dt=clamp((now-state.last)/1000,0,.5);state.last=now;
-  if(state.hitstop>0){state.hitstopFrame++;if(state.hitstopFrame>=2){state.hitstop--;state.hitstopFrame=0;}drawFrame(0);state.raf=requestAnimationFrame(tick);return;}
+  if(state.hitstop>0){state.hitstop--;drawFrame(0);state.raf=requestAnimationFrame(tick);return;}
   state.elapsed+=dt;let remaining=dt,transitions=0;
   while(remaining>0&&transitions++<8&&state.phase!=="DONE"){
    const left=Math.max(0,durationFor(state.phase)-state.phaseTime);
@@ -151,7 +152,7 @@
   const phase=state.phase;
   if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
   const status=state.overlay.querySelector(".rt-status");if(status)status.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");
-  if(phase==="TENSION"&&Math.random()<dt*18)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{})),4);
+  if(phase==="TENSION"&&Math.random()<dt*CONFIG.tensionParticleRate)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{})),CONFIG.tensionParticleBatch);
   drawFrame(dt);
   state.raf=requestAnimationFrame(tick);
  }
