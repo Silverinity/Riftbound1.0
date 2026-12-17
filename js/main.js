@@ -629,7 +629,7 @@
   });
 
   const MAIN_STAGE_DATA = [
-    {area:1,name:"Verdant Woods",subtitle:"THE LAST FORTRESS",map:"assets/maps/verdant-reach/background.png",acts:[
+    {area:1,name:"Verdant Woods",subtitle:"THE LAST FORTRESS",map:"assets/maps/verdant-reach/694113DC-F5EF-4E35-9A67-CF7714E3AE8F.png?v=story1-map-1",acts:[
       {name:"The Outskirts",boss:"Ursakar, the Hollow Bear",bossId:"hollow-bear"},
       {name:"The Briar Road",boss:"Fenrir, the Rift Alpha",bossId:"rift-alpha"},
       {name:"The Ancient Grove",boss:"The Ancient Treant",bossId:"treant"}
