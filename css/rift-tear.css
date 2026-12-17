@@ -12,7 +12,7 @@
 .rt-controls button:hover{background:#28202a;border-color:#d6b77b}
 .rt-hint{position:absolute;bottom:28px;left:24px;margin:0;color:#786e70;font:10px Georgia,serif;letter-spacing:.12em}
 .rt-single-reveal{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
-.rt-result-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:220px;max-width:82vw;padding:16px 28px 20px;background:#0b0a10;border:2px solid var(--rt-card-color,#777);box-shadow:0 0 0 4px #09070d,6px 6px 0 #000;text-align:center;animation:rt-card-in .16s steps(4,end) both}
+.rt-result-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:220px;max-width:82vw;padding:16px 28px 20px;background:#0b0a10;border:2px solid var(--rt-card-color,#777);box-shadow:0 0 0 4px #09070d,6px 6px 0 #000;text-align:center;animation:rt-card-in var(--rt-card-reveal-ms,200ms) steps(4,end) both}
 .rt-result-art{width:128px;height:128px;display:grid;place-items:center;margin-bottom:8px;background:#111019;border:1px solid #403440}
 .rt-result-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .rt-result-art span{font-size:52px;color:var(--rt-card-color,#fff)}
@@ -22,7 +22,7 @@
 .rt-featured{margin-top:8px;padding:4px 8px;border:1px solid #ffe18a;color:#ffe18a;font:700 9px Georgia,serif;letter-spacing:.2em}
 .rt-grid{position:absolute;z-index:4;inset:18% 5% 13%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;align-content:center;pointer-events:none}
 .rt-grid[hidden]{display:none}
-.rt-card{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 5px;background:#0b0a10;border:1px solid var(--rt-card-color,#777);box-shadow:3px 3px 0 #000;text-align:center;animation:rt-card-in .2s steps(4,end) calc(var(--rt-card-order)*.07s) both}
+.rt-card{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 5px;background:#0b0a10;border:1px solid var(--rt-card-color,#777);box-shadow:3px 3px 0 #000;text-align:center;animation:rt-card-in var(--rt-card-reveal-ms,200ms) steps(4,end) calc(var(--rt-card-order)*var(--rt-card-stagger-ms,70ms)) both}
 .rt-card-art{width:min(100%,88px);height:72px;display:grid;place-items:center;background:#111019;margin-bottom:5px}
 .rt-card-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .rt-card-art span{font-size:30px}
