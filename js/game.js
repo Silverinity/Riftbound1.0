@@ -24,7 +24,7 @@ const areaBackgrounds = {
   1: "assets/maps/verdant-reach/694113DC-F5EF-4E35-9A67-CF7714E3AE8F.png?v=story1-map-1",
   2: "assets/maps/ashen-wastes/Mapa pixel art de fortaleza volcánica.png?v=ashen-wastes-map-2",
   3: "assets/maps/frostbound-expanse/BE8371FF-F43A-4084-8936-4D476EB41552.png?v=frostbound-map-BE8371FF",
-  4: "assets/maps/hollow-crown/background.png"
+  4: "assets/maps/hollow-crown/0059A546-C38F-40A5-9553-638C7B07B9E0.png?v=hollow-crown-map-0059A546"
 };
 const backgroundImages = {};
 Object.entries(areaBackgrounds).forEach(([area, source]) => {
@@ -192,8 +192,8 @@ const pathsByArea = [
   [{x:0,y:259},{x:196,y:259},{x:206,y:263},{x:215,y:272},{x:222,y:286},{x:233,y:306},{x:242,y:321},{x:250,y:327},{x:413,y:327},{x:422,y:321},{x:427,y:312},{x:427,y:234},{x:427,y:222},{x:432,y:213},{x:441,y:207},{x:640,y:207},{x:649,y:210},{x:655,y:219},{x:660,y:234},{x:667,y:261},{x:674,y:285},{x:681,y:294},{x:691,y:299},{x:837,y:299},{x:849,y:295},{x:858,y:288},{x:867,y:273},{x:876,y:261},{x:870,y:258}],
   // Frostbound Kingdom — centreline traced to the new map's three straight road sections and two right-angle turns.
   [{x:0,y:152},{x:298,y:152},{x:298,y:241},{x:603,y:241},{x:603,y:342},{x:896,y:342}],
-  // Hollow Crown — winding floating-island causeway, traced independently from its map art.
-  [{x:57,y:231},{x:166,y:231},{x:195,y:260},{x:195,y:288},{x:367,y:288},{x:396,y:260},{x:396,y:196},{x:425,y:167},{x:574,y:167},{x:603,y:196},{x:603,y:254},{x:631,y:283},{x:654,y:283},{x:683,y:312},{x:683,y:369},{x:712,y:398},{x:850,y:398},{x:879,y:369},{x:879,y:340},{x:907,y:312},{x:907,y:277},{x:875,y:270}]
+  // Hollow Crown — centreline traced to the new map (1648×899 artwork, scaled to the 960×540 battlefield). The route follows each square turn of the stone road.
+  [{x:0,y:227},{x:230,y:227},{x:230,y:312},{x:495,y:312},{x:495,y:252},{x:754,y:252},{x:754,y:303},{x:880,y:303}]
 ];
 const treesByArea = [
   [[65,75],[145,75],[290,65],[420,65],[515,75],[650,70],[820,75],[920,80],[110,445],[285,480],[490,475],[650,475],[910,455],[115,185],[310,220],[470,245],[640,235],[805,225],[900,185]],
@@ -520,8 +520,8 @@ function drawBattlefield(){
   // Illustrated map backgrounds provide the terrain; the fortress remains a separate model.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
-  // Keep the separate fortress model visible on the first three story realms.
-  if (!illustratedStoryMap || currentRun.area===1 || currentRun.area===2 || currentRun.area===3) drawCastle();
+  // Keep the existing separate fortress model visible at the end of every realm road.
+  drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
@@ -575,9 +575,9 @@ function drawPath(){
   if(currentRun?.raid)return;
   const storyBackground=backgroundImages[currentRun.area];
   if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0){
-    // Verdant Reach and Frostbound already carry their roads to the fortress side.
-    // Do not paint a second causeway over either illustrated road.
-    if(currentRun.area===1||currentRun.area===3)return;
+    // Verdant Reach, Frostbound and Hollow Crown already carry their roads to the fortress side.
+    // Do not paint a second causeway over an illustrated road.
+    if(currentRun.area===1||currentRun.area===3||currentRun.area===4)return;
     // Ashen Wastes' authored road stops just short of the fortress gate.
     // Add only its short final stone causeway.
     const points=getPathPoints(),from=points[points.length-2],to=points[points.length-1];
