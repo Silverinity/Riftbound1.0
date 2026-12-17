@@ -29,3 +29,7 @@
 @keyframes rift-tutorial-pulse{0%,100%{outline-color:#E8CF91}50%{outline-color:#FFF1C7}}
 @keyframes rift-tutorial-portrait{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(max-width:560px){.rift-tutorial-card{bottom:max(10px,env(safe-area-inset-bottom));padding:13px 14px 11px}.rift-tutorial-body{gap:11px;padding:13px 0}.rift-tutorial-portrait{width:48px;height:48px;flex-basis:48px;font-size:27px}.rift-tutorial-copy h2{font-size:14px}.rift-tutorial-copy p{font-size:12px;line-height:1.5}.rift-tutorial-skip-confirm section>div{flex-direction:column}}
+
+.rift-tutorial-free-summon{display:block;width:min(100%,420px);margin:0 auto 20px;padding:15px 20px;background:#60427D;border:1px solid #D8C0FF;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.6px;cursor:pointer;animation:rift-tutorial-pulse 1.35s ease-in-out infinite}
+.rift-tutorial-free-summon:hover{background:#79549A}
+.summon-animation-overlay{z-index:10060!important}
