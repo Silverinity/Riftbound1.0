@@ -817,6 +817,16 @@ function drawCastle(){
   ctx.fillStyle="#38212B";ctx.fillRect(barX,barY,barW,barH);
   ctx.fillStyle=hpRatio>.6?"#69C77A":hpRatio>.3?"#E4B85C":"#E06470";
   ctx.fillRect(barX,barY,barW*hpRatio,barH);
+  if(getRunCommanderId()==="warden"){
+    // Subtle stone-block cue, clipped to the filled portion of the fortress bar.
+    ctx.save();ctx.beginPath();ctx.rect(barX,barY,barW*hpRatio,barH);ctx.clip();
+    ctx.strokeStyle="rgba(225,235,244,.19)";ctx.lineWidth=.7;
+    for(let x=barX+8;x<barX+barW*hpRatio;x+=16){
+      ctx.beginPath();ctx.moveTo(x,barY);ctx.lineTo(x,barY+barH);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x-8,barY+barH/2);ctx.lineTo(x+8,barY+barH/2);ctx.stroke();
+    }
+    ctx.restore();
+  }
   ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.lineWidth=3;
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
@@ -1143,6 +1153,17 @@ function drawCommanderEffects(){
     }
     runeRing(fortress.x,fortress.y,83,-now/1600,"#83CFFF",.42,18);
     ctx.restore();
+  }
+
+  if(currentRun.bastionTimer>0){
+    // Brief gold edge-light on every tower while Iron Bastion is active.
+    const flicker=.42+.28*pulse(115);
+    currentRun.towers.forEach(tower=>{
+      ctx.save();ctx.globalAlpha=flicker;ctx.strokeStyle="#E8C979";ctx.lineWidth=1.5;
+      ctx.shadowColor="#E8C979";ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(tower.x,tower.y-5,15+Math.sin(now/160+tower.x)*1.5,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    });
   }
 
   currentRun.abilityEffects=(currentRun.abilityEffects||[]).filter(effect=>{
