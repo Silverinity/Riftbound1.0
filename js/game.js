@@ -2415,15 +2415,41 @@ function canvasPoint(e){
   };
 }
 let pendingTowerPlacement=null;
+const economyTowerHitMasks=new Map();
+function isEconomyTowerSpriteHit(t,p){
+  if(t.type!=="bank"&&t.type!=="skyscraper")return false;
+  const animation=newTowerAnimations[t.type],sheet=animation?.image;
+  const sheetReady=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frameWidth*animation.frames&&sheet.naturalHeight>=animation.frameHeight);
+  const fallback=towerSprites[t.type],fallbackReady=!!(fallback&&fallback.complete&&fallback.naturalWidth>0);
+  if(!sheetReady&&!fallbackReady)return false;
+  const frame=sheetReady?Math.floor(performance.now()/1000*animation.fps)%animation.frames:-1;
+  const key=t.type+":"+frame;
+  let mask=economyTowerHitMasks.get(key);
+  if(!mask){
+    const surface=document.createElement("canvas");
+    surface.width=76;surface.height=88;
+    const maskContext=surface.getContext("2d",{willReadFrequently:true});
+    maskContext.imageSmoothingEnabled=false;
+    if(sheetReady)maskContext.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,0,0,76,88);
+    else maskContext.drawImage(fallback,0,0,76,88);
+    mask={surface,data:maskContext.getImageData(0,0,76,88).data};
+    economyTowerHitMasks.set(key,mask);
+    if(economyTowerHitMasks.size>16)economyTowerHitMasks.delete(economyTowerHitMasks.keys().next().value);
+  }
+  // Match the exact 76x88 sprite rectangle and only accept opaque sprite pixels.
+  const x=Math.floor(p.x-(t.x-38)),y=Math.floor(p.y-(t.y-73));
+  if(x<0||x>=76||y<0||y>=88)return false;
+  return mask.data[(y*76+x)*4+3]>24;
+}
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
-  // Tower coordinates mark the feet/base, not the visual centre. The
-  // previous circular hit test therefore missed taps on the upper half of
-  // the sprite, especially after the canvas was scaled down on phones.
+  // Economy towers use their rendered sprite alpha as the hit area, rather
+  // than the old oversized rectangle. Other towers retain the existing target area.
   const touchMode=window.matchMedia("(pointer: coarse)").matches;
   const rect=canvas.getBoundingClientRect();
   const touchPadding=touchMode&&rect.width?20*canvas.width/rect.width:0;
   const hit=[...currentRun.towers].map(t=>{
+    if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     const dx=Math.max(Math.abs(p.x-t.x)-48,0);
     const dy=Math.max((t.y-100)-p.y,0,p.y-(t.y+18));
     return {tower:t,distance:Math.hypot(dx,dy)};
