@@ -507,9 +507,12 @@ app.post("/api/traits/redeem", async (req, res) => {
     traits.redeemedCodes = [...new Set([...(Array.isArray(traits.redeemedCodes) ? traits.redeemedCodes : []), code])];
     progression.traits = traits;
     stored.progression = progression;
-    await client.query("UPDATE player_saves SET save_data = $2::jsonb, updated_at = NOW() WHERE discord_user_id = $1", [auth.userId, JSON.stringify(stored)]);
+    const updatedSave = await client.query(
+      "UPDATE player_saves SET save_data = $2::jsonb, updated_at = NOW(), revision = revision + 1 WHERE discord_user_id = $1 RETURNING revision",
+      [auth.userId, JSON.stringify(stored)]
+    );
     await client.query("COMMIT");
-    return res.json({ ok: true, ...response });
+    return res.json({ ok: true, revision: Number(updatedSave.rows[0].revision), ...response });
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     console.error("Could not redeem trait code:", error.message);
