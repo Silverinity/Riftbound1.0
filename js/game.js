@@ -1872,23 +1872,33 @@ function damageEnemy(e,dmg,applyPassive=true){
   if(!e||e.rewarded)return;
   const bonuses=currentRun.skillBonuses||{},trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   if(!applyPassive&&dmg>0&&e.isBoss)dmg*=1+(bonuses.bossDamage||0)+(trait.bossDamage||0);
-  e.health-=dmg;
+  // Ignore invalid damage values so a malformed modifier cannot poison boss HP.
+  const safeDamage=Number.isFinite(dmg)?Math.max(0,dmg):0;
+  const previousHealth=Number.isFinite(e.health)?e.health:0;
+  e.health=previousHealth-safeDamage;
   e.hitFlash=.12;
   currentRun.vfxParticles=currentRun.vfxParticles||[];
   const hitColor=e.isBoss?"#F2C879":(enemyTypes[e.type]?.color||"#B99AE8");
   const hitBudget=Math.max(0,220-currentRun.vfxParticles.length);
   for(let i=0;i<Math.min(2,hitBudget);i++){const angle=Math.random()*Math.PI*2,speed=22+Math.random()*42;currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-10,life:.14+Math.random()*.1,maxLife:.24,size:1.5+Math.random()*1.5,color:hitColor});}
   if(!e.lastImpactSfxAt||performance.now()-e.lastImpactSfxAt>150){window.riftboundPlaySfx?.("impact");e.lastImpactSfxAt=performance.now();}
-  const dealt=Math.max(0,Math.min(Math.max(0,e.health+dmg),dmg));
+  const dealt=Math.min(previousHealth,safeDamage);
   currentRun.stats.damageDealt+=dealt;
   if(applyPassive&&dealt>0&&trait.worldbreaker&&e.isBoss){
-    e.worldbreakerCharge=(e.worldbreakerCharge||0)+dealt;
-    while(e.worldbreakerCharge>=400&&e.health>0){
-      e.worldbreakerCharge-=400;
-      const fracture=Math.min(60,e.health);
+    const storedCharge=Number.isFinite(e.worldbreakerCharge)?Math.max(0,e.worldbreakerCharge):0;
+    const totalCharge=storedCharge+dealt;
+    // Resolve fractures in one bounded calculation. A while-loop that repeatedly
+    // subtracts 400 can stop making progress once floating-point precision is
+    // exceeded, freezing the game during a boss fight.
+    const fractureCount=Math.min(Math.floor(totalCharge/400),Math.ceil(Math.max(0,e.health)/60));
+    if(fractureCount>0){
+      e.worldbreakerCharge=totalCharge-fractureCount*400;
+      const fracture=Math.min(fractureCount*60,e.health);
       e.health-=fracture;
       currentRun.stats.damageDealt+=fracture;
       showBattleMessage("WORLDBREAKER · FRACTURE STRIKE");
+    }else{
+      e.worldbreakerCharge=totalCharge;
     }
   }
   if(applyPassive&&dmg>0&&Math.random()<Math.min(.9,(getRunCommanderId()==="pyromancer"?.25:0)+(bonuses.burnChance||0)+(trait.burnChance||0))) {
