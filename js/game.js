@@ -550,8 +550,11 @@ function createNewRun(){
     abilityCooldown:0,commanderCastTimer:0,bastionTimer:0,markedEnemy:null,markedTimer:0,abilityEffects:[]
   };
 }
-function startNewRun(startArea=1,startAct=1){
-  if(!(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId&&towerTypes[unit.towerId])){window.alert("Equip at least one unit before starting an expedition.");return false;}
+function startNewRun(startArea=1,startAct=1,options={}){
+  const hasEquippedUnit=(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId&&towerTypes[unit.towerId]);
+  // The guided tutorial supplies a temporary starter Archer, so new players can
+  // learn the game before they have equipped anything in their collection.
+  if(!hasEquippedUnit&&!options.allowEmptyTeam){window.alert("Equip at least one unit before starting an expedition.");return false;}
   stopGameLoop();currentRun=createNewRun();
   currentRun.area=Math.max(1,Math.min(4,Math.floor(Number(startArea)||1)));
   currentRun.storyAct=Math.max(1,Math.min(3,Math.floor(Number(startAct)||1)));
