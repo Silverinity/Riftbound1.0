@@ -1089,6 +1089,11 @@ function drawEnemies(){
     ctx.strokeStyle="rgba(245,235,255,.9)";ctx.lineWidth=1;ctx.strokeRect(e.x-w/2-2,barY-2,w+4,12);
     ctx.fillStyle="#38212B";ctx.fillRect(e.x-w/2,barY,w,8);
     ctx.fillStyle=p>.6?"#69C77A":p>.3?"#E4B85C":"#E06470";ctx.fillRect(e.x-w/2,barY,w*p,8);
+    if(getRunCommanderId()==="huntmaster"&&e.maxHealth>=150&&huntmasterPassiveCueImage.complete&&huntmasterPassiveCueImage.naturalWidth>0){
+      ctx.save();ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(huntmasterPassiveCueImage,e.x-w/2-15,barY-5,16,16);
+      ctx.restore();
+    }
     ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
     if(e.isBoss){ctx.font=canvasFont(11,"Georgia");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
