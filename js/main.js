@@ -31,7 +31,7 @@
 
   // Audio files are fetched only when playback is requested, not during page startup.
   const createDeferredAudio = source => {
-    const audio = createDeferredAudio();
+    const audio = new window.Audio();
     audio.preload = "none";
     audio.src = source;
     return audio;
