@@ -2305,6 +2305,7 @@ window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
   document.getElementById("act-reward-overlay").hidden=true;
   currentRun.runFinished=true;
+  if(window.riftboundTutorialIsActive?.()){window.riftboundTutorialReturnFromBattle?.();return;}
   window.returnRiftboundToStoryMenu?.();
 }
 function showRunCompleteScreen(){
