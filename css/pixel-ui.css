@@ -861,3 +861,32 @@ html body .team-slot small{font-size:10px!important}
 .placement-action-panel button:first-child{background:#46315f;border-color:#b99ae8;color:#fff}
 .placement-action-panel button:hover{filter:brightness(1.18)}
 @media(max-width:850px){.placement-action-panel{bottom:100px}.placement-action-panel button{min-width:96px;padding:9px 14px}}
+
+
+/* Clear, familiar numerals: keep Pixelify for the interface, use clean
+   proportional sans-serif figures wherever the UI displays numeric values. */
+html body .wave-counter strong,
+html body .resource strong,
+html body .tower-collection-count strong,
+html body .inventory-heading-count strong,
+html body .summon-odds strong,
+html body .wallet-currency strong,
+html body .result-currency-reward,
+html body .inventory-item-amount,
+html body .tower-button .tower-count,
+html body .mode-detail-stat strong,
+html body .story-act-kicker,
+html body .story-act-reward,
+html body .story-act-card small,
+html body .raid-pity-head strong,
+html body .raid-material-summary strong,
+html body .raid-act-grid .story-act-kicker,
+html body .raid-act-grid .story-act-reward,
+html.expedition-active #game-screen .tower-button .tower-count,
+html.expedition-active #game-screen .resource strong,
+html.expedition-active #game-screen>.wave-controls #wave-status,
+html.expedition-active #commander-ability-cooldown{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
