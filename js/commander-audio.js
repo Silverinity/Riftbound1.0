@@ -145,12 +145,11 @@
     }
   };
 
-  let riftTensionTimer = null;
   window.riftboundPlayRiftTearSfx = function (event) {
     const key = String(event || "").toLowerCase();
-    if (key === "silence") { if (riftTensionTimer) clearInterval(riftTensionTimer); riftTensionTimer = null; return; }
+    if (key === "silence") return;
     const play = cue => window.riftboundPlayCommanderSfx?.(cue);
-    if (key === "tension") { if (riftTensionTimer) clearInterval(riftTensionTimer); play("summon-open"); riftTensionTimer = setInterval(() => play("summon-open"), 560); return; }
+    if (key === "tension") { play("summon-open"); return; }
     const parts = key.split("-");
     const action = parts[0], rarity = parts[1] || "rare";
     if (action === "impact" || action === "reveal") {
