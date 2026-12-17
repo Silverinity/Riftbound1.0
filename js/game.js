@@ -76,6 +76,43 @@ const wardenModelImage = new Image();
 wardenModelImage.onload = () => { if (currentRun) drawBattlefield(); };
 wardenModelImage.onerror = () => console.warn("The Warden model could not be loaded.");
 wardenModelImage.src = "assets/commanders/warden/Caballero%20pixelado%20con%20escudo%20dorado.png";
+const wardenIdleImage=new Image(),wardenPortraitImage=new Image(),wardenBarrierImage=new Image(),wardenHudPassiveImage=new Image();
+const wardenIdleFrameBounds=[],wardenHudIconCanvas=document.createElement("canvas"),wardenHealthTextureCanvas=document.createElement("canvas");
+let wardenHudArtReady=false;
+function scanWardenIdleFrames(){
+  wardenIdleFrameBounds.length=0;
+  if(!wardenIdleImage.naturalWidth||!wardenIdleImage.naturalHeight)return;
+  const scan=document.createElement("canvas"),frameWidth=wardenIdleImage.naturalWidth/4;
+  scan.height=wardenIdleImage.naturalHeight;
+  const scanCtx=scan.getContext("2d",{willReadFrequently:true});
+  for(let frame=0;frame<4;frame++){
+    const sx=Math.floor(frame*frameWidth),sw=Math.floor((frame+1)*frameWidth)-sx;
+    scan.width=sw;scanCtx.clearRect(0,0,sw,scan.height);
+    scanCtx.drawImage(wardenIdleImage,sx,0,sw,scan.height,0,0,sw,scan.height);
+    const pixels=scanCtx.getImageData(0,0,sw,scan.height).data;
+    let minX=sw,minY=scan.height,maxX=-1,maxY=-1;
+    for(let y=0;y<scan.height;y++)for(let x=0;x<sw;x++)if(pixels[(y*sw+x)*4+3]>24){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+    wardenIdleFrameBounds.push(maxX>=minX?{x:sx+minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:sx,y:0,w:sw,h:scan.height});
+  }
+  if(currentRun)drawBattlefield();
+}
+wardenIdleImage.onload=scanWardenIdleFrames;
+wardenIdleImage.onerror=()=>console.warn("The Warden idle sheet could not be loaded.");
+wardenIdleImage.src="assets/commanders/warden/warden_idle_sheet.png";
+wardenPortraitImage.src="assets/commanders/warden/warden_portrait.png";
+wardenBarrierImage.onload=()=>{if(currentRun)drawBattlefield();};
+wardenBarrierImage.onerror=()=>console.warn("The Warden barrier artwork could not be loaded.");
+wardenBarrierImage.src="assets/commanders/warden/iron_bastion_barrier.png";
+wardenHudPassiveImage.onload=()=>{
+  const half=Math.floor(wardenHudPassiveImage.naturalWidth/2);
+  wardenHudIconCanvas.width=half;wardenHudIconCanvas.height=wardenHudPassiveImage.naturalHeight;
+  wardenHealthTextureCanvas.width=wardenHudPassiveImage.naturalWidth-half;wardenHealthTextureCanvas.height=wardenHudPassiveImage.naturalHeight;
+  wardenHudIconCanvas.getContext("2d").drawImage(wardenHudPassiveImage,0,0,half,wardenHudPassiveImage.naturalHeight,0,0,half,wardenHudPassiveImage.naturalHeight);
+  wardenHealthTextureCanvas.getContext("2d").drawImage(wardenHudPassiveImage,half,0,wardenHudPassiveImage.naturalWidth-half,wardenHudPassiveImage.naturalHeight,0,0,wardenHudPassiveImage.naturalWidth-half,wardenHudPassiveImage.naturalHeight);
+  wardenHudArtReady=true;if(currentRun)drawBattlefield();
+};
+wardenHudPassiveImage.onerror=()=>console.warn("The Warden HUD/passive artwork could not be loaded.");
+wardenHudPassiveImage.src="assets/commanders/warden/warden_hud_and_passive.png";
 
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
@@ -818,6 +855,10 @@ function drawCastle(){
   ctx.fillStyle=hpRatio>.6?"#69C77A":hpRatio>.3?"#E4B85C":"#E06470";
   ctx.fillRect(barX,barY,barW*hpRatio,barH);
   if(getRunCommanderId()==="warden"){
+    if(wardenHudArtReady&&wardenHealthTextureCanvas.width){
+      ctx.save();ctx.beginPath();ctx.rect(barX,barY,barW*hpRatio,barH);ctx.clip();
+      ctx.globalAlpha=.28;ctx.drawImage(wardenHealthTextureCanvas,barX,barY,barW,barH);ctx.restore();
+    }
     // Subtle stone-block cue, clipped to the filled portion of the fortress bar.
     ctx.save();ctx.beginPath();ctx.rect(barX,barY,barW*hpRatio,barH);ctx.clip();
     ctx.strokeStyle="rgba(225,235,244,.19)";ctx.lineWidth=.7;
@@ -1060,41 +1101,39 @@ function drawSpectralAllies(){
 }
 function drawCommanderModel(){
   if(!currentRun)return;
-  const id=getRunCommanderId();
-  const sprite=commanderSprites.get(id);
-  const useUploadedWarden=id==="warden"&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
-  if((!sprite||!sprite.width)&&!useUploadedWarden)return;
+  const id=getRunCommanderId(),isWarden=id==="warden",sprite=commanderSprites.get(id);
+  const useWardenIdle=isWarden&&wardenIdleImage.complete&&wardenIdleImage.naturalWidth>0&&wardenIdleFrameBounds.length===4;
+  const useUploadedWarden=isWarden&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
+  if((!sprite||!sprite.width)&&!useWardenIdle&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
-  const frame=cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames;
+  const frame=useWardenIdle?Math.floor(now/330)%4:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
   const sx=frame*commanderFrameWidth;
   const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#ffc46b",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
-  const color=colors[id]||"#d8d5e8";
-  const x=816,y=354;
-  const bob=Math.sin(now/420)*2.2;
-  const lift=cast>0?Math.sin((1-cast)*Math.PI)*12:0;
-  const scale=1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
-  ctx.save();
-  ctx.globalAlpha=.82;
-  ctx.fillStyle="rgba(0,0,0,.42)";
-  ctx.beginPath();ctx.ellipse(x,y+3,30,9,0,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=1;
-  const aura=ctx.createRadialGradient(x,y-43,4,x,y-43,58+(1-cast)*10);
+  const color=colors[id]||"#d8d5e8",x=816,y=354;
+  // Warden feet remain anchored to the ground. Other commanders keep their existing motion.
+  const bob=isWarden?0:Math.sin(now/420)*2.2;
+  const lift=isWarden?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
+  const scale=isWarden?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
+  ctx.save();ctx.globalAlpha=.82;ctx.fillStyle="rgba(0,0,0,.42)";
+  ctx.beginPath();ctx.ellipse(x,y+2,isWarden?35:30,isWarden?7:9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  const auraY=isWarden?y-72:y-43;
+  const aura=ctx.createRadialGradient(x,auraY,4,x,auraY,isWarden?62:58+(1-cast)*10);
   aura.addColorStop(0,color+"55");aura.addColorStop(.55,color+"18");aura.addColorStop(1,color+"00");
-  ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(x,y-43,58,68,0,0,Math.PI*2);ctx.fill();
-  if(cast>0){
+  ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(x,auraY,isWarden?62:58,isWarden?78:68,0,0,Math.PI*2);ctx.fill();
+  if(cast>0&&!isWarden){
     ctx.save();ctx.translate(x,y-10);ctx.globalAlpha=.55+Math.sin(now/45)*.2;
     ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.shadowColor=color;ctx.shadowBlur=18;
     ctx.beginPath();ctx.ellipse(0,0,35+Math.sin(now/65)*4,12+Math.sin(now/65)*2,0,0,Math.PI*2);ctx.stroke();
-    for(let i=0;i<8;i++){const a=now/170+i*Math.PI/4,r=28+(1-cast)*26;ctx.fillStyle=color;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r*.55,2.2,0,Math.PI*2);ctx.fill();}
+    for(let i=0;i<8;i++){const angle=now/170+i*Math.PI/4,r=28+(1-cast)*26;ctx.fillStyle=color;ctx.beginPath();ctx.arc(Math.cos(angle)*r,Math.sin(angle)*r*.55,2.2,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  ctx.translate(x,y-8-bob-lift);ctx.rotate(cast>0?Math.sin((1-cast)*Math.PI*2)*.09:Math.sin(now/700)*.012);ctx.scale(scale,scale);
-  // Pixel art must stay crisp: crop the active frame and scale without interpolation.
+  ctx.translate(x,y-bob-lift);ctx.rotate(isWarden?0:(cast>0?Math.sin((1-cast)*Math.PI*2)*.09:Math.sin(now/700)*.012));ctx.scale(scale,scale);
   ctx.imageSmoothingEnabled=false;
-  if(useUploadedWarden){
-    // Preserve the model's proportions and keep the silhouette crisp.
-    const targetW=112,targetH=132;
-    ctx.drawImage(wardenModelImage,-targetW/2,-targetH+8,targetW,targetH);
+  if(useWardenIdle){
+    const bounds=wardenIdleFrameBounds[frame],targetH=148,targetW=targetH*(bounds.w/bounds.h);
+    ctx.drawImage(wardenIdleImage,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(useUploadedWarden){
+    ctx.drawImage(wardenModelImage,-56,-132,112,132);
   }else{
     ctx.drawImage(sprite,sx,0,commanderFrameWidth,commanderFrameHeight,-43,-99,86,104);
   }
@@ -1155,6 +1194,9 @@ function drawCommanderEffects(){
     ctx.restore();
   }
 
+  if(currentRun.bastionTimer>0&&getRunCommanderId()==="warden"&&wardenBarrierImage.complete&&wardenBarrierImage.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.48+.08*pulse(230);ctx.drawImage(wardenBarrierImage,770,185,250,158);ctx.restore();
+  }
   if(currentRun.bastionTimer>0){
     // Brief gold edge-light on every tower while Iron Bastion is active.
     const flicker=.42+.28*pulse(115);
@@ -1704,7 +1746,12 @@ function updateCommanderAbilityButton(){
   const button=document.getElementById("commander-ability-button");
   const name=document.getElementById("commander-ability-name");
   const status=document.getElementById("commander-ability-cooldown");
+  const icon=button?.querySelector(".ability-button-icon");
   if(!button||!currentRun)return;
+  if(icon){
+    if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
+    else icon.textContent="✦";
+  }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
   if(name)name.textContent=ability.name;
   const cooldown=Math.ceil(currentRun.abilityCooldown||0);
@@ -1783,7 +1830,7 @@ function updateCommanderHud(){
     necromancer:["THE NECROMANCER","SOUL HARVEST · 20% CHANCE TO SUMMON A SPECTRAL ALLY"]
   };
   const entry=details[getRunCommanderId()]||details.warden;
-  hud.innerHTML="<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
+  hud.innerHTML=(getRunCommanderId()==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':"")+"<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
   updateCommanderAbilityButton();
 }
 function updateProjectiles(dt){
