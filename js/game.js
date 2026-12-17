@@ -426,8 +426,8 @@ function getPathPoints(branch){
 function getTreePositions(){return currentRun?.raid||currentRun?.area===4?[]:treesByArea[getAreaIndex()];}
 const areas = [
   {name:"Verdant Woods",subtitle:"The Last Fortress",boss:"",enemyScale:1.25},
-  {name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"",enemyScale:2.1},
-  {name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"",enemyScale:1.65},
+  {name:"Ashen Wastes",subtitle:"The Scorched Crossing",boss:"",enemyScale:1.65},
+  {name:"Frostbound Kingdom",subtitle:"The Frozen Citadel",boss:"",enemyScale:2.1},
   {name:"The Hollow Crown",subtitle:"The Fractured Realm",boss:"",enemyScale:2.4}
 ];
 const storyActData=[
@@ -570,7 +570,7 @@ function startNewRun(startArea=1,startAct=1){
   return true;
 }
 window.startRiftboundNewRun=startNewRun;
-window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:3,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:4.25,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:6,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
+window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:6.5,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:8.5,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:11.5,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
 window.initRiftboundBattlefield=initBattlefield;
 window.isRiftboundRaidRunActive=()=>!!currentRun?.raid;
 function areaData(){return areas[currentRun.area-1]||areas[0];}
@@ -1661,7 +1661,7 @@ function spawnEnemy(type,waveNumber){
   // curve and independent multipliers so every raid remains endgame content.
   const waveHealthScale=currentRun.raid?Math.pow(1.06,waveNumber-1):Math.pow(1.05,waveNumber-1);
   const healthScale=currentRun.raid?raidScale*waveHealthScale:areaData().enemyScale*actScale*waveHealthScale;
-  const damageScale=currentRun.raid?raidScale*.72*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1);
+  const damageScale=currentRun.raid?raidScale*.65*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1);
   const speedScale=1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001;
   let health=d.health*healthScale*(d.boss?1.12:1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
