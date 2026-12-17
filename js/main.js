@@ -162,6 +162,8 @@
   const API_BASE = (window.RIFTBOUND_API_BASE || "http://localhost:3000").replace(/\/$/, "");
   let discordAuthenticated = false;
   let cloudProfileReady = false;
+  let discordUserId = null;
+  let authGeneration = 0;
   let playtimeSessionId = null;
   let playtimeTimer = null;
   let lastPlaytimeActivity = Date.now();
@@ -170,8 +172,10 @@
   let cloudSaveQueue = Promise.resolve();
   window.riftboundIsDiscordAuthenticated = () => discordAuthenticated;
   function switchProfileScope(scope, options = {}) {
-    window.setRiftboundProgressionScope?.(scope, options);
-    window.setRiftboundTowerCollectionScope?.(scope, options);
+    const scopedOptions = { ...options, fresh: scope === "guest" || !!options.fresh };
+    window.setRiftboundProgressionScope?.(scope, scopedOptions);
+    window.setRiftboundTowerCollectionScope?.(scope, scopedOptions);
+    window.setRiftboundCommanderProfileScope?.(scope, scopedOptions);
   }
   async function loadCloudSave() {
     try {
@@ -182,30 +186,11 @@
       // older deployments. The tower collection is restored explicitly so it
       // cannot be lost if the progression wrapper is unavailable or stale.
       const progression = data.progression || data.save?.progression || null;
-      // Older server versions omitted Story Act counters from sanitized cloud saves.
-      // Recover those counters from this account's scoped local cache before loading
-      // the cloud profile, rather than replacing valid local clears with zeroes.
-      const localCollection = window.getRiftboundTowerCollectionExport?.();
-      if (progression?.towerCollection && localCollection) {
-        const cloudCollection = progression.towerCollection;
-        const cloudActs = Array.isArray(cloudCollection.storyActClears) ? cloudCollection.storyActClears : [];
-        const localActs = Array.isArray(localCollection.storyActClears) ? localCollection.storyActClears : [];
-        const mergedActs = Array.from({ length: 4 }, (_, area) =>
-          Array.from({ length: 3 }, (_, act) =>
-            Math.max(0, Number(cloudActs[area]?.[act]) || 0, Number(localActs[area]?.[act]) || 0)
-          )
-        );
-        cloudCollection.storyActClears = mergedActs;
-        cloudCollection.storyClears = Array.from({ length: 4 }, (_, area) =>
-          Math.max(
-            mergedActs[area].reduce((sum, count) => sum + count, 0),
-            Number(cloudCollection.storyClears?.[area]) || 0,
-            Number(localCollection.storyClears?.[area]) || 0
-          )
-        );
-      }
-      if (progression && typeof window.loadRiftboundProgression === "function") {
-        window.loadRiftboundProgression(progression);
+      // The server is authoritative for signed-in accounts. Never restore an
+      // account from browser cache or merge guest/local data into its cloud save.
+      if (!progression || typeof progression !== "object") throw new Error("The cloud profile did not contain progression data.");
+      if (typeof window.loadRiftboundProgression !== "function" || !window.loadRiftboundProgression(progression)) {
+        throw new Error("The cloud profile could not be restored.");
       }
       if (progression?.towerCollection && typeof window.loadRiftboundTowerCollection === "function") {
         window.loadRiftboundTowerCollection(progression.towerCollection);
@@ -227,8 +212,11 @@
   };
 
   window.riftboundCloudSave = () => {
-    if (!discordAuthenticated || !cloudProfileReady) return Promise.resolve(false);
+    if (!discordAuthenticated || !cloudProfileReady || !discordUserId) return Promise.resolve(false);
+    const saveGeneration = authGeneration;
+    const saveUserId = discordUserId;
     return window.riftboundQueueCloudWrite(async () => {
+      if (!discordAuthenticated || !cloudProfileReady || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
       const progression = typeof window.getRiftboundProgressionExport === "function"
         ? window.getRiftboundProgressionExport()
         : null;
@@ -246,6 +234,7 @@
           progression
         }
       });
+      if (!discordAuthenticated || !cloudProfileReady || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
       const response = await fetch(API_BASE + "/api/save", {
         method: "PUT",
         credentials: "include",
@@ -254,6 +243,7 @@
         keepalive: true
       });
       if (!response.ok) throw new Error("Save request failed (" + response.status + ").");
+      if (!discordAuthenticated || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
       byId("auth-status").textContent = "CLOUD PROFILE SAVED";
       return true;
     }).catch(error => {
@@ -398,7 +388,7 @@
     const userLabel = byId("auth-user");
 
     // Riftbound is public: Discord is optional and is only used for cloud profiles.
-    byId("new-run").disabled = false;
+    byId("new-run").disabled = true;
     login.hidden = false;
     logout.hidden = true;
     userLabel.hidden = true;
@@ -414,8 +404,11 @@
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
         cloudProfileReady = false;
-        const accountScope = "discord-" + String(data.user?.id || "unknown");
-        switchProfileScope(accountScope);
+        discordUserId = String(data.user?.id || "");
+        authGeneration++;
+        if (!discordUserId) throw new Error("Discord session did not include an account ID.");
+        const accountScope = "discord-" + discordUserId;
+        switchProfileScope(accountScope, { fresh: true });
         startPlaytimeTracking();
         checkPlaytimeAdminAccess();
         status.textContent = "CLOUD SAVE CONNECTED · LOADING PROGRESS";
@@ -440,17 +433,24 @@
           // rerolls, unit traits, currency or ownership into a Discord account.
           cloudProfileReady = true;
           await window.riftboundCloudSaveProfile?.();
+          byId("new-run").disabled = false;
         }
       } else {
         discordAuthenticated = false;
         cloudProfileReady = false;
-        switchProfileScope("guest");
+        discordUserId = null;
+        authGeneration++;
+        switchProfileScope("guest", { fresh: true });
+        byId("new-run").disabled = false;
       }
     } catch (error) {
       // A login or cloud-save outage must never prevent anyone from playing.
       discordAuthenticated = false;
       cloudProfileReady = false;
-      switchProfileScope("guest");
+      discordUserId = null;
+      authGeneration++;
+      switchProfileScope("guest", { fresh: true });
+      byId("new-run").disabled = false;
       status.textContent = "PUBLIC ACCESS · CLOUD SAVES TEMPORARILY UNAVAILABLE";
       console.warn("Optional Discord session check failed:", error);
     } finally {
@@ -467,6 +467,7 @@
 
   byId("discord-logout").addEventListener("click", async () => {
     try {
+      await cloudSaveQueue.catch(() => {});
       if (playtimeSessionId) await sendPlaytimePulse("end", playtimeSessionId).catch(() => {});
       if (playtimeTimer) clearInterval(playtimeTimer);
       playtimeSessionId = null;
@@ -477,9 +478,11 @@
     } catch (error) {
       console.warn("Could not contact the auth server during logout:", error);
     }
+    authGeneration++;
     discordAuthenticated = false;
     cloudProfileReady = false;
-    switchProfileScope("guest");
+    discordUserId = null;
+    switchProfileScope("guest", { fresh: true });
     byId("new-run").disabled = false;
     byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
     byId("auth-user").hidden = true;
