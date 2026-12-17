@@ -19,7 +19,7 @@
   lowEffectsFactor:.5,mobileFactor:.5,hitstopFrames:3,mythicHitstopFrames:6
  };
  const RANK=Object.fromEntries(CONFIG.rarityOrder.map((r,i)=>[r,i]));
- const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,rafActive:false,startedAt:0};
+ const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,rafActive:false,startedAt:0};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const reduced=()=>{const s=window.riftboundSettings||{};return !!(s.lowEffects||s.reducedEffects||s.reduceEffects||s.lowPerformance||s.effectsQuality==="low"||s.effects==="low");};
@@ -98,7 +98,6 @@
   const ctx=state.ctx,c=state.canvas,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   ctx.save();ctx.setTransform((window.devicePixelRatio||1),0,0,(window.devicePixelRatio||1),0,0);ctx.clearRect(0,0,w,h);ctx.restore();
   const result=state.results[0]||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
-  drawShards(dt);
   if(state.results.length===10){if(phase==="PRESS"||phase==="CRACK"||phase==="TENSION"||phase==="SILENCE")drawMultiRifts(t,phase,rarity);}
   else if(phase==="PRESS"){drawPortal(t,rarity,phase);}
   if(phase==="CRACK"||phase==="TENSION"||phase==="SILENCE"){if(state.results.length!==10)drawPortal(t,rarity,phase);if(phase==="CRACK"||phase==="TENSION")spawnCrackPixels(t,colors);}
@@ -124,7 +123,7 @@
   if(rank>=3){ctx.save();ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(0,0,0,"+(r==="MYTHIC"?.48:.24)+")";ctx.fillRect(0,0,w,h);ctx.restore();ring(ctx,cx,cy,Math.round(22+t*Math.min(w,h)*.4),r==="MYTHIC"?CONFIG.colors.crimson:CONFIG.colors.gold,4);}
   if(r==="MYTHIC"&&(phase==="IMPACT"||(phase==="SILHOUETTE"&&t<.46))){flash(ctx,w,h,phase==="IMPACT"?.98:.995,"#000000");if(phase==="IMPACT"){flash(ctx,w,h,t<.5?.92:.12,t<.5?"#FFFFFF":CONFIG.colors.crimson);ring(ctx,cx,cy,Math.round(16+t*90),CONFIG.colors.crimson,5);ring(ctx,cx,cy,Math.round(8+t*60),"#FFFFFF",2);}}
  }
- function durationFor(p){return CONFIG.duration[p]||1;}
+ function durationFor(p){if(p==="SILHOUETTE"&&state.shortSkip)return .2;return CONFIG.duration[p]||1;}
  function nextPhase(){
   const order=["PRESS","CRACK","TENSION","SILENCE","IMPACT","SILHOUETTE","REVEAL","DONE"],i=order.indexOf(state.phase);
   state.phase=order[Math.min(i+1,order.length-1)];state.phaseTime=0;
@@ -172,13 +171,14 @@
   if(!state.overlay)return;
   if(state.revealed){finish();return;}
   const rank=RANK[rarityOf(state.results[0]||{})]||0;
-  state.phase="REVEAL";state.phaseTime=0;state.hitstop=0;
+  state.phase="REVEAL";state.phaseTime=0;state.hitstop=0;state.shortSkip=rank>=3;
   if(rank>=3){state.phase="IMPACT";state.phaseTime=durationFor("IMPACT")*.6;state.hitstop=1;}
   else{state.phase="SILHOUETTE";state.phaseTime=durationFor("SILHOUETTE");}
   if(rank<3){state.phase="REVEAL";state.phaseTime=0;renderReveal();}
  }
  function finish(){cleanup();}
  function cleanup(){
+  play("silence");
   if(state.raf)cancelAnimationFrame(state.raf);
   state.raf=0;state.rafActive=false;
   if(state.overlay){state.overlay.remove();state.overlay=null;}
@@ -191,7 +191,7 @@
   if(!Array.isArray(results)||!results.length)return;
   if(window.riftboundSettings?.skipSummonAnimation)return;
   cleanup();state.results=results.map(r=>({...r}));state.ordered=sortTen(state.results);
-  state.phase="PRESS";state.phaseTime=0;state.elapsed=0;state.last=performance.now();state.revealed=false;state.skipAll=false;state.hitstop=0;state.particles.length=0;
+  state.phase="PRESS";state.phaseTime=0;state.elapsed=0;state.last=performance.now();state.revealed=false;state.skipAll=false;state.shortSkip=false;state.hitstop=0;state.particles.length=0;
   const overlay=makeOverlay(results);window.__riftTearActive=true;
   const skip=overlay.querySelector(".rt-skip"),skipAll=overlay.querySelector(".rt-skip-all");
   skip.addEventListener("click",e=>{e.stopPropagation();skip();});
