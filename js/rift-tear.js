@@ -149,6 +149,7 @@
    if(remaining<left){state.phaseTime+=remaining;remaining=0;}
    else{remaining-=left;state.phaseTime=durationFor(state.phase);nextPhase();if(state.hitstop>0)break;}
   }
+  if(!state.overlay?.isConnected)return;
   const phase=state.phase;
   if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
   const status=state.overlay.querySelector(".rt-status");if(status)status.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");
@@ -169,7 +170,7 @@
    grid.innerHTML=list.map((r,i)=>resultCard(r,i,list.length,i===list.length-1)).join("");
    overlay.querySelector(".rt-hint").textContent="TAP ANYWHERE TO CONTINUE";
   }
-  overlay.classList.add("rt-revealed");overlay.querySelector(".rt-skip").textContent="CONTINUE";
+  overlay.classList.add("rt-revealed");overlay.querySelector(".rt-skip").textContent="CONTINUE";overlay.querySelector(".rt-skip-all").hidden=true;
  }
  function sortTen(results){return results.map((r,i)=>({r,i})).sort((a,b)=>(RANK[rarityOf(a.r)]||0)-(RANK[rarityOf(b.r)]||0)||a.i-b.i).map(x=>x.r);}
  function revealAll(){if(!state.overlay)return;play("silence");state.skipAll=true;state.phase="REVEAL";state.phaseTime=0;state.hitstop=0;state.revealed=true;play("reveal-"+rarityOf(primaryResult()).toLowerCase());play("collapse");renderReveal();}
