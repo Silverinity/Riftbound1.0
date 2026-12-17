@@ -384,3 +384,9 @@
 }
 .commander-ability-button:has(.ability-button-icon img[src*="treasurer"]) .ability-button-copy strong{color:#FFE0A0}
 .commander-ability-button:has(.ability-button-icon img[src*="treasurer"]) .ability-button-copy small{color:#D8B77E}
+
+/* Hide legacy SVG placeholder artwork for commanders awaiting uploaded pixel assets. */
+.commander-card[data-commander-id="treasurer"] .commander-card-art img[src$=".svg"],
+.commander-card[data-commander-id="pyromancer"] .commander-card-art img[src$=".svg"],
+.commander-card[data-commander-id="treasurer"] > img[src$=".svg"],
+.commander-card[data-commander-id="pyromancer"] > img[src$=".svg"]{display:none!important}
