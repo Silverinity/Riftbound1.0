@@ -97,23 +97,27 @@
     const rng = options.rng || Math.random;
     const eligible = getEligibleCards(context);
     const offer = [];
-    const forcedRift = !!options.guaranteeRift;
-    if (forcedRift) {
+    if (options.guaranteeRift) {
       const rift = weightedPick(eligible.filter(card => card.rarity === "RIFT"), rng);
       if (rift) offer.push(rift);
     }
-    const relevant = eligible.filter(card => {
-      if (offer.some(item => item.id === card.id)) return false;
-      const target = card.target || {};
-      return !!(target.tagsAny?.length || target.tagsAll?.length);
-    });
-    const first = weightedPick(relevant.length ? relevant : eligible.filter(card => !offer.some(item => item.id === card.id)), rng);
-    if (first && !offer.some(item => item.id === first.id)) offer.push(first);
     while (offer.length < 3) {
       const remaining = eligible.filter(card => !offer.some(item => item.id === card.id));
       const picked = weightedPick(remaining, rng);
       if (!picked) break;
       offer.push(picked);
+    }
+    const relevant = eligible.filter(card => {
+      const target = card.target || {};
+      return !!(target.tagsAny?.length || target.tagsAll?.length);
+    });
+    if (relevant.length && !offer.some(card => {
+      const target = card.target || {};
+      return !!(target.tagsAny?.length || target.tagsAll?.length);
+    })) {
+      const replacement = weightedPick(relevant.filter(card => !offer.some(item => item.id === card.id)), rng);
+      const replaceIndex = offer.findIndex(card => card.rarity !== "RIFT");
+      if (replacement && replaceIndex >= 0) offer[replaceIndex] = replacement;
     }
     return offer;
   }
