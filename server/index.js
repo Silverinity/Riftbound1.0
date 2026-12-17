@@ -405,11 +405,11 @@ app.get("/api/save", async (req, res) => {
   const auth = await verifiedSaveUser(req);
   if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
   try {
-    const result = await pool.query("SELECT save_data, updated_at FROM player_saves WHERE discord_user_id = $1", [auth.userId]);
-    if (!result.rowCount) return res.json({ hasSave: false, save: { version: 1, run: null, settings: {}, progression: null } });
+    const result = await pool.query("SELECT save_data, updated_at, revision FROM player_saves WHERE discord_user_id = $1", [auth.userId]);
+    if (!result.rowCount) return res.json({ hasSave: false, revision: 0, save: { version: 1, run: null, settings: {}, progression: null } });
     const stored = result.rows[0].save_data || {};
     const save = { version: 1, run: null, settings: stored.settings || {}, progression: stored.progression || null };
-    return res.json({ hasSave: true, save, progression: save.progression, updatedAt: result.rows[0].updated_at });
+    return res.json({ hasSave: true, revision: Number(result.rows[0].revision) || 1, save, progression: save.progression, updatedAt: result.rows[0].updated_at });
   } catch (error) {
     console.error("Could not load player profile:", error.message);
     return res.status(503).json({ error: "save-service-unavailable" });
@@ -419,16 +419,49 @@ app.put("/api/save", async (req, res) => {
   const auth = await verifiedSaveUser(req);
   if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
   const save = cleanSave(req.body);
-  if (!save) return res.status(400).json({ error: "invalid-save-data" });
+  const expectedRevision = req.body?.expectedRevision;
+  if (!save || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+    return res.status(400).json({ error: "invalid-save-data" });
+  }
+  let client;
   try {
-    const result = await pool.query(
-      "INSERT INTO player_saves (discord_user_id, save_data, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (discord_user_id) DO UPDATE SET save_data = EXCLUDED.save_data, updated_at = NOW() RETURNING updated_at",
+    client = await pool.connect();
+    await client.query("BEGIN");
+    // Serialize writes per Discord account, including first-save races.
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [auth.userId]);
+    const current = await client.query(
+      "SELECT revision FROM player_saves WHERE discord_user_id = $1 FOR UPDATE",
+      [auth.userId]
+    );
+    if (current.rowCount) {
+      const currentRevision = Number(current.rows[0].revision) || 1;
+      if (expectedRevision !== currentRevision) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({ error: "save-conflict", revision: currentRevision });
+      }
+      const result = await client.query(
+        "UPDATE player_saves SET save_data = $2::jsonb, updated_at = NOW(), revision = revision + 1 WHERE discord_user_id = $1 RETURNING updated_at, revision",
+        [auth.userId, JSON.stringify(save)]
+      );
+      await client.query("COMMIT");
+      return res.json({ ok: true, updatedAt: result.rows[0].updated_at, revision: Number(result.rows[0].revision) });
+    }
+    if (expectedRevision !== 0) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "save-conflict", revision: 0 });
+    }
+    const result = await client.query(
+      "INSERT INTO player_saves (discord_user_id, save_data, updated_at, revision) VALUES ($1, $2::jsonb, NOW(), 1) RETURNING updated_at, revision",
       [auth.userId, JSON.stringify(save)]
     );
-    return res.json({ ok: true, updatedAt: result.rows[0].updated_at });
+    await client.query("COMMIT");
+    return res.json({ ok: true, updatedAt: result.rows[0].updated_at, revision: Number(result.rows[0].revision) });
   } catch (error) {
+    if (client) await client.query("ROLLBACK").catch(() => {});
     console.error("Could not store player save:", error.message);
     return res.status(503).json({ error: "save-service-unavailable" });
+  } finally {
+    if (client) client.release();
   }
 });
 
@@ -651,7 +684,8 @@ app.use((error, _req, res, _next) => {
 
 async function startServer() {
   try {
-    await pool.query("CREATE TABLE IF NOT EXISTS player_saves (discord_user_id TEXT PRIMARY KEY, save_data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+    await pool.query("CREATE TABLE IF NOT EXISTS player_saves (discord_user_id TEXT PRIMARY KEY, save_data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), revision BIGINT NOT NULL DEFAULT 1)");
+    await pool.query("ALTER TABLE player_saves ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 1");
     await pool.query("CREATE TABLE IF NOT EXISTS redeemed_trait_codes (discord_user_id TEXT NOT NULL, code TEXT NOT NULL, redeemed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (discord_user_id, code))");
     await pool.query("CREATE TABLE IF NOT EXISTS player_playtime_stats (discord_user_id TEXT PRIMARY KEY, username TEXT NOT NULL, total_seconds BIGINT NOT NULL DEFAULT 0, session_count INTEGER NOT NULL DEFAULT 0, last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
     await pool.query("CREATE TABLE IF NOT EXISTS playtime_sessions (id TEXT PRIMARY KEY, discord_user_id TEXT NOT NULL REFERENCES player_playtime_stats(discord_user_id) ON DELETE CASCADE, username TEXT NOT NULL, started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_heartbeat_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), ended_at TIMESTAMPTZ, total_seconds BIGINT NOT NULL DEFAULT 0)");
