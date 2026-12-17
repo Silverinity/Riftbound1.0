@@ -15,13 +15,13 @@ const RIFTBOUND_TOWER_TAGS={
 };
 window.RiftboundTowerTagDefinitions=RIFTBOUND_TOWER_TAGS;
 const catalogue=[
-{id:"archer",name:"Archer Tower",short:"Archer",rarity:"RARE",tags:["ranged","single-target","physical","damage","rare"],icon:"➶",image:"assets/towers/archer.png",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
-{id:"arcane",name:"Mage Tower",short:"Mage",rarity:"EPIC",tags:["ranged","single-target","magic","damage","epic"],icon:"✧",image:"assets/towers/arcane.png",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
+{id:"archer",name:"Archer Tower",short:"Archer",rarity:"RARE",tags:["ranged","single-target","physical","damage","long-range","rare"],icon:"➶",image:"assets/towers/archer.png",role:"RANGED DPS",description:"A reliable long-range defender that fires quick, accurate arrows."},
+{id:"arcane",name:"Mage Tower",short:"Mage",rarity:"EPIC",tags:["ranged","single-target","magic","damage","long-range","epic"],icon:"✧",image:"assets/towers/arcane.png",role:"ARCANE DPS",description:"A focused mage channels rift energy into powerful magical bolts."},
 {id:"cannon",name:"Cannon Tower",short:"Cannon",rarity:"LEGENDARY",tags:["ranged","splash","physical","damage","legendary"],icon:"◆",image:"assets/towers/cannon.png",role:"SPLASH DPS",description:"A heavy siege cannon that delivers devastating explosive shots."},
 {id:"bank",name:"Royal Bank",short:"Bank",rarity:"EPIC",tags:["economy","epic"],icon:"♜",image:"assets/towers/bank/bank_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A fortified treasury that pays a growing gold dividend after every cleared wave."},
 {id:"skyscraper",name:"Gilded Spire",short:"Spire",rarity:"LEGENDARY",tags:["economy","legendary"],icon:"▥",image:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5",role:"WAVE ECONOMY",description:"A towering royal investment that produces exceptional income without attacking."},
 {id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",tags:["summoner","mythic"],icon:"⚑",image:"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."},
-{id:"vael-zhar",name:"Sovereign Vael’Zhar",short:"Vael’Zhar",rarity:"MYTHIC",tags:["ranged","single-target","magic","damage","mythic"],icon:"◉",image:"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2",evolvedImage:"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2",role:"GLOBAL DAMAGE · ULTIMATE",description:"A sovereign of the void. Evolve him to unleash piercing beams and Total Eclipse."}
+{id:"vael-zhar",name:"Sovereign Vael’Zhar",short:"Vael’Zhar",rarity:"MYTHIC",tags:["ranged","single-target","magic","damage","long-range","mythic"],icon:"◉",image:"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2",evolvedImage:"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2",role:"GLOBAL DAMAGE · ULTIMATE",description:"A sovereign of the void. Evolve him to unleash piercing beams and Total Eclipse."}
 ];
 const byId=Object.fromEntries(catalogue.map(t=>[t.id,t]));
 window.getRiftboundTowerTags=id=>[...(byId[id]?.tags||[])];
