@@ -1751,13 +1751,40 @@ function checkWaveCompletion(){
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
-      currentRun.waveActive=false;currentRun.runFinished=true;stopGameLoop();
-      const reward=window.completeRiftboundRaid?.(currentRun.raid.stage)||{message:"Raid reward service unavailable.",drop:""};
-      document.getElementById("result-eyebrow").textContent="THE SHATTERED RIFT · RAID CLEARED";
-      document.getElementById("result-title").textContent="VICTORY";
-      document.getElementById("result-description").textContent=reward.message||"Raid cleared.";
-      finalizeRun(true);const line=document.getElementById("result-currency-reward");if(line)line.textContent=reward.drop||"NO MATERIAL DROP · TRY AGAIN";
-      document.getElementById("result-continue").textContent="RETURN TO MENU";document.getElementById("result-overlay").hidden=false;return;
+      const completedRun=currentRun;
+      if(completedRun.raidCompletionProcessing)return;
+      completedRun.raidCompletionProcessing=true;
+      completedRun.waveActive=false;completedRun.runFinished=true;stopGameLoop();
+      const setResultText=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value;};
+      setResultText("result-eyebrow","THE SHATTERED RIFT · RAID CLEARED");
+      setResultText("result-title","VICTORY");
+      setResultText("result-description","Preparing your raid rewards...");
+      setResultText("result-currency-reward","Calculating drop...");
+      const continueButton=document.getElementById("result-continue");
+      if(continueButton){continueButton.textContent="PREPARING REWARDS...";continueButton.disabled=true;}
+      const resultOverlay=document.getElementById("result-overlay");
+      if(resultOverlay)resultOverlay.hidden=false;
+
+      // Paint the victory state before raid reward processing, class XP saves,
+      // and progression UI rerenders execute.
+      window.setTimeout(()=>{
+        if(currentRun!==completedRun)return;
+        let reward={message:"Raid cleared.",drop:"NO MATERIAL DROP · TRY AGAIN"};
+        try{
+          reward=window.completeRiftboundRaid?.(completedRun.raid.stage)||reward;
+        }catch(error){
+          console.error("Could not save raid clear rewards:",error);
+        }
+        try{
+          finalizeRun(true);
+        }catch(error){
+          console.error("Could not finalize raid progression:",error);
+        }
+        setResultText("result-description",reward.message||"Raid cleared.");
+        setResultText("result-currency-reward",reward.drop||"NO MATERIAL DROP · TRY AGAIN");
+        if(continueButton){continueButton.textContent="RETURN TO MENU";continueButton.disabled=false;}
+      },0);
+      return;
     }
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     // Raid runs do not use the five-wave card draft; continue directly to the next wave.
