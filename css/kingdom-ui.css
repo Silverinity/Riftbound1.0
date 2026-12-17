@@ -2060,3 +2060,34 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
 .tower-index-tags span{padding:5px 8px;background:rgba(185,154,232,.1);border:1px solid rgba(185,154,232,.28);color:#e0d1ed;font-size:9px;font-weight:800;letter-spacing:.5px}
 @media(max-width:680px){.tower-index-toolbar{flex-wrap:wrap}.tower-index-toolbar .inventory-search{flex-basis:100%}.tower-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tower-index-card{padding:12px}.tower-index-card h3{font-size:16px}}
 @media(max-width:420px){.tower-index-grid{grid-template-columns:1fr}}
+
+
+/* CARD DRAFT SYSTEM — distinct illustrated identity for every card */
+.card-screen{width:min(1120px,96vw);max-height:92vh;overflow:auto;padding:clamp(18px,3vw,34px)}
+.card-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.reward-card{--card-accent:#b9a0e8;--card-ink:#211b2b;position:relative;isolation:isolate;overflow:hidden;min-height:320px;padding:22px 18px 18px;border:1px solid color-mix(in srgb,var(--card-accent) 70%,#ffffff 10%);border-radius:8px;background:linear-gradient(155deg,#29232f 0%,#17151d 58%,#101015 100%);color:#f5f0e7;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:inset 0 0 0 1px #ffffff0a;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.reward-card::before{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--card-accent) 45%,transparent);pointer-events:none;z-index:-1}
+.reward-card::after{content:"";position:absolute;width:170px;height:170px;right:-48px;top:66px;border:1px solid color-mix(in srgb,var(--card-accent) 26%,transparent);transform:rotate(45deg);box-shadow:0 0 0 12px color-mix(in srgb,var(--card-accent) 5%,transparent),0 0 0 26px color-mix(in srgb,var(--card-accent) 4%,transparent);pointer-events:none;z-index:-1}
+.reward-card:hover{transform:translateY(-5px);border-color:var(--card-accent);filter:brightness(1.12)}
+.reward-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
+.reward-card .card-rarity{font-size:10px;letter-spacing:.18em;font-weight:800;color:var(--card-accent)}
+.reward-card .card-icon{width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--card-accent);background:radial-gradient(circle,color-mix(in srgb,var(--card-accent) 20%,#18151e),#141219 72%);color:var(--card-accent);font-size:32px;text-shadow:0 0 18px color-mix(in srgb,var(--card-accent) 45%,transparent)}
+.reward-card strong{font-family:Georgia,serif;font-size:23px;line-height:1.08;max-width:90%}
+.reward-card .card-type{font-size:9px;letter-spacing:.17em;color:#c5b9a4;font-weight:800}
+.reward-card p{font-size:13px;line-height:1.55;color:#d0c8bc;margin:0;max-width:94%}
+.reward-card .card-pick{margin-top:auto;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--card-accent) 40%,transparent);width:100%;font-size:10px;letter-spacing:.16em;color:var(--card-accent);font-weight:800}
+.reward-card.rarity-common{--card-accent:#b6b9b8}
+.reward-card.rarity-rare{--card-accent:#73b7db}
+.reward-card.rarity-epic{--card-accent:#b49aeb}
+.reward-card.rarity-rift{--card-accent:#e08bba;background:linear-gradient(155deg,#39202f,#1c1521 60%,#100e16)}
+.reward-card.category-economy::after{border-radius:50%;transform:rotate(0);border-style:dashed}
+.reward-card.category-fortress::after{transform:rotate(45deg);border-width:3px}
+.reward-card.category-utility::after{transform:rotate(0);border-style:dotted}
+.reward-card.category-commander::after{border-radius:50% 50% 8px 8px;transform:rotate(0)}
+.reward-card.category-rift{box-shadow:inset 0 0 28px #d85b9a18,0 0 22px #d85b9a12}
+.card-draft-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:20px}
+.card-draft-actions button{min-height:42px;padding:0 18px;border:1px solid #665b70;background:#191720;color:#e8e0d4;font-size:10px;font-weight:800;letter-spacing:.12em;cursor:pointer}
+.card-draft-actions button:hover:not(:disabled){border-color:#c5a6ed;color:#fff}
+.card-draft-actions button:disabled{opacity:.35;cursor:not-allowed}
+.card-auto-pick{font-variant-numeric:tabular-nums;letter-spacing:.14em;color:#e0bf83;font-weight:800}
+@media(max-width:720px){.card-options{grid-template-columns:1fr;gap:12px}.reward-card{min-height:220px;padding:18px}.reward-card .card-icon{width:48px;height:48px;font-size:25px}.reward-card strong{font-size:20px}.card-screen{max-height:95vh}.card-draft-actions{flex-direction:column}.card-draft-actions button{width:100%}}
