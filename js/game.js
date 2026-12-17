@@ -1586,9 +1586,12 @@ function drawCommanderEffects(){
       }
 else if(effect.type==="wraith-strike"){
       const x=effect.x,y=effect.y,r=10+progress*32;
-      glow(x,y,42,"rgba(194,151,255,ALPHA)",fade);
-      runeRing(x,y,r,now/300,"#E4CEFF",fade,8);
-      burst(x,y,r*1.4,"#F1E4FF",fade,10);
+      glow(x,y,42,"rgba(91,255,164,ALPHA)",fade);
+      runeRing(x,y,r,now/300,"#B9FFD2",fade,8);
+      ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle="#E4FFF0";ctx.lineWidth=3;
+      ctx.shadowColor="#75FFB2";ctx.shadowBlur=15;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(x-15,y+12);ctx.quadraticCurveTo(x+2,y-19,x+20,y-25);ctx.stroke();ctx.restore();
+      burst(x,y,r*1.2,"#C8FFDD",fade,10);
     }
 
     }
