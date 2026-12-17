@@ -1995,7 +1995,7 @@ function updateGoblinUnits(dt){
       if(distance>27){const step=105*dt/getTotalPathLength(u.pathBranch);u.progress+=Math.sign(target.progress-u.progress)*Math.min(Math.abs(target.progress-u.progress),step);}
       else if(u.cooldown<=0){damageEnemy(target,u.damage*getEnemyDamageMultiplier(target),true);u.cooldown=.9;}
       if(distance<29&&u.hitCooldown<=0){u.health-=Math.max(4,(enemyTypes[target.type]?.damage||10)*.28);u.hitCooldown=1.15;}
-    }else{u.progress-=82*dt/pathLength;if(u.progress<=.015)u.progress=.94;}
+    }else{u.progress-=82*dt/getTotalPathLength(u.pathBranch);if(u.progress<=.015)u.progress=.94;}
     u.progress=Math.max(0,Math.min(1,u.progress));const p=getPathPosition(u.progress,u.pathBranch);u.x=p.x;u.y=p.y;return u.health>0;
   });
 }
