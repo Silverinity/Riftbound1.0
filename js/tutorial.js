@@ -37,7 +37,11 @@ function positionDialog(){
   const above=Math.max(0,rect.top-margin);
   const below=Math.max(0,viewportHeight-rect.bottom-margin);
   const needed=panel.offsetHeight;
-  if(above>=needed){
+  const keepBattlefieldControlsClear=compactPortrait&&target.id==="battlefield";
+  if(keepBattlefieldControlsClear){
+   top=margin;
+   panel.style.maxHeight=Math.max(120,Math.min(cardLimit,Math.max(above,120)))+"px";
+  }else if(above>=needed){
    top=margin;
    panel.style.maxHeight=Math.min(cardLimit,above)+"px";
   }else if(below>=needed){
