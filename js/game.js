@@ -665,7 +665,7 @@ function updateGameDisplay(options={}){
   if(progress)progress.textContent=currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT 0"+(currentRun.storyAct||1)+"/03 · "+(currentRun.actName||areaData().name);
   updateActTimer();
   const start=document.getElementById("start-wave");
-  if(start){start.hidden=actWave>0;start.disabled=currentRun.waveActive||currentRun.gameOver||actWave>=(currentRun.waveLimit||15);}
+  if(start){start.hidden=actWave>0;start.disabled=currentRun.waveActive||currentRun.pendingCardSelection||currentRun.gameOver||actWave>=(currentRun.waveLimit||15);}
   updateCommanderHud();
   if(options.refreshTowers!==false){updateTowerButtons();updateTowerPanel();}
 }
@@ -1656,7 +1656,7 @@ else if(effect.type==="wraith-strike"){
 function drawPlacementPreview(){
   if(!pointerWorld||!currentRun||!selectedTower)return;
   const s=towerTypes[selectedTower];const valid=canBuild(pointerWorld.x,pointerWorld.y,false);
-  if(s.range>0){const range=s.range*(selectedTower==="cannon"?Math.pow(1.25,currentRun.cards.filter(c=>c==="siege").length):1);ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
+  if(s.range>0){const range=s.range;ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
   ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;
 }
 function getTotalPathLength(branch){const points=getPathPoints(branch);let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
@@ -1823,6 +1823,7 @@ function getEnemyDamageMultiplier(target){
   if(target.health/target.maxHealth<.3)multiplier*=1+(bonuses.lowDamage||0);
   return multiplier;
 }
+function nextTowerAttackMultiplier(){currentRun.attacksThisWave=(currentRun.attacksThisWave||0)+1;return hasRunCard("T07")&&currentRun.attacksThisWave%10===0?2:1;}
 function fireVaelBeam(t,power=1,ultimate=false){
    const range=getTowerStats(t).range;
    const targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&Math.hypot(e.x-t.x,e.y-t.y)<=range).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
@@ -1973,10 +1974,11 @@ function damageEnemy(e,dmg,applyPassive=true){
     const burstCount=Math.min(e.isBoss?12:7,Math.max(0,220-currentRun.vfxParticles.length));
     for(let i=0;i<burstCount;i++){const angle=Math.random()*Math.PI*2,speed=28+Math.random()*(e.isBoss?100:65);currentRun.vfxParticles.push({x:e.x,y:e.y-8,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-16,life:.32+Math.random()*.22,maxLife:.54,size:2+Math.random()*2.5,color:deathColor});}
     if(!currentRun.lastDefeatSfxAt||performance.now()-currentRun.lastDefeatSfxAt>110){window.riftboundPlaySfx?.("defeat");currentRun.lastDefeatSfxAt=performance.now();}
-    const cardBonus=currentRun.cards.filter(c=>c==="greed").length*3;
+    const cardBonus=getCardEffect("goldPerKill");
     const commanderBonus=getRunCommanderId()==="treasurer"?2:0;
+    const eliteCardGold=e.maxHealth>=150?getCardEffect("eliteGold"):0;
     const goldMultiplier=1+(bonuses.goldBonus||0)+(trait.goldBonus||0)+(e.maxHealth>=150?(bonuses.eliteGold||0):0);
-    const enemyGold=Math.floor((e.reward+cardBonus+commanderBonus)*goldMultiplier);awardBattleGold(enemyGold);
+    const enemyGold=Math.floor((e.reward+cardBonus+commanderBonus+eliteCardGold)*goldMultiplier);awardBattleGold(enemyGold);
     if(e.isBoss){
       currentRun.stats.bossesDefeated++;
       if(!currentRun.defeatedBosses.includes(e.type))currentRun.defeatedBosses.push(e.type);
@@ -1985,7 +1987,7 @@ function damageEnemy(e,dmg,applyPassive=true){
       if(getCardEffect("bossHeal")>0)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+getCardEffect("bossHeal"));
       showBattleMessage("BOSS DEFEATED · "+(e.name||enemyTypes[e.type].name)+" · BONUS "+bossBonus+" GOLD");
     }
-    if((bonuses.burnSpread||trait.burnSpread||hasRunCard("C05"))&&e.burnTimer>0){const spreadDuration=trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0);const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
+    if((bonuses.burnSpread||trait.burnSpread||hasRunCard("C05"))&&e.burnTimer>0){const spreadDuration=(trait.burnSpread?1.5+(trait.burnDuration||0)*0.5:3+(bonuses.burnDuration||0))+getCardEffect("infernoBurnDuration");const spreadDamage=trait.burnSpread?1:2;currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<75){other.burnTimer=Math.max(other.burnTimer||0,spreadDuration);other.burnDamage=Math.max(other.burnDamage||0,spreadDamage);}});}
     const summonChance=(getRunCommanderId()==="necromancer"?.2:0)+(bonuses.summonChance||0)+(trait.summonChance||0);
     const guaranteedSoul=bonuses.everyFifthSoul&&currentRun.stats.enemiesKilled%5===0;
     if(applyPassive&&(Math.random()<summonChance||guaranteedSoul)){
@@ -2043,7 +2045,7 @@ function updateSpectralAllies(dt){
 }
 function spawnGoblinUnit(camp){
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
-  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*.65*(1+(trait.goblinHealth||0))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
+  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*.65*(1+(trait.goblinHealth||0))*(1+getCardEffect("summonDurationPct"))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
   currentRun.goblinUnits.push({camp,progress:.94,pathBranch,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
@@ -2205,7 +2207,9 @@ function updateProjectiles(dt){
     if(p.isArcaneOrb||p.isVaelOrb)p.animationTime=(p.animationTime||0)+dt;
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){damageEnemy(e,p.damage);
-      if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<56+(trait.cannonSplash||0))damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
+      if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{},radius=(56+(trait.cannonSplash||0))*(1+getCardEffect("splashPct"));currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<radius)damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
+      if((p.towerType==="arcane"||p.towerType==="vael-zhar")&&getCardEffect("chainPct")>0){const chained=currentRun.enemies.filter(other=>other!==e&&other.health>0&&Math.hypot(other.x-e.x,other.y-e.y)<=110).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(chained)damageEnemy(chained,p.damage*getCardEffect("chainPct")*getEnemyDamageMultiplier(chained));}
+      if((p.pierceRemaining||0)>0){p.hitTargets=p.hitTargets||[];p.hitTargets.push(e);const next=currentRun.enemies.filter(other=>other!==e&&other.health>0&&!p.hitTargets.includes(other)&&Math.hypot(other.x-e.x,other.y-e.y)<=52).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(next){p.pierceRemaining--;p.target=next;return true;}}
       return false;
     }p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;return true;
   });currentRun.enemies=currentRun.enemies.filter(e=>e.health>0);
