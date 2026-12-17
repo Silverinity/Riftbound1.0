@@ -185,14 +185,12 @@ document.addEventListener("riftbound:wave-started",()=>event("wave-started"));
 document.addEventListener("riftbound:tower-upgraded",e=>{if(e.detail?.type==="archer"&&e.detail?.stat==="damage")event("tower-upgraded");});
 document.addEventListener("riftbound:tutorial-summon-completed",()=>event("tutorial-summon-completed"));
 document.addEventListener("riftbound:act-completed",()=>{if(active){clearHighlight();waitFor=null;step="battle-won";next();}});
-document.getElementById("result-continue")?.addEventListener("click",()=>{
- if(!active||!document.getElementById("result-title")?.textContent?.includes("DEFEAT"))return;
- clearHighlight();waitFor=null;step="lobby-intro";writeState({step,completed:false});
- root.hidden=true;
- window.setTimeout(()=>{
-  if(!active)return;
-  show({title:"THE COMMAND SANCTUM",text:"Your first attempt didn't go as planned, but that's okay. Welcome back to the lobby! From here you can prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"});
- },80);
+document.addEventListener("riftbound:lobby-opened",e=>{
+ const resultTitle=String(e.detail?.resultTitle||"").toUpperCase();
+ if(!active||!resultTitle.includes("DEFEAT")||!battleSteps.has(step))return;
+ clearHighlight();waitFor=null;step="lobby-intro";
+ writeState({step,completed:false});
+ show({title:"THE COMMAND SANCTUM",text:"Your first attempt didn't go as planned, but that's okay. Welcome back to the lobby! From here you can prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"});
 });
 document.addEventListener("riftbound:lobby-returned",()=>event("lobby-returned"));
 document.addEventListener("riftbound:hub-view",e=>{
