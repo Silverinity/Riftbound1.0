@@ -2306,34 +2306,127 @@ function endGame(){
   document.getElementById("result-description").textContent="Your expedition ended in area "+currentRun.area+". The fortress will rise again.";
   finalizeRun(false);document.getElementById("result-continue").textContent="RETURN TO LOBBY";document.getElementById("result-overlay").hidden=false;
 }
-function showCardSelection(){
-  if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);
-  if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);
-  pendingCards=[...cardPool].sort(()=>Math.random()-.5).slice(0,3);
-  const container=document.getElementById("card-options");container.innerHTML="";
+function shouldTriggerCardDraft(wave){
+  if(!currentRun||wave>=(currentRun.waveLimit||15))return false;
+  return (wave>=4&&(wave-4)%5===0)||(!!currentRun.raid&&currentRun.raid.stage===3&&wave===15);
+}
+function getCardDraftOffer(bonusEpic=false){
+  const context=getCardDraftContext();
+  if(bonusEpic){
+    const pool=window.RiftboundCardDraft.getEligibleCards(context).filter(card=>card.rarity==="EPIC");
+    return pool.sort(()=>Math.random()-.5).slice(0,3);
+  }
+  const guarantee=currentRun.story&&currentRun.storyAct===2&&currentRun.currentWave>=10&&!(currentRun.riftGuaranteeClaimedAreas||[]).includes(currentRun.area);
+  cardDraftGuaranteeArea=guarantee?currentRun.area:null;
+  return window.RiftboundCardDraft.rollOffer(context,{guaranteeRift:guarantee});
+}
+function renderCardDraftActions(){
+  const reroll=document.getElementById("card-reroll"),skip=document.getElementById("card-skip");
+  if(reroll){reroll.hidden=cardDraftIsBonusEpic;reroll.disabled=cardDraftIsBonusEpic||!!currentRun?.rerollUsedThisAct;reroll.textContent=currentRun?.rerollUsedThisAct?"REROLL USED THIS ACT":"REROLL · 1 PER ACT";}
+  if(skip){skip.hidden=cardDraftIsBonusEpic;skip.disabled=cardDraftIsBonusEpic||!!currentRun?.skipUsedThisMatch;skip.textContent=currentRun?.skipUsedThisMatch?"SKIP USED THIS MATCH":"SKIP · 50 GEMS · ONCE PER MATCH";}
+}
+function showCardSelection(options={}){
+  stopCardDraftClock();
+  cardDraftIsBonusEpic=!!options.bonusEpic;
+  pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
+  const container=document.getElementById("card-options");if(!container)return;
+  container.innerHTML="";
   pendingCards.forEach(card=>{
-    const button=document.createElement("button");button.className="reward-card";button.innerHTML=
-      '<span class="card-rarity">'+card.rarity+'</span><span class="card-icon">'+card.icon+'</span><strong>'+card.name+'</strong><span class="card-type">'+card.type+'</span><p>'+card.description+'</p><span class="card-pick">CHOOSE CARD</span>';
-    button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="reward-card rarity-"+card.rarity.toLowerCase()+" category-"+card.category.toLowerCase()+" card-id-"+card.id.toLowerCase();
+    button.dataset.cardId=card.id;
+    button.innerHTML=
+      '<span class="card-rarity">'+card.rarity+'</span>'+
+      '<span class="card-icon">'+card.icon+'</span>'+
+      '<strong>'+card.name+'</strong>'+
+      '<span class="card-type">'+card.category+'</span>'+
+      '<p>'+card.description+'</p>'+
+      '<span class="card-pick">CHOOSE CARD</span>';
+    button.addEventListener("click",()=>chooseCard(card.id));
+    container.appendChild(button);
   });
-  document.getElementById("card-area-label").textContent=currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+(currentRun.currentWave||5)+" CLEARED";
-  const stageReward=currentRun.lastStageReward;const rewardLabel=document.getElementById("card-stage-reward");if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
-  const autoLabel=document.getElementById("card-auto-pick");let remaining=5;
+  const label=document.getElementById("card-area-label");
+  if(label)label.textContent=cardDraftIsBonusEpic?"BLOOD PACT · BONUS EPIC SELECTION":currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+currentRun.currentWave+" CLEARED";
+  const stageReward=currentRun.lastStageReward,rewardLabel=document.getElementById("card-stage-reward");
+  if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
+  const intro=document.querySelector("#card-overlay .card-intro");
+  if(intro)intro.textContent=cardDraftIsBonusEpic?"Blood Pact opens a second selection. Choose one Epic card.":"Choose one card. Its effects last for this act or raid.";
+  renderCardDraftActions();
+  let remaining=7;
+  const autoLabel=document.getElementById("card-auto-pick");
   if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
-  cardAutoPickCountdown=setInterval(()=>{remaining--;if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}},1000);
-  cardAutoPickTimer=setTimeout(()=>{if(!document.getElementById("card-overlay").hidden&&pendingCards.length)chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);},5000);
-  document.getElementById("card-overlay").hidden=false;stopGameLoop();
+  cardAutoPickCountdown=setInterval(()=>{
+    remaining--;
+    if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";
+    if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
+  },1000);
+  cardAutoPickTimer=setTimeout(()=>{
+    if(!document.getElementById("card-overlay").hidden&&pendingCards.length){
+      chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);
+    }
+  },7000);
+  document.getElementById("card-overlay").hidden=false;
+  stopGameLoop();
+}
+function finishCardDraft(){
+  stopCardDraftClock();
+  document.getElementById("card-overlay").hidden=true;
+  currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
+  cardDraftIsBonusEpic=false;cardDraftGuaranteeArea=null;
+  updateGameDisplay();startWave();startGameLoop();
 }
 function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
-  if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);cardAutoPickTimer=null;
-  if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;
+  stopCardDraftClock();
+  const chosen=window.RiftboundCardDraft.getCard(id);
   currentRun.cards.push(id);
-  if(id==="walls"){currentRun.maxCastleHealth+=20;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+20);}
+  if(id==="R01")awardBattleGold(150);
+  if(id==="R03"){
+    currentRun.castleHealth=Math.max(1,currentRun.castleHealth-1);
+    currentRun.pendingBloodPactEpic=true;
+  }
+  if(id==="U03"){
+    const selected=currentRun.towers[0]?.type||window.getRiftboundTowerTeam?.()[0]||null;
+    currentRun.placementBonusTowerType=selected;
+    if(selected)showBattleMessage("SPARE HANDS · "+(towerTypes[selected]?.name||selected).toUpperCase()+" PLACEMENT LIMIT +1");
+  }
+  if(cardDraftGuaranteeArea!==null){
+    currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
+    if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
+  }
+  if(cardDraftIsBonusEpic){
+    currentRun.pendingBloodPactEpic=false;
+    finishCardDraft();
+    return;
+  }
   document.getElementById("card-overlay").hidden=true;
-  currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
-  updateGameDisplay();startWave();startGameLoop();
+  if(currentRun.pendingBloodPactEpic){
+    currentRun.pendingCardSelection=true;
+    showCardSelection({bonusEpic:true});
+    return;
+  }
+  finishCardDraft();
 }
+function rerollCardDraft(){
+  if(!currentRun||cardDraftIsBonusEpic||currentRun.rerollUsedThisAct||!document.getElementById("card-overlay")||document.getElementById("card-overlay").hidden)return;
+  currentRun.rerollUsedThisAct=true;
+  showCardSelection();
+}
+function skipCardDraft(){
+  if(!currentRun||cardDraftIsBonusEpic||currentRun.skipUsedThisMatch||document.getElementById("card-overlay").hidden)return;
+  const wallet=window.devRiftboundGrantCurrency?.("gems",50);
+  if(!wallet){showBattleMessage("GEM WALLET UNAVAILABLE · DRAFT NOT SKIPPED");return;}
+  currentRun.skipUsedThisMatch=true;
+  if(cardDraftGuaranteeArea!==null){
+    currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
+    if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
+  }
+  finishCardDraft();
+  showBattleMessage("DRAFT SKIPPED · +50 GEMS");
+}
+document.getElementById("card-reroll")?.addEventListener("click",rerollCardDraft);
+document.getElementById("card-skip")?.addEventListener("click",skipCardDraft);
 let pendingDestinationChoices=[];
 let pendingDestinationProgress=null;
 function nextProgressionAfterStage(){
