@@ -28,6 +28,7 @@
  const palette=r=>CONFIG.palette[RANK[r]===undefined?"RARE":r]||CONFIG.palette.RARE;
  function play(name){try{window.riftboundPlayRiftTearSfx?.(name);}catch(_){}}
  function rarityOf(result){return String(result?.tower?.rarity||result?.rarity||"RARE").toUpperCase();}
+ function primaryResult(){return state.results.length===10?(state.ordered[state.ordered.length-1]||state.results[0]):state.results[0];}
  function getImage(result){return result?.tower?.evolvedImage&&result?.unit?.evolved?result.tower.evolvedImage:result?.tower?.image||"";}
  function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function resultCard(result,index,total,emphasis){
@@ -97,7 +98,7 @@
  function drawFrame(dt){
   const ctx=state.ctx,c=state.canvas,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   ctx.save();ctx.setTransform((window.devicePixelRatio||1),0,0,(window.devicePixelRatio||1),0,0);ctx.clearRect(0,0,w,h);ctx.restore();
-  const result=state.results[0]||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
+  const result=primaryResult()||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
   if(state.results.length===10){if(phase==="PRESS"||phase==="CRACK"||phase==="TENSION"||phase==="SILENCE")drawMultiRifts(t,phase,rarity);}
   else if(phase==="PRESS"){drawPortal(t,rarity,phase);}
   if(phase==="CRACK"||phase==="TENSION"||phase==="SILENCE"){if(state.results.length!==10)drawPortal(t,rarity,phase);if(phase==="CRACK"||phase==="TENSION")spawnCrackPixels(t,colors);}
@@ -127,7 +128,7 @@
  function nextPhase(){
   const order=["PRESS","CRACK","TENSION","SILENCE","IMPACT","SILHOUETTE","REVEAL","DONE"],i=order.indexOf(state.phase);
   state.phase=order[Math.min(i+1,order.length-1)];state.phaseTime=0;
-  const r=rarityOf(state.results[0]||{});
+  const r=rarityOf(primaryResult()||{});
   if(state.phase==="CRACK")play("crack");
   if(state.phase==="TENSION")play("tension");
   if(state.phase==="SILENCE")play("silence");
@@ -139,15 +140,19 @@
  function tick(now){
   if(!state.overlay?.isConnected){cleanup();return;}
   if(state.hidden){state.last=now;state.raf=requestAnimationFrame(tick);return;}
-  let dt=clamp((now-state.last)/1000,0,.05);state.last=now;
+  let dt=clamp((now-state.last)/1000,0,.5);state.last=now;
   if(state.hitstop>0){state.hitstopFrame++;if(state.hitstopFrame>=2){state.hitstop--;state.hitstopFrame=0;}drawFrame(0);state.raf=requestAnimationFrame(tick);return;}
-  state.phaseTime+=dt;state.elapsed+=dt;
+  state.elapsed+=dt;let remaining=dt,transitions=0;
+  while(remaining>0&&transitions++<8&&state.phase!=="DONE"){
+   const left=Math.max(0,durationFor(state.phase)-state.phaseTime);
+   if(remaining<left){state.phaseTime+=remaining;remaining=0;}
+   else{remaining-=left;state.phaseTime=durationFor(state.phase);nextPhase();if(state.hitstop>0)break;}
+  }
   const phase=state.phase;
-  if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(state.results[0]||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
+  if(phase==="TENSION"){const rarity=tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{}));state.overlay.style.setProperty("--rt-rift-color",palette(rarity)[1]);}
   const status=state.overlay.querySelector(".rt-status");if(status)status.textContent=({PRESS:"THE SEAL IS BREAKING",CRACK:"THE FIRST FRACTURE",TENSION:"SOMETHING ANSWERS",SILENCE:"…",IMPACT:"THE RIFT OPENS",SILHOUETTE:"A SHAPE EMERGES",REVEAL:"REVEALED"}[phase]||"");
-  if(phase==="TENSION"&&Math.random()<dt*18)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(state.results[0]||{})),4);
+  if(phase==="TENSION"&&Math.random()<dt*18)spawnParticles(tensionRarity(state.phaseTime/durationFor(phase),rarityOf(primaryResult()||{})),4);
   drawFrame(dt);
-  if(state.phaseTime>=durationFor(phase))nextPhase();
   state.raf=requestAnimationFrame(tick);
  }
  function renderReveal(){
@@ -170,7 +175,7 @@
  function skip(){
   if(!state.overlay)return;
   if(state.revealed){finish();return;}
-  const rank=RANK[rarityOf(state.results[0]||{})]||0;
+  const rank=RANK[rarityOf(primaryResult()||{})]||0;
   state.phase="REVEAL";state.phaseTime=0;state.hitstop=0;state.shortSkip=rank>=3;
   if(rank>=3){state.phase="IMPACT";state.phaseTime=durationFor("IMPACT")*.6;state.hitstop=1;}
   else{state.phase="SILHOUETTE";state.phaseTime=durationFor("SILHOUETTE");}
@@ -198,7 +203,7 @@
   if(results.length===10){skipAll.hidden=false;skipAll.addEventListener("click",e=>{e.stopPropagation();revealAll();});}
   overlay.addEventListener("click",e=>{if(e.target.closest("button"))return;if(state.revealed)finish();});
   window.addEventListener("resize",resize);document.addEventListener("visibilitychange",visibility);
-  play("press");spawnParticles(rarityOf(results[0]),CONFIG.particles[rarityOf(results[0])]||20);
+  play("press");spawnParticles(rarityOf(primaryResult()),CONFIG.particles[rarityOf(primaryResult())]||20);
   state.raf=requestAnimationFrame(tick);
  }
  window.riftboundShowRiftTear=start;
