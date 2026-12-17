@@ -246,7 +246,7 @@ Realm 1:
 Realm 2:
  assets/maps/ashen-wastes/Mapa pixel art de fortaleza volcánica.png
 Realm 3:
- assets/maps/frostbound-expanse/background.png
+ assets/maps/frostbound-expanse/BE8371FF-F43A-4084-8936-4D476EB41552.png
 Realm 4:
  assets/maps/hollow-crown/background.png
 The first two maps have received recent road-centreline adjustments.
