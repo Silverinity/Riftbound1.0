@@ -892,3 +892,11 @@ html.expedition-active #commander-ability-cooldown{
   font-feature-settings:normal;
   letter-spacing:.35px;
 }
+
+/* Single-action placement prompt: the remaining control is CANCEL. */
+.placement-action-panel button:only-child{
+  min-width:112px;
+  background:#281d36;
+  border-color:#8063a2;
+  color:#eee5fa;
+}
