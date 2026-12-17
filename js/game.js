@@ -893,9 +893,6 @@ function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
     const t=enemyTypes[e.type],size=t.size;
-    ctx.fillStyle="rgba(0,0,0,.32)";
-    ctx.beginPath();ctx.ellipse(e.x,e.y+size*.72,size*(e.isBoss?1.05:.82),Math.max(3,size*.2),0,0,Math.PI*2);ctx.fill();
-
     const family=enemySpriteFamilies[e.type];
     const sprite=enemySpriteImages[family];
     if(sprite&&sprite.complete&&sprite.naturalWidth>0){
@@ -906,11 +903,16 @@ function drawEnemies(){
       ctx.imageSmoothingEnabled=false;
       if(e.type==="rift-alpha"||e.type==="frost-wyrm")ctx.filter="hue-rotate(155deg) saturate(.9)";
       else if(e.type==="goblin-warlord")ctx.filter="hue-rotate(12deg) saturate(1.15)";
+      // Enemy SVG frames include their own ground shadow at y=85/96.
+      // Anchor that shadow to the route centreline instead of placing the
+      // sprite's visual centre on the waypoint.
       ctx.drawImage(sprite,frame*enemySpriteFrame.width,0,enemySpriteFrame.width,enemySpriteFrame.height,
-        e.x-width/2,e.y-height*.62,width,height);
+        e.x-width/2,e.y-height*(85/96),width,height);
       ctx.restore();
     }else{
-      // Keep enemies visible if an asset fails to load.
+      // Keep a centred shadow and visible fallback if an asset fails to load.
+      ctx.fillStyle="rgba(0,0,0,.32)";
+      ctx.beginPath();ctx.ellipse(e.x,e.y,size*(e.isBoss?1.05:.82),Math.max(3,size*.2),0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle=t.color;ctx.strokeStyle="rgba(20,12,28,.95)";ctx.lineWidth=3;
       if(e.isBoss){ctx.beginPath();ctx.ellipse(e.x,e.y,size*.9,size*.85,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
       else{ctx.fillRect(e.x-size/2,e.y-size/2,size,size);}
