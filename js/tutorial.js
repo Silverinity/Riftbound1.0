@@ -94,7 +94,7 @@ function confirmSkip(){
  window.riftboundAbandonTutorialBattle?.();
  window.riftboundTutorialReturnToHub?.();
 }
-function event(name){if(!active||!waitFor)return;if(name!==waitFor)return;waitFor=null;clearHighlight();next();}
+function event(name){if(!active||!waitFor||name!==waitFor)return;waitFor=null;clearHighlight();const map={"archer-selected":"archer-selected","tower-placed":"tower-placed","wave-started":"wave-started","tower-selected":"tower-selected","tower-upgraded":"tower-upgraded","lobby-returned":"lobby-returned","summoning-opened":"summoning-opened","inventory-opened":"inventory-opened"};step=map[name]||step;next();}
 $("rift-tutorial-next").addEventListener("click",next);
 $("rift-tutorial-skip").addEventListener("click",skip);
 $("rift-tutorial-skip-cancel").addEventListener("click",()=>$("rift-tutorial-skip-confirm").hidden=true);
@@ -112,7 +112,7 @@ document.addEventListener("riftbound:hub-view",e=>{
 window.riftboundTutorialShouldStart=function(){
  syncScope();
  if(isAuthed())return !readState().completed;
- return !sessionStorage.getItem(KEY+"::guest-started");
+ return !readState().completed;
 };
 window.riftboundStartTutorial=beginBattle;
 window.riftboundTutorialIsActive=()=>active;
@@ -121,5 +121,5 @@ window.riftboundTutorialReturnFromBattle=()=>{
  clearHighlight();root.hidden=true;active=false;window.riftboundTutorialReturnToHub?.();
  document.dispatchEvent(new CustomEvent("riftbound:lobby-returned"));
 };
-window.riftboundTutorialMarkGuestStarted=()=>{try{sessionStorage.setItem(KEY+"::guest-started","1");}catch(_){}};
+window.riftboundTutorialMarkExistingPlayer=function(){syncScope();if(accountScope!=="guest"&&!readState().step)writeState({step:"complete",completed:true,skipped:true,legacyPlayer:true});};
 })();
