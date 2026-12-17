@@ -2232,34 +2232,47 @@ function continueFromCampsite(){
   startGameLoop();
 }
 function showActRewardScreen(){
+  const completedRun=currentRun;
+  if(!completedRun||completedRun.actRewardProcessing)return;
+  completedRun.actRewardProcessing=true;
   stopGameLoop();
-  currentRun.waveActive=false;
-  currentRun.runFinished=true;
+  completedRun.waveActive=false;
+  completedRun.runFinished=true;
   const overlay=document.getElementById("act-reward-overlay");
-  // Reveal the completion UI before awarding currencies or XP. If a save/render
-  // callback fails, the player must still be able to leave the completed act.
   if(overlay)overlay.hidden=false;
-  const area=currentRun.area,act=currentRun.storyAct||1;
+  const area=completedRun.area,act=completedRun.storyAct||1;
   const areaName=areas[area-1]?.name||("STORY "+area);
-  let reward={gold:0,gems:0,firstClear:false};
-  try{
-    reward=window.awardRiftboundActReward?.(area,act)||reward;
-  }catch(error){
-    console.error("Could not save Story Act rewards:",error);
-  }
-  reward={gold:Math.max(0,Number(reward.gold)||0),gems:Math.max(0,Number(reward.gems)||0),firstClear:!!reward.firstClear};
-  currentRun.lastActReward=reward;
-  try{
-    finalizeRun(true);
-  }catch(error){
-    console.error("Could not finalize Story Act progression:",error);
-  }
   const setText=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value;};
   setText("act-reward-title",areaName.toUpperCase()+" · ACT 0"+act+" CLEARED");
-  setText("act-reward-first-clear",reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD");
-  setText("act-reward-gems","+"+reward.gems.toLocaleString());
-  setText("act-reward-gold","+"+reward.gold.toLocaleString());
-  setText("act-reward-continue","RETURN TO STORY SELECT");
+  setText("act-reward-first-clear","CALCULATING REWARDS");
+  setText("act-reward-gems","+0");
+  setText("act-reward-gold","+0");
+  const continueButton=document.getElementById("act-reward-continue");
+  if(continueButton){continueButton.textContent="PREPARING REWARDS...";continueButton.disabled=true;}
+
+  // Let the browser paint the victory screen before progression saves and UI
+  // rerenders run. Those operations are synchronous and must not block the
+  // final-boss death frame from displaying the completion screen.
+  window.setTimeout(()=>{
+    if(currentRun!==completedRun)return;
+    let reward={gold:0,gems:0,firstClear:false};
+    try{
+      reward=window.awardRiftboundActReward?.(area,act)||reward;
+    }catch(error){
+      console.error("Could not save Story Act rewards:",error);
+    }
+    reward={gold:Math.max(0,Number(reward.gold)||0),gems:Math.max(0,Number(reward.gems)||0),firstClear:!!reward.firstClear};
+    completedRun.lastActReward=reward;
+    try{
+      finalizeRun(true);
+    }catch(error){
+      console.error("Could not finalize Story Act progression:",error);
+    }
+    setText("act-reward-first-clear",reward.firstClear?"FIRST CLEAR REWARD":"REPLAY REWARD");
+    setText("act-reward-gems","+"+reward.gems.toLocaleString());
+    setText("act-reward-gold","+"+reward.gold.toLocaleString());
+    if(continueButton){continueButton.textContent="RETURN TO STORY SELECT";continueButton.disabled=false;}
+  },0);
 }
 window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
