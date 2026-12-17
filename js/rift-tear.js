@@ -20,7 +20,7 @@
   lowEffectsFactor:.5,mobileFactor:.5,hitstopFrames:3,mythicHitstopFrames:6
  };
  const RANK=Object.fromEntries(CONFIG.rarityOrder.map((r,i)=>[r,i]));
- const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,rafActive:false,startedAt:0};
+ const state={overlay:null,raf:0,last:0,elapsed:0,phase:"PRESS",phaseTime:0,results:[],ordered:[],index:0,particles:[],pool:[],skipAll:false,revealed:false,hidden:false,shortSkip:false,hitstop:0,hitstopFrame:0,ctx:null,canvas:null,dpr:1,rafActive:false,startedAt:0};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const reduced=()=>{const s=window.riftboundSettings||{};return !!(s.lowEffects||s.reducedEffects||s.reduceEffects||s.lowPerformance||s.effectsQuality==="low"||s.effects==="low"||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches));};
@@ -43,7 +43,7 @@
   document.body.appendChild(overlay);state.overlay=overlay;state.canvas=overlay.querySelector("canvas");state.ctx=state.canvas.getContext("2d",{alpha:true});resize();
   return overlay;
  }
- function resize(){if(!state.canvas||!state.overlay)return;const rect=state.overlay.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);state.canvas.width=Math.max(1,Math.floor(rect.width*dpr));state.canvas.height=Math.max(1,Math.floor(rect.height*dpr));state.canvas.style.width=rect.width+"px";state.canvas.style.height=rect.height+"px";state.ctx.setTransform(dpr,0,0,dpr,0,0);state.ctx.imageSmoothingEnabled=false;}
+ function resize(){if(!state.canvas||!state.overlay)return;const rect=state.overlay.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);state.dpr=dpr;state.canvas.width=Math.max(1,Math.floor(rect.width*dpr));state.canvas.height=Math.max(1,Math.floor(rect.height*dpr));state.canvas.style.width=rect.width+"px";state.canvas.style.height=rect.height+"px";state.ctx.setTransform(dpr,0,0,dpr,0,0);state.ctx.imageSmoothingEnabled=false;}
  function spawnParticles(rarity,countOverride){
   const c=state.canvas,ctx=state.ctx;if(!c||!ctx)return;
   const w=c.clientWidth,h=c.clientHeight,cx=w/2,cy=h*.49;
@@ -98,7 +98,7 @@
  }
  function drawFrame(dt){
   const ctx=state.ctx,c=state.canvas,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
-  ctx.save();ctx.setTransform((window.devicePixelRatio||1),0,0,(window.devicePixelRatio||1),0,0);ctx.clearRect(0,0,w,h);ctx.restore();
+  ctx.save();ctx.setTransform(state.dpr,0,0,state.dpr,0,0);ctx.clearRect(0,0,w,h);ctx.restore();
   const result=primaryResult()||{},rarity=rarityOf(result),phase=state.phase,t=state.phaseTime/durationFor(phase),colors=palette(rarity),cx=w/2,cy=h*.49;
   if(state.results.length===10){if(phase==="PRESS"||phase==="CRACK"||phase==="TENSION"||phase==="SILENCE")drawMultiRifts(t,phase,rarity);}
   else if(phase==="PRESS"){drawPortal(t,rarity,phase);}
