@@ -1267,3 +1267,40 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     transform: none !important;
   }
 }
+
+/* Mobile tower inspector: keep selected-unit upgrades visible without scrolling. */
+@media (max-width: 700px) {
+  #game-screen #tower-info-panel:not([hidden]) {
+    position: fixed !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    top: max(72px, calc(env(safe-area-inset-top) + 64px)) !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-height: min(42dvh, 360px) !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    z-index: 10040 !important;
+    padding: 12px !important;
+    background: rgba(23, 16, 34, .98) !important;
+    border: 1px solid #8E72A7 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .62);
+  }
+  #game-screen #tower-info-panel:not([hidden]) .tower-upgrade-button,
+  #game-screen #tower-info-panel:not([hidden]) .tower-sell-button {
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  #game-screen #tower-info-panel:not([hidden]) {
+    top: max(48px, calc(env(safe-area-inset-top) + 42px)) !important;
+    left: 8px !important;
+    right: auto !important;
+    width: min(360px, calc(100vw - 16px)) !important;
+    max-height: 58dvh !important;
+  }
+}
