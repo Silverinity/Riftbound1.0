@@ -22,6 +22,7 @@ function readState(){
 function writeState(patch={}){
  const store=accountScope==="guest"?sessionStorage:localStorage;
  try{store.setItem(storageKey(),JSON.stringify({...readState(),...patch}));}catch(e){console.warn("Could not save tutorial progress:",e);}
+ if(accountScope!=="guest")window.riftboundCloudSaveProfile?.();
 }
 function syncScope(){
  accountScope=isAuthed()?"discord-"+String(window.riftboundGetDiscordUserId?.()||"account"):"guest";
@@ -137,6 +138,12 @@ document.addEventListener("riftbound:hub-view",e=>{
  if(e.detail?.view==="summoning")event("summoning-opened");
  if(e.detail?.view==="inventory")event("inventory-opened");
 });
+window.riftboundTutorialExport=function(){syncScope();return readState();};
+window.riftboundTutorialImport=function(data){
+ syncScope();if(!data||typeof data!=="object")return false;
+ const local=readState();const merged={...data,...local,completed:!!(data.completed||local.completed)};
+ try{localStorage.setItem(storageKey(),JSON.stringify(merged));return true;}catch(error){console.warn("Could not restore tutorial progress:",error);return false;}
+};
 window.riftboundTutorialShouldStart=function(){
  syncScope();
  if(isAuthed())return !readState().completed;
