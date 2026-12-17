@@ -327,3 +327,18 @@
 }
 .commander-ability-button:has(.ability-button-icon img) .ability-button-copy strong{color:#E1F2FF}
 .commander-ability-button:has(.ability-button-icon img) .ability-button-copy small{color:#B9D7E9}
+
+
+/* Arcanist portrait and combat HUD art */
+.commander-card-art-arcanist{
+  height:clamp(170px,20vw,235px);
+  background:radial-gradient(ellipse at 50% 70%,rgba(126,79,190,.2),rgba(8,12,20,.05) 72%);
+  border-color:rgba(174,139,226,.32);
+}
+.commander-card-art-arcanist img{
+  width:100%;height:100%;object-fit:contain;object-position:center bottom;
+}
+.arcanist-hud-art{
+  display:block;width:76px;height:20px;object-fit:contain;
+  image-rendering:pixelated;flex:0 0 auto;opacity:.72;
+}
