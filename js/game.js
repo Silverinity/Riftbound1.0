@@ -213,6 +213,43 @@ treasurerRoyalDecreeImage.src="assets/commanders/treasurer/royal_decree_effect.p
 treasurerPassiveCueImage.onerror=()=>console.warn("The Treasurer passive cue could not be loaded.");
 treasurerPassiveCueImage.src="assets/commanders/treasurer/treasurer_passive_cue.png";
 
+// Pyromancer artwork: six transparent idle frames, full-model fallback,
+// Inferno ability effect and Eternal Flame passive cue.
+const pyromancerIdleImages=Array.from({length:6},()=>new Image());
+const pyromancerIdleFrameBounds=Array(6).fill(null);
+const pyromancerFullImage=new Image();
+const pyromancerHudIconImage=new Image();
+const pyromancerInfernoImage=new Image();
+const pyromancerPassiveCueImage=new Image();
+function scanPyromancerIdleFrame(image,index){
+  if(!image.naturalWidth||!image.naturalHeight)return;
+  const scan=document.createElement("canvas");scan.width=image.naturalWidth;scan.height=image.naturalHeight;
+  const scanCtx=scan.getContext("2d",{willReadFrequently:true});scanCtx.drawImage(image,0,0);
+  const pixels=scanCtx.getImageData(0,0,scan.width,scan.height).data;
+  let minX=scan.width,minY=scan.height,maxX=-1,maxY=-1;
+  for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
+    if(pixels[(y*scan.width+x)*4+3]>24){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+  }
+  pyromancerIdleFrameBounds[index]=maxX>=minX?{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight};
+  if(currentRun)drawBattlefield();
+}
+pyromancerIdleImages.forEach((image,index)=>{
+  image.onload=()=>scanPyromancerIdleFrame(image,index);
+  image.onerror=()=>console.warn("Pyromancer idle frame "+(index+1)+" could not be loaded.");
+  image.src="assets/commanders/pyromancer/pyromancer_idle_0"+(index+1)+".png";
+});
+pyromancerFullImage.onload=()=>{if(currentRun)drawBattlefield();};
+pyromancerFullImage.onerror=()=>console.warn("The Pyromancer full model could not be loaded.");
+pyromancerFullImage.src="assets/commanders/pyromancer/pyromancer_full.png";
+pyromancerHudIconImage.onload=()=>updateCommanderAbilityButton();
+pyromancerHudIconImage.onerror=()=>console.warn("The Pyromancer HUD icon could not be loaded.");
+pyromancerHudIconImage.src="assets/commanders/pyromancer/pyromancer_hud_icon.png";
+pyromancerInfernoImage.onload=()=>{if(currentRun)drawBattlefield();};
+pyromancerInfernoImage.onerror=()=>console.warn("The Pyromancer Inferno artwork could not be loaded; using the canvas effect.");
+pyromancerInfernoImage.src="assets/commanders/pyromancer/inferno_effect.png";
+pyromancerPassiveCueImage.onerror=()=>console.warn("The Pyromancer passive cue could not be loaded.");
+pyromancerPassiveCueImage.src="assets/commanders/pyromancer/pyromancer_passive_cue.png";
+
 // Pixel-art tower sprites. Missing files safely fall back to the original canvas drawings.
 const towerSpritePaths = {
   archer: "assets/towers/archer.png",
@@ -1218,26 +1255,29 @@ function drawSpectralAllies(){
 }
 function drawCommanderModel(){
   if(!currentRun)return;
-  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",isTreasurer=id==="treasurer",sprite=commanderSprites.get(id);
+  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",isTreasurer=id==="treasurer",isPyromancer=id==="pyromancer",sprite=commanderSprites.get(id);
   const useWardenIdle=isWarden&&wardenIdleImage.complete&&wardenIdleImage.naturalWidth>0&&wardenIdleFrameBounds.length===4;
   const useArcanistIdle=isArcanist&&arcanistIdleImage.complete&&arcanistIdleImage.naturalWidth>0&&arcanistIdleFrameBounds.length===4;
   const useHuntmasterIdle=isHuntmaster&&huntmasterIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&huntmasterIdleFrameBounds[index]);
   const useTreasurerIdle=isTreasurer&&treasurerIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&treasurerIdleFrameBounds[index]);
   const useTreasurerFull=isTreasurer&&!useTreasurerIdle&&treasurerFullImage.complete&&treasurerFullImage.naturalWidth>0;
+  const usePyromancerIdle=isPyromancer&&pyromancerIdleImages.every((image,index)=>image.complete&&image.naturalWidth>0&&pyromancerIdleFrameBounds[index]);
+  const usePyromancerFull=isPyromancer&&!usePyromancerIdle&&pyromancerFullImage.complete&&pyromancerFullImage.naturalWidth>0;
   const useUploadedWarden=isWarden&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
   // Treasurer never falls back to the old procedural/SVG-style commander sprite.
   if(isTreasurer&&!useTreasurerIdle&&!useTreasurerFull)return;
-  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useTreasurerIdle&&!useTreasurerFull&&!useUploadedWarden)return;
+  if(isPyromancer&&!usePyromancerIdle&&!usePyromancerFull)return;
+  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useTreasurerIdle&&!useTreasurerFull&&!usePyromancerIdle&&!usePyromancerFull&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
-  const huntmasterFrame=Math.floor(now/260)%6,treasurerFrame=Math.floor(now/260)%6;
+  const huntmasterFrame=Math.floor(now/260)%6,treasurerFrame=Math.floor(now/260)%6,pyromancerFrame=Math.floor(now/260)%6;
   const frame=useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:useHuntmasterIdle?huntmasterFrame:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
   const sx=frame*commanderFrameWidth;
   const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#ffc46b",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
   const color=colors[id]||"#d8d5e8",x=816,y=354;
   // Warden feet remain anchored to the ground. Other commanders keep their existing motion.
-  const bob=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull)?0:Math.sin(now/420)*2.2;
-  const lift=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull)?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
-  const scale=(isWarden||useTreasurerIdle||useTreasurerFull)?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
+  const bob=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull||usePyromancerIdle||usePyromancerFull)?0:Math.sin(now/420)*2.2;
+  const lift=(isWarden||useHuntmasterIdle||useTreasurerIdle||useTreasurerFull||usePyromancerIdle||usePyromancerFull)?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
+  const scale=(isWarden||useTreasurerIdle||useTreasurerFull||usePyromancerIdle||usePyromancerFull)?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
   ctx.save();ctx.globalAlpha=.82;ctx.fillStyle="rgba(0,0,0,.42)";
   ctx.beginPath();ctx.ellipse(x,y+2,isWarden?35:30,isWarden?7:9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const auraY=isWarden?y-72:y-43;
@@ -1269,6 +1309,13 @@ function drawCommanderModel(){
   }else if(useTreasurerFull){
     const targetH=132,targetW=targetH*(treasurerFullImage.naturalWidth/treasurerFullImage.naturalHeight);
     ctx.drawImage(treasurerFullImage,-targetW/2,-targetH,targetW,targetH);
+  }else if(usePyromancerIdle){
+    const image=pyromancerIdleImages[pyromancerFrame],bounds=pyromancerIdleFrameBounds[pyromancerFrame];
+    const targetH=120,targetW=targetH*(bounds.w/bounds.h);
+    ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(usePyromancerFull){
+    const targetH=132,targetW=targetH*(pyromancerFullImage.naturalWidth/pyromancerFullImage.naturalHeight);
+    ctx.drawImage(pyromancerFullImage,-targetW/2,-targetH,targetW,targetH);
   }else if(useUploadedWarden){
     ctx.drawImage(wardenModelImage,-56,-132,112,132);
   }else{
@@ -1450,6 +1497,11 @@ function drawCommanderEffects(){
       ctx.fillText("+"+(125+(currentRun.skillBonuses?.abilityGold||0))+" GOLD",x,y-55-progress*18);
 
     }else if(effect.type==="inferno"){
+      if(pyromancerInfernoImage.complete&&pyromancerInfernoImage.naturalWidth>0){
+        ctx.save();ctx.globalAlpha=fade*.88;ctx.imageSmoothingEnabled=false;
+        const w=390,h=w*(pyromancerInfernoImage.naturalHeight/pyromancerInfernoImage.naturalWidth);
+        ctx.drawImage(pyromancerInfernoImage,480-w/2,270-h/2,w,h);ctx.restore();
+      }
       currentRun.enemies.forEach((enemy,i)=>{
         const x=enemy.x,y=enemy.y;
         const rise=progress*32;
@@ -1899,6 +1951,7 @@ function updateCommanderAbilityButton(){
     else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
     else if(getRunCommanderId()==="huntmaster"&&huntmasterHudIconImage.complete&&huntmasterHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/huntmaster/huntmaster_hud_icon.png" alt="">';
     else if(getRunCommanderId()==="treasurer"&&treasurerHudIconImage.complete&&treasurerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/treasurer/treasurer_hud_icon.png" alt="">';
+    else if(getRunCommanderId()==="pyromancer"&&pyromancerHudIconImage.complete&&pyromancerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/pyromancer/pyromancer_hud_icon.png" alt="">';
     else icon.textContent="✦";
   }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
@@ -1980,7 +2033,7 @@ function updateCommanderHud(){
   };
   const entry=details[getRunCommanderId()]||details.warden;
   const commanderId=getRunCommanderId();
-  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<img class="huntmaster-hud-art" src="assets/commanders/huntmaster/huntmaster_passive_cue.png" alt="" aria-hidden="true">':commanderId==="treasurer"?'<img class="treasurer-hud-art" src="assets/commanders/treasurer/treasurer_passive_cue.png" alt="" aria-hidden="true">':"";
+  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<img class="huntmaster-hud-art" src="assets/commanders/huntmaster/huntmaster_passive_cue.png" alt="" aria-hidden="true">':commanderId==="treasurer"?'<img class="treasurer-hud-art" src="assets/commanders/treasurer/treasurer_passive_cue.png" alt="" aria-hidden="true">':commanderId==="pyromancer"?'<img class="pyromancer-hud-art" src="assets/commanders/pyromancer/pyromancer_passive_cue.png" alt="" aria-hidden="true">':"";
   hud.innerHTML=hudArt+"<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
   updateCommanderAbilityButton();
 }
