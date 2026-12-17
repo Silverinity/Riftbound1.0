@@ -2045,3 +2045,18 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
 .commander-card[data-commander-id="huntmaster"] .commander-card-top{
   margin-top:12px;
 }
+
+
+/* Tower tag index */
+.tower-index-toolbar{justify-content:space-between}
+.tower-index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.tower-index-card{min-width:0;padding:17px;background:linear-gradient(155deg,#2a2037,#17111f);border:1px solid #554365;border-left:3px solid #8c7a9b}
+.tower-index-card.rarity-rare{border-left-color:#75b8e8}.tower-index-card.rarity-epic{border-left-color:#b18ae8}.tower-index-card.rarity-legendary{border-left-color:#e4bd69}.tower-index-card.rarity-mythic{border-left-color:#e477a6}
+.tower-index-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tower-index-rarity,.tower-index-id{font-size:9px;font-weight:900;letter-spacing:1.3px;color:#c7b5d5}
+.tower-index-card h3{margin:13px 0 4px;color:#f2eaf7;font:700 19px Georgia,serif}
+.tower-index-card>p{margin:0 0 15px;color:#a99cb4;font-size:10px;font-weight:800;letter-spacing:1px}
+.tower-index-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tower-index-tags span{padding:5px 8px;background:rgba(185,154,232,.1);border:1px solid rgba(185,154,232,.28);color:#e0d1ed;font-size:9px;font-weight:800;letter-spacing:.5px}
+@media(max-width:680px){.tower-index-toolbar{flex-wrap:wrap}.tower-index-toolbar .inventory-search{flex-basis:100%}.tower-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tower-index-card{padding:12px}.tower-index-card h3{font-size:16px}}
+@media(max-width:420px){.tower-index-grid{grid-template-columns:1fr}}
