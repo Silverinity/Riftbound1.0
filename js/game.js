@@ -520,8 +520,8 @@ function drawBattlefield(){
   // Illustrated map backgrounds provide the terrain; the fortress remains a separate model.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
-  // Keep the separate fortress model visible on Story 1 and Story 2.
-  if (!illustratedStoryMap || currentRun.area===1 || currentRun.area===2) drawCastle();
+  // Keep the separate fortress model visible on the first three story realms.
+  if (!illustratedStoryMap || currentRun.area===1 || currentRun.area===2 || currentRun.area===3) drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
@@ -575,11 +575,11 @@ function drawPath(){
   if(currentRun?.raid)return;
   const storyBackground=backgroundImages[currentRun.area];
   if(currentRun.story&&storyBackground?.complete&&storyBackground.naturalWidth>0){
-    // Verdant Reach already carries its road all the way to the fortress side;
-    // painting another causeway here creates a stray brown strip over the map.
-    if(currentRun.area===1)return;
-    // The other authored maps' roads stop just short of the fortress gate.
-    // Draw only the short final stone causeway so enemies visibly reach it.
+    // Verdant Reach and Frostbound already carry their roads to the fortress side.
+    // Do not paint a second causeway over either illustrated road.
+    if(currentRun.area===1||currentRun.area===3)return;
+    // Ashen Wastes' authored road stops just short of the fortress gate.
+    // Add only its short final stone causeway.
     const points=getPathPoints(),from=points[points.length-2],to=points[points.length-1];
     if(from&&to){
       ctx.save();ctx.lineCap="square";ctx.lineJoin="miter";ctx.beginPath();ctx.moveTo(Math.round(from.x),Math.round(from.y));ctx.lineTo(Math.round(to.x),Math.round(to.y));
