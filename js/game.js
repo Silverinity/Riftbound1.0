@@ -181,6 +181,7 @@ huntmasterPassiveCueImage.src="assets/commanders/huntmaster/huntmaster_passive_c
 const treasurerIdleImages=Array.from({length:6},()=>new Image());
 const treasurerIdleFrameBounds=Array(6).fill(null);
 const treasurerFullImage=new Image();
+const treasurerHudIconImage=new Image();
 const treasurerRoyalDecreeImage=new Image();
 const treasurerPassiveCueImage=new Image();
 function scanTreasurerIdleFrame(image,index){
@@ -203,6 +204,9 @@ treasurerIdleImages.forEach((image,index)=>{
 treasurerFullImage.onload=()=>{if(currentRun)drawBattlefield();};
 treasurerFullImage.onerror=()=>console.warn("The Treasurer full model could not be loaded.");
 treasurerFullImage.src="assets/commanders/treasurer/treasurer_full.png";
+treasurerHudIconImage.onload=()=>updateCommanderAbilityButton();
+treasurerHudIconImage.onerror=()=>console.warn("The Treasurer HUD icon could not be loaded.");
+treasurerHudIconImage.src="assets/commanders/treasurer/treasurer_hud_icon.png";
 treasurerRoyalDecreeImage.onload=()=>{if(currentRun)drawBattlefield();};
 treasurerRoyalDecreeImage.onerror=()=>console.warn("The Treasurer Royal Decree artwork could not be loaded.");
 treasurerRoyalDecreeImage.src="assets/commanders/treasurer/royal_decree_effect.png";
@@ -1894,7 +1898,7 @@ function updateCommanderAbilityButton(){
     if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
     else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
     else if(getRunCommanderId()==="huntmaster"&&huntmasterHudIconImage.complete&&huntmasterHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/huntmaster/huntmaster_hud_icon.png" alt="">';
-    else if(getRunCommanderId()==="treasurer"&&treasurerPassiveCueImage.complete&&treasurerPassiveCueImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/treasurer/treasurer_hud_icon.png" alt="">';
+    else if(getRunCommanderId()==="treasurer"&&treasurerHudIconImage.complete&&treasurerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/treasurer/treasurer_hud_icon.png" alt="">';
     else icon.textContent="✦";
   }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
