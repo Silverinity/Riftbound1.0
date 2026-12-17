@@ -1221,7 +1221,7 @@ function drawCommanderModel(){
     ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
   }else if(useHuntmasterIdle){
     const image=huntmasterIdleImages[huntmasterFrame],bounds=huntmasterIdleFrameBounds[huntmasterFrame];
-    const targetH=154,targetW=targetH*(bounds.w/bounds.h);
+    const targetH=120,targetW=targetH*(bounds.w/bounds.h);
     ctx.drawImage(image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
   }else if(useUploadedWarden){
     ctx.drawImage(wardenModelImage,-56,-132,112,132);
