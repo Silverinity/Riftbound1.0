@@ -187,11 +187,18 @@
       });
     }
   }
-  async function loadCloudSave() {
+  async function loadCloudSave(expectedUserId, expectedGeneration) {
+    const isCurrentAccount = () => discordAuthenticated
+      && discordUserId === expectedUserId
+      && authGeneration === expectedGeneration;
     try {
       const response = await fetch(API_BASE + "/api/save", { credentials: "include" });
+      if (!isCurrentAccount()) return null;
       if (!response.ok) throw new Error("Player profile could not be loaded.");
       const data = await response.json();
+      // A response from an account that has since logged out or switched accounts
+      // must never be allowed to mutate the active profile.
+      if (!isCurrentAccount()) return null;
       // Newer deployments return a revision. Older live deployments are
       // supported in legacy mode until the Render service is updated.
       cloudSaveRevision = Number.isSafeInteger(data.revision) && data.revision >= 0
@@ -423,6 +430,8 @@
   byId("playtime-search").addEventListener("input", renderPlaytimeUsers);
 
   async function checkDiscordSession() {
+    const sessionCheckGeneration = ++authGeneration;
+    let activeCheckGeneration = sessionCheckGeneration;
     const status = byId("auth-status");
     const login = byId("discord-login");
     const logout = byId("discord-logout");
@@ -441,13 +450,16 @@
         credentials: "include",
         headers: { "Accept": "application/json" }
       });
+      if (authGeneration !== sessionCheckGeneration) return;
       const data = await response.json();
+      if (authGeneration !== sessionCheckGeneration) return;
       if (response.ok && data.authenticated) {
         discordAuthenticated = true;
         cloudProfileReady = false;
         discordUserId = String(data.user?.id || "");
         cloudSaveRevision = null;
         authGeneration++;
+        activeCheckGeneration = authGeneration;
         if (!discordUserId) throw new Error("Discord session did not include an account ID.");
         const accountScope = "discord-" + discordUserId;
         switchProfileScope(accountScope, { fresh: true });
@@ -458,7 +470,8 @@
         userLabel.hidden = false;
         logout.hidden = false;
         login.hidden = true;
-        const cloud = await loadCloudSave();
+        const cloud = await loadCloudSave(discordUserId, activeCheckGeneration);
+        if (authGeneration !== activeCheckGeneration || !discordAuthenticated || !discordUserId) return;
         if (!cloud) {
           status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
         } else {
@@ -489,6 +502,7 @@
         byId("new-run").disabled = false;
       }
     } catch (error) {
+      if (authGeneration !== activeCheckGeneration) return;
       // A login or cloud-save outage must never prevent anyone from playing.
       discordAuthenticated = false;
       cloudProfileReady = false;
@@ -512,6 +526,14 @@
   });
 
   byId("discord-logout").addEventListener("click", async () => {
+    // Invalidate pending profile/session responses immediately, before any await.
+    authGeneration++;
+    discordAuthenticated = false;
+    cloudProfileReady = false;
+    discordUserId = null;
+    cloudSaveRevision = null;
+    switchProfileScope("guest", { fresh: true });
+    byId("new-run").disabled = false;
     try {
       await cloudSaveQueue.catch(() => {});
       if (playtimeSessionId) await sendPlaytimePulse("end", playtimeSessionId).catch(() => {});
@@ -524,13 +546,6 @@
     } catch (error) {
       console.warn("Could not contact the auth server during logout:", error);
     }
-    authGeneration++;
-    discordAuthenticated = false;
-    cloudProfileReady = false;
-    discordUserId = null;
-    cloudSaveRevision = null;
-    switchProfileScope("guest", { fresh: true });
-    byId("new-run").disabled = false;
     byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
     byId("auth-user").hidden = true;
     byId("discord-logout").hidden = true;
