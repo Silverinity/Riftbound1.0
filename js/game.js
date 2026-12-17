@@ -2318,7 +2318,13 @@ function getCardDraftOffer(bonusEpic=false){
   const context=getCardDraftContext();
   if(bonusEpic){
     const pool=window.RiftboundCardDraft.getEligibleCards(context).filter(card=>card.rarity==="EPIC");
-    return pool.sort(()=>Math.random()-.5).slice(0,3);
+    const offer=pool.sort(()=>Math.random()-.5).slice(0,3);
+    const relevant=pool.filter(card=>card.target?.tagsAny?.length||card.target?.tagsAll?.length);
+    if(relevant.length&&!offer.some(card=>card.target?.tagsAny?.length||card.target?.tagsAll?.length)&&offer.length){
+      const replacement=relevant.find(card=>!offer.some(item=>item.id===card.id));
+      if(replacement)offer[0]=replacement;
+    }
+    return offer;
   }
   const guarantee=currentRun.story&&currentRun.storyAct===2&&currentRun.currentWave>=10&&!(currentRun.riftGuaranteeClaimedAreas||[]).includes(currentRun.area);
   cardDraftGuaranteeArea=guarantee?currentRun.area:null;
