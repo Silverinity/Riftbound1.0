@@ -2004,22 +2004,46 @@ function updateCommanderAbilityButton(){
   const status=document.getElementById("commander-ability-cooldown");
   const icon=button?.querySelector(".ability-button-icon");
   if(!button||!currentRun)return;
+  const commanderId=getRunCommanderId();
   if(icon){
-    if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
-    else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
-    else if(getRunCommanderId()==="huntmaster"&&huntmasterHudIconImage.complete&&huntmasterHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/huntmaster/huntmaster_hud_icon.png" alt="">';
-    else if(getRunCommanderId()==="treasurer"&&treasurerHudIconImage.complete&&treasurerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/treasurer/treasurer_hud_icon.png" alt="">';
-    else if(getRunCommanderId()==="pyromancer"&&pyromancerHudIconImage.complete&&pyromancerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/pyromancer/pyromancer_hud_icon.png" alt="">';
-    else if(getRunCommanderId()==="necromancer"&&necromancerHudIconImage.complete&&necromancerHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/necromancer/necromancer_hud_icon.png" alt="">';
-    else icon.textContent="✦";
+    let iconMarkup="",iconKey="fallback";
+    if(commanderId==="warden"&&wardenHudArtReady){
+      // The HUD button updates every simulation frame. Cache this expensive
+      // canvas export and avoid rebuilding its image element on every update.
+      if(!wardenHudIconCanvas._riftboundDataUrl)wardenHudIconCanvas._riftboundDataUrl=wardenHudIconCanvas.toDataURL("image/png");
+      iconKey="warden:"+wardenHudIconCanvas._riftboundDataUrl;
+      iconMarkup='<img src="'+wardenHudIconCanvas._riftboundDataUrl+'" alt="">';
+    }else{
+      const icons={
+        arcanist:[arcanistHudIconImage,"assets/commanders/arcanist/arcanist_hud_icon.png"],
+        huntmaster:[huntmasterHudIconImage,"assets/commanders/huntmaster/huntmaster_hud_icon.png"],
+        treasurer:[treasurerHudIconImage,"assets/commanders/treasurer/treasurer_hud_icon.png"],
+        pyromancer:[pyromancerHudIconImage,"assets/commanders/pyromancer/pyromancer_hud_icon.png"],
+        necromancer:[necromancerHudIconImage,"assets/commanders/necromancer/necromancer_hud_icon.png"]
+      };
+      const entry=icons[commanderId];
+      if(entry&&entry[0].complete&&entry[0].naturalWidth>0){
+        iconKey=commanderId;
+        iconMarkup='<img src="'+entry[1]+'" alt="">';
+      }else{
+        iconMarkup="✦";
+      }
+    }
+    if(icon.dataset.riftboundIconKey!==iconKey){
+      icon.innerHTML=iconMarkup;
+      icon.dataset.riftboundIconKey=iconKey;
+    }
   }
-  const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
-  if(name)name.textContent=ability.name;
+  const ability=commanderAbilities[commanderId]||commanderAbilities.warden;
   const cooldown=Math.ceil(currentRun.abilityCooldown||0);
-  if(status)status.textContent=cooldown>0?"COOLDOWN · "+cooldown+"s":"READY · Q";
   const needsEnemies=ability.requiresEnemies&&!currentRun.enemies.some(enemy=>enemy.health>0&&!enemy.rewarded);
-  button.disabled=!!currentRun.gameOver||cooldown>0||needsEnemies;
-  button.setAttribute("aria-label",ability.name+". "+(cooldown>0?"Cooldown "+cooldown+" seconds":needsEnemies?"Waiting for enemies":"Ready. Press Q to activate"));
+  if(name&&name.textContent!==ability.name)name.textContent=ability.name;
+  const statusText=cooldown>0?"COOLDOWN · "+cooldown+"s":"READY · Q";
+  if(status&&status.textContent!==statusText)status.textContent=statusText;
+  const disabled=!!currentRun.gameOver||cooldown>0||needsEnemies;
+  if(button.disabled!==disabled)button.disabled=disabled;
+  const ariaLabel=ability.name+". "+(cooldown>0?"Cooldown "+cooldown+" seconds":needsEnemies?"Waiting for enemies":"Ready. Press Q to activate");
+  if(button.getAttribute("aria-label")!==ariaLabel)button.setAttribute("aria-label",ariaLabel);
 }
 function activateCommanderAbility(){
   if(!currentRun||currentRun.gameOver)return;
