@@ -739,14 +739,14 @@
   function openModeDetails(mode) {
     byId("mode-picker-panel").hidden = true;
     byId("mode-stage-panel").hidden = false;
-    byId("mode-stage-kicker").textContent = mode === "main" ? "STORY CAMPAIGN · ACT SELECT" : mode.toUpperCase() + " · STAGE SELECT";
+    byId("mode-stage-kicker").textContent = mode === "main" ? "STORY CAMPAIGN · ACT SELECT" : mode.toUpperCase() + " · ACT SELECT";
     byId("mode-stage-main-content").hidden = mode !== "main";
     byId("riftbound-raid-map").hidden = mode !== "raids";
     byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids";
     if (mode === "raids") {
-      byId("mode-stage-eyebrow").textContent = "ENDGAME · ONE STAGE · THREE ACTS";
-      byId("mode-stage-title").textContent = "THE SHATTERED RIFT";
-      byId("mode-stage-intro").textContent = "Enter the Drowned Throne and progress through its three raid acts. Earn rare materials and challenge Vael’Zhar.";
+      byId("mode-stage-eyebrow").textContent = "ENDGAME RAID";
+      byId("mode-stage-title").textContent = "CHOOSE A RAID";
+      byId("mode-stage-intro").textContent = "Select The Drowned Throne and choose one of its three raid acts.";
       window.renderRiftboundRaidMap?.();
     } else if (mode === "main") {
       byId("mode-stage-eyebrow").textContent = "THE FRONTIER";
