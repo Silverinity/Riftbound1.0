@@ -114,6 +114,34 @@ wardenHudPassiveImage.onload=()=>{
 wardenHudPassiveImage.onerror=()=>console.warn("The Warden HUD/passive artwork could not be loaded.");
 wardenHudPassiveImage.src="assets/commanders/warden/warden_hud_and_passive.png";
 
+// Six separately exported Huntmaster frames keep the animation crisp and avoid
+// relying on a sprite-sheet crop that could split pixels between cells.
+const huntmasterIdleFrames=Array.from({length:6},(_,index)=>{
+  const image=new Image(),frame={image,bounds:null,ready:false};
+  image.onload=()=>{
+    const scan=document.createElement("canvas");scan.width=image.naturalWidth;scan.height=image.naturalHeight;
+    const scanCtx=scan.getContext("2d",{willReadFrequently:true});scanCtx.drawImage(image,0,0);
+    const pixels=scanCtx.getImageData(0,0,scan.width,scan.height).data;
+    let minX=scan.width,minY=scan.height,maxX=-1,maxY=-1;
+    for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++)if(pixels[(y*scan.width+x)*4+3]>24){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+    frame.bounds=maxX>=minX?{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1}:{x:0,y:0,w:scan.width,h:scan.height};
+    frame.ready=true;if(currentRun)drawBattlefield();
+  };
+  image.onerror=()=>console.warn("Huntmaster idle frame "+(index+1)+" could not be loaded.");
+  image.src="assets/commanders/huntmaster/huntmaster_idle_0"+(index+1)+".png";
+  return frame;
+});
+const huntmasterHudIconCanvas=document.createElement("canvas");
+huntmasterHudIconCanvas.width=64;huntmasterHudIconCanvas.height=64;
+{
+  const iconCtx=huntmasterHudIconCanvas.getContext("2d");
+  iconCtx.strokeStyle="#D45A50";iconCtx.fillStyle="#E8B4A0";iconCtx.lineWidth=3;
+  iconCtx.beginPath();iconCtx.arc(32,32,22,0,Math.PI*2);iconCtx.stroke();
+  iconCtx.beginPath();iconCtx.moveTo(32,3);iconCtx.lineTo(32,19);iconCtx.moveTo(32,45);iconCtx.lineTo(32,61);iconCtx.moveTo(3,32);iconCtx.lineTo(19,32);iconCtx.moveTo(45,32);iconCtx.lineTo(61,32);iconCtx.stroke();
+  iconCtx.beginPath();iconCtx.moveTo(32,18);iconCtx.lineTo(42,32);iconCtx.lineTo(32,46);iconCtx.lineTo(22,32);iconCtx.closePath();iconCtx.fill();iconCtx.stroke();
+  iconCtx.beginPath();iconCtx.moveTo(32,32);iconCtx.lineTo(50,14);iconCtx.stroke();
+}
+
 const arcanistIdleImage=new Image(),arcanistRiftImage=new Image(),arcanistHudIconImage=new Image();
 const arcanistIdleFrameBounds=[];
 function scanArcanistIdleFrames(){
@@ -1038,14 +1066,23 @@ function drawEnemies(){
     }
     if(currentRun.markedEnemy===e&&currentRun.markedTimer>0){
       const pulse=1+Math.sin(performance.now()/90)*.12;
-      ctx.strokeStyle="#F0D58A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
-      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
+      ctx.save();ctx.strokeStyle="#D94D4D";ctx.lineWidth=2.5;ctx.shadowColor="#F05A55";ctx.shadowBlur=10;
+      ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="rgba(238,91,82,.9)";ctx.lineWidth=1.5;
+      const arm=size*.72,gap=size*.28;
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{ctx.beginPath();ctx.moveTo(e.x+sx*gap,e.y+sy*(arm+5));ctx.lineTo(e.x+sx*arm,e.y+sy*(arm+5));ctx.lineTo(e.x+sx*arm,e.y+sy*gap);ctx.stroke();});
+      ctx.restore();
+      ctx.fillStyle="#F08A78";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
     }
     const w=e.isBoss?88:(e.type==="treant"?72:48),p=Math.max(0,e.health/e.maxHealth),barY=e.y-size-17;
     ctx.fillStyle="rgba(8,6,12,.96)";ctx.fillRect(e.x-w/2-2,barY-2,w+4,12);
     ctx.strokeStyle="rgba(245,235,255,.9)";ctx.lineWidth=1;ctx.strokeRect(e.x-w/2-2,barY-2,w+4,12);
     ctx.fillStyle="#38212B";ctx.fillRect(e.x-w/2,barY,w,8);
     ctx.fillStyle=p>.6?"#69C77A":p>.3?"#E4B85C":"#E06470";ctx.fillRect(e.x-w/2,barY,w*p,8);
+    if(getRunCommanderId()==="huntmaster"&&e.maxHealth>=150){
+      const notchX=e.x-w/2+w*p;ctx.fillStyle="#D94D4D";ctx.fillRect(notchX-1,barY-2,3,12);
+      ctx.fillStyle="#F4B2A5";ctx.fillRect(notchX,barY-2,1,3);
+    }
     ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
     if(e.isBoss){ctx.font=canvasFont(11,"Georgia");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
@@ -1135,20 +1172,21 @@ function drawSpectralAllies(){
 }
 function drawCommanderModel(){
   if(!currentRun)return;
-  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",sprite=commanderSprites.get(id);
+  const id=getRunCommanderId(),isWarden=id==="warden",isArcanist=id==="arcanist",isHuntmaster=id==="huntmaster",sprite=commanderSprites.get(id);
   const useWardenIdle=isWarden&&wardenIdleImage.complete&&wardenIdleImage.naturalWidth>0&&wardenIdleFrameBounds.length===4;
   const useArcanistIdle=isArcanist&&arcanistIdleImage.complete&&arcanistIdleImage.naturalWidth>0&&arcanistIdleFrameBounds.length===4;
+  const useHuntmasterIdle=isHuntmaster&&huntmasterIdleFrames.every(frame=>frame.ready);
   const useUploadedWarden=isWarden&&wardenModelImage.complete&&wardenModelImage.naturalWidth>0;
-  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useUploadedWarden)return;
+  if((!sprite||!sprite.width)&&!useWardenIdle&&!useArcanistIdle&&!useHuntmasterIdle&&!useUploadedWarden)return;
   const now=performance.now(),cast=Math.max(0,Math.min(1,(currentRun.commanderCastTimer||0)/1.65));
-  const frame=useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
+  const frame=useHuntmasterIdle?(cast>0?Math.min(5,2+Math.floor((1-cast)*4)):Math.floor(now/220)%6):useArcanistIdle?(cast>0?1:Math.floor(now/330)%4):useWardenIdle?Math.floor(now/330)%4:(cast>0?commanderIdleFrames+Math.min(commanderCastFrames-1,Math.floor((1-cast)*commanderCastFrames)):Math.floor(now/170)%commanderIdleFrames);
   const sx=frame*commanderFrameWidth;
-  const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#ffc46b",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
+  const colors={warden:"#9bdcff",arcanist:"#c29aff",huntmaster:"#A7BD70",treasurer:"#ffe08a",pyromancer:"#ff8045",necromancer:"#8cffbf"};
   const color=colors[id]||"#d8d5e8",x=816,y=354;
   // Warden feet remain anchored to the ground. Other commanders keep their existing motion.
-  const bob=isWarden?0:Math.sin(now/420)*2.2;
-  const lift=isWarden?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
-  const scale=isWarden?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
+  const bob=isWarden?0:isHuntmaster?Math.sin(now/420)*1.1:Math.sin(now/420)*2.2;
+  const lift=isWarden||isHuntmaster?0:(cast>0?Math.sin((1-cast)*Math.PI)*12:0);
+  const scale=isWarden||isHuntmaster?1:1+(cast>0?Math.sin((1-cast)*Math.PI)*.13:0);
   ctx.save();ctx.globalAlpha=.82;ctx.fillStyle="rgba(0,0,0,.42)";
   ctx.beginPath();ctx.ellipse(x,y+2,isWarden?35:30,isWarden?7:9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const auraY=isWarden?y-72:y-43;
@@ -1164,7 +1202,10 @@ function drawCommanderModel(){
   }
   ctx.translate(x,y-bob-lift);ctx.rotate(isWarden?0:(cast>0?Math.sin((1-cast)*Math.PI*2)*.09:Math.sin(now/700)*.012));ctx.scale(scale,scale);
   ctx.imageSmoothingEnabled=false;
-  if(useWardenIdle||useArcanistIdle){
+  if(useHuntmasterIdle){
+    const frameData=huntmasterIdleFrames[frame],bounds=frameData.bounds,targetH=150,targetW=targetH*(bounds.w/bounds.h);
+    ctx.drawImage(frameData.image,bounds.x,bounds.y,bounds.w,bounds.h,-targetW/2,-targetH,targetW,targetH);
+  }else if(useWardenIdle||useArcanistIdle){
     const image=useArcanistIdle?arcanistIdleImage:wardenIdleImage;
     const bounds=(useArcanistIdle?arcanistIdleFrameBounds:wardenIdleFrameBounds)[frame];
     const targetH=useArcanistIdle?154:148,targetW=targetH*(bounds.w/bounds.h);
@@ -1793,6 +1834,7 @@ function updateCommanderAbilityButton(){
   if(icon){
     if(getRunCommanderId()==="warden"&&wardenHudArtReady)icon.innerHTML='<img src="'+wardenHudIconCanvas.toDataURL("image/png")+'" alt="">';
     else if(getRunCommanderId()==="arcanist"&&arcanistHudIconImage.complete&&arcanistHudIconImage.naturalWidth>0)icon.innerHTML='<img src="assets/commanders/arcanist/arcanist_hud_icon.png" alt="">';
+    else if(getRunCommanderId()==="huntmaster")icon.innerHTML='<img src="'+huntmasterHudIconCanvas.toDataURL("image/png")+'" alt="">';
     else icon.textContent="✦";
   }
   const ability=commanderAbilities[getRunCommanderId()]||commanderAbilities.warden;
@@ -1874,7 +1916,7 @@ function updateCommanderHud(){
   };
   const entry=details[getRunCommanderId()]||details.warden;
   const commanderId=getRunCommanderId();
-  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':"";
+  const hudArt=commanderId==="warden"?'<img class="warden-hud-art" src="assets/commanders/warden/warden_hud_and_passive.png" alt="" aria-hidden="true">':commanderId==="arcanist"?'<img class="arcanist-hud-art" src="assets/commanders/arcanist/arcane_tower_passive_cue.png" alt="" aria-hidden="true">':commanderId==="huntmaster"?'<span class="huntmaster-passive-notch" aria-hidden="true"></span>':"";
   hud.innerHTML=hudArt+"<strong>"+entry[0]+"</strong><span>"+entry[1]+"</span>";
   updateCommanderAbilityButton();
 }
