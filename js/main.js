@@ -176,6 +176,13 @@
     window.setRiftboundProgressionScope?.(scope, scopedOptions);
     window.setRiftboundTowerCollectionScope?.(scope, scopedOptions);
     window.setRiftboundCommanderProfileScope?.(scope, scopedOptions);
+    if (scope === "guest") {
+      // Remove legacy guest snapshots left by older builds. Current guest data
+      // exists only in memory and is recreated on every page load.
+      ["riftbound-class-progression-v1", "riftbound-tower-collection-v1", "riftbound-selected-commander", "riftbound-commander-skill-trees"].forEach(key => {
+        try { localStorage.removeItem(key); } catch (error) { console.warn("Could not clear legacy guest data:", error); }
+      });
+    }
   }
   async function loadCloudSave() {
     try {
