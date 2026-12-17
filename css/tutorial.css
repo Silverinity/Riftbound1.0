@@ -3,7 +3,7 @@
 .riftbound-tutorial{position:fixed;inset:0;z-index:10050;pointer-events:none;color:#F1EAF7;font-family:Georgia,serif;}
 .riftbound-tutorial[hidden]{display:none!important}
 .rift-tutorial-scrim{position:absolute;inset:0;background:rgba(5,3,10,.58);pointer-events:none;animation:rift-tutorial-fade .22s ease both}
-.rift-tutorial-card{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(650px,calc(100vw - 28px));padding:17px 20px 14px;background:linear-gradient(145deg,rgba(42,31,53,.98),rgba(15,12,21,.99));border:1px solid rgba(185,154,232,.72);box-shadow:0 14px 44px rgba(0,0,0,.5);pointer-events:auto;animation:rift-tutorial-rise .28s cubic-bezier(.2,.8,.2,1) both}
+.rift-tutorial-card{position:absolute;left:50%;top:8px;bottom:auto;transform:translateX(-50%);width:min(650px,calc(100vw - 28px));max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:17px 20px 14px;background:linear-gradient(145deg,rgba(42,31,53,.98),rgba(15,12,21,.99));border:1px solid rgba(185,154,232,.72);box-shadow:0 14px 44px rgba(0,0,0,.5);pointer-events:auto;animation:rift-tutorial-rise .28s cubic-bezier(.2,.8,.2,1) both;transition:top .28s cubic-bezier(.2,.8,.2,1)}
 .rift-tutorial-top,.rift-tutorial-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rift-tutorial-kicker{color:#D8C0FF;font-size:9px;font-weight:800;letter-spacing:2px}
 .rift-tutorial-skip{padding:7px 10px;min-height:30px;background:transparent;border:1px solid rgba(185,154,232,.35);color:#C8BACF;font-size:9px;letter-spacing:1px;cursor:pointer}
@@ -28,7 +28,7 @@
 @keyframes rift-tutorial-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 @keyframes rift-tutorial-pulse{0%,100%{outline-color:#E8CF91}50%{outline-color:#FFF1C7}}
 @keyframes rift-tutorial-portrait{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media(max-width:560px){.rift-tutorial-card{bottom:max(10px,env(safe-area-inset-bottom));padding:13px 14px 11px}.rift-tutorial-body{gap:11px;padding:13px 0}.rift-tutorial-portrait{width:48px;height:48px;flex-basis:48px;font-size:27px}.rift-tutorial-copy h2{font-size:14px}.rift-tutorial-copy p{font-size:12px;line-height:1.5}.rift-tutorial-skip-confirm section>div{flex-direction:column}}
+@media(max-width:560px){.rift-tutorial-card{padding:13px 14px 11px}.rift-tutorial-body{gap:11px;padding:13px 0}.rift-tutorial-portrait{width:48px;height:48px;flex-basis:48px;font-size:27px}.rift-tutorial-copy h2{font-size:14px}.rift-tutorial-copy p{font-size:12px;line-height:1.5}.rift-tutorial-skip-confirm section>div{flex-direction:column}}
 
 .rift-tutorial-free-summon{display:block;width:min(100%,420px);margin:0 auto 20px;padding:15px 20px;background:#60427D;border:1px solid #D8C0FF;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.6px;cursor:pointer;animation:rift-tutorial-pulse 1.35s ease-in-out infinite}
 .rift-tutorial-free-summon:hover{background:#79549A}
@@ -38,8 +38,6 @@
 /* Mobile: keep the tutorial dialogue away from the battlefield controls. */
 @media (max-width: 700px) {
   .rift-tutorial-card {
-    top: max(8px, env(safe-area-inset-top));
-    bottom: auto;
     max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -65,8 +63,6 @@
 @media (max-width: 700px) and (orientation: portrait) {
   .riftbound-tutorial { z-index: 10050; }
   .rift-tutorial-card {
-    top: max(8px, env(safe-area-inset-top));
-    bottom: auto;
     width: calc(100vw - 16px);
     max-width: 520px;
     max-height: min(210px, 27dvh);
