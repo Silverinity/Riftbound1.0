@@ -12,7 +12,7 @@ root.hidden=true;
 root.innerHTML='<div class="rift-tutorial-scrim"></div><section class="rift-tutorial-card" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="rift-tutorial-title"><div class="rift-tutorial-top"><span class="rift-tutorial-kicker">RIFTBOUND · FIELD GUIDE</span><button type="button" class="rift-tutorial-skip" id="rift-tutorial-skip">SKIP TUTORIAL</button></div><div class="rift-tutorial-body"><div class="rift-tutorial-portrait" aria-hidden="true"><span>R</span></div><div class="rift-tutorial-copy"><h2 id="rift-tutorial-title">WELCOME TO RIFTBOUND</h2><p id="rift-tutorial-text"></p></div></div><div class="rift-tutorial-footer"><span id="rift-tutorial-step">INTRODUCTION</span><button type="button" id="rift-tutorial-next">CONTINUE <span aria-hidden="true">→</span></button></div></section><div class="rift-tutorial-skip-confirm" id="rift-tutorial-skip-confirm" hidden role="dialog" aria-modal="true"><section><p class="rift-tutorial-kicker">LEAVE THE FIELD GUIDE?</p><h3>Skip the tutorial?</h3><p>You can explore Riftbound on your own. The free tutorial summon will not be granted.</p><div><button type="button" id="rift-tutorial-skip-cancel">CONTINUE TUTORIAL</button><button type="button" id="rift-tutorial-skip-confirmed">SKIP TUTORIAL</button></div></section></div>';
 document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(root));
 if(document.body)document.body.appendChild(root);
-let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",guestSessionStarted=false,freeSummonGranted=false;
+let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit";
 const $=id=>document.getElementById(id);
 const isAuthed=()=>!!window.riftboundIsDiscordAuthenticated?.();
 function storageKey(){return KEY+"::"+accountScope;}
@@ -68,14 +68,8 @@ function next(){
  case"battle-won":step="return-lobby";show({title:"WELL DONE!",text:"You've completed your first stage. Let's head back to the lobby to discover the rest of Riftbound.",label:"5 · RETURN TO THE LOBBY",target:"#act-reward-continue",wait:"lobby-returned"});break;
  case"lobby-returned":step="lobby-intro";show({title:"THE COMMAND SANCTUM",text:"Welcome to the main lobby! This is where you'll prepare your forces, manage your collection and explore the game's other systems.",label:"6 · THE LOBBY",button:"CONTINUE"});break;
  case"lobby-intro":step="open-summon";show({title:"DISCOVER SUMMONING",text:"You can obtain new units through Summoning. Let's open the Summoning page.",label:"7 · SUMMONING",target:'[data-hub-view="summoning"]',wait:"summoning-opened"});break;
- case"summoning-opened":step="free-summon";show({title:"YOUR FIRST SUMMON",text:"This is where you call new defenders. Your first tutorial summon is free and will not use your gems.",label:"8 · FREE TUTORIAL SUMMON",button:"REVEAL MY UNIT"});break;
- case"free-summon": {
-   const result=window.riftboundPerformTutorialSummon?.();
-   if(!result?.unit){show({title:"SUMMON UNAVAILABLE",text:"The tutorial summon could not be completed. Please try again or skip the tutorial.",label:"8 · FREE TUTORIAL SUMMON",button:"TRY AGAIN"});step="summoning-opened";break;}
-   freeSummonGranted=true;step="summon-revealed";
-   show({title:"A NEW DEFENDER!",text:"You've obtained "+result.name+"! Your new unit has been added to your collection. Let's find it in Inventory.",label:"9 · YOUR NEW UNIT",button:"CONTINUE"});
-   break;
- }
+ case"summoning-opened":step="free-summon";installTutorialSummonButton();show({title:"YOUR FIRST SUMMON",text:"This is where you call new defenders. Your first tutorial summon is free and will not use your gems. Click the free single summon button to reveal your unit.",label:"8 · FREE TUTORIAL SUMMON",target:"#riftbound-tutorial-free-summon",wait:"tutorial-summon-completed"});break;
+ case"tutorial-summon-completed":step="summon-revealed";show({title:"A NEW DEFENDER!",text:"You've obtained "+summonedName+"! Your new unit has been added to your collection. Let's find it in Inventory.",label:"9 · YOUR NEW UNIT",button:"CONTINUE"});break;
  case"summon-revealed":step="open-inventory";show({title:"YOUR COLLECTION",text:"Open Inventory to see your units and manage your team.",label:"10 · INVENTORY",target:'[data-hub-view="inventory"]',wait:"inventory-opened"});break;
  case"inventory-opened":step="inventory-explain";show({title:"MANAGE YOUR UNITS",text:"This is your Inventory. Here you can view the units you've collected, equip units for expeditions and manage your collection. Equipping your new unit is optional for this tutorial.",label:"11 · INVENTORY",button:"CONTINUE"});break;
  case"inventory-explain":step="complete";show({title:"YOUR JOURNEY BEGINS",text:"And that's everything you need to know to get started! There's much more to discover, powerful units to collect, and challenging stages waiting for you. I hope you enjoy your journey through Riftbound.\n\n- Silv",label:"TUTORIAL COMPLETE",button:"START PLAYING"});break;
@@ -94,7 +88,18 @@ function confirmSkip(){
  window.riftboundAbandonTutorialBattle?.();
  window.riftboundTutorialReturnToHub?.();
 }
-function event(name){if(!active||!waitFor||name!==waitFor)return;waitFor=null;clearHighlight();const map={"archer-selected":"archer-selected","tower-placed":"tower-placed","wave-started":"wave-started","tower-selected":"tower-selected","tower-upgraded":"tower-upgraded","lobby-returned":"lobby-returned","summoning-opened":"summoning-opened","inventory-opened":"inventory-opened"};step=map[name]||step;next();}
+function event(name){if(!active||!waitFor||name!==waitFor)return;waitFor=null;clearHighlight();const map={"archer-selected":"archer-selected","tower-placed":"tower-placed","wave-started":"wave-started","tower-selected":"tower-selected","tower-upgraded":"tower-upgraded","lobby-returned":"lobby-returned","summoning-opened":"summoning-opened","tutorial-summon-completed":"tutorial-summon-completed","inventory-opened":"inventory-opened"};step=map[name]||step;next();}
+function installTutorialSummonButton(){
+ const page=$("tower-summoning");if(!page)return;
+ let button=$("riftbound-tutorial-free-summon");
+ if(!button){button=document.createElement("button");button.id="riftbound-tutorial-free-summon";button.type="button";button.className="rift-tutorial-free-summon";button.textContent="FREE TUTORIAL SUMMON · ×1";page.prepend(button);}
+ button.onclick=()=>{
+  const result=window.riftboundPerformTutorialSummon?.();
+  if(!result?.unit)return;
+  freeSummonGranted=true;summonedName=result.name||"your new unit";
+  document.dispatchEvent(new CustomEvent("riftbound:tutorial-summon-completed"));
+ };
+}
 $("rift-tutorial-next").addEventListener("click",next);
 $("rift-tutorial-skip").addEventListener("click",skip);
 $("rift-tutorial-skip-cancel").addEventListener("click",()=>$("rift-tutorial-skip-confirm").hidden=true);
