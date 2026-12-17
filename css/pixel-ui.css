@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap');
 /* RIFTBOUND — dark medieval pixel UI
    Flat, restrained surfaces; hard pixel edges; no glow, bloom or decorative gradients. */
 :root{
@@ -863,7 +863,17 @@ html body .team-slot small{font-size:10px!important}
 @media(max-width:850px){.placement-action-panel{bottom:100px}.placement-action-panel button{min-width:96px;padding:9px 14px}}
 
 
-/* Use Silkscreen for digits: a crisp 8-bit face with clearer 5/8 shapes. */
+/* Menu and HUD numerals: use a legible arcade face, not tiny block glyphs. */
+html body .mode-area-number,
+html body .mode-area-meta,
+html body .mode-detail-stat strong,
+html body .story-act-kicker,
+html body .story-act-reward,
+html body .story-act-card small,
+html body .raid-pity-head strong,
+html body .raid-material-summary strong,
+html body .raid-act-grid .story-act-kicker,
+html body .raid-act-grid .story-act-reward,
 html body .wave-counter strong,
 html body .resource strong,
 html body .tower-collection-count strong,
@@ -873,19 +883,12 @@ html body .wallet-currency strong,
 html body .result-currency-reward,
 html body .inventory-item-amount,
 html body .tower-button .tower-count,
-html body .mode-detail-stat strong,
-html body .story-act-kicker,
-html body .story-act-reward,
-html body .story-act-card small,
-html body .raid-pity-head strong,
-html body .raid-material-summary strong,
-html body .raid-act-grid .story-act-kicker,
-html body .raid-act-grid .story-act-reward,
 html.expedition-active #game-screen .tower-button .tower-count,
 html.expedition-active #game-screen .resource strong,
 html.expedition-active #game-screen>.wave-controls #wave-status,
 html.expedition-active #commander-ability-cooldown{
-  font-family:'Silkscreen','Pixelify Sans',monospace!important;
-  font-variant-numeric:tabular-nums lining-nums;
-  font-feature-settings:"tnum" 1,"lnum" 1;
+  font-family:'Jersey 10','Pixelify Sans',monospace!important;
+  font-variant-numeric:lining-nums;
+  font-feature-settings:normal;
+  letter-spacing:.35px;
 }
