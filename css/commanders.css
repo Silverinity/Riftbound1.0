@@ -352,7 +352,6 @@
 }
 .commander-card-art-huntmaster img{
   width:100%;height:100%;object-fit:contain;object-position:center bottom;
-  transform:scale(.82);transform-origin:center bottom;
 }
 .huntmaster-hud-art{
   display:block;width:26px;height:26px;object-fit:contain;
