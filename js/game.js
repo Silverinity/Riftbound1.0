@@ -1831,7 +1831,8 @@ function fireVaelBeam(t,power=1,ultimate=false){
    const target=targets[0],dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1,ux=dx/length,uy=dy/length;
    const edgeX=ux>0?(960-t.x)/ux:ux<0?(0-t.x)/ux:1200,edgeY=uy>0?(540-t.y)/uy:uy<0?(0-t.y)/uy:1200,endDistance=Math.max(0,Math.min(range,Math.max(0,Math.min(edgeX,edgeY))));
    const hits=targets.map(e=>({e,along:(e.x-t.x)*ux+(e.y-t.y)*uy,side:Math.abs((e.x-t.x)*uy-(e.y-t.y)*ux),distance:Math.hypot(e.x-t.x,e.y-t.y)})).filter(h=>h.along>0&&h.along<=endDistance+12&&h.distance<=range&&h.side<=(ultimate?25:18)).sort((a,b)=>a.along-b.along);
-   hits.forEach((h,i)=>damageEnemy(h.e,getTowerStats(t).damage*power*(1+i*.035)*getEnemyDamageMultiplier(h.e)));
+   const attackMultiplier=nextTowerAttackMultiplier();
+    hits.forEach((h,i)=>{const hitDamage=getTowerStats(t).damage*power*(1+i*.035)*getEnemyDamageMultiplier(h.e)*attackMultiplier;damageEnemy(h.e,hitDamage);if(getCardEffect("chainPct",t)>0){const chained=currentRun.enemies.filter(other=>other!==h.e&&other.health>0&&Math.hypot(other.x-h.e.x,other.y-h.e.y)<=110).sort((a,b)=>Math.hypot(a.x-h.e.x,a.y-h.e.y)-Math.hypot(b.x-h.e.x,b.y-h.e.y))[0];if(chained)damageEnemy(chained,hitDamage*getCardEffect("chainPct",t));}});
    currentRun.vaelBeams=currentRun.vaelBeams||[];currentRun.vaelBeams.push({x:t.x,y:t.y,endX:t.x+ux*endDistance,endY:t.y+uy*endDistance,life:ultimate?.19:.3,ultimate});
 }
 function updateTowers(dt){
@@ -1842,7 +1843,7 @@ function updateTowers(dt){
       if(eclipse){t.vaelUltimateFireTimer=(t.vaelUltimateFireTimer??0)-dt;if(t.vaelUltimateFireTimer<=0){fireVaelBeam(t,1.85,true);t.vaelUltimateFireTimer=.2;}return;}
       t.cooldown=(t.cooldown||0)-dt;if(t.cooldown>0)return;
       const range=getTowerStats(t).range,targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&Math.hypot(e.x-t.x,e.y-t.y)<=range).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
-      if(t.evolved)fireVaelBeam(t,1,false);else{const target=targets[0];currentRun.projectiles.push({x:t.x,y:t.y-27,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),color:"#15121E",speed:175,towerType:"vael-zhar",isVaelOrb:true,animationTime:0});}
+      if(t.evolved)fireVaelBeam(t,1,false);else{const target=targets[0],attackMultiplier=nextTowerAttackMultiplier();currentRun.projectiles.push({x:t.x,y:t.y-27,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target)*attackMultiplier,color:"#15121E",speed:175,towerType:"vael-zhar",isVaelOrb:true,animationTime:0,pierceRemaining:getCardEffect("pierce",t),hitTargets:[]});}
       t.cooldown=getTowerStats(t).cooldown;return;
     }
     if(kind.economy)return;
@@ -1864,9 +1865,9 @@ function updateTowers(dt){
           const originX=t.x-38+78*archerAnimation.scaleX;
           const originY=t.y-84+43*archerAnimation.scaleY;
           currentRun.projectiles.push({
-            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),
-            color:"#D8C18B",speed:getTowerStats(t).projectileSpeed,towerType:"archer",
-            isArrow:true,angle:Math.atan2(dy,dx)
+            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),
+             color:"#D8C18B",speed:getTowerStats(t).projectileSpeed,towerType:"archer",
+             isArrow:true,angle:Math.atan2(dy,dx),pierceRemaining:getCardEffect("pierce",t),hitTargets:[]
           });
         }
       }
@@ -1884,9 +1885,9 @@ function updateTowers(dt){
           const originX=t.x-38+arcaneAnimation.projectileOriginX*arcaneAnimation.scaleX;
           const originY=t.y-84+arcaneAnimation.projectileOriginY*arcaneAnimation.scaleY;
           currentRun.projectiles.push({
-            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),
-            color:"#A88BFF",speed:getTowerStats(t).projectileSpeed,towerType:"arcane",
-            isArcaneOrb:true,animationTime:0,angle:Math.atan2(dy,dx)
+            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),
+             color:"#A88BFF",speed:getTowerStats(t).projectileSpeed,towerType:"arcane",
+             isArcaneOrb:true,animationTime:0,angle:Math.atan2(dy,dx),pierceRemaining:getCardEffect("pierce",t),hitTargets:[]
           });
         }
       }
@@ -1903,9 +1904,9 @@ function updateTowers(dt){
           const originX=t.x-38+cannonAnimation.projectileOriginX*cannonAnimation.scaleX;
           const originY=t.y-84+cannonAnimation.projectileOriginY*cannonAnimation.scaleY;
           currentRun.projectiles.push({
-            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target),
-            color:"#D0C6B7",speed:getTowerStats(t).projectileSpeed,towerType:"cannon",
-            isCannonBall:true,angle:Math.atan2(target.y-originY,target.x-originX)
+            x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),
+             color:"#D0C6B7",speed:getTowerStats(t).projectileSpeed,towerType:"cannon",
+             isCannonBall:true,angle:Math.atan2(target.y-originY,target.x-originX),pierceRemaining:getCardEffect("pierce",t),hitTargets:[]
           });
         }
       }
@@ -1917,16 +1918,11 @@ function updateTowers(dt){
     if(marked&&currentRun.enemies.includes(marked)&&Math.hypot(marked.x-t.x,marked.y-t.y)<=s.range)target=marked;
     if(!target)currentRun.enemies.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<=s.range&&e.progress>best){best=e.progress;target=e;}});
     if(!target)return;
-    const targetBonus=getEnemyDamageMultiplier(target);
-    if(t.type==="archer"){
-      t.archerAnimation={mode:"attack",elapsed:0,fired:false,target};
-    }else if(t.type==="arcane"){
-      t.arcaneAnimation={mode:"attack",elapsed:0,fired:false,target};
-    }else if(t.type==="cannon"){
-      t.cannonAnimation={mode:"attack",elapsed:0,fired:false,target};
-    }else{
-      currentRun.projectiles.push({x:t.x,y:t.y,target,damage:s.damage*targetBonus,color:s.color,speed:s.projectileSpeed,towerType:t.type});
-    }
+    const targetBonus=getEnemyDamageMultiplier(target),attackMultiplier=nextTowerAttackMultiplier();
+     if(t.type==="archer"){t.archerAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
+     else if(t.type==="arcane"){t.arcaneAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
+     else if(t.type==="cannon"){t.cannonAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
+     else{currentRun.projectiles.push({x:t.x,y:t.y,target,damage:s.damage*targetBonus*attackMultiplier,color:s.color,speed:s.projectileSpeed,towerType:t.type,pierceRemaining:getCardEffect("pierce",t),hitTargets:[]});}
     t.cooldown=s.cooldown*(currentRun.bastionTimer>0?.8:1);
   });
 }
@@ -1993,7 +1989,7 @@ function damageEnemy(e,dmg,applyPassive=true){
     const guaranteedSoul=bonuses.everyFifthSoul&&currentRun.stats.enemiesKilled%5===0;
     if(applyPassive&&(Math.random()<summonChance||guaranteedSoul)){
       currentRun.spectralAllies.push({
-        life:4+(bonuses.summonDuration||0)+(trait.summonDuration||0),cooldown:0,damage:(18+(bonuses.summonDamage||0))*(1+(bonuses.summonDamageBonus||0)+(trait.summonDamageBonus||0)),interval:.85,
+        life:4+(bonuses.summonDuration||0)+(trait.summonDuration||0)+getCardEffect("soulHarvestDuration"),cooldown:0,damage:(18+(bonuses.summonDamage||0))*(1+(bonuses.summonDamageBonus||0)+(trait.summonDamageBonus||0)),interval:.85,
         x:895,y:270,orbitAngle:Math.random()*Math.PI*2,attacking:0
       });
       if(getRunCommanderId()==="necromancer")currentRun.abilityEffects.push({type:"soul-harvest",x:e.x,y:e.y,life:.65,duration:.65});
