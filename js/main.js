@@ -916,7 +916,10 @@
   };
 
   byId("new-run").addEventListener("click", () => {
-    if (window.riftboundTutorialShouldStart?.()) { window.riftboundStartTutorial?.(); return; }
+    const equipped=(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId);
+    // Players with no equipped units must be able to enter the guided tutorial,
+    // even if an older save marked the tutorial as completed or skipped.
+    if (!equipped || window.riftboundTutorialShouldStart?.()) { window.riftboundStartTutorial?.(); return; }
     openHub();
   });
   byId("mode-back").addEventListener("click", closeModeSelector);
