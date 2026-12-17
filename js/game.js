@@ -2094,7 +2094,7 @@ function checkWaveCompletion(){
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
-    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?50+(t.level-1)*30:t.type==="skyscraper"?190+(t.level-1)*90:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
+    const unitIncome=currentRun.towers.reduce((sum,t)=>{const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};return sum+Math.floor(base*(1+(trait.income||0)));},0);
     if(unitIncome>0){awardBattleGold(unitIncome);showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");}
   }
   if(currentRun.raid){
