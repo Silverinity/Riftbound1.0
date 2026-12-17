@@ -561,6 +561,7 @@ window.abandonRiftboundRun=function(){
   if(!currentRun||currentRun.finalized||currentRun.runFinished)return false;
   currentRun.runFinished=true;
   currentRun.waveActive=false;
+  stopCardDraftClock();document.getElementById("card-overlay").hidden=true;
   stopGameLoop();
   return true;
 };
@@ -2304,7 +2305,7 @@ function finalizeRun(victory){
   const rewardLine=document.getElementById("result-currency-reward");if(rewardLine)rewardLine.textContent="+"+currencyReward.gems+" GEMS  ·  +"+currencyReward.gold+" GOLD";
 }
 function endGame(){
-  if(currentRun.gameOver)return;currentRun.gameOver=true;currentRun.waveActive=false;stopGameLoop();setWaveStatus("DEFEAT");showBattleMessage("THE CASTLE HAS FALLEN");
+  if(currentRun.gameOver)return;currentRun.gameOver=true;currentRun.waveActive=false;stopCardDraftClock();document.getElementById("card-overlay").hidden=true;stopGameLoop();setWaveStatus("DEFEAT");showBattleMessage("THE CASTLE HAS FALLEN");
   document.getElementById("result-eyebrow").textContent="THE FORTRESS HAS FALLEN";document.getElementById("result-title").textContent="DEFEAT";
   document.getElementById("result-description").textContent="Your expedition ended in area "+currentRun.area+". The fortress will rise again.";
   finalizeRun(false);document.getElementById("result-continue").textContent="RETURN TO LOBBY";document.getElementById("result-overlay").hidden=false;
@@ -2493,6 +2494,7 @@ function arriveAtCampfire(completedWaves){
   if(node)currentRun.encounter={id:node.id,name:node.name,kind:node.kind,bossId:null};
   if(currentRun.area!==previousArea)resetTowersForNewStage();
   currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];
+  currentRun.cards=[];currentRun.rerollUsedThisAct=false;currentRun.phoenixReviveUsed=false;currentRun.placementBonusTowerType=null;currentRun.pendingBloodPactEpic=false;
   currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;
   currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
   currentRun.pendingCardSelection=false;currentRun.pendingRoute=false;
@@ -2512,7 +2514,7 @@ function chooseDestination(id,completedWaves){
   if(currentRun.skillBonuses?.stageGold){awardBattleGold(currentRun.skillBonuses.stageGold);}
   if(currentRun.skillBonuses?.stageHeal)currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,currentRun.castleHealth+currentRun.skillBonuses.stageHeal);
   if(currentRun.area!==previousArea)resetTowersForNewStage();
-  currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
+  currentRun.currentWave=0;currentRun.enemies=[];currentRun.projectiles=[];currentRun.spawnBatches=[];currentRun.cards=[];currentRun.rerollUsedThisAct=false;currentRun.phoenixReviveUsed=false;currentRun.placementBonusTowerType=null;currentRun.pendingBloodPactEpic=false;currentRun.waveActive=false;currentRun.waitingForWave=false;currentRun.waveStarted=false;currentRun.waveIntervalTimer=0;currentRun._lastCountedWave=0;
   currentRun.pendingRoute=false;currentRun.pendingCardSelection=false;currentRun.pendingCompletedWaves=0;
   currentRun.campsiteRestUsed=false;selectedTowerEntity=null;selectedTower=null;
   document.querySelectorAll(".tower-button").forEach(button=>button.classList.remove("selected"));
@@ -2906,6 +2908,7 @@ function showActRewardScreen(){
   const completedRun=currentRun;
   if(!completedRun||completedRun.actRewardProcessing)return;
   completedRun.actRewardProcessing=true;
+  stopCardDraftClock();document.getElementById("card-overlay").hidden=true;
   stopGameLoop();
   completedRun.waveActive=false;
   completedRun.runFinished=true;
