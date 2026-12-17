@@ -863,7 +863,7 @@ html body .team-slot small{font-size:10px!important}
 @media(max-width:850px){.placement-action-panel{bottom:100px}.placement-action-panel button{min-width:96px;padding:9px 14px}}
 
 
-/* Keep numeric values in the same pixel-art typeface as the rest of the UI. */
+/* Use Silkscreen for digits: a crisp 8-bit face with clearer 5/8 shapes. */
 html body .wave-counter strong,
 html body .resource strong,
 html body .tower-collection-count strong,
@@ -885,7 +885,7 @@ html.expedition-active #game-screen .tower-button .tower-count,
 html.expedition-active #game-screen .resource strong,
 html.expedition-active #game-screen>.wave-controls #wave-status,
 html.expedition-active #commander-ability-cooldown{
-  font-family:'Pixelify Sans','Courier New',monospace!important;
+  font-family:'Silkscreen','Pixelify Sans',monospace!important;
   font-variant-numeric:tabular-nums lining-nums;
   font-feature-settings:"tnum" 1,"lnum" 1;
 }
