@@ -224,6 +224,7 @@
       if (progression?.towerCollection && typeof window.loadRiftboundTowerCollection === "function") {
         window.loadRiftboundTowerCollection(progression.towerCollection);
       }
+      if (data.hasSave === true || data.progression || data.save?.progression) window.riftboundTutorialMarkExistingPlayer?.();
       return data;
     } catch (error) {
       console.warn("Could not load Riftbound player profile:", error);
