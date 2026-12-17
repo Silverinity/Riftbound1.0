@@ -33,7 +33,7 @@
   o.className="rt-overlay";
   o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Rift Tear summon reveal");
   o.innerHTML='<div class="rt-backdrop"></div><section class="rt-stage"><header class="rt-header"><p>THE RIFTBOUND SUMMONING GATE</p><h2>RIFT TEAR</h2></header><div class="rt-gate" aria-hidden="true"><i></i><b></b></div><div class="rt-status" aria-live="polite">THE SEAL IS BREAKING</div><div class="rt-single-reveal"></div><div class="rt-grid" hidden></div><div class="rt-controls"><button type="button" class="rt-skip">SKIP</button><button type="button" class="rt-skip-all" hidden>SKIP ALL</button></div><p class="rt-hint">THE RIFT REMEMBERS EVERY OFFERING</p></section>';
-  document.body.appendChild(o);state.overlay=o;
+  document.body.appendChild(o);state.overlay=o;o.style.setProperty("--rt-rarity",colorOf(primary()));
   return o;
  }
  function showReveal(){
