@@ -2547,7 +2547,9 @@ function gameLoop(timestamp){
     updateProjectiles(dt);
     updateSpectralAllies(dt);
     updateGoblinUnits(dt);
-    if(!currentRun.raid&&currentRun.currentWave<(currentRun.waveLimit||5)&&!(currentRun.vaelEclipseTimer>0)){
+    // Draft boundary waves must finish completely before the next wave can spawn.
+    // Otherwise overlapping waves can advance the counter past 4/9/14/19 before the draft is shown.
+    if(!currentRun.raid&&currentRun.currentWave<(currentRun.waveLimit||5)&&!shouldTriggerCardDraft(currentRun.currentWave)&&!(currentRun.vaelEclipseTimer>0)){
       currentRun.waveIntervalTimer-=dt;
       if(currentRun.waveIntervalTimer<=0){
         startWave(true);
