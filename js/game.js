@@ -2055,7 +2055,13 @@ function canvasPoint(e){
 let pendingTowerPlacement=null;
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
-  const hit=[...currentRun.towers].reverse().find(t=>Math.abs(p.x-t.x)<=20&&Math.abs(p.y-t.y)<=20);
+  // The 960px canvas is scaled down on phones. Give touch users a larger
+  // target and select the nearest tower when targets overlap.
+  const touchMode=window.matchMedia("(pointer: coarse)").matches;
+  const hitRadius=touchMode?46:20;
+  const hit=[...currentRun.towers].map(t=>({tower:t,distance:Math.hypot(p.x-t.x,p.y-t.y)}))
+    .filter(item=>item.distance<=hitRadius)
+    .sort((a,b)=>a.distance-b.distance)[0]?.tower;
   if(hit&&!pendingTowerPlacement){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"battlefield",type:hit.type}}));return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
   if(pendingTowerPlacement){showBattleMessage("CHOOSE PLACE OR CANCEL");return;}
@@ -2155,6 +2161,33 @@ function drawVaelZhar(t){
   if(t===selectedTowerEntity){ctx.globalAlpha=1;ctx.strokeStyle="#E8D39C";ctx.lineWidth=1.5;ctx.strokeRect(x-43,y-94,86,102);}
   ctx.restore();
 }
+const towerInfoPanel=document.getElementById("tower-info-panel");
+const towerPanelHome=towerInfoPanel?.parentNode||null;
+const towerPanelAnchor=towerInfoPanel?.nextSibling||null;
+function syncTowerPanelViewport(){
+  if(!towerInfoPanel||!towerPanelHome)return;
+  const mobile=window.matchMedia("(max-width: 700px)").matches;
+  if(mobile&&!towerInfoPanel.classList.contains("mobile-tower-inspector")){
+    document.body.appendChild(towerInfoPanel);
+    towerInfoPanel.classList.add("mobile-tower-inspector");
+  }else if(!mobile&&towerInfoPanel.classList.contains("mobile-tower-inspector")){
+    towerPanelHome.insertBefore(towerInfoPanel,towerPanelAnchor);
+    towerInfoPanel.classList.remove("mobile-tower-inspector");
+  }
+}
+window.addEventListener("resize",syncTowerPanelViewport,{passive:true});
+window.addEventListener("orientationchange",syncTowerPanelViewport,{passive:true});
+const battleScreen=document.getElementById("game-screen");
+if(battleScreen&&typeof MutationObserver!=="undefined"){
+  new MutationObserver(()=>{
+    if(battleScreen.hidden){
+      selectedTowerEntity=null;
+      if(towerInfoPanel)towerInfoPanel.hidden=true;
+    }
+  }).observe(battleScreen,{attributes:true,attributeFilter:["hidden"]});
+}
+syncTowerPanelViewport();
+
 function updateTowerPanel(){
   const panel=document.getElementById("tower-info-panel");if(!panel)return;
   panel.hidden=!selectedTowerEntity;
