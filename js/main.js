@@ -188,7 +188,9 @@
       const progression = data.progression || data.save?.progression || null;
       // The server is authoritative for signed-in accounts. Never restore an
       // account from browser cache or merge guest/local data into its cloud save.
-      if (!progression || typeof progression !== "object") throw new Error("The cloud profile did not contain progression data.");
+      if (!progression || typeof progression !== "object" || !progression.towerCollection || typeof progression.towerCollection !== "object") {
+        throw new Error("The cloud profile is incomplete. Local data was not used as a replacement.");
+      }
       if (typeof window.loadRiftboundProgression !== "function" || !window.loadRiftboundProgression(progression)) {
         throw new Error("The cloud profile could not be restored.");
       }
@@ -420,9 +422,7 @@
         if (!cloud) {
           status.textContent = "DISCORD CONNECTED · CLOUD SAVE UNAVAILABLE";
         } else {
-          // The account-scoped local profile was loaded before the cloud request.
-          // An empty/older cloud response must not erase that valid local profile;
-          // the normal cloud save below will seed the server with it if needed.
+          // Apply account settings only after the account's progression has loaded.
           if (cloud?.save?.settings) {
             window.riftboundSettings = { ...DEFAULT_SETTINGS, ...cloud.save.settings };
             persistSettings();
@@ -432,7 +432,11 @@
           // The authenticated cloud profile is authoritative. Never merge guest
           // rerolls, unit traits, currency or ownership into a Discord account.
           cloudProfileReady = true;
-          await window.riftboundCloudSaveProfile?.();
+          const initialSaveSucceeded = await window.riftboundCloudSaveProfile?.();
+          if (!initialSaveSucceeded) {
+            status.textContent = "CLOUD SAVE FAILED · RELOAD TO RETRY OR LOG OUT";
+            return;
+          }
           byId("new-run").disabled = false;
         }
       } else {
