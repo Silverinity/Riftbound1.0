@@ -111,6 +111,7 @@
         ${commanders.map(c=>`
           <article class="commander-card" data-commander-id="${c.id}">
             <div class="commander-card-top"><span class="commander-emblem">${c.emblem}</span><span class="commander-speciality">${c.speciality}</span></div>
+            ${c.id==="warden"?'<div class="commander-card-art"><img src="assets/commanders/warden/Caballero%20pixelado%20con%20escudo%20dorado.png" alt="The Warden in steel plate armour" loading="eager"></div>':""}
             <h3>${c.name}</h3>
             ${classProgressMarkup(c.id)}
             <div class="commander-detail"><span>PASSIVE · ${c.passive}</span><p>${c.passiveDescription}</p></div>
