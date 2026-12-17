@@ -706,7 +706,9 @@ function getTowerStats(t){
     const upgradedRange=baseRange+(u.range||0)*22;
     const upgradedCooldown=Math.max(.18,baseCooldown-(u.speed||0)*.16);
     const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0))*(1+getCardEffect("attackSpeedPct",t));
-    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0))*(1+getCardEffect("damagePct",t)),range:upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t)),fireRate,cooldown:1/fireRate};
+    const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,currentRun.stats.wavesCompleted||0));
+    const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
+    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0))*(1+cardDamage),range:upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t)),fireRate,cooldown:1/fireRate};
   }
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
@@ -726,12 +728,11 @@ function getTowerStats(t){
   if(currentRun.castleHealth>currentRun.maxCastleHealth*.5)damage*=1+(bonuses.healthyDamage||0);
   if(currentRun.castleHealth<currentRun.maxCastleHealth*.35)fireRate*=1+(bonuses.lowHealthSpeed||0);
   fireRate*=1+(bonuses.towerSpeed||0);
-  damage*=1+getCardEffect("damagePct",t);
+  const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,currentRun.stats.wavesCompleted||0));
+  const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
+  damage*=1+cardDamage;
   range*=1+getCardEffect("rangePct",t);
   fireRate*=1+getCardEffect("attackSpeedPct",t);
-  if(currentRun.castleHealth<=1)damage*=1+getCardEffect("lastStandDamage",t);
-  const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,currentRun.stats.wavesCompleted||0));
-  damage*=1+veteran;
   cooldown=1/fireRate;
   fireRate=1/cooldown;
   damage+=currentRun.towerDamageBonus;
