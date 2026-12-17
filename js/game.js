@@ -2089,37 +2089,22 @@ function updateProjectiles(dt){
     }p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;return true;
   });currentRun.enemies=currentRun.enemies.filter(e=>e.health>0);
 }
-function checkEconomyWavePayouts(){
-  if(!currentRun?.waveActive)return;
-  if(!Array.isArray(currentRun._economyPaidWaves))currentRun._economyPaidWaves=[];
-  const stageKey=currentRun.raid
-    ?"raid:"+currentRun.raid.stage
-    :"story:"+currentRun.area+":"+(currentRun.storyAct||1);
-  for(let wave=1;wave<=currentRun.currentWave;wave++){
-    const payoutKey=stageKey+":"+wave;
-    if(currentRun._economyPaidWaves.includes(payoutKey))continue;
-    const stillSpawning=currentRun.spawnBatches.some(batch=>batch.wave===wave&&batch.queue.length>0);
-    const enemiesRemain=currentRun.enemies.some(enemy=>enemy.waveNumber===wave);
-    if(stillSpawning||enemiesRemain)continue;
-    const unitIncome=(currentRun.towers||[]).reduce((sum,t)=>{
-      const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;
-      if(!base)return sum;
-      const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-      return sum+Math.floor(base*(1+(trait.income||0)));
-    },0);
-    // Do not consume the wave's payout slot when no economy tower is present.
-    // This lets a tower placed later in the run begin earning on the next check.
-    if(unitIncome<=0)continue;
-    currentRun._economyPaidWaves.push(payoutKey);
-    awardBattleGold(unitIncome);
-    showBattleMessage("ECONOMY INCOME · +"+unitIncome+" GOLD");
-  }
-}
+
 function checkWaveCompletion(){
   if(!currentRun.waveActive||currentRun.spawnBatches.length||currentRun.enemies.length)return;
   currentRun.projectiles=[];
   if(currentRun._lastCountedWave!==currentRun.currentWave){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
+    const economyIncome=(currentRun.towers||[]).reduce((sum,t)=>{
+      const base=t.type==="bank"?100+(t.level-1)*60:t.type==="skyscraper"?350+(t.level-1)*180:0;
+      if(!base)return sum;
+      const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+      return sum+Math.floor(base*(1+(trait.income||0)));
+    },0);
+    if(economyIncome>0){
+      awardBattleGold(economyIncome);
+      showBattleMessage("WAVE INCOME · +"+(350+economyIncome)+" GOLD (INCLUDING +"+economyIncome+" ECONOMY)");
+    }
   }
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
@@ -2361,7 +2346,7 @@ function gameLoop(timestamp){
         setWaveStatus("WAVE "+total+" ACTIVE · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
       }
     }
-    if(!(currentRun.vaelEclipseTimer>0)){checkEconomyWavePayouts();checkWaveCompletion();}
+    if(!(currentRun.vaelEclipseTimer>0))checkWaveCompletion();
   }
   updateActTimer();
   // At 3×, keep simulation updates running every frame but limit expensive canvas redraws to 30 FPS.
