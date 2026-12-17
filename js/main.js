@@ -164,6 +164,7 @@
   let cloudProfileReady = false;
   let discordUserId = null;
   let authGeneration = 0;
+  let cloudSaveRevision = null;
   let playtimeSessionId = null;
   let playtimeTimer = null;
   let lastPlaytimeActivity = Date.now();
@@ -189,6 +190,10 @@
       const response = await fetch(API_BASE + "/api/save", { credentials: "include" });
       if (!response.ok) throw new Error("Player profile could not be loaded.");
       const data = await response.json();
+      cloudSaveRevision = Number.isSafeInteger(data.revision) && data.revision >= 0
+        ? data.revision
+        : data.hasSave === false ? 0 : null;
+      if (cloudSaveRevision === null) throw new Error("The cloud service did not provide a save revision.");
       // Accept both the current API response and the nested save shape used by
       // older deployments. The tower collection is restored explicitly so it
       // cannot be lost if the progression wrapper is unavailable or stale.
@@ -241,6 +246,7 @@
         progression.towerCollection = window.getRiftboundTowerCollectionExport();
       }
       const payload = JSON.stringify({
+        expectedRevision: cloudSaveRevision,
         save: {
           version: 1,
           run: null,
@@ -256,13 +262,24 @@
         body: payload,
         keepalive: true
       });
+      const saveResult = await response.json().catch(() => ({}));
+      if (response.status === 409) {
+        cloudProfileReady = false;
+        const conflict = new Error("The cloud profile changed on another session. Reload to sync the latest save.");
+        conflict.status = 409;
+        throw conflict;
+      }
       if (!response.ok) throw new Error("Save request failed (" + response.status + ").");
+      if (!Number.isSafeInteger(saveResult.revision)) throw new Error("The cloud service did not confirm the save revision.");
       if (!discordAuthenticated || authGeneration !== saveGeneration || discordUserId !== saveUserId) return false;
+      cloudSaveRevision = saveResult.revision;
       byId("auth-status").textContent = "CLOUD PROFILE SAVED";
       return true;
     }).catch(error => {
       console.error("Could not save Riftbound profile:", error);
-      byId("auth-status").textContent = "CLOUD SAVE FAILED · TRY AGAIN LATER";
+      byId("auth-status").textContent = error.status === 409
+        ? "CLOUD SAVE CONFLICT · RELOAD TO SYNC"
+        : "CLOUD SAVE FAILED · TRY AGAIN LATER";
       return false;
     });
   };
@@ -419,6 +436,7 @@
         discordAuthenticated = true;
         cloudProfileReady = false;
         discordUserId = String(data.user?.id || "");
+        cloudSaveRevision = null;
         authGeneration++;
         if (!discordUserId) throw new Error("Discord session did not include an account ID.");
         const accountScope = "discord-" + discordUserId;
@@ -455,6 +473,7 @@
         discordAuthenticated = false;
         cloudProfileReady = false;
         discordUserId = null;
+        cloudSaveRevision = null;
         authGeneration++;
         switchProfileScope("guest", { fresh: true });
         byId("new-run").disabled = false;
@@ -464,6 +483,7 @@
       discordAuthenticated = false;
       cloudProfileReady = false;
       discordUserId = null;
+      cloudSaveRevision = null;
       authGeneration++;
       switchProfileScope("guest", { fresh: true });
       byId("new-run").disabled = false;
@@ -498,6 +518,7 @@
     discordAuthenticated = false;
     cloudProfileReady = false;
     discordUserId = null;
+    cloudSaveRevision = null;
     switchProfileScope("guest", { fresh: true });
     byId("new-run").disabled = false;
     byId("auth-status").textContent = "PUBLIC ACCESS · SIGN IN TO SAVE & LOAD PROGRESS";
