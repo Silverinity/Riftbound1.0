@@ -296,6 +296,21 @@ function cleanSave(body) {
   if (!body || typeof body !== "object" || !body.save || typeof body.save !== "object") return null;
   const save = body.save;
   if (save.version !== 1 || JSON.stringify(save).length > 100000) return null;
+
+  // A profile write is a complete replacement, not a partial patch. Reject
+  // missing or incorrectly shaped permanent sections before touching the DB.
+  const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const inputProgression = save.progression;
+  if (!isRecord(inputProgression)
+    || !isRecord(inputProgression.classes)
+    || !isRecord(inputProgression.traits)
+    || !isRecord(inputProgression.traits.owned)
+    || !isRecord(inputProgression.towerCollection)
+    || !Array.isArray(inputProgression.towerCollection.owned)
+    || !Array.isArray(inputProgression.towerCollection.team)) {
+    return null;
+  }
+
   // Unfinished expeditions are intentionally never stored or restored.
   const cleanRun = null;
   const settingKeys = ["masterVolume", "musicVolume", "sfxVolume", "screenShake", "damageNumbers", "towerRanges", "developerMode"];
