@@ -2392,7 +2392,7 @@ function gameLoop(timestamp){
   }
   updateActTimer();
   // At 3×, keep simulation updates running every frame but limit expensive canvas redraws to 30 FPS.
-  if(speed<2.5||timestamp-lastRenderTime>=1000/30){drawBattlefield();lastRenderTime=timestamp;}
+  if(!window.riftboundDiagnosticPauseRendering&&(speed<2.5||timestamp-lastRenderTime>=1000/30)){drawBattlefield();lastRenderTime=timestamp;}
   if(gameRunning)animationFrame=requestAnimationFrame(gameLoop);
 }
 function startGameLoop(){stopGameLoop();gameRunning=true;lastFrameTime=performance.now();lastRenderTime=0;animationFrame=requestAnimationFrame(gameLoop);}
