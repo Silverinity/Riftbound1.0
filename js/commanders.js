@@ -23,9 +23,9 @@
   ];
   const MAX_LEVEL=5;
   let selectedId="warden";
-  let progression={points:2,commanders:{}};
+  let progression={points:0,commanders:{}};
   function loadScopedCommanderProfile(fresh=false){
-    selectedId="warden";progression={points:2,commanders:{}};
+    selectedId="warden";progression={points:0,commanders:{}};
     if(fresh||storageScope==="guest")return;
     try{const saved=localStorage.getItem(scopedKey(storageKey));if(commanders.some(c=>c.id===saved))selectedId=saved;}catch(error){console.warn("Could not load selected commander:",error);}
     try{const saved=JSON.parse(localStorage.getItem(scopedKey(skillStorageKey))||"null");if(saved&&typeof saved==="object"){progression.points=Math.max(0,Math.floor(Number(saved.points)||0));progression.commanders=saved.commanders&&typeof saved.commanders==="object"?saved.commanders:{ };}}catch(error){console.warn("Could not load commander skill trees:",error);}
