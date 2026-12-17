@@ -522,7 +522,7 @@ function drawBattlefield(){
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
   // Story 1 and Story 2 render the separate game fortress at their route endpoint.
-  if (!illustratedStoryMap || currentRun.area===2 || currentRun.area===1) drawCastle();
+  if (!illustratedStoryMap || currentRun.area===2) drawCastle();
   drawCommanderModel();
   drawTowers();
   drawVaelBeams();
