@@ -857,7 +857,9 @@
     try {
       if (typeof window.startRiftboundNewRun !== "function") throw new Error("Game engine unavailable.");
       modeScreen.hidden = true; stopMenuMusic(); setMusicTrack("battle");
-      window.startRiftboundNewRun(1,1); hideScreens(); gameScreen.hidden = false;
+      const started=window.startRiftboundNewRun(1,1,{allowEmptyTeam:true});
+      if(started===false)throw new Error("Tutorial battle could not be initialized.");
+      hideScreens(); gameScreen.hidden = false;
       document.documentElement.classList.add("expedition-active"); document.body.classList.add("expedition-active");
       initBattlefield();
     } catch(error) { console.error("Could not start tutorial battle:",error); openHub(); }
