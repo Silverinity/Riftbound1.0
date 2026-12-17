@@ -90,7 +90,7 @@
       if(traitList.some(t=>t.id===id)&&Number(count)>0)owned[id]=Math.max(1,Math.floor(Number(count)||1));
     });
     const totalRolls=Math.max(0,Math.floor(Number(oldTraits.totalRolls)||0));
-    const traitMigrationGrant=oldTraits&&oldTraits.towerTraitSystemVersion!==2?10:0;
+    const traitMigrationGrant=raw?.traits&&typeof raw.traits==="object"&&raw.traits.towerTraitSystemVersion!==2?10:0;
     let equippedTrait=traitList.some(t=>t.id===raw?.equippedTrait)?raw.equippedTrait:null;
     // Older profiles automatically received Bulwark's Oath. Remove that free starter trait during migration.
     if(equippedTrait==="bulwarks-oath"&&totalRolls===0&&Object.keys(owned).every(id=>id==="bulwarks-oath")){
@@ -142,7 +142,7 @@
     profile.traits.rolls=before+grant;
     try{save();}catch(error){
       profile.traits.rolls=before+grant;
-      try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(storageError){console.warn("Could not persist granted trait rerolls:",storageError);}
+      if(storageScope!=="guest")try{localStorage.setItem(scopedStorageKey(),JSON.stringify(profile));}catch(storageError){console.warn("Could not persist granted trait rerolls:",storageError);}
       console.error("Trait reroll grant refresh failed:",error);
     }
     return profile.traits.rolls;
