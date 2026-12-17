@@ -248,7 +248,7 @@ Realm 2:
 Realm 3:
  assets/maps/frostbound-expanse/BE8371FF-F43A-4084-8936-4D476EB41552.png
 Realm 4:
- assets/maps/hollow-crown/background.png
+ assets/maps/hollow-crown/0059A546-C38F-40A5-9553-638C7B07B9E0.png
 The first two maps have received recent road-centreline adjustments.
 The shared raid map is:
  assets/maps/raid-vael-dominion/vael-raid-background.webp
