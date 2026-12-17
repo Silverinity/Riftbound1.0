@@ -2377,37 +2377,37 @@ function finishCardDraft(){
   cardDraftIsBonusEpic=false;cardDraftGuaranteeArea=null;
   updateGameDisplay();startWave();startGameLoop();
 }
+function showSpareHandsPicker(){
+  const placed=[...new Set((currentRun.towers||[]).map(t=>t.type))];
+  const options=placed.length?placed:[...(window.getRiftboundTowerTeam?.()||[])];
+  const overlay=document.createElement("div");
+  overlay.className="card-spare-hands-overlay";
+  overlay.innerHTML='<section class="card-spare-hands-panel" role="dialog" aria-modal="true" aria-labelledby="spare-hands-title"><p class="prep-eyebrow">UTILITY CARD · SPARE HANDS</p><h3 id="spare-hands-title">CHOOSE A TOWER</h3><p>Increase this tower type’s placement limit by one for the rest of the act or raid.</p><div class="card-spare-hands-options">'+options.map(type=>'<button type="button" data-spare-tower="'+type+'">'+(towerTypes[type]?.name||type)+'</button>').join("")+'</div></section>';
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll("[data-spare-tower]").forEach(button=>button.addEventListener("click",()=>{
+    currentRun.placementBonusTowerType=button.dataset.spareTower;
+    overlay.remove();updateGameDisplay();showBattleMessage("SPARE HANDS · "+(towerTypes[currentRun.placementBonusTowerType]?.name||currentRun.placementBonusTowerType).toUpperCase()+" PLACEMENT LIMIT +1");
+    completeCardSelection();
+  }));
+}
+function completeCardSelection(){
+  if(cardDraftIsBonusEpic){currentRun.pendingBloodPactEpic=false;finishCardDraft();return;}
+  if(currentRun.pendingBloodPactEpic){currentRun.pendingCardSelection=true;showCardSelection({bonusEpic:true});return;}
+  finishCardDraft();
+}
 function chooseCard(id){
   if(!currentRun||!pendingCards.some(card=>card.id===id))return;
   stopCardDraftClock();
-  const chosen=window.RiftboundCardDraft.getCard(id);
   currentRun.cards.push(id);
   if(id==="R01")awardBattleGold(150);
-  if(id==="R03"){
-    currentRun.castleHealth=Math.max(1,currentRun.castleHealth-1);
-    currentRun.pendingBloodPactEpic=true;
-  }
-  if(id==="U03"){
-    const selected=currentRun.towers[0]?.type||window.getRiftboundTowerTeam?.()[0]||null;
-    currentRun.placementBonusTowerType=selected;
-    if(selected)showBattleMessage("SPARE HANDS · "+(towerTypes[selected]?.name||selected).toUpperCase()+" PLACEMENT LIMIT +1");
-  }
+  if(id==="R03"){currentRun.castleHealth=Math.max(1,currentRun.castleHealth-1);currentRun.pendingBloodPactEpic=true;}
   if(cardDraftGuaranteeArea!==null){
     currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
     if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
   }
-  if(cardDraftIsBonusEpic){
-    currentRun.pendingBloodPactEpic=false;
-    finishCardDraft();
-    return;
-  }
   document.getElementById("card-overlay").hidden=true;
-  if(currentRun.pendingBloodPactEpic){
-    currentRun.pendingCardSelection=true;
-    showCardSelection({bonusEpic:true});
-    return;
-  }
-  finishCardDraft();
+  if(id==="U03"){showSpareHandsPicker();return;}
+  completeCardSelection();
 }
 function rerollCardDraft(){
   if(!currentRun||cardDraftIsBonusEpic||currentRun.rerollUsedThisAct||!document.getElementById("card-overlay")||document.getElementById("card-overlay").hidden)return;
