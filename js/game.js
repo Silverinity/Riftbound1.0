@@ -552,7 +552,6 @@ const enemyTypes = {
   "cinder-revenant-boss":{name:"The Cinder Revenant",health:2050,speed:14,reward:290,damage:40,color:"#D36E43",size:31,boss:true},
   "glacier-wraith-boss":{name:"The Glacier Wraith",health:1900,speed:17,reward:310,damage:38,color:"#83C9E5",size:30,boss:true}
 };
-const cardPool=window.RiftboundCardDraft?.cards||[];
 
 function getRunCommanderId(){return currentRun?.commanderId||window.riftboundCommanderId||"warden";}
 window.isRiftboundRunActive=()=>!!currentRun&&!currentRun.finalized&&!currentRun.runFinished;
