@@ -551,6 +551,7 @@ function createNewRun(){
   };
 }
 function startNewRun(startArea=1,startAct=1){
+  if(!(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId&&towerTypes[unit.towerId])){window.alert("Equip at least one unit before starting an expedition.");return false;}
   stopGameLoop();currentRun=createNewRun();
   currentRun.area=Math.max(1,Math.min(4,Math.floor(Number(startArea)||1)));
   currentRun.storyAct=Math.max(1,Math.min(3,Math.floor(Number(startAct)||1)));
@@ -570,7 +571,7 @@ function startNewRun(startArea=1,startAct=1){
   return true;
 }
 window.startRiftboundNewRun=startNewRun;
-window.startRiftboundRaidRun=function(stage){const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;startNewRun(1,1);const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:6.5,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:8.5,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:11.5,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
+window.startRiftboundRaidRun=function(stage){if(!(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId&&towerTypes[unit.towerId])){window.alert("Equip at least one unit before starting an expedition.");return false;}const n=Math.max(1,Math.min(3,Math.floor(Number(stage)||1))),p=window.getRiftboundRaidProgress?.()||{unlockedStage:1};if(n>p.unlockedStage)return false;if(!startNewRun(1,1))return false;const cfg=[{name:"SHARDFALL PASS",waves:15,difficulty:6.5,boss:"hollow-bear"},{name:"CORE OF RUIN",waves:15,difficulty:8.5,boss:"ash-colossus"},{name:"VAEL’S DOMINION",waves:20,difficulty:11.5,boss:"riftbound-knight"}][n-1];currentRun.story=false;currentRun.raid={stage:n,...cfg};currentRun.waveLimit=cfg.waves;currentRun.totalWaves=cfg.waves;currentRun.currentWave=0;currentRun.towers=[];currentRun.encounter={id:"raid-"+n,name:cfg.name,kind:"BOSS",bossId:null};updateAreaLabels();updateGameDisplay();return true;};
 window.initRiftboundBattlefield=initBattlefield;
 window.isRiftboundRaidRunActive=()=>!!currentRun?.raid;
 function areaData(){return areas[currentRun.area-1]||areas[0];}
