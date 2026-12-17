@@ -2055,12 +2055,17 @@ function canvasPoint(e){
 let pendingTowerPlacement=null;
 function handleBattlefieldClick(e){
   const p=canvasPoint(e);
-  // The 960px canvas is scaled down on phones. Give touch users a larger
-  // target and select the nearest tower when targets overlap.
+  // Tower coordinates mark the feet/base, not the visual centre. The
+  // previous circular hit test therefore missed taps on the upper half of
+  // the sprite, especially after the canvas was scaled down on phones.
   const touchMode=window.matchMedia("(pointer: coarse)").matches;
-  const hitRadius=touchMode?46:20;
-  const hit=[...currentRun.towers].map(t=>({tower:t,distance:Math.hypot(p.x-t.x,p.y-t.y)}))
-    .filter(item=>item.distance<=hitRadius)
+  const rect=canvas.getBoundingClientRect();
+  const touchPadding=touchMode&&rect.width?20*canvas.width/rect.width:0;
+  const hit=[...currentRun.towers].map(t=>{
+    const dx=Math.max(Math.abs(p.x-t.x)-48,0);
+    const dy=Math.max((t.y-100)-p.y,0,p.y-(t.y+18));
+    return {tower:t,distance:Math.hypot(dx,dy)};
+  }).filter(item=>item.distance<=touchPadding)
     .sort((a,b)=>a.distance-b.distance)[0]?.tower;
   if(hit&&!pendingTowerPlacement){selectedTowerEntity=hit;selectedTower=null;selectedTowerUnitUid=null;document.querySelectorAll(".tower-button").forEach(b=>b.classList.remove("selected"));updateTowerPanel();updatePlacementControlsHint();showBattleMessage(towerTypes[hit.type].name.toUpperCase()+" SELECTED");document.dispatchEvent(new CustomEvent("riftbound:tower-selected",{detail:{source:"battlefield",type:hit.type}}));return;}
   if(!selectedTower){selectedTowerEntity=null;updateTowerPanel();return;}
