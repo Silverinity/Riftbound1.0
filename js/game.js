@@ -19,6 +19,16 @@ function getSettings(){ return window.riftboundSettings || { towerRanges:false }
 const canvas = document.getElementById("battlefield");
 const ctx = canvas.getContext("2d");
 
+// Keep canvas typography responsive independently of the fixed 960x540 game world.
+// The battlefield dimensions and gameplay coordinates remain unchanged.
+function getCanvasTextScale(){
+  const viewportWidth=Math.max(320,window.innerWidth||document.documentElement.clientWidth||960);
+  return Math.min(1.2,Math.max(.95,.9+viewportWidth/6400));
+}
+function canvasFont(size,family="Arial",weight="bold"){
+  return `${weight} ${(size*getCanvasTextScale()).toFixed(2)}px ${family}`;
+}
+
 // Each story realm has its own standalone pixel-art map.
 const areaBackgrounds = {
   1: "assets/maps/verdant-reach/694113DC-F5EF-4E35-9A67-CF7714E3AE8F.png?v=story1-map-1",
@@ -800,7 +810,7 @@ function drawCastle(){
   ctx.fillStyle="#38212B";ctx.fillRect(barX,barY,barW,barH);
   ctx.fillStyle=hpRatio>.6?"#69C77A":hpRatio>.3?"#E4B85C":"#E06470";
   ctx.fillRect(barX,barY,barW*hpRatio,barH);
-  ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.lineWidth=3;
+  ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.lineWidth=3;
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
@@ -832,7 +842,7 @@ function drawSpecialTower(t,selected){
     ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   }
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
-  if(level>1){ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
+  if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
 function drawTowerTraitVfx(t,trait){
@@ -844,7 +854,7 @@ function drawTowerTraitVfx(t,trait){
   if(trait.id==="gilded"){ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(t.x,t.y-12,34*pulse,0,Math.PI*2);ctx.fill();}
   else if(trait.id==="chronoheart"||trait.id==="overclocked"){ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(t.x,t.y-14,27*pulse,performance.now()/800,performance.now()/800+Math.PI*1.35);ctx.stroke();}
   else if(trait.id==="rift-ascendant"||trait.id==="titans-dominion"){ctx.globalAlpha=.45;for(let i=0;i<4;i++){const x=t.x+(i-1.5)*12;ctx.fillRect(x,t.y-42-(i%2)*7,2,12);}}
-  ctx.globalAlpha=.9;ctx.font="bold 12px Georgia";ctx.textAlign="center";ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillText(trait.icon||"✦",t.x,t.y-48);ctx.restore();
+  ctx.globalAlpha=.9;ctx.font=canvasFont(12,"Georgia");ctx.textAlign="center";ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillText(trait.icon||"✦",t.x,t.y-48);ctx.restore();
 }
 function drawTowers(){
   if(!currentRun)return;
@@ -885,7 +895,7 @@ function drawTowers(){
       ctx.fillStyle=s.color;ctx.fillRect(t.x-8,t.y-8,16,16);ctx.fillStyle="#E5DDF0";ctx.fillRect(t.x-3,t.y-3,6,6);
     }
     if(t.level>1){
-      ctx.fillStyle="#F0D58A";ctx.font="bold 11px Georgia";ctx.textAlign="center";
+      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";
       ctx.fillText("+"+(t.level-1),t.x+30,t.y-78);ctx.textAlign="left";
     }
   });
@@ -937,16 +947,16 @@ function drawEnemies(){
     if(currentRun.markedEnemy===e&&currentRun.markedTimer>0){
       const pulse=1+Math.sin(performance.now()/90)*.12;
       ctx.strokeStyle="#F0D58A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
-      ctx.fillStyle="#F0D58A";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
+      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
     }
     const w=e.isBoss?88:(e.type==="treant"?72:48),p=Math.max(0,e.health/e.maxHealth),barY=e.y-size-17;
     ctx.fillStyle="rgba(8,6,12,.96)";ctx.fillRect(e.x-w/2-2,barY-2,w+4,12);
     ctx.strokeStyle="rgba(245,235,255,.9)";ctx.lineWidth=1;ctx.strokeRect(e.x-w/2-2,barY-2,w+4,12);
     ctx.fillStyle="#38212B";ctx.fillRect(e.x-w/2,barY,w,8);
     ctx.fillStyle=p>.6?"#69C77A":p>.3?"#E4B85C":"#E06470";ctx.fillRect(e.x-w/2,barY,w*p,8);
-    ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
+    ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
-    if(e.isBoss){ctx.font="bold 11px Georgia";ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
+    if(e.isBoss){ctx.font=canvasFont(11,"Georgia");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
   });
   ctx.textAlign="left";
 }
@@ -1206,7 +1216,7 @@ function drawCommanderEffects(){
         ctx.beginPath();ctx.ellipse(0,0,4,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
         ctx.restore();
       }
-      ctx.globalAlpha=fade;ctx.textAlign="center";ctx.font="bold 21px Georgia";ctx.fillStyle="#FFF1B9";ctx.shadowColor="#E7A83C";ctx.shadowBlur=16;
+      ctx.globalAlpha=fade;ctx.textAlign="center";ctx.font=canvasFont(21,"Georgia");ctx.fillStyle="#FFF1B9";ctx.shadowColor="#E7A83C";ctx.shadowBlur=16;
       ctx.fillText("+"+(125+(currentRun.skillBonuses?.abilityGold||0))+" GOLD",x,y-55-progress*18);
 
     }else if(effect.type==="inferno"){
