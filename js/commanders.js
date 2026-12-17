@@ -111,7 +111,8 @@
         ${commanders.map(c=>`
           <article class="commander-card" data-commander-id="${c.id}">
             <div class="commander-card-top"><span class="commander-emblem">${c.emblem}</span><span class="commander-speciality">${c.speciality}</span></div>
-            ${c.id==="warden"?'<div class="commander-card-art commander-card-art-warden"><img src="assets/commanders/warden/warden_portrait.png" alt="The Warden portrait" loading="eager"></div>':c.id==="arcanist"?'<div class="commander-card-art commander-card-art-arcanist"><img src="assets/commanders/arcanist/arcanist_portrait.png" alt="The Arcanist portrait" loading="eager"></div>':""}
+            ${c.id==="warden"?'<div class="commander-card-art commander-card-art-warden"><img src="assets/commanders/warden/warden_portrait.png" alt="The Warden portrait" loading="eager"></div>':c.id==="arcanist"?'<div class="commander-card-art commander-card-art-arcanist"><img src="assets/commanders/arcanist/arcanist_portrait.png" alt="The Arcanist portrait" loading="eager"></div>':c.id==="huntmaster"?'<div class="commander-card-art commander-card-art-huntmaster"><img src="assets/commanders/huntmaster/huntmaster_portrait.png" alt="The Huntmaster portrait" loading="eager"></div>':""}
+}
             <h3>${c.name}</h3>
             ${classProgressMarkup(c.id)}
             <div class="commander-detail"><span>PASSIVE · ${c.passive}</span><p>${c.passiveDescription}</p></div>
