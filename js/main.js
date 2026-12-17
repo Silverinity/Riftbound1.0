@@ -639,7 +639,7 @@
       {name:"The Scavenger Road",boss:"The Goblin Warlord",bossId:"goblin-warlord"},
       {name:"The Molten Approach",boss:"The Cinder Revenant",bossId:"cinder-revenant-boss"}
     ]},
-    {area:3,name:"Frostbound Kingdom",subtitle:"THE FROZEN CITADEL",map:"assets/maps/frostbound-expanse/background.png",acts:[
+    {area:3,name:"Frostbound Kingdom",subtitle:"THE FROZEN CITADEL",map:"assets/maps/frostbound-expanse/BE8371FF-F43A-4084-8936-4D476EB41552.png?v=frostbound-map-BE8371FF",acts:[
       {name:"The Frozen Pass",boss:"The Frost Wyrm",bossId:"frost-wyrm"},
       {name:"The Wraithwood",boss:"The Glacier Wraith",bossId:"glacier-wraith-boss"},
       {name:"The Shattered Road",boss:"The Riftbound Knight",bossId:"riftbound-knight"}
