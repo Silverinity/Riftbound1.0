@@ -1386,3 +1386,69 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     touch-action: manipulation !important;
   }
 }
+
+
+/* Compact mobile tower inspector: keep upgrades usable without dominating
+   the battlefield. The sprite hit-area changes are handled in game.js. */
+@media (max-width: 700px) {
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) {
+    max-height: min(36dvh, 300px) !important;
+    padding: 8px !important;
+    border-width: 1px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-panel-heading {
+    gap: 7px !important;
+    margin-bottom: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-panel-heading .panel-symbol {
+    font-size: 22px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-panel-heading small {
+    margin-bottom: 2px !important;
+    font-size: 8px !important;
+    letter-spacing: 1px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-panel-heading strong {
+    font-size: 12px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-stat {
+    padding: 4px 0 !important;
+    font-size: 10px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-stat strong {
+    font-size: 10px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .panel-upgrade-title {
+    margin: 6px 0 3px !important;
+    font-size: 9px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-upgrade-button,
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-sell-button,
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .vael-ultimate-button {
+    min-height: 34px !important;
+    margin: 3px 0 !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-upgrade-button span,
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .vael-ultimate-button span {
+    font-size: 9px !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .panel-hint {
+    margin: 5px 0 !important;
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+  }
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) .tower-sell-summary {
+    margin-top: 5px !important;
+    padding: 4px 0 !important;
+    font-size: 9px !important;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  html > #tower-info-panel.mobile-tower-inspector:not([hidden]) {
+    max-height: 54dvh !important;
+  }
+}
