@@ -650,6 +650,7 @@
     settingsOverlay.hidden = true;
   }
 
+  window.riftboundTutorialShowHubView = view => showHubView(view);
   function openSettings(){displaySettings();settingsOverlay.hidden=false;}
   byId("settings").addEventListener("click",openSettings);
   byId("close-settings").addEventListener("click", closeSettings);
