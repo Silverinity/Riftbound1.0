@@ -415,6 +415,8 @@ function cleanSave(body) {
       pityLegendary: Number.isFinite(Number(sourceCollection.pityLegendary)) ? Math.max(0, Math.min(49, Math.floor(Number(sourceCollection.pityLegendary)))) : 0,
       pityMythic: Number.isFinite(Number(sourceCollection.pityMythic)) ? Math.max(0, Math.min(399, Math.floor(Number(sourceCollection.pityMythic)))) : 0,
       totalSummons: Number.isFinite(Number(sourceCollection.totalSummons)) ? Math.max(0, Math.min(100000000, Math.floor(Number(sourceCollection.totalSummons)))) : 0,
+      tutorialSummonClaimed: !!sourceCollection.tutorialSummonClaimed,
+      tutorialSummonUnitUid: typeof sourceCollection.tutorialSummonUnitUid === "string" ? sourceCollection.tutorialSummonUnitUid.slice(0, 40) : null,
       skipTraitConfirmIds: Array.isArray(sourceCollection.skipTraitConfirmIds) ? [...new Set(sourceCollection.skipTraitConfirmIds.filter(id => /^[a-z-]{2,40}$/.test(id)))].slice(0, 20) : [],
       autoSell: {
         enabled: !!sourceCollection.autoSell?.enabled,
