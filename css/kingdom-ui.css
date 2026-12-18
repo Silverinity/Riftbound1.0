@@ -2099,8 +2099,3 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
   .inventory-unit-grid .inventory-card-art .unit-art-image{height:106px}
 }
 
-
-/* Remove the faint developer-panel toggle from the bottom edge of the battle screen. */
-html.expedition-active #game-screen>#dev-panel-toggle{
-  display:none!important;
-}
