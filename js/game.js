@@ -335,7 +335,7 @@ deferBattlefieldImage(pyromancerPassiveCueImage,"assets/commanders/pyromancer/py
 
 // Pyromancer tower animation assets.
 const pyromancerTowerAnimation={idle:Array.from({length:4},()=>new Image()),attack:Array.from({length:6},()=>new Image()),projectile:Array.from({length:9},()=>new Image()),impact:Array.from({length:10},()=>new Image()),idleFps:6,attackFps:12,releaseFrame:4,projectileFps:18,impactFps:24};
-[["idle",pyromancerTowerAnimation.idle,"idle_"],["attack",pyromancerTowerAnimation.attack,"attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile_"],["impact",pyromancerTowerAnimation.impact,"impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix+String(index+1).padStart(2,"0")+".png?v=pyromancer-tower-assets-4");}));
+[["idle",pyromancerTowerAnimation.idle,"idle_"],["attack",pyromancerTowerAnimation.attack,"attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile_"],["impact",pyromancerTowerAnimation.impact,"impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix+String(index+1).padStart(2,"0")+".png?v=pyromancer-tower-assets-5");}));
  
 // Necromancer artwork: six idle frames, full model, HUD icon, ability art and wraith.
 const necromancerIdleImages=Array.from({length:6},()=>new Image()),necromancerIdleFrameBounds=Array(6).fill(null);
@@ -753,7 +753,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-4",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-5",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -1311,7 +1311,7 @@ function drawPyromancer(t,selected,traitInfo){
  if(sprite?.complete&&sprite.naturalWidth>0){
    const scale=Math.min(maxWidth/sprite.naturalWidth,maxHeight/sprite.naturalHeight);
    const w=Math.max(1,Math.round(sprite.naturalWidth*scale)),h=Math.max(1,Math.round(sprite.naturalHeight*scale));
-   const dx=Math.round(x-w/2),dy=Math.round(y-h);
+   const dx=Math.round(x-w/2),dy=Math.round(y+6-h);
    drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,dx,dy,w,h);
    ctx.drawImage(sprite,dx,dy,w,h);
  }else{
@@ -2548,7 +2548,7 @@ function updateProjectiles(dt){
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){
       if(p.isFireball){
-        const radius=54;damageEnemy(e,p.damage);
+        const radius=59.4;damageEnemy(e,p.damage);
         currentRun.enemies.forEach(other=>{if(other!==e&&other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius)damageEnemy(other,p.damage*.48*getEnemyDamageMultiplier(other),true);});
         currentRun.enemies.filter(other=>other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius).forEach(other=>{other.burnTimer=Math.max(other.burnTimer||0,3.2);other.burnDamage=Math.max(other.burnDamage||0,4);});
         currentRun.vfxParticles=currentRun.vfxParticles||[];currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:0,vy:0,life:.42,maxLife:.42,size:1,color:"#F08B3E",spriteType:"pyromancer-impact"});currentRun.abilityEffects.push({type:"unit-pulse",x:e.x,y:e.y,radius,life:.38,duration:.38,color:"#F08B3E"});
@@ -3089,8 +3089,11 @@ function handleBattlefieldClick(e){
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     // Tight selection bounds: keep clicks close to the visible tower sprite.
-    const dx=Math.max(Math.abs(p.x-t.x)-34,0);
-    const dy=Math.max((t.y-76)-p.y,0,p.y-(t.y+12));
+    const horizontalHalf=t.type==="pyromancer"?22:34;
+    const topOffset=t.type==="pyromancer"?-68:-76;
+    const bottomOffset=t.type==="pyromancer"?8:12;
+    const dx=Math.max(Math.abs(p.x-t.x)-horizontalHalf,0);
+    const dy=Math.max((t.y+topOffset)-p.y,0,p.y-(t.y+bottomOffset));
     return {tower:t,distance:Math.hypot(dx,dy)};
   }).filter(item=>item.distance<=touchPadding)
     .sort((a,b)=>a.distance-b.distance)[0]?.tower;
