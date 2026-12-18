@@ -638,7 +638,7 @@ img,canvas{image-rendering:pixelated}
 
 
 /* PIXEL TYPOGRAPHY + UNIFIED TRAIT WORKBENCH */
-:root{--px-font-body:"Pixelify Sans","Courier New",monospace;--px-font-display:"Silkscreen","Pixelify Sans",monospace}
+:root{--px-font-body:Arial,Helvetica,sans-serif;--px-font-display:"Silkscreen","Pixelify Sans",monospace}
 html,body,button,input,select,textarea{font-family:var(--px-font-body)!important;font-synthesis:none}
 h1,h2,h3,h4,h5,h6,button,.hub-brand,.hub-eyebrow,.hub-side-label,.prep-eyebrow,.subtitle,.trait-rarity-label,.trait-chance-label,.tower-trait-overview,.trait-stage-top,.trait-pity-heading,.trait-roll-total,.trait-index-heading,.trait-index-card-title{font-family:var(--px-font-display)!important;font-weight:700!important}
 p,span,small,strong,em,label,li,td,th,kbd,input,select,textarea{font-family:var(--px-font-body)!important}
@@ -887,7 +887,7 @@ html.expedition-active #game-screen .tower-button .tower-count,
 html.expedition-active #game-screen .resource strong,
 html.expedition-active #game-screen>.wave-controls #wave-status,
 html.expedition-active #commander-ability-cooldown{
-  font-family:'Jersey 10','Pixelify Sans',monospace!important;
+  font-family:Arial,Helvetica,sans-serif!important;
   font-variant-numeric:lining-nums;
   font-feature-settings:normal;
   letter-spacing:.35px;
