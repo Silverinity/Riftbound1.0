@@ -1542,7 +1542,7 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
   width:min(880px,calc(100vw - 40px));
   margin-top:min(260px,29vh);
 }
-.battle-loading-status{font-size:15px!important;letter-spacing:1.2px!important}
+#battle-loading-status{font-size:15px!important;letter-spacing:1.2px!important}
 .battle-loading-progress{width:min(700px,100%)}
 .battle-loading-first-load{
   max-width:700px;
