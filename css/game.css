@@ -1529,3 +1529,9 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 .battle-loading-first-load{max-width:470px;margin:17px auto 0;padding:9px 13px;border:1px solid color-mix(in srgb,var(--loading-accent),transparent 68%);background:rgba(5,6,8,.58);color:#d2c8b7;font:700 9px/1.6 Arial,sans-serif;letter-spacing:.55px;text-align:center;text-transform:uppercase}
 .battle-loading-tip{margin-top:14px}
 @media(max-width:600px){.battle-loading-first-load{max-width:100%;margin-top:13px;padding:8px 10px;font-size:8px}.battle-loading-tip{margin-top:12px}}
+
+
+/* Replay actions on end-of-run screens */
+#result-replay,#act-reward-replay{display:block;width:min(100%,280px);min-height:44px;margin:10px auto 0;padding:12px 18px;background:rgba(168,139,199,.12);border:1px solid rgba(216,192,255,.62);color:#E9DDF5;font-weight:800;letter-spacing:1.6px;cursor:pointer;}
+#result-replay:hover,#act-reward-replay:hover{background:rgba(168,139,199,.24);border-color:#D8C0FF;}
+#result-continue,#act-reward-continue{display:block;width:min(100%,280px);margin:10px auto 0;}
