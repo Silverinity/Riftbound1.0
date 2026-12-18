@@ -2131,7 +2131,6 @@ function updateTowers(dt){
       if(anim.elapsed>=crossbowmanAnimation.attack.length/crossbowmanAnimation.attackFps)t.crossbowmanAnimation=null;
     }
     if(t.crossbowmanAnimation?.mode==="attack")return;
-    if(t.crossbowmanAnimation?.mode==="attack")return;
     // Advance animated attacks and release their projectiles on the authored frame.
     if(t.type==="archer"&&t.archerAnimation?.mode==="attack"){
       const anim=t.archerAnimation;
