@@ -92,7 +92,7 @@ const ctx = canvas.getContext("2d");
 
 const deferredBattlefieldImageLoads=[];
 function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push({image,source:String(source)});}
-function getDeferredTowerType(source){const path=String(source).split("?")[0];const patterns={archer:/assets\/towers\/archer(?:\/|\.png$)/,arcane:/assets\/towers\/arcane(?:\/|\.png$)/,cannon:/assets\/towers\/cannon(?:\/|\.png$)/,bank:/assets\/towers\/bank\//,skyscraper:/assets\/towers\/skyscraper\//,"goblin-camp":/assets\/towers\/goblin-camp\//,"shadow-assassin":/assets\/towers\/shadow-assassin\//,"vael-zhar":/assets\/towers\/vael-zhar\//};return Object.keys(patterns).find(id=>patterns[id].test(path))||null;}
+function getDeferredTowerType(source){const path=String(source).split("?")[0];const patterns={archer:/assets\/towers\/archer(?:\/|\.png$)/,arcane:/assets\/towers\/arcane(?:\/|\.png$)/,cannon:/assets\/towers\/cannon(?:\/|\.png$)/,bank:/assets\/towers\/bank\//,skyscraper:/assets\/towers\/skyscraper\//,"goblin-camp":/assets\/towers\/goblin-camp\//,"shadow-assassin":/assets\/towers\/shadow-assassin\//,crossbowman:/assets\\/towers\\/crossbowman\\//,"vael-zhar":/assets\/towers\/vael-zhar\//};return Object.keys(patterns).find(id=>patterns[id].test(path))||null;}
 const battleAssetLoadReport=[];
 function loadDeferredImage(entry){const {image,source}=entry;if(image.complete&&image.naturalWidth>0)return Promise.resolve(true);const started=performance.now();return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;window.clearTimeout(timeout);image.removeEventListener("load",onLoad);image.removeEventListener("error",onError);const elapsed=Math.round(performance.now()-started);battleAssetLoadReport.push({asset:source,ms:elapsed,loaded:ok});if(!ok)console.warn("[Riftbound loading] Asset failed; using fallback:",source,elapsed+"ms");else if(elapsed>1200)console.info("[Riftbound loading] Slow asset:",source,elapsed+"ms");resolve(ok);};const onLoad=()=>finish(true),onError=()=>finish(false),timeout=window.setTimeout(()=>finish(false),6000);image.addEventListener("load",onLoad,{once:true});image.addEventListener("error",onError,{once:true});image.src=source;if(image.complete)finish(image.naturalWidth>0);});}
 async function loadDeferredAssets(filter,onProgress=()=>{}){const entries=deferredBattlefieldImageLoads.filter(entry=>filter(entry.source,entry));if(!entries.length){onProgress(1);return;}let next=0,completed=0;const worker=async()=>{while(next<entries.length){const entry=entries[next++];await loadDeferredImage(entry);completed++;onProgress(completed/entries.length);}};await Promise.all(Array.from({length:Math.min(8,entries.length)},worker));}
@@ -488,6 +488,15 @@ deferBattlefieldImage(cannonAnimation.ball,"assets/towers/cannon/cannon_ball_pro
 [cannonAnimation.idle.image, cannonAnimation.attack.image, cannonAnimation.ball].forEach(image => {
   image.onload = () => { if (currentRun) drawBattlefield(); };
 });
+
+// Crossbowman: individual PNG frames supplied in assets/towers/crossbowman/.
+const crossbowmanAnimation={idle:Array.from({length:7},()=>new Image()),attack:Array.from({length:8},()=>new Image()),bolts:Array.from({length:6},()=>new Image()),impacts:Array.from({length:4},()=>new Image()),abilities:Array.from({length:3},()=>new Image()),idleFps:7,attackFps:12,releaseFrame:3,scaleX:76/96,scaleY:88/112};
+crossbowmanAnimation.idle.forEach((im,i)=>deferBattlefieldImage(im,"assets/towers/crossbowman/idle_"+String(i+1).padStart(2,"0")+".png"));
+crossbowmanAnimation.attack.forEach((im,i)=>deferBattlefieldImage(im,"assets/towers/crossbowman/attack_"+String(i+1).padStart(2,"0")+".png"));
+crossbowmanAnimation.bolts.forEach((im,i)=>deferBattlefieldImage(im,"assets/towers/crossbowman/bolt_"+String(i+1).padStart(2,"0")+".png"));
+crossbowmanAnimation.impacts.forEach((im,i)=>deferBattlefieldImage(im,"assets/towers/crossbowman/impact_"+String(i+1).padStart(2,"0")+".png"));
+crossbowmanAnimation.abilities.forEach((im,i)=>deferBattlefieldImage(im,"assets/towers/crossbowman/ability_"+String(i+1).padStart(2,"0")+".png"));
+Object.values(crossbowmanAnimation).flat().filter(im=>im instanceof Image).forEach(im=>im.onload=()=>{if(currentRun)drawBattlefield();});
 
 // Each realm route is traced independently against its own illustrated causeway.
 const pathsByArea = [
@@ -1287,6 +1296,17 @@ function drawNewUnitModel(t,selected){
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-24,y-47,48,57);}
   ctx.restore();
 }
+function drawCrossbowman(t,selected,traitInfo){
+ const x=Math.round(t.x),y=Math.round(t.y),anim=t.crossbowmanAnimation,attacking=anim?.mode==="attack";
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.crossbowman.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+8,23,7,0,0,Math.PI*2);ctx.fill();
+ const frames=attacking?crossbowmanAnimation.attack:crossbowmanAnimation.idle;
+ const frame=attacking?Math.min(frames.length-1,Math.floor(anim.elapsed*crossbowmanAnimation.attackFps)):Math.floor(performance.now()/1000*crossbowmanAnimation.idleFps)%frames.length;
+ const sprite=frames[frame]||frames[0];
+ if(sprite?.complete&&sprite.naturalWidth>0){drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,x-38,y-84,76,88);ctx.drawImage(sprite,x-38,y-84,76,88);}
+ else{ctx.fillStyle="#684C3A";ctx.fillRect(x-10,y-19,20,27);ctx.fillStyle="#A9A7A0";ctx.fillRect(x-11,y-34,22,14);ctx.fillStyle="#6E4533";ctx.fillRect(x-16,y-13,32,4);ctx.fillStyle="#D7B77B";ctx.fillRect(x-2,y-17,4,16);}
+ if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-25,y-48,50,58);}ctx.restore();
+}
 /* Replaced by per-trait pixel-art passes. */
 function drawTowers(){
   if(!currentRun)return;
@@ -1298,6 +1318,7 @@ function drawTowers(){
        drawVaelZhar(t,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;
      }
     if(t.type==="shadow-assassin"){drawShadowAssassin(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
+    if(t.type==="crossbowman"){drawCrossbowman(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].procedural){drawNewUnitModel(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
@@ -1455,7 +1476,9 @@ function drawProjectiles(){
         ctx.fillStyle="#A88BFF";ctx.beginPath();ctx.arc(p.x,p.y,7*pulse,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#E8DCFF";ctx.beginPath();ctx.arc(p.x-2,p.y-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
       }
-    }else if(p.towerType==="crossbowman"||p.towerType==="ballista-engineer"){
+    }else if(p.towerType==="crossbowman"&&p.isCrossbowBolt){
+      const frames=crossbowmanAnimation.bolts,sprite=frames[Math.floor((p.animationTime||0)*18)%frames.length];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);ctx.imageSmoothingEnabled=false;if(sprite?.complete&&sprite.naturalWidth>0)ctx.drawImage(sprite,-14,-6,28,12);else{ctx.strokeStyle="#D7B77B";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.stroke();}ctx.restore();
+    }else if(p.towerType==="ballista-engineer"){
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);
       ctx.strokeStyle=p.towerType==="ballista-engineer"?"#D6D1B7":"#D7B77B";ctx.lineWidth=p.towerType==="ballista-engineer"?4:2.5;
       ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.stroke();
@@ -2101,6 +2124,12 @@ function updateTowers(dt){
       t.cooldown=stats.cooldown;
       return;
     }
+    // Crossbowman aim, fire and recoil animation; release one piercing bolt on frame 3.
+    if(t.type==="crossbowman"&&t.crossbowmanAnimation?.mode==="attack"){
+      const anim=t.crossbowmanAnimation;anim.elapsed+=dt;const frame=Math.floor(anim.elapsed*crossbowmanAnimation.attackFps);
+      if(!anim.fired&&frame>=crossbowmanAnimation.releaseFrame){anim.fired=true;const target=anim.target;if(target&&currentRun.enemies.includes(target)){triggerTowerTraitAttackVfx(t,target);const originX=t.x-38+75*crossbowmanAnimation.scaleX,originY=t.y-84+48*crossbowmanAnimation.scaleY;currentRun.projectiles.push({x:originX,y:originY,target,damage:getTowerStats(t).damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),color:"#D7B77B",speed:getTowerStats(t).projectileSpeed,towerType:"crossbowman",isCrossbowBolt:true,angle:Math.atan2(target.y-originY,target.x-originX),pierceRemaining:1,hitTargets:[]});}}
+      if(anim.elapsed>=crossbowmanAnimation.attack.length/crossbowmanAnimation.attackFps)t.crossbowmanAnimation=null;
+    }
     // Advance animated attacks and release their projectiles on the authored frame.
     if(t.type==="archer"&&t.archerAnimation?.mode==="attack"){
       const anim=t.archerAnimation;
@@ -2171,6 +2200,7 @@ function updateTowers(dt){
      if(t.type==="archer"){t.archerAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
      else if(t.type==="arcane"){t.arcaneAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
      else if(t.type==="cannon"){t.cannonAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
+     else if(t.type==="crossbowman"){t.crossbowmanAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
      else{currentRun.projectiles.push({x:t.x,y:t.y,target,damage:s.damage*targetBonus*attackMultiplier,color:s.color,speed:s.projectileSpeed,towerType:t.type,pierceRemaining:getCardEffect("pierce",t),hitTargets:[]});}
     t.cooldown=s.cooldown*(currentRun.bastionTimer>0?.8:1);
   });
@@ -2457,7 +2487,7 @@ function updateCommanderHud(){
 }
 function updateProjectiles(dt){
   currentRun.projectiles=currentRun.projectiles.filter(p=>{
-    if(p.isArcaneOrb||p.isVaelOrb)p.animationTime=(p.animationTime||0)+dt;
+    if(p.isArcaneOrb||p.isVaelOrb||p.isCrossbowBolt)p.animationTime=(p.animationTime||0)+dt;
     if(p.isFireball)p.animationTime=(p.animationTime||0)+dt;
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){
