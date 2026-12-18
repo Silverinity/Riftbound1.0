@@ -1457,6 +1457,8 @@ html{scrollbar-gutter:stable}
   background:#17111f;border:2px solid var(--roster-rarity);
 }
 #hub-summoning-view .summon-roster-art span{color:#e9dfd3;font:700 25px/1 Georgia,serif}
+#hub-summoning-view .summon-roster-art .unit-art-image{display:block;width:44px;height:44px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+#hub-summoning-view .summon-roster-art .unit-art-fallback{font:700 25px/1 Georgia,serif}
 #hub-summoning-view .summon-roster-unit>strong{
   color:#f0e8f2;font-size:11px;line-height:1.25;
 }
