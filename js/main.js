@@ -667,6 +667,7 @@
   }
 
   function showHubView(view) {
+    hubScreen?.classList.toggle("hub-view-contained", ["home","traits","summoning"].includes(view));
     if(view==="commanders")window.renderRiftboundCommanders?.();
     if(view==="traits")window.renderRiftboundTowerTraitHall?.();
     if(view==="inventory")window.renderRiftboundTowerInventory?.();
