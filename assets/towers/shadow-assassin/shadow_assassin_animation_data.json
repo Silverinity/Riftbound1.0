@@ -46,6 +46,6 @@
     "critical_impact": "shadow_assassin_slash_smoke_crit_atlas.png",
     "projectile": null
   },
-  "integration_note": "Idle and double-slash animation strips are loaded by js/game.js. Movement and death strips remain available as assets but are not played for stationary battlefield towers. Effect atlases are separate assets; attack slash arcs are currently included in the attack animation frames.",
+  "integration_note": "The idle strip is loaded by js/game.js. Other action sheets and effect atlases remain stored as art assets and are not connected to runtime playback.",
   "projectile_note": "Not applicable to this melee unit; use dagger slash arcs as attack effects."
 }
