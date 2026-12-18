@@ -609,7 +609,7 @@ const towerTypes = {
   "shadow-assassin":{name:"Shadow Assassin",rarity:"RARE",cost:65,damage:16,range:88,fireRate:1.05,color:"#8E72B8",projectileSpeed:0,upgradeCost:75,maxPlaced:5,procedural:true,behavior:"double-slash"},
   crossbowman:{name:"Crossbowman",rarity:"EPIC",cost:115,damage:48,range:195,fireRate:.48,color:"#B68A62",projectileSpeed:470,upgradeCost:100,maxPlaced:5,procedural:true,behavior:"piercing-bolt"},
   pyromancer:{name:"Pyromancer",rarity:"EPIC",cost:130,damage:27,range:158,fireRate:.62,color:"#E77B37",projectileSpeed:250,upgradeCost:105,maxPlaced:5,procedural:true,behavior:"fireball"},
-  "ballista-engineer":{name:"Ballista Engineer",rarity:"LEGENDARY",cost:210,damage:132,range:250,fireRate:.24,color:"#9AAB8C",projectileSpeed:620,upgradeCost:150,maxPlaced:3,procedural:true,behavior:"siege-bolt"},
+  "ballista-engineer":{name:"Ballista Engineer",rarity:"LEGENDARY",cost:210,damage:132,range:237.5,fireRate:.24,color:"#9AAB8C",projectileSpeed:620,upgradeCost:150,maxPlaced:3,procedural:true,behavior:"siege-bolt"},
   "rift-walker":{name:"Rift Walker",rarity:"LEGENDARY",cost:195,damage:74,range:138,fireRate:.58,color:"#63C9D0",projectileSpeed:0,upgradeCost:145,maxPlaced:3,procedural:true,behavior:"rift-strike"},
   runesmith:{name:"Runesmith",rarity:"EPIC",cost:160,damage:0,range:132,fireRate:0,color:"#78A9D7",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{damage:.16}},
   "war-drummer":{name:"War Drummer",rarity:"EPIC",cost:155,damage:0,range:148,fireRate:0,color:"#C77A55",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{attackSpeed:.18},behavior:"drum-pulse"},
@@ -3124,8 +3124,8 @@ function handleBattlefieldClick(e){
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     // Tight selection bounds: keep clicks close to the visible tower sprite.
-    const horizontalHalf=t.type==="pyromancer"?22:34;
-    const topOffset=t.type==="pyromancer"?-68:-76;
+    const horizontalHalf=t.type==="pyromancer"?22:t.type==="ballista-engineer"?25:34;
+    const topOffset=t.type==="pyromancer"?-68:t.type==="ballista-engineer"?-62:-76;
     const bottomOffset=t.type==="pyromancer"?8:12;
     const dx=Math.max(Math.abs(p.x-t.x)-horizontalHalf,0);
     const dy=Math.max((t.y+topOffset)-p.y,0,p.y-(t.y+bottomOffset));
