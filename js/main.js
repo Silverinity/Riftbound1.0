@@ -12,6 +12,7 @@
     damageNumbers: true,
     towerRanges: false,
     lowEffects: false,
+    disableTraitEffects: false,
     colorblindMode: false,
     skipSummonAnimation: false,
     developerMode: false
@@ -595,6 +596,7 @@
     byId("damage-numbers").checked = s.damageNumbers;
     byId("tower-ranges").checked = s.towerRanges;
     byId("low-effects").checked = !!s.lowEffects;
+    byId("disable-trait-effects").checked = !!s.disableTraitEffects;
     byId("colorblind-mode").checked = !!s.colorblindMode;
     byId("skip-summon-animation").checked = !!s.skipSummonAnimation;
     byId("developer-mode").checked = !!s.developerMode;
@@ -616,6 +618,7 @@
       damageNumbers: byId("damage-numbers").checked,
       towerRanges: byId("tower-ranges").checked,
       lowEffects: byId("low-effects").checked,
+      disableTraitEffects: byId("disable-trait-effects").checked,
       colorblindMode: byId("colorblind-mode").checked,
       skipSummonAnimation: byId("skip-summon-animation").checked,
       developerMode: byId("developer-mode").checked
