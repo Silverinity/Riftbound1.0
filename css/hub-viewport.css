@@ -1209,3 +1209,27 @@ html{scrollbar-gutter:stable}
 @media(max-width:680px){
   #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{font-size:10px!important}
 }
+
+
+/* Overview loadout: enlarge each equipped-tower frame so the full model fits. */
+#hub-home-view .hub-overview-loadout{
+  min-height:184px;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slots{
+  gap:10px;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot{
+  height:112px;
+  padding:2px;
+  overflow:hidden;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+}
+@media(max-width:620px){
+  #hub-home-view .hub-overview-loadout{min-height:0}
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{height:82px}
+}
