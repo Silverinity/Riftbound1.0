@@ -134,7 +134,7 @@ window.setRiftboundTowerCollectionScope=function(scope,options={}){
 function save(){
  state=normalize(state);
  if(storageScope!=="guest")try{localStorage.setItem(scopedCollectionKey(),JSON.stringify(state));}catch(e){console.warn("Could not save tower collection:",e);}
- renderWallet();refreshItemInventory();if(storageScope!=="guest")window.riftboundCloudSaveProfile?.();
+ renderWallet();refreshItemInventory();window.dispatchEvent(new CustomEvent("riftbound:loadout-updated"));if(storageScope!=="guest")window.riftboundCloudSaveProfile?.();
 }
 window.getRiftboundTowerCollectionExport=()=>JSON.parse(JSON.stringify(state));
 window.getRiftboundStoryProgress=()=>({clears:[...state.storyClears],acts:state.storyActClears.map(row=>[...row])});
