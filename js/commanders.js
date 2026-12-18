@@ -66,9 +66,12 @@
     });
     const summary=document.getElementById("hub-selected-commander");
     if(summary)summary.textContent=selected.name.toUpperCase()+" SELECTED";
+    const portrait=document.getElementById("hub-commander-portrait");
+    if(portrait){portrait.src="assets/commanders/"+selected.id+"/"+selected.id+"_portrait.png";portrait.alt="Equipped commander: "+selected.name;}
     if(window.renderRiftboundSkillTree)window.renderRiftboundSkillTree();else renderSkillTree();
     if(storageScope!=="guest"){try{localStorage.setItem(scopedKey(storageKey),selectedId);}catch(error){console.warn("Could not save selected commander:",error);}}
     window.riftboundCloudSaveProfile?.();
+    window.dispatchEvent(new CustomEvent("riftbound:commander-profile-updated"));
   }
   window.setRiftboundCommanderSelection=function(id){
     if(!commanders.some(c=>c.id===id)||window.isRiftboundRunActive?.())return;
@@ -160,7 +163,7 @@
       progression.points-=1;
       if(!progression.commanders[selectedId])progression.commanders[selectedId]={};
       progression.commanders[selectedId][pathId]=current[pathId]+1;
-      saveProgression();if(window.renderRiftboundSkillTree)window.renderRiftboundSkillTree();else renderSkillTree();
+      saveProgression();window.dispatchEvent(new CustomEvent("riftbound:commander-profile-updated"));if(window.renderRiftboundSkillTree)window.renderRiftboundSkillTree();else renderSkillTree();
     }));
   }
 
