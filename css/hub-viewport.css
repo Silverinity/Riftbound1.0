@@ -1026,3 +1026,20 @@ html{scrollbar-gutter:stable}
     min-height:218px;
   }
 }
+
+
+/* Further reduce Enter the Frontier and let it contract in windowed layouts.
+   The previous min-height kept the card oversized when the browser was short. */
+#hub-home-view .hub-feature-play{
+  width:76.5%;
+  height:76.5%;
+  min-height:0;
+  padding:clamp(10px,1vw,14px);
+}
+@media(max-width:680px){
+  #hub-home-view .hub-feature-play{
+    width:100%;
+    height:auto;
+    min-height:0;
+  }
+}
