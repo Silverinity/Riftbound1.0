@@ -788,3 +788,99 @@ html{scrollbar-gutter:stable}
   }
   #hub-summoning-view .summon-banner-art{min-height:200px}
 }
+
+
+/* Stable hub navigation and a genuinely scrollable summoning page. */
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button{
+  border:2px solid #514653!important;
+  background:rgba(35,29,40,.42);
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button:hover{
+  border-color:#76677a!important;
+  background:#29232e;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button.active{
+  border-color:#a18461!important;
+  background:#302638!important;
+  box-shadow:inset 3px 0 0 #d0ad68!important;
+}
+#hub-home-view .hub-feature-play{
+  height:calc(100% - 10px);
+  min-height:250px;
+  align-self:center;
+  padding:clamp(14px,1.35vw,18px);
+}
+#hub-home-view .hub-feature-play .hub-feature-actions{margin-top:auto}
+#hub-home-view .hub-feature-play .hub-feature-actions button{margin-top:10px}
+
+/* Summoning must grow to fit its content; only this view scrolls internally. */
+#hub-screen.hub-view-contained #hub-summoning-view{
+  display:block!important;
+  height:100%;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:0 2px 18px 0;
+  scrollbar-width:thin;
+}
+#hub-summoning-view>.hub-return{
+  position:relative!important;
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 14px!important;
+  transform:none!important;
+}
+#hub-summoning-view #tower-summoning{
+  display:flex!important;
+  flex-direction:column;
+  gap:14px;
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#hub-summoning-view .tower-page-heading{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:64px;
+  margin:0 0 2px;
+  padding:0 0 10px!important;
+}
+#hub-summoning-view .summon-banner{
+  display:grid!important;
+  grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr)!important;
+  height:auto!important;
+  min-height:320px!important;
+  flex:0 0 auto;
+}
+#hub-summoning-view .summon-banner-art{
+  height:auto!important;
+  min-height:320px!important;
+}
+#hub-summoning-view .summon-banner-copy{
+  min-height:320px!important;
+  overflow:visible!important;
+  justify-content:center;
+  padding:clamp(18px,2vw,28px)!important;
+}
+#hub-summoning-view .summon-auto-sell,
+#hub-summoning-view .summon-pity-grid{flex:0 0 auto}
+#hub-summoning-view .summon-pity-grid{margin-bottom:4px}
+@media(max-width:680px){
+  #hub-summoning-view .summon-banner{
+    grid-template-columns:1fr!important;
+    min-height:0!important;
+  }
+  #hub-summoning-view .summon-banner-art{
+    min-height:180px!important;
+    height:180px!important;
+    border-right:0!important;
+    border-bottom:2px solid #66563d!important;
+  }
+  #hub-summoning-view .summon-banner-copy{min-height:0!important;padding:14px!important}
+  #hub-summoning-view .summon-pity-grid{grid-template-columns:1fr!important}
+}
