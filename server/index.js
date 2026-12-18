@@ -391,7 +391,7 @@ function cleanSave(body) {
   let towerCollection;
   if (sourceCollection) {
     const validRarities = ["COMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
-    const validTowerIds = ["archer", "arcane", "cannon", "bank", "skyscraper", "goblin-camp", "vael-zhar"];
+    const validTowerIds = ["archer", "arcane", "cannon", "bank", "skyscraper", "goblin-camp", "vael-zhar", "shadow-assassin", "crossbowman", "pyromancer", "ballista-engineer", "rift-walker", "runesmith", "war-drummer"];
     const ownedUnits = Array.isArray(sourceCollection.owned) ? sourceCollection.owned.slice(0, 1000).flatMap(unit => {
       const towerId = typeof unit === "string" ? unit : unit?.towerId || unit?.id;
       if (!validTowerIds.includes(towerId)) return [];
