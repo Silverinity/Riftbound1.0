@@ -751,13 +751,17 @@ function setWaveStatus(s){document.getElementById("wave-status").textContent=s;}
 function getUnitSupportBuffs(t){
   const buffs={damage:0,attackSpeed:0};
   if(!currentRun?.towers?.length||towerTypes[t.type]?.support)return buffs;
+  const seenSupportUnits=new Set();
   currentRun.towers.forEach(source=>{
     const aura=towerTypes[source.type]?.supportAura;
-    if(!aura)return;
+    if(!aura||seenSupportUnits.has(source.unitUid))return;
     const radius=towerTypes[source.type].range||0;
     if(Math.hypot(source.x-t.x,source.y-t.y)<=radius){
+      seenSupportUnits.add(source.unitUid);
       const levelScale=1+Math.max(0,(source.level||1)-1)*.12;
-      buffs.damage+=(aura.damage||0)*levelScale;buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale;
+      const trait=window.getRiftboundUnitTraitEffects?.(source.unitUid,source.type)||{};
+      buffs.damage+=(aura.damage||0)*levelScale*(1+(trait.damage||0));
+      buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale*(1+(trait.attackSpeed||0));
     }
   });
   return buffs;
@@ -1402,6 +1406,12 @@ function drawProjectiles(){
         ctx.fillStyle="#A88BFF";ctx.beginPath();ctx.arc(p.x,p.y,7*pulse,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#E8DCFF";ctx.beginPath();ctx.arc(p.x-2,p.y-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
       }
+    }else if(p.towerType==="crossbowman"||p.towerType==="ballista-engineer"){
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);
+      ctx.strokeStyle=p.towerType==="ballista-engineer"?"#D6D1B7":"#D7B77B";ctx.lineWidth=p.towerType==="ballista-engineer"?4:2.5;
+      ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.stroke();
+      ctx.fillStyle=p.towerType==="ballista-engineer"?"#E8E2CD":"#E9E0C8";
+      ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(7,-4);ctx.lineTo(7,4);ctx.closePath();ctx.fill();ctx.restore();
     }else if(p.isFireball){
       const pulse=1+Math.sin((p.animationTime||0)*13)*.12;ctx.save();ctx.shadowColor="#FF7134";ctx.shadowBlur=15;
       ctx.fillStyle="#E65C2E";ctx.beginPath();ctx.arc(p.x,p.y,8*pulse,0,Math.PI*2);ctx.fill();
