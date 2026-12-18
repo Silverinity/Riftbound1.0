@@ -624,10 +624,16 @@ html{scrollbar-gutter:stable}
   image-rendering:pixelated;
   image-rendering:crisp-edges;
 }
-#hub-screen:not([hidden]) .hub-nav-button span{display:none!important}
+#hub-screen:not([hidden]) .hub-nav-button span{
+  display:inline!important;
+  min-width:0;
+}
+#hub-screen:not([hidden]) .hub-nav-icon{
+  pointer-events:none;
+}
 #hub-screen:not([hidden]) .hub-nav-button:hover .hub-nav-icon,
 #hub-screen:not([hidden]) .hub-nav-button.active .hub-nav-icon{
-  filter:drop-shadow(0 0 4px rgba(185,154,232,.55));
+  filter:brightness(1.12);
 }
 @media(max-width:680px){
   #hub-screen:not([hidden]) .hub-nav-button{gap:7px}
