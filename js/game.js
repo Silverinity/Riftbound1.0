@@ -749,7 +749,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -1362,7 +1362,7 @@ function drawTowers(){
     }
   });
 }
-function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.globalAlpha=1;}
+function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);if(p.spriteType==="crossbow-impact"||p.spriteType==="crossbow-ability"){const list=p.spriteType==="crossbow-impact"?crossbowmanAnimation.impacts:crossbowmanAnimation.abilities;const sprite=list[p.spriteIndex||0];if(sprite?.complete&&sprite.naturalWidth>0){ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(p.x-14),Math.round(p.y-14),28,28);continue;}}ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.globalAlpha=1;}
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
@@ -2131,6 +2131,7 @@ function updateTowers(dt){
       if(anim.elapsed>=crossbowmanAnimation.attack.length/crossbowmanAnimation.attackFps)t.crossbowmanAnimation=null;
     }
     if(t.crossbowmanAnimation?.mode==="attack")return;
+    if(t.crossbowmanAnimation?.mode==="attack")return;
     // Advance animated attacks and release their projectiles on the authored frame.
     if(t.type==="archer"&&t.archerAnimation?.mode==="attack"){
       const anim=t.archerAnimation;
@@ -2502,6 +2503,7 @@ function updateProjectiles(dt){
       damageEnemy(e,p.damage);
       if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{},radius=(56+(trait.cannonSplash||0))*(1+getCardEffect("splashPct"));currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<radius)damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
       if((p.towerType==="arcane"||p.towerType==="vael-zhar")&&getCardEffect("chainPct")>0){const chained=currentRun.enemies.filter(other=>other!==e&&other.health>0&&Math.hypot(other.x-e.x,other.y-e.y)<=110).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(chained)damageEnemy(chained,p.damage*getCardEffect("chainPct")*getEnemyDamageMultiplier(chained));}
+      if(p.towerType==="crossbowman"){const piercing=(p.pierceRemaining||0)>0;currentRun.vfxParticles.push({x:e.x,y:e.y,vx:0,vy:0,life:.22,maxLife:.22,size:1,color:"#E6BD75",spriteType:piercing?"crossbow-ability":"crossbow-impact",spriteIndex:(p.hitTargets?.length||0)% (piercing?crossbowmanAnimation.abilities.length:crossbowmanAnimation.impacts.length)});}
       if((p.pierceRemaining||0)>0){p.hitTargets=p.hitTargets||[];p.hitTargets.push(e);const next=currentRun.enemies.filter(other=>other!==e&&other.health>0&&!p.hitTargets.includes(other)&&Math.hypot(other.x-e.x,other.y-e.y)<=52).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(next){p.pierceRemaining--;p.target=next;return true;}}
       return false;
     }p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;return true;
