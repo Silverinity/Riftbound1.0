@@ -1452,3 +1452,33 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
     max-height: 54dvh !important;
   }
 }
+
+
+/* RIFTBOUND BATTLE LOADING — static pixel scene, no particle system or canvas loop. */
+.battle-loading-screen{--loading-accent:#83a66c;position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;color:#e7e0d1;background:#080b09;isolation:isolate}
+.battle-loading-screen[hidden]{display:none!important}
+.battle-loading-screen[data-region="ashen"]{--loading-accent:#d17a48;background:#100b09}
+.battle-loading-screen[data-region="frostbound"]{--loading-accent:#83c9e5;background:#080e13}
+.battle-loading-screen[data-region="hollow"]{--loading-accent:#bb7180;background:#10090e}
+.battle-loading-screen[data-region="raid"]{--loading-accent:#a98cdb;background:#0b0912}
+.battle-loading-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-color:inherit;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 8px)}
+.battle-loading-scene:before{content:"";position:absolute;left:-4%;right:-4%;bottom:-1px;height:34%;background:#101a13;clip-path:polygon(0 45%,8% 45%,8% 28%,14% 28%,14% 39%,22% 39%,22% 15%,27% 15%,27% 32%,36% 32%,36% 8%,43% 8%,43% 30%,52% 30%,52% 18%,60% 18%,60% 38%,69% 38%,69% 12%,76% 12%,76% 34%,86% 34%,86% 22%,92% 22%,92% 42%,100% 42%,100% 100%,0 100%)}
+.battle-loading-screen[data-region="ashen"] .battle-loading-scene:before{background:#21130f;clip-path:polygon(0 50%,10% 50%,10% 20%,18% 20%,18% 40%,29% 40%,29% 8%,38% 8%,38% 36%,51% 36%,51% 14%,61% 14%,61% 42%,73% 42%,73% 18%,83% 18%,83% 48%,100% 48%,100% 100%,0 100%)}
+.battle-loading-screen[data-region="frostbound"] .battle-loading-scene:before{background:#101d27}
+.battle-loading-screen[data-region="hollow"] .battle-loading-scene:before{background:#201018;clip-path:polygon(0 48%,12% 48%,12% 8%,19% 8%,19% 48%,34% 48%,34% 0,42% 0,42% 48%,57% 48%,57% 15%,64% 15%,64% 48%,80% 48%,80% 5%,88% 5%,88% 48%,100% 48%,100% 100%,0 100%)}
+.battle-loading-rift{position:absolute;left:50%;top:19%;width:92px;height:190px;transform:translateX(-50%);display:grid;place-items:center}
+.battle-loading-rift:before{content:"";position:absolute;width:3px;height:100%;background:var(--loading-accent);transform:scaleY(var(--rift-growth,.12));transform-origin:center;transition:transform .24s steps(6,end);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.battle-loading-rift i,.battle-loading-rift b{position:absolute;display:block;width:52px;height:3px;background:var(--loading-accent);transform:scaleX(var(--rift-growth,.12));transition:transform .24s steps(6,end)}
+.battle-loading-rift i{top:43%;left:18%;transform-origin:right center;rotate:-31deg}
+.battle-loading-rift b{top:59%;right:18%;transform-origin:left center;rotate:27deg}
+.battle-loading-content{position:relative;z-index:1;width:min(680px,calc(100vw - 36px));margin-top:190px;text-align:center}
+.battle-loading-eyebrow{margin:0 0 13px;color:var(--loading-accent);font:800 9px Arial,sans-serif;letter-spacing:3px}
+.battle-loading-content h1{margin:0;color:#f0e7d4;font:700 clamp(19px,3vw,30px) Georgia,serif;letter-spacing:2px;text-shadow:2px 2px #080808}
+#battle-loading-status{min-height:20px;margin:12px 0 20px;color:#c5bca9;font:700 12px Arial,sans-serif;letter-spacing:1px}
+.battle-loading-progress{display:flex;align-items:center;gap:14px;width:min(540px,100%);margin:0 auto}
+.battle-loading-blocks{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;flex:1;height:18px;padding:4px;background:#090a09;border:2px solid #625b4b;box-shadow:inset 0 0 0 1px #171713}
+.battle-loading-blocks i{display:block;background:#25251f;border:1px solid #38372c}
+.battle-loading-blocks i.filled{background:var(--loading-accent);border-color:color-mix(in srgb,var(--loading-accent),#fff 24%)}
+#battle-loading-percent{min-width:42px;color:#eee4d0;font:800 12px Arial,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.battle-loading-tip{margin:24px auto 0;color:#a79e8d;font:700 10px Arial,sans-serif;letter-spacing:.35px;line-height:1.6}
+@media(max-width:600px){.battle-loading-rift{top:13%;height:160px}.battle-loading-content{margin-top:150px}.battle-loading-eyebrow{font-size:8px;letter-spacing:2px}.battle-loading-content h1{font-size:clamp(16px,5vw,23px)}#battle-loading-status{font-size:10px}.battle-loading-progress{gap:8px}.battle-loading-blocks{gap:2px;height:16px}.battle-loading-tip{font-size:9px;margin-top:18px}}
