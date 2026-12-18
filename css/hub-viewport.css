@@ -1,0 +1,293 @@
+/* VIEWPORT-FIT COMMAND SANCTUM
+   Only Overview, Trait Hall and Summoning use a fixed, no-page-scroll layout.
+   Other hub screens retain their existing document flow. */
+#hub-screen.hub-view-contained{
+  display:flex!important;flex-direction:column;
+  width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;
+}
+#hub-screen.hub-view-contained[hidden]{display:none!important}
+#hub-screen.hub-view-contained>.hub-topbar{
+  flex:0 0 64px;height:64px;min-height:64px;padding:0 clamp(14px,2.4vw,34px);
+}
+#hub-screen.hub-view-contained>.hub-layout{
+  flex:1 1 auto;min-height:0;height:calc(100dvh - 64px);overflow:hidden;
+  grid-template-columns:clamp(190px,18vw,224px) minmax(0,1fr);
+}
+#hub-screen.hub-view-contained .hub-sidebar{
+  min-height:0;height:100%;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  padding:clamp(14px,2.2vh,26px) 12px;
+}
+#hub-screen.hub-view-contained .hub-sidebar-bottom{flex:0 0 auto}
+#hub-screen.hub-view-contained .hub-main{
+  min-width:0;min-height:0;height:100%;overflow:hidden;
+  padding:clamp(12px,2.2vh,24px) clamp(14px,2.2vw,30px);
+}
+#hub-screen.hub-view-contained .hub-view{
+  width:min(100%,1500px);height:100%;min-height:0;margin:0 auto;overflow:hidden;
+}
+#hub-screen.hub-view-contained .hub-return{
+  min-height:34px;margin:0 0 9px;padding:7px 12px;
+}
+#hub-screen.hub-view-contained .hub-view>h1{margin-top:5px}
+#hub-screen.hub-view-contained .hub-intro{margin-top:8px;line-height:1.45}
+
+/* OVERVIEW */
+#hub-screen.hub-view-contained #hub-home-view{
+  display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  align-content:stretch;gap:0;
+}
+#hub-home-view>.hub-eyebrow{font-size:clamp(9px,.8vw,11px);letter-spacing:1.5px}
+#hub-home-view>h1{
+  margin:5px 0 0!important;font-size:clamp(30px,3.3vw,48px)!important;
+  line-height:1.02!important;letter-spacing:1px!important;
+}
+#hub-home-view>.hub-intro{max-width:760px;margin:8px 0 0!important;font-size:clamp(12px,.95vw,15px)!important}
+#hub-home-view .hub-feature-grid{
+  min-height:0;margin:clamp(12px,2vh,20px) 0 0!important;
+  grid-template-columns:1.18fr 1fr 1fr;gap:0;overflow:hidden;
+  border-top:1px solid rgba(190,157,111,.3);border-bottom:1px solid rgba(190,157,111,.24);
+}
+#hub-home-view .hub-feature{
+  min-width:0;min-height:0;height:100%;padding:clamp(12px,1.5vw,21px);
+  overflow:hidden;border-right:1px solid rgba(190,157,111,.22);
+}
+#hub-home-view .hub-feature:last-child{border-right:0}
+#hub-home-view .hub-feature-play{grid-column:auto}
+#hub-home-view .hub-feature-icon{font-size:25px!important}
+#hub-home-view .hub-feature h2{margin-top:7px;font-size:clamp(15px,1.25vw,19px)!important;line-height:1.25}
+#hub-home-view .hub-feature p{margin-top:8px;font-size:clamp(11px,.85vw,13px)!important;line-height:1.45!important}
+#hub-home-view .hub-feature button{min-height:36px;margin-top:12px;padding:8px 10px;font-size:10px!important}
+#hub-home-view .hub-feature-play .hub-feature-actions{margin-top:auto}
+#hub-home-view .hub-feature-play .hub-feature-actions button{margin-top:12px}
+#hub-home-view .hub-bottom-note{margin-top:12px;padding-top:9px;font-size:9px}
+
+/* TRAIT HALL */
+#hub-screen.hub-view-contained #hub-traits-view{
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:0;
+}
+#hub-traits-view #trait-collection{
+  display:grid!important;grid-template-rows:auto auto minmax(0,1fr);
+  gap:clamp(6px,1vh,10px)!important;min-height:0;height:100%;overflow:hidden;
+}
+#hub-traits-view .trait-heading{
+  min-height:0;margin:0!important;padding:0 0 8px!important;
+  align-items:center!important;gap:10px!important;
+}
+#hub-traits-view .trait-heading .prep-eyebrow{margin:0;font-size:9px!important}
+#hub-traits-view .trait-heading h2{margin:3px 0!important;font-size:clamp(18px,1.7vw,25px)!important}
+#hub-traits-view .trait-heading p:last-child{font-size:11px!important;line-height:1.35!important}
+#hub-traits-view .trait-heading>span{padding:5px 7px!important;font-size:9px!important;white-space:nowrap}
+#hub-traits-view .tower-trait-overview{margin:0!important}
+#hub-traits-view .tower-trait-overview>div{padding:5px 10px!important;gap:8px!important}
+#hub-traits-view .tower-trait-overview strong{font-size:19px!important}
+#hub-traits-view .tower-trait-overview span{font-size:9px!important}
+#hub-traits-view .trait-summon-layout{
+  min-height:0;height:100%;overflow:hidden;
+  grid-template-columns:minmax(0,1.45fr) minmax(235px,.8fr)!important;
+}
+#hub-traits-view .trait-summon-stage,
+#hub-traits-view .trait-roll-panel{
+  min-height:0;min-width:0;overflow:hidden;
+  padding:clamp(9px,1.3vw,17px)!important;
+}
+#hub-traits-view .trait-stage-top{padding-bottom:7px!important;font-size:9px!important}
+#hub-traits-view .tower-trait-selected{min-height:0;margin:9px 0!important;padding:9px!important;gap:12px!important}
+#hub-traits-view .tower-trait-selected-art{width:76px!important;height:76px!important;flex:0 0 76px!important}
+#hub-traits-view .tower-trait-selected h3{font-size:18px!important;line-height:1.2}
+#hub-traits-view .tower-trait-selected p{font-size:11px!important}
+#hub-traits-view .tower-trait-selected small{font-size:9px!important}
+#hub-traits-view .tower-trait-slot-wrap{margin-top:7px!important}
+#hub-traits-view .tower-trait-slot-wrap>.prep-eyebrow{margin-bottom:5px;font-size:9px!important}
+#hub-traits-view .trait-slot-filled,
+#hub-traits-view .trait-empty-slot{min-height:62px!important;padding:8px!important}
+#hub-traits-view .trait-slot-symbol{width:34px!important;height:34px!important;flex:0 0 34px}
+#hub-traits-view .trait-slot-filled{gap:8px!important}
+#hub-traits-view .trait-slot-filled strong{font-size:12px!important}
+#hub-traits-view .trait-slot-filled em{font-size:10px!important;line-height:1.25}
+#hub-traits-view .trait-slot-filled button{margin-left:auto;padding:6px 7px!important;font-size:9px!important}
+#hub-traits-view .trait-empty-slot span{font-size:20px!important}
+#hub-traits-view .trait-empty-slot strong{font-size:11px!important}
+#hub-traits-view .trait-empty-slot small{font-size:9px!important}
+#hub-traits-view .trait-stage-actions{margin-top:auto!important;padding-top:8px!important;gap:7px!important}
+#hub-traits-view .trait-stage-actions button{padding:7px 9px!important;font-size:9px!important}
+#hub-traits-view .trait-stage-actions span{font-size:9px!important}
+#hub-traits-view .trait-roll-panel{display:flex;flex-direction:column;gap:5px}
+#hub-traits-view .trait-roll-panel>.prep-eyebrow{margin:0;font-size:9px!important}
+#hub-traits-view .trait-roll-panel h3{margin:0!important;font-size:19px!important}
+#hub-traits-view .trait-roll-count{margin:3px 0!important;padding:7px 9px!important}
+#hub-traits-view .trait-roll-count strong{font-size:24px!important}
+#hub-traits-view .trait-roll-count span{font-size:9px!important}
+#hub-traits-view #tower-trait-roll{min-height:40px!important;font-size:10px!important}
+#hub-traits-view .trait-roll-lock{margin:0!important;font-size:10px!important;line-height:1.3!important}
+#hub-traits-view .trait-pity-block{margin:3px 0 0!important;padding:7px!important}
+#hub-traits-view .trait-pity-heading{font-size:9px!important}
+#hub-traits-view .trait-pity-block small{font-size:9px!important;line-height:1.25}
+#hub-traits-view .trait-pity-track{margin:5px 0!important}
+#hub-traits-view .trait-roll-total{margin-top:auto!important;padding-top:6px!important;font-size:9px!important}
+
+/* SUMMONING */
+#hub-screen.hub-view-contained #hub-summoning-view{
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:0;
+}
+#hub-summoning-view #tower-summoning{
+  min-height:0;height:100%;overflow:hidden;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:clamp(6px,1vh,10px)!important;
+}
+#hub-summoning-view .tower-page-heading{
+  min-height:0;padding:0 0 7px!important;align-items:center!important;
+}
+#hub-summoning-view .tower-page-heading .prep-eyebrow{font-size:9px!important}
+#hub-summoning-view .tower-page-heading h2{margin:3px 0!important;font-size:clamp(19px,1.8vw,26px)!important}
+#hub-summoning-view .tower-page-heading p:last-child{font-size:11px!important;line-height:1.35!important}
+#hub-summoning-view .tower-collection-count{min-width:100px!important;padding:5px 9px!important}
+#hub-summoning-view .tower-collection-count strong{font-size:20px!important}
+#hub-summoning-view .tower-collection-count span{font-size:9px!important}
+#hub-summoning-view .summon-banner{
+  min-height:0;height:100%;grid-template-columns:minmax(145px,.55fr) minmax(0,1.45fr)!important;
+}
+#hub-summoning-view .summon-banner-art{min-height:0;height:100%;border-right:2px solid #66563d!important;border-bottom:0!important}
+#hub-summoning-view .summon-gate{width:92px!important;height:118px!important;border-width:7px!important}
+#hub-summoning-view .summon-gate span{font-size:48px!important}
+#hub-summoning-view .summon-banner-copy{
+  min-width:0;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(10px,1.6vw,20px)!important;
+}
+#hub-summoning-view .summon-banner-copy .prep-eyebrow{font-size:9px!important}
+#hub-summoning-view .summon-banner-copy h3{margin:4px 0!important;font-size:clamp(17px,1.8vw,25px)!important}
+#hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow){font-size:11px!important;line-height:1.4!important}
+#hub-summoning-view .summon-odds{gap:4px!important;margin:9px 0!important}
+#hub-summoning-view .summon-odds div{padding:6px 3px!important}
+#hub-summoning-view .summon-odds span{font-size:9px!important}
+#hub-summoning-view .summon-odds strong{font-size:12px!important}
+#hub-summoning-view .summon-actions{gap:6px!important}
+#hub-summoning-view .summon-actions button{min-height:42px!important;padding:6px!important;font-size:10px!important}
+#hub-summoning-view .summon-actions button small{font-size:9px!important}
+#hub-summoning-view .summon-disclaimer{margin-top:6px!important;font-size:9px!important;line-height:1.3!important}
+#hub-summoning-view .summon-auto-sell{position:relative;min-height:0}
+#hub-summoning-view .summon-auto-sell-trigger{min-height:38px;padding:6px 10px!important}
+#hub-summoning-view .summon-auto-sell-trigger small{font-size:9px!important}
+#hub-summoning-view .summon-auto-sell-trigger strong{font-size:11px!important}
+#hub-summoning-view .summon-auto-sell-trigger em{font-size:9px!important}
+#hub-summoning-view .summon-auto-sell-panel{
+  position:absolute;z-index:15;left:0;right:0;bottom:calc(100% + 4px);
+  max-height:min(38dvh,260px);overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 -8px 24px rgba(0,0,0,.45);
+}
+#hub-summoning-view .summon-pity-grid{grid-template-columns:1fr 1fr!important;gap:7px!important}
+#hub-summoning-view .summon-pity{min-height:0;padding:7px 9px!important}
+#hub-summoning-view .summon-pity span{font-size:9px!important}
+#hub-summoning-view .summon-pity strong{font-size:13px!important}
+#hub-summoning-view .summon-pity-track{margin:5px 0!important}
+#hub-summoning-view .summon-pity small{font-size:9px!important;line-height:1.25!important}
+
+/* Short desktop windows */
+@media(max-height:720px) and (min-width:681px){
+  #hub-screen.hub-view-contained>.hub-topbar{flex-basis:56px;height:56px;min-height:56px}
+  #hub-screen.hub-view-contained>.hub-layout{height:calc(100dvh - 56px)}
+  #hub-screen.hub-view-contained .hub-main{padding-top:8px;padding-bottom:8px}
+  #hub-screen.hub-view-contained .hub-sidebar{padding-top:10px;padding-bottom:10px}
+  #hub-home-view .hub-feature-grid{margin-top:8px!important}
+  #hub-home-view .hub-feature{padding:10px!important}
+  #hub-home-view .hub-bottom-note{margin-top:6px;padding-top:5px}
+  #hub-traits-view .tower-trait-selected-art{width:60px!important;height:60px!important;flex-basis:60px!important}
+  #hub-summoning-view .summon-banner-copy{padding:8px 12px!important}
+}
+
+/* Narrow screens: keep the selected screen fixed while the navigation stays swipeable. */
+@media(max-width:680px){
+  #hub-screen.hub-view-contained>.hub-topbar{flex-basis:54px;height:54px;min-height:54px;padding:0 10px}
+  #hub-screen.hub-view-contained>.hub-layout{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    height:calc(100dvh - 54px);
+  }
+  #hub-screen.hub-view-contained .hub-sidebar{
+    width:100%;height:auto;max-height:48px;min-height:0;
+    display:flex;flex-direction:row;gap:4px;padding:4px 6px;
+    overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+  }
+  #hub-screen.hub-view-contained .hub-nav-button{flex:0 0 auto;min-height:34px;padding:5px 9px;font-size:9px!important}
+  #hub-screen.hub-view-contained .hub-main{padding:7px 9px;min-height:0}
+  #hub-screen.hub-view-contained .hub-return{min-height:29px;margin-bottom:5px;padding:5px 8px;font-size:9px!important}
+  #hub-home-view>h1{font-size:clamp(23px,6vw,34px)!important}
+  #hub-home-view>.hub-intro{font-size:11px!important}
+  #hub-home-view .hub-feature-grid{grid-template-columns:1fr 1fr;margin-top:7px!important}
+  #hub-home-view .hub-feature-play{grid-column:1/-1}
+  #hub-home-view .hub-feature{padding:8px!important}
+  #hub-home-view .hub-feature-icon{display:none!important}
+  #hub-home-view .hub-feature-kicker{font-size:8px!important}
+  #hub-home-view .hub-feature h2{margin-top:3px;font-size:12px!important}
+  #hub-home-view .hub-feature p{margin-top:4px;font-size:10px!important;line-height:1.3!important}
+  #hub-home-view .hub-feature button{min-height:30px;margin-top:6px;padding:5px 7px;font-size:9px!important}
+  #hub-home-view .hub-bottom-note{margin-top:5px;padding-top:4px;font-size:8px}
+  #hub-traits-view .trait-heading{padding-bottom:5px!important}
+  #hub-traits-view .trait-heading h2{font-size:16px!important}
+  #hub-traits-view .trait-heading p:last-child{font-size:9px!important}
+  #hub-traits-view .trait-heading>span{font-size:8px!important}
+  #hub-traits-view .trait-summon-layout{grid-template-columns:minmax(0,1.25fr) minmax(112px,.75fr)!important}
+  #hub-traits-view .trait-summon-stage,
+  #hub-traits-view .trait-roll-panel{padding:7px!important}
+  #hub-traits-view .tower-trait-selected{gap:6px!important;padding:6px!important}
+  #hub-traits-view .tower-trait-selected-art{width:46px!important;height:46px!important;flex-basis:46px!important}
+  #hub-traits-view .tower-trait-selected h3{font-size:12px!important}
+  #hub-traits-view .tower-trait-selected small,
+  #hub-traits-view .tower-trait-selected p{font-size:9px!important}
+  #hub-traits-view .trait-slot-filled{flex-wrap:wrap}
+  #hub-traits-view .trait-slot-filled button{font-size:8px!important}
+  #hub-traits-view .trait-stage-actions{flex-wrap:wrap}
+  #hub-traits-view .trait-stage-actions span{display:none}
+  #hub-traits-view .trait-stage-actions button{font-size:8px!important}
+  #hub-traits-view .trait-roll-panel h3{font-size:13px!important}
+  #hub-traits-view .trait-roll-count{display:block;padding:5px!important}
+  #hub-traits-view .trait-roll-count strong{font-size:18px!important}
+  #hub-traits-view .trait-roll-count span{display:block;font-size:8px!important}
+  #hub-traits-view .trait-roll-lock{font-size:8px!important}
+  #hub-traits-view .trait-pity-heading{font-size:8px!important;flex-wrap:wrap}
+  #hub-traits-view .trait-pity-block small{font-size:8px!important}
+  #hub-traits-view #tower-trait-roll{min-height:34px!important;padding:5px!important;font-size:8px!important}
+  #hub-summoning-view .tower-page-heading h2{font-size:17px!important}
+  #hub-summoning-view .tower-page-heading p:last-child{font-size:9px!important}
+  #hub-summoning-view .tower-collection-count{min-width:66px!important;padding:4px!important}
+  #hub-summoning-view .tower-collection-count strong{font-size:16px!important}
+  #hub-summoning-view .tower-collection-count span{font-size:8px!important}
+  #hub-summoning-view .summon-banner{grid-template-columns:76px minmax(0,1fr)!important}
+  #hub-summoning-view .summon-gate{width:48px!important;height:74px!important;border-width:4px!important}
+  #hub-summoning-view .summon-gate span{font-size:28px!important}
+  #hub-summoning-view .summon-banner-copy{padding:7px!important}
+  #hub-summoning-view .summon-banner-copy h3{font-size:13px!important}
+  #hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow){font-size:9px!important}
+  #hub-summoning-view .summon-odds{gap:2px!important;margin:5px 0!important}
+  #hub-summoning-view .summon-odds span{font-size:7px!important}
+  #hub-summoning-view .summon-odds strong{font-size:10px!important}
+  #hub-summoning-view .summon-actions button{font-size:8px!important}
+  #hub-summoning-view .summon-disclaimer{font-size:8px!important}
+  #hub-summoning-view .summon-pity{padding:5px!important}
+  #hub-summoning-view .summon-pity span{font-size:8px!important}
+  #hub-summoning-view .summon-pity strong{font-size:11px!important}
+  #hub-summoning-view .summon-pity small{font-size:8px!important}
+}
+@media(max-width:380px){
+  #hub-home-view .hub-bottom-note span:last-child{display:none}
+  #hub-traits-view .trait-heading>span{display:none}
+  #hub-traits-view .trait-slot-filled em{display:none}
+}
+@media(max-height:560px){
+  #hub-screen.hub-view-contained>.hub-topbar{flex-basis:46px;height:46px;min-height:46px}
+  #hub-screen.hub-view-contained>.hub-layout{height:calc(100dvh - 46px)}
+  #hub-screen.hub-view-contained .hub-main{padding-top:4px;padding-bottom:4px}
+  #hub-screen.hub-view-contained .hub-sidebar{padding-top:5px;padding-bottom:5px}
+  #hub-screen.hub-view-contained .hub-return{min-height:24px;margin-bottom:3px}
+  #hub-home-view>.hub-eyebrow{font-size:8px!important}
+  #hub-home-view>h1{font-size:25px!important}
+  #hub-home-view>.hub-intro{margin-top:3px!important}
+  #hub-home-view .hub-feature-grid{margin-top:4px!important}
+  #hub-home-view .hub-feature p{font-size:9px!important}
+  #hub-home-view .hub-bottom-note{display:none}
+  #hub-traits-view .trait-heading{padding-bottom:3px!important}
+  #hub-traits-view .tower-trait-selected{margin:4px 0!important}
+  #hub-traits-view .trait-pity-block{padding:4px!important}
+  #hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow),
+  #hub-summoning-view .summon-disclaimer{display:none!important}
+}
