@@ -1535,3 +1535,36 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 #result-replay,#act-reward-replay{display:block;width:min(100%,280px);min-height:44px;margin:10px auto 0;padding:12px 18px;background:rgba(168,139,199,.12);border:1px solid rgba(216,192,255,.62);color:#E9DDF5;font-weight:800;letter-spacing:1.6px;cursor:pointer;}
 #result-replay:hover,#act-reward-replay:hover{background:rgba(168,139,199,.24);border-color:#D8C0FF;}
 #result-continue,#act-reward-continue{display:block;width:min(100%,280px);margin:10px auto 0;}
+
+
+/* Larger, easier-to-read expedition loading information. */
+.battle-loading-content{
+  width:min(880px,calc(100vw - 40px));
+  margin-top:min(260px,29vh);
+}
+.battle-loading-status{font-size:15px!important;letter-spacing:1.2px!important}
+.battle-loading-progress{width:min(700px,100%)}
+.battle-loading-first-load{
+  max-width:700px;
+  margin-top:22px;
+  padding:14px 20px;
+  font-size:12px;
+  line-height:1.75;
+  letter-spacing:.7px;
+}
+.battle-loading-tip{
+  max-width:760px;
+  margin-top:18px;
+  padding:12px 18px;
+  border:1px solid color-mix(in srgb,var(--loading-accent),transparent 72%);
+  background:rgba(5,6,8,.68);
+  color:#e4d8c3;
+  font-size:14px;
+  line-height:1.65;
+  letter-spacing:.45px;
+}
+@media(max-width:600px){
+  .battle-loading-content{width:calc(100vw - 28px);margin-top:190px}
+  .battle-loading-first-load{font-size:10px;padding:10px 12px}
+  .battle-loading-tip{font-size:11px;padding:10px 12px}
+}
