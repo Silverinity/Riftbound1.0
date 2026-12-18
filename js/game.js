@@ -636,7 +636,7 @@ function createNewRun(){
     encounter:{id:"bear-cave",name:"Bear Cave",kind:"ENCOUNTER",bossId:null},defeatedBosses:[],
     stats:{damageDealt:0,damageTaken:0,goldSpent:0,enemiesKilled:0,wavesCompleted:0,bossesDefeated:0},
     devInvincible:false,devGameSpeed:1,campsiteRestUsed:false,spectralAllies:[],
-    abilityCooldown:0,commanderCastTimer:0,bastionTimer:0,markedEnemy:null,markedTimer:0,abilityEffects:[]
+    abilityCooldown:0,commanderCastTimer:0,bastionTimer:0,markedEnemy:null,markedTimer:0,abilityEffects:[],scorchedGround:[]
   };
 }
 function startNewRun(startArea=1,startAct=1,options={}){
@@ -794,6 +794,18 @@ function environmentPalette(){
   if(currentRun.area===3)return {ground:"#26313C",textureA:"#344352",textureB:"#1D2935",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#1A2730",tree:"#344B5A",treeLight:"#607D91",trunk:"#52616D"};
   return {ground:"#263B2B",textureA:"#304632",textureB:"#203326",pathDark:"#382C29",path:"#776047",pathEdge:"#9B8060",treeDark:"#17251B",tree:"#315438",treeLight:"#426443",trunk:"#64472F"};
 }
+function drawScorchedGround(){
+  if(!currentRun?.scorchedGround?.length)return;
+  const now=performance.now()/180;
+  currentRun.scorchedGround.forEach(zone=>{
+    const fade=Math.min(1,zone.life/.65);
+    ctx.save();ctx.globalAlpha=.5*fade;ctx.fillStyle="#6D2418";ctx.strokeStyle="#D65B25";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(zone.x,zone.y+5,zone.radius,zone.radius*.58,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.globalAlpha=.75*fade;ctx.fillStyle="#F08A32";
+    for(let i=0;i<5;i++){const angle=i*2.399+now;const x=zone.x+Math.cos(angle)*zone.radius*.58,y=zone.y+Math.sin(angle)*zone.radius*.34;const flicker=5+Math.abs(Math.sin(now+i))*5;ctx.beginPath();ctx.moveTo(x-3,y+5);ctx.lineTo(x,y-flicker);ctx.lineTo(x+3,y+5);ctx.closePath();ctx.fill();}
+    ctx.restore();
+  });
+}
 function drawBattlefield(){
   if(currentRun?.raid)ensureRaidMapLoaded();
   else ensureAreaBackgroundLoaded(currentRun?.area||1);
@@ -826,6 +838,7 @@ function drawBattlefield(){
   }
   // Keep the route and all interactive game elements above the background artwork.
   drawPath();
+  drawScorchedGround();
   // Illustrated map backgrounds provide the terrain; the fortress remains a separate model.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
   if (!illustratedStoryMap) drawPortal();
@@ -1808,7 +1821,22 @@ function updateEnemies(dt){
     }
   });
   currentRun.spawnBatches=currentRun.spawnBatches.filter(batch=>batch.queue.length>0);
+  currentRun.scorchedGround=(currentRun.scorchedGround||[]).filter(zone=>{
+    zone.life-=dt;zone.tickTimer=(zone.tickTimer||0)-dt;
+    if(zone.life<=0)return false;
+    if(zone.tickTimer<=0){
+      zone.tickTimer=.5;
+      currentRun.enemies.forEach(enemy=>{
+        if(enemy.rewarded||enemy.health<=0||Math.hypot(enemy.x-zone.x,enemy.y-zone.y)>zone.radius)return;
+        const damage=Math.min(enemy.health,3.5);
+        enemy.health-=damage;currentRun.stats.damageDealt+=damage;enemy.hitFlash=.08;
+        if(enemy.health<=0&&!enemy.rewarded)damageEnemy(enemy,0,false);
+      });
+    }
+    return true;
+  });
   currentRun.enemies.forEach(e=>{
+    e.scorchTrailCooldown=Math.max(0,(e.scorchTrailCooldown||0)-dt);
     e.animationTime=(e.animationTime||0)+dt;
     e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);
     if(e.burnTimer>0){
@@ -1990,6 +2018,13 @@ function damageEnemy(e,dmg,applyPassive=true){
   if(applyPassive&&dmg>0&&Math.random()<Math.min(.9,(getRunCommanderId()==="pyromancer"?.25:0)+(bonuses.burnChance||0)+(trait.burnChance||0))) {
     e.burnTimer=Math.max(e.burnTimer||0,4+(trait.burnDuration||0)+(bonuses.burnDuration||0));
     e.burnDamage=6+(bonuses.burnDamage||0);
+    if(getRunCommanderId()==="pyromancer"&&bonuses.scorchedEarth&&(e.scorchTrailCooldown||0)<=0){
+      currentRun.scorchedGround=currentRun.scorchedGround||[];
+      const nearby=currentRun.scorchedGround.find(zone=>Math.hypot(zone.x-e.x,zone.y-e.y)<30);
+      if(nearby){nearby.life=Math.max(nearby.life,3.5);nearby.tickTimer=Math.min(nearby.tickTimer||0,.15);}
+      else{currentRun.scorchedGround.push({x:e.x,y:e.y,radius:38,life:3.5,maxLife:3.5,tickTimer:.35});if(currentRun.scorchedGround.length>10)currentRun.scorchedGround.shift();}
+      e.scorchTrailCooldown=1.5;
+    }
   }
   if(applyPassive&&dmg>0&&trait.slowChance&&Math.random()<trait.slowChance){e.slowTimer=Math.max(e.slowTimer||0,2);e.slowFactor=.75;}
   if(e.health<=0&&!e.rewarded){
