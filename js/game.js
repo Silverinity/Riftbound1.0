@@ -770,15 +770,15 @@ function getTowerStats(t){
   const base=towerTypes[t.type],u=t.upgrades||{damage:0,range:0,speed:0};
   if(base.economy||base.summoner||base.support)return {...base,damage:0,range:base.range||0,fireRate:0,cooldown:Infinity};
   if(t.type==="vael-zhar"){
-    const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+    const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},support=getUnitSupportBuffs(t);
     const baseRange=300,baseCooldown=evolved?1.65:3.45;
     const upgradedRange=baseRange+(u.range||0)*22;
     const upgradedCooldown=Math.max(.18,baseCooldown-(u.speed||0)*.16);
-    const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0))*(1+getCardEffect("attackSpeedPct",t));
+    const fireRate=(1/upgradedCooldown)*(1+(trait.attackSpeed||0)+support.attackSpeed)*(1+getCardEffect("attackSpeedPct",t));
     const wavesClearedThisAct=Math.max(0,currentRun.currentWave-(currentRun.waveActive?1:0));
     const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,wavesClearedThisAct));
     const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
-    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0))*(1+cardDamage),range:upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t)),fireRate,cooldown:1/fireRate};
+    return {...base,damage:(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)+support.damage)*(1+cardDamage),range:upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t)),fireRate,cooldown:1/fireRate};
   }
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
