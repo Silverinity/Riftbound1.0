@@ -438,7 +438,12 @@ function chooseRarity(){
  const n=Math.random()*100;return n<1?"MYTHIC":n<8?"LEGENDARY":n<30?"EPIC":"RARE";
 }
 function summonOne(){
- const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity&&t.id!=="vael-zhar"),tower=pool[Math.floor(Math.random()*pool.length)];
+ const rarity=chooseRarity(),pool=catalogue.filter(t=>t.rarity===rarity&&t.id!=="vael-zhar");
+ let tower;
+ if(rarity==="MYTHIC"){
+  const featured=getHourlyFeaturedMythic(),alternatives=pool.filter(t=>t.id!==featured?.id);
+  tower=featured&&Math.random()<0.5?featured:alternatives.length?alternatives[Math.floor(Math.random()*alternatives.length)]:pool[Math.floor(Math.random()*pool.length)];
+ }else tower=pool[Math.floor(Math.random()*pool.length)];
  const created={uid:"unit-"+state.nextUnitId++,towerId:tower.id};state.totalSummons++;
  const autoSold=state.autoSell.rarities.includes(rarity);
  if(autoSold)state.walletGold+=SELL_VALUES[rarity]||0;else state.owned.push(created);
