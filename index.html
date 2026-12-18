@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/menu.css?v=responsive-type-1">
     <link rel="stylesheet" href="css/settings.css?v=responsive-type-1">
-    <link rel="stylesheet" href="css/game.css?v=responsive-type-1">
+    <link rel="stylesheet" href="css/game.css?v=battle-loading-1">
     <link rel="stylesheet" href="css/devpanel.css?v=responsive-type-1">
     <link rel="stylesheet" href="css/commanders.css?v=pyromancer-art-1">
     <link rel="stylesheet" href="css/progression.css?v=responsive-type-1">
@@ -263,6 +263,16 @@
 
     <!-- BATTLEFIELD -->
     <section id="game-screen" class="game-screen" hidden>
+        <div id="battle-loading-screen" class="battle-loading-screen" data-region="verdant" hidden role="status" aria-live="polite">
+            <div class="battle-loading-scene" aria-hidden="true"><div class="battle-loading-rift" id="battle-loading-rift"><i></i><b></b></div></div>
+            <div class="battle-loading-content">
+                <p class="battle-loading-eyebrow">RIFTBOUND · EXPEDITION INITIALISATION</p>
+                <h1 id="battle-loading-title">VERDANT WOODS · ACT 1</h1>
+                <p id="battle-loading-status">Opening the Rift...</p>
+                <div class="battle-loading-progress" aria-label="Loading progress"><div id="battle-loading-blocks" class="battle-loading-blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="battle-loading-percent">0%</strong></div>
+                <p id="battle-loading-tip" class="battle-loading-tip">TIP: Support towers boost everything around them.</p>
+            </div>
+        </div>
         <header class="battle-topbar">
             <div class="battle-region">
                 <span>REGION 01 · VERDANT WOODS</span>
@@ -486,7 +496,7 @@
     <script src="js/tower-collection.js?v=tower-tags-2"></script>
     <script src="js/tutorial.js?v=got-it-dismiss-3"></script>
     <script src="js/card-draft.js?v=card-draft-3"></script>
-    <script src="js/game.js?v=pyromancer-fixes-1"></script>
+    <script src="js/game.js?v=battle-loading-1"></script>
     <script src="js/main.js?v=preload-on-play-1"></script>
     <script src="js/raids.js?v=raid-story-selector-2"></script>
     <script src="js/commander-audio.js?v=rift-tear-audio-2"></script>
