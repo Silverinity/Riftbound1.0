@@ -791,18 +791,31 @@ html{scrollbar-gutter:stable}
 
 
 /* Stable hub navigation and a genuinely scrollable summoning page. */
+#hub-screen:not([hidden]) .hub-sidebar{
+  gap:7px;
+}
 #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button{
   border:2px solid #514653!important;
   background:rgba(35,29,40,.42);
+  transition:transform 150ms ease,border-color 150ms ease,background-color 150ms ease,box-shadow 150ms ease;
 }
 #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button:hover{
   border-color:#76677a!important;
   background:#29232e;
+  transform:translateX(3px);
 }
 #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button.active{
   border-color:#a18461!important;
   background:#302638!important;
   box-shadow:inset 3px 0 0 #d0ad68!important;
+}
+@media(max-width:680px){
+  #hub-screen:not([hidden]) .hub-sidebar{gap:6px}
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button:hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button{transition:none}
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button:hover{transform:none}
 }
 #hub-home-view .hub-feature-play{
   height:calc(100% - 10px);
