@@ -496,7 +496,7 @@ app.post("/api/traits/redeem", async (req, res) => {
   const auth = await verifiedSaveUser(req);
   if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
   const code = typeof req.body?.code === "string" ? req.body.code.trim().toUpperCase() : "";
-  const rewards = { "RIFTBOUND-ROLLTEST": { type: "rolls", amount: 100 }, "TESTING": { type: "rolls", amount: 25 }, "RICH": { type: "gems", amount: 10000 } };
+  const rewards = { "RIFTBOUND-ROLLTEST": { type: "rolls", amount: 100 }, "TESTING": { type: "rolls", amount: 25 }, "TAGS": { type: "rolls", amount: 150 }, "RICH": { type: "gems", amount: 10000 } };
   if (!Object.hasOwn(rewards, code)) return res.status(400).json({ ok: false, error: "invalid-code" });
   let client;
   try {
