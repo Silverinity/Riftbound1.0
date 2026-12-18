@@ -26,6 +26,8 @@
 #hub-screen.hub-view-contained .hub-view{
   width:min(100%,1500px);height:100%;min-height:0;margin:0 auto;overflow:hidden;
 }
+#hub-screen.hub-view-contained .hub-view[hidden]{display:none!important}
+
 #hub-screen.hub-view-contained .hub-return{
   min-height:34px;margin:0 0 9px;padding:7px 12px;
 }
