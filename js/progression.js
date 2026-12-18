@@ -182,7 +182,7 @@
   window.devRiftboundGrantClassXP=function(id,amount){return window.awardRiftboundClassXP(id,amount);};
   window.devRiftboundGrantSkillPoints=function(id,amount){
     if(!CLASS_IDS.includes(id))return false;
-    const c=classData(id);c.skillPoints=Math.min(100000,c.skillPoints+Math.max(0,Math.floor(Number(amount)||0)));save();return c.skillPoints;
+    const c=classData(id);c.skillPoints=Math.min(100000,c.skillPoints+Math.max(0,Math.floor(Number(amount)||0)));save();window.dispatchEvent(new Event("riftbound:skill-points-updated"));return c.skillPoints;
   };
   window.calculateRiftboundRunXP=function(stats,victory){
     const s=stats||{},waves=Math.max(0,s.wavesCompleted||0),kills=Math.max(0,s.enemiesKilled||0),bosses=Math.max(0,s.bossesDefeated||0),damage=Math.max(0,s.damageDealt||0);
@@ -200,8 +200,8 @@
       '<div class="class-core-grid">'+tree.nodes.map(n=>{const rank=Math.max(0,Math.min(5,Math.floor(Number(c.nodes[n.id])||0)));return '<article class="class-core-node"><div class="core-node-icon">'+n.icon+'</div><span>CORE BRANCH</span><h3>'+n.name+'</h3><p>'+n.desc+'</p><div class="core-ranks">'+Array.from({length:5},(_,i)=>'<i class="'+(i<rank?"filled":"")+'"></i>').join("")+'</div><small>RANK '+rank+' / 5 · '+n.format+'</small><button data-core-node="'+n.id+'" '+(rank>=5||c.skillPoints<1?"disabled":"")+'>'+ (rank>=5?"MAX RANK":"UPGRADE · 1 POINT")+'</button></article>';}).join("")+'</div>'+
       '<div class="skill-tree-branches"><div class="branch-trunk"></div>'+milestoneRows+'</div>'+
       '<p class="skill-tree-footnote">Every class level grants 1 skill point. Core branches cost 1 point per rank. Milestone choices unlock at levels 5, 10, 15 and 20, and cost 2 points. Choices are permanent for that class and apply to future expeditions. XP: 18 per completed wave, 2 per enemy defeated, 125 per boss, 4 per 1,000 damage dealt, plus 220 for victory.</p>';
-    root.querySelectorAll("[data-core-node]").forEach(b=>b.addEventListener("click",()=>{const n=tree.nodes.find(x=>x.id===b.dataset.coreNode);if(!n||c.skillPoints<1)return;const rank=Math.max(0,Math.floor(Number(c.nodes[n.id])||0));if(rank>=5)return;c.skillPoints--;c.spentPoints++;c.nodes[n.id]=rank+1;save();}));
-    root.querySelectorAll("[data-fork-choice]").forEach(b=>b.addEventListener("click",()=>{const level=Number(b.dataset.forkLevel),choice=b.dataset.forkChoice;if(c.level<level||c.skillPoints<2||c.choices[level])return;c.skillPoints-=2;c.spentPoints+=2;c.choices[level]=choice;save();}));
+    root.querySelectorAll("[data-core-node]").forEach(b=>b.addEventListener("click",()=>{const n=tree.nodes.find(x=>x.id===b.dataset.coreNode);if(!n||c.skillPoints<1)return;const rank=Math.max(0,Math.floor(Number(c.nodes[n.id])||0));if(rank>=5)return;c.skillPoints--;c.spentPoints++;c.nodes[n.id]=rank+1;save();window.dispatchEvent(new Event("riftbound:skill-points-updated"));}));
+    root.querySelectorAll("[data-fork-choice]").forEach(b=>b.addEventListener("click",()=>{const level=Number(b.dataset.forkLevel),choice=b.dataset.forkChoice;if(c.level<level||c.skillPoints<2||c.choices[level])return;c.skillPoints-=2;c.spentPoints+=2;c.choices[level]=choice;save();window.dispatchEvent(new Event("riftbound:skill-points-updated"));}));
   }
   const rarityOdds={COMMON:55,RARE:29.5,EPIC:12,LEGENDARY:3,MYTHIC:.5};
   function rarityClass(r){return String(r||"common").toLowerCase();}
