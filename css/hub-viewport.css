@@ -1243,3 +1243,30 @@ html{scrollbar-gutter:stable}
 
 /* Never allow a screen-specific display rule to reveal a hidden hub view. */
 #hub-screen .hub-view[hidden]{display:none!important}
+
+/* TOPBAR ACTION ALIGNMENT
+   Keep the action cluster and each control on one fixed vertical centreline.
+   Older responsive rules can re-enable wrapping on the cluster at tablet widths,
+   making the group taller and visually lower than the header's centre. */
+#hub-screen:not([hidden])>.hub-topbar>.hub-topbar-right{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  align-self:center!important;
+  justify-content:flex-end!important;
+  height:40px!important;
+  min-height:40px!important;
+  margin-block:0!important;
+  padding-block:0!important;
+  transform:none!important;
+}
+#hub-screen:not([hidden])>.hub-topbar>.hub-topbar-right>*{
+  align-self:center!important;
+  margin-block:0!important;
+  transform:none!important;
+}
+#hub-screen:not([hidden])>.hub-topbar>.hub-topbar-right>button{
+  box-sizing:border-box;
+  min-height:38px;
+}
