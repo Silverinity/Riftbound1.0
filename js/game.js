@@ -809,7 +809,8 @@ function getTowerStats(t){
   const bonuses=currentRun.skillBonuses||{};
   let damage=base.damage*(1+(u.damage||0)*.3);
   let range=base.range+(u.range||0)*22;
-  let cooldown=Math.max(.18,1/base.fireRate-(u.speed||0)*.16);
+  const baseAttackInterval=(1/base.fireRate)*(t.type==="pyromancer"?1.08:1);
+  let cooldown=Math.max(.18,baseAttackInterval-(u.speed||0)*.16);
   let fireRate=1/cooldown;
   if(t.type==="arcane"&&getRunCommanderId()==="arcanist")damage*=1.25;
   if(t.type==="arcane")damage*=1+(bonuses.arcaneDamage||0);
