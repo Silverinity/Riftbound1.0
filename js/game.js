@@ -74,12 +74,20 @@ const areaBackgrounds = {
 };
 const backgroundImages = Object.fromEntries(Object.keys(areaBackgrounds).map(area=>[area,new Image()]));
 const requestedAreaBackgrounds=new Set();
+const loadedAreaBackgrounds=new Set();
 function ensureAreaBackgroundLoaded(area){
   const key=String(area),image=backgroundImages[key],source=areaBackgrounds[key];
-  if(!image||!source||requestedAreaBackgrounds.has(key))return;
+  if(!image||!source||loadedAreaBackgrounds.has(key)||requestedAreaBackgrounds.has(key))return;
   requestedAreaBackgrounds.add(key);
-  image.onload=()=>{if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();};
-  image.onerror=()=>console.warn("Riftbound map background could not be loaded:",source);
+  image.onload=()=>{
+    requestedAreaBackgrounds.delete(key);
+    loadedAreaBackgrounds.add(key);
+    if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();
+  };
+  image.onerror=()=>{
+    requestedAreaBackgrounds.delete(key);
+    console.warn("Riftbound map background could not be loaded:",source);
+  };
   image.src=source;
 }
 
@@ -457,13 +465,19 @@ const storySplitPaths={
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
 const raidMapImage=new Image();
-let raidMapRequested=false;
+let raidMapRequested=false,raidMapLoaded=false;
 function ensureRaidMapLoaded(){
-  if(raidMapRequested)return;
+  if(raidMapRequested||raidMapLoaded)return;
   raidMapRequested=true;
-  raidMapImage.onload=()=>{if(currentRun?.raid)drawBattlefield();};
+  raidMapImage.onload=()=>{raidMapRequested=false;raidMapLoaded=true;if(currentRun?.raid)drawBattlefield();};
+  raidMapImage.onerror=()=>{raidMapRequested=false;console.warn("Riftbound raid map could not be loaded.");};
   raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";
 }
+window.preloadRiftboundBattlefieldAssets=function(){
+  loadBattlefieldAssets();
+  Object.keys(areaBackgrounds).forEach(ensureAreaBackgroundLoaded);
+  ensureRaidMapLoaded();
+};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   return pathsByArea[getAreaIndex()].map(p=>({...p}));
