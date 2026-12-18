@@ -335,7 +335,7 @@ deferBattlefieldImage(pyromancerPassiveCueImage,"assets/commanders/pyromancer/py
 
 // Pyromancer tower animation assets.
 const pyromancerTowerAnimation={idle:Array.from({length:4},()=>new Image()),attack:Array.from({length:6},()=>new Image()),projectile:Array.from({length:9},()=>new Image()),impact:Array.from({length:10},()=>new Image()),idleFps:6,attackFps:12,releaseFrame:4,projectileFps:18,impactFps:24};
-[["idle",pyromancerTowerAnimation.idle,"idle_"],["attack",pyromancerTowerAnimation.attack,"attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile_"],["impact",pyromancerTowerAnimation.impact,"impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix.replace(/\/$/,"")+String(index+1).padStart(2,"0")+".png");}));
+[["idle",pyromancerTowerAnimation.idle,"idle_"],["attack",pyromancerTowerAnimation.attack,"attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile_"],["impact",pyromancerTowerAnimation.impact,"impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix+String(index+1).padStart(2,"0")+".png");}));
  
 // Necromancer artwork: six idle frames, full model, HUD icon, ability art and wraith.
 const necromancerIdleImages=Array.from({length:6},()=>new Image()),necromancerIdleFrameBounds=Array(6).fill(null);
