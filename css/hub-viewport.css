@@ -639,3 +639,67 @@ html{scrollbar-gutter:stable}
   #hub-screen:not([hidden]) .hub-nav-button{gap:7px}
   #hub-screen:not([hidden]) .hub-nav-icon{width:20px;height:20px;flex-basis:20px}
 }
+
+
+/* NAV ICON + LABEL ALIGNMENT
+   Reset inherited span styling inside nav buttons and reserve a fixed icon slot. */
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  gap:10px;
+  text-align:left;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > .hub-nav-icon{
+  display:block;
+  box-sizing:border-box;
+  width:26px;
+  height:26px;
+  min-width:26px;
+  max-width:26px;
+  flex:0 0 26px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  object-fit:contain;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{
+  display:block!important;
+  position:static!important;
+  box-sizing:border-box;
+  flex:1 1 auto;
+  width:auto!important;
+  min-width:0;
+  max-width:none;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  outline:0;
+  background:transparent!important;
+  white-space:nowrap;
+  overflow:visible;
+  text-overflow:clip;
+  line-height:1.25;
+  color:inherit;
+  font-size:11px!important;
+  letter-spacing:.35px!important;
+}
+@media(max-width:680px){
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button{
+    width:auto;
+    min-width:max-content;
+    gap:7px;
+  }
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > .hub-nav-icon{
+    width:20px;height:20px;min-width:20px;max-width:20px;flex-basis:20px;
+  }
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{
+    width:auto!important;flex:0 0 auto;font-size:9px!important;
+  }
+}
