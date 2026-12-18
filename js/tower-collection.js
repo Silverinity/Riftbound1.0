@@ -23,7 +23,7 @@ const catalogue=[
 {id:"goblin-camp",name:"Goblin Camp",short:"Goblin Camp",rarity:"MYTHIC",tags:["summoner","mythic"],icon:"⚑",image:"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2",role:"SUMMONER",description:"A rough war camp that sends goblin fighters onto the road to intercept enemies."},
 {id:"shadow-assassin",name:"Shadow Assassin",short:"Assassin",rarity:"RARE",tags:["melee","single-target","physical","damage","short-range","rare"],icon:"✦",image:"assets/towers/shadow-assassin/frame_01.png",role:"MELEE BURST",description:"A cloaked killer that closes in with a rapid double slash."},
 {id:"crossbowman",name:"Crossbowman",short:"Crossbowman",rarity:"EPIC",tags:["ranged","single-target","piercing","physical","damage","long-range","epic"],icon:"⌁",image:"assets/towers/crossbowman/idle_01.png?v=crossbowman-sprites-1",role:"PIERCING DPS",description:"A disciplined marksman whose heavy bolts pierce through a second target."},
-{id:"pyromancer",name:"Pyromancer",short:"Pyromancer",rarity:"EPIC",tags:["ranged","splash","fire","damage","long-range","epic"],icon:"♨",image:"assets/towers/pyromancer/idle_01.png?v=pyromancer-tower-assets-2",role:"FIRE SPLASH",description:"Hurls fire orbs that burst on impact and leave enemies burning."},
+{id:"pyromancer",name:"Pyromancer",short:"Pyromancer",rarity:"EPIC",tags:["ranged","splash","fire","damage","long-range","epic"],icon:"♨",image:"assets/towers/pyromancer/idle_01.png?v=pyromancer-tower-assets-3",role:"FIRE SPLASH",description:"Hurls fire orbs that burst on impact and leave enemies burning."},
 {id:"ballista-engineer",name:"Ballista Engineer",short:"Ballista",rarity:"LEGENDARY",tags:["ranged","line","physical","damage","long-range","legendary"],icon:"➤",image:"",role:"SIEGE PIERCE",description:"Builds and fires devastating bolts that punch through a line of enemies."},
 {id:"rift-walker",name:"Rift Walker",short:"Rift Walker",rarity:"LEGENDARY",tags:["melee","single-target","magic","damage","short-range","rift","legendary"],icon:"◇",image:"",role:"RIFT STRIKER",description:"Blinks between rifts to strike the most advanced enemy with a charged slash."},
 {id:"runesmith",name:"Runesmith",short:"Runesmith",rarity:"EPIC",tags:["support","magic","support","short-range","epic"],icon:"⌘",image:"",role:"DAMAGE SUPPORT",description:"Inscribes runes that strengthen nearby offensive towers."},
@@ -515,7 +515,7 @@ function summonRosterMarkup(featured){
   if(!towers.length)return "";
   return '<section class="summon-roster-group"><h4 class="rarity-'+rarity.toLowerCase()+'">'+rarity+'</h4><div class="summon-roster-grid">'+towers.map(t=>{
    const owned=state.owned.some(u=>u.towerId===t.id),isFeatured=featured?.id===t.id;
-   return '<article class="summon-roster-unit rarity-'+rarity.toLowerCase()+(owned?'':' is-unowned')+(isFeatured?' is-featured':'')+'"><div class="summon-roster-art"><span>'+escapeSummonText(t.icon||"✦")+'</span></div><strong>'+escapeSummonText(t.name||t.short||"Unknown Unit")+'</strong><small>'+rarity+'</small>'+(isFeatured?'<b class="summon-roster-featured">FEATURED</b>':'')+'</article>';
+   return '<article class="summon-roster-unit rarity-'+rarity.toLowerCase()+(owned?'':' is-unowned')+(isFeatured?' is-featured':'')+'"><div class="summon-roster-art">'+getIconMarkup(t,"summon-roster-model")+'</div><strong>'+escapeSummonText(t.name||t.short||"Unknown Unit")+'</strong><small>'+rarity+'</small>'+(isFeatured?'<b class="summon-roster-featured">FEATURED</b>':'')+'</article>';
   }).join("")+'</div></section>';
  }).join("");
 }
