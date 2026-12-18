@@ -116,7 +116,7 @@
     <!-- COMMAND HUB -->
     <section id="hub-screen" class="hub-screen" hidden>
         <header class="hub-topbar">
-            <div class="hub-brand"><span class="hub-brand-mark">R</span><div><strong>RIFTBOUND</strong><small>COMMAND SANCTUM</small></div></div>
+            <div class="hub-brand"><span class="hub-brand-mark hub-commander-mark"><img id="hub-commander-portrait" src="assets/commanders/warden/warden_portrait.png" alt="Equipped commander: The Warden"></span><div><strong>RIFTBOUND</strong><small>COMMAND SANCTUM</small></div></div>
             <div class="hub-topbar-right"><span id="hub-selected-commander">THE WARDEN SELECTED</span><button id="settings" type="button" aria-label="Settings" title="Settings">⚙</button><button id="hub-back" type="button">MAIN MENU</button></div>
         </header>
         <div class="hub-layout">
@@ -155,7 +155,7 @@
                             <button type="button" data-hub-view="skills">OPEN SKILL TREE</button>
                         </article>
                     </div>
-                    <div class="hub-bottom-note"><span>THE REALMS ARE BREAKING</span><span>ONLY THE PREPARED WILL ENDURE</span></div>
+                    <div class="hub-bottom-note"><span class="hub-bottom-motto">THE REALMS ARE BREAKING</span><div class="hub-loadout-strip" aria-label="Equipped tower loadout"><div class="hub-loadout-heading">YOUR LOADOUT</div><div id="hub-loadout-slots" class="hub-loadout-slots" aria-live="polite"></div><button id="hub-edit-loadout" type="button">EDIT LOADOUT</button></div><span class="hub-bottom-tagline">ONLY THE PREPARED WILL ENDURE</span></div>
                 </section>
                 <section id="hub-commanders-view" class="hub-view" hidden>
                     <button class="hub-return" data-hub-view="home" type="button">← COMMAND SANCTUM</button>
@@ -509,7 +509,8 @@
     <script src="js/commanders.js?v=necromancer-art-1"></script>
     <script src="js/progression.js?v=guest-session-5"></script>
     <script src="js/rift-tear.js?v=summon-particles-1"></script>
-    <script src="js/tower-collection.js?v=tower-tags-2"></script>
+    <script src="js/tower-collection.js?v=tower-tags-3"></script>
+    <script src="js/hub-enhancements.js?v=hub-loadout-1"></script>
     <script src="js/tutorial.js?v=got-it-dismiss-3"></script>
     <script src="js/card-draft.js?v=card-draft-3"></script>
     <script src="js/game.js?v=parallel-loading-diagnostics-4"></script>
