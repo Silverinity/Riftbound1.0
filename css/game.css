@@ -1524,3 +1524,8 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 .battle-loading-rift i,.battle-loading-rift b,.battle-loading-rift em,.battle-loading-rift strong{transform:scaleX(var(--rift-growth,.12))}
 @media(max-width:600px){.battle-loading-rift{top:4%;width:210px;height:270px}.battle-loading-content{margin-top:190px}.battle-loading-rift i,.battle-loading-rift b,.battle-loading-rift em,.battle-loading-rift strong{width:70px}}
 @media(prefers-reduced-motion:reduce){.battle-loading-particles i,.battle-loading-rift .rift-aura,.battle-loading-atmosphere{animation:none!important}.battle-loading-particles i{opacity:.25}}
+
+
+.battle-loading-first-load{max-width:470px;margin:17px auto 0;padding:9px 13px;border:1px solid color-mix(in srgb,var(--loading-accent),transparent 68%);background:rgba(5,6,8,.58);color:#d2c8b7;font:700 9px/1.6 Arial,sans-serif;letter-spacing:.55px;text-align:center;text-transform:uppercase}
+.battle-loading-tip{margin-top:14px}
+@media(max-width:600px){.battle-loading-first-load{max-width:100%;margin-top:13px;padding:8px 10px;font-size:8px}.battle-loading-tip{margin-top:12px}}
