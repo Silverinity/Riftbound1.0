@@ -293,3 +293,141 @@
   #hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow),
   #hub-summoning-view .summon-disclaimer{display:none!important}
 }
+
+
+/* WINDOWED VIEWPORT SUPPORT + SLIGHTLY MORE LEGIBLE MENU TYPE
+   Keep the same no-page-scroll behaviour in ordinary browser windows,
+   not only when the browser is maximised or fullscreen. */
+#hub-home-view>.hub-eyebrow{font-size:10px}
+#hub-home-view>.hub-intro{font-size:clamp(13px,.98vw,15px)!important}
+#hub-home-view .hub-feature-kicker{font-size:10px}
+#hub-home-view .hub-feature h2{font-size:clamp(16px,1.3vw,20px)!important}
+#hub-home-view .hub-feature p{font-size:clamp(12px,.9vw,14px)!important}
+#hub-home-view .hub-feature button{font-size:11px!important}
+#hub-home-view .hub-bottom-note{font-size:10px}
+#hub-traits-view .trait-heading .prep-eyebrow,
+#hub-traits-view .trait-stage-top,
+#hub-traits-view .tower-trait-slot-wrap>.prep-eyebrow,
+#hub-traits-view .trait-roll-panel>.prep-eyebrow{font-size:10px!important}
+#hub-traits-view .trait-heading p:last-child,
+#hub-traits-view .tower-trait-selected p{font-size:12px!important}
+#hub-traits-view .trait-heading>span,
+#hub-traits-view .tower-trait-selected small,
+#hub-traits-view .trait-slot-filled button,
+#hub-traits-view .trait-empty-slot small,
+#hub-traits-view .trait-stage-actions span,
+#hub-traits-view .trait-pity-heading,
+#hub-traits-view .trait-pity-block small,
+#hub-traits-view .trait-roll-total{font-size:10px!important}
+#hub-traits-view .trait-slot-filled strong{font-size:13px!important}
+#hub-traits-view .trait-slot-filled em{font-size:11px!important}
+#hub-traits-view .trait-empty-slot strong{font-size:12px!important}
+#hub-traits-view .trait-stage-actions button,
+#hub-traits-view #tower-trait-roll{font-size:11px!important}
+#hub-traits-view .trait-roll-lock{font-size:11px!important}
+#hub-traits-view .trait-roll-count span{font-size:10px!important}
+#hub-summoning-view .tower-page-heading .prep-eyebrow,
+#hub-summoning-view .summon-banner-copy .prep-eyebrow{font-size:10px!important}
+#hub-summoning-view .tower-page-heading p:last-child,
+#hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow){font-size:12px!important}
+#hub-summoning-view .tower-collection-count span,
+#hub-summoning-view .summon-odds span,
+#hub-summoning-view .summon-actions button small,
+#hub-summoning-view .summon-disclaimer,
+#hub-summoning-view .summon-auto-sell-trigger small,
+#hub-summoning-view .summon-auto-sell-trigger em,
+#hub-summoning-view .summon-pity span,
+#hub-summoning-view .summon-pity small{font-size:10px!important}
+#hub-summoning-view .summon-odds strong{font-size:13px!important}
+#hub-summoning-view .summon-actions button{font-size:11px!important}
+#hub-summoning-view .summon-auto-sell-trigger strong{font-size:12px!important}
+#hub-summoning-view .summon-pity strong{font-size:14px!important}
+
+@media (min-width:681px) and (max-height:820px){
+  #hub-screen.hub-view-contained>.hub-topbar{
+    flex-basis:54px;height:54px;min-height:54px;
+  }
+  #hub-screen.hub-view-contained>.hub-layout{
+    height:calc(100dvh - 54px);
+  }
+  #hub-screen.hub-view-contained .hub-sidebar{
+    padding:8px 8px;gap:4px;
+  }
+  #hub-screen.hub-view-contained .hub-side-label{
+    margin:3px 0 5px 8px;font-size:9px;
+  }
+  #hub-screen.hub-view-contained .hub-nav-button{
+    min-height:39px;padding:0 8px;gap:9px;font-size:11px;
+  }
+  #hub-screen.hub-view-contained .hub-main{
+    padding:8px clamp(12px,1.6vw,22px);
+  }
+  #hub-screen.hub-view-contained .hub-return{
+    min-height:30px;margin-bottom:5px;padding:5px 10px;
+  }
+  #hub-home-view>h1{font-size:clamp(29px,3vw,42px)!important}
+  #hub-home-view>.hub-intro{margin-top:5px!important}
+  #hub-home-view .hub-feature-grid{margin-top:8px!important}
+  #hub-home-view .hub-feature{padding:10px 12px}
+  #hub-home-view .hub-feature-icon{margin-bottom:8px;font-size:23px!important}
+  #hub-home-view .hub-feature h2{margin-top:5px}
+  #hub-home-view .hub-feature p{margin-top:5px;line-height:1.35!important}
+  #hub-home-view .hub-feature button{min-height:34px;margin-top:8px;padding:6px 9px}
+  #hub-home-view .hub-bottom-note{margin-top:7px;padding-top:5px}
+  #hub-traits-view .tower-trait-selected-art{
+    width:60px!important;height:60px!important;flex-basis:60px!important;
+  }
+  #hub-traits-view .tower-trait-selected{margin:5px 0!important;padding:7px!important}
+  #hub-traits-view .trait-slot-filled,
+  #hub-traits-view .trait-empty-slot{min-height:54px!important;padding:6px!important}
+  #hub-traits-view .trait-slot-symbol{width:29px!important;height:29px!important;flex-basis:29px}
+  #hub-traits-view .trait-stage-actions{padding-top:5px!important}
+  #hub-traits-view .trait-pity-block{padding:5px!important}
+  #hub-summoning-view .summon-banner-copy{padding:8px 12px!important}
+  #hub-summoning-view .summon-gate{width:70px!important;height:92px!important}
+  #hub-summoning-view .summon-gate span{font-size:38px!important}
+  #hub-summoning-view .summon-odds{margin:5px 0!important}
+  #hub-summoning-view .summon-odds div{padding:5px 3px!important}
+  #hub-summoning-view .summon-actions button{min-height:36px!important}
+  #hub-summoning-view .summon-pity{padding:5px 7px!important}
+}
+@media (max-width:680px){
+  #hub-home-view .hub-feature-kicker{font-size:9px!important}
+  #hub-home-view .hub-feature h2{font-size:13px!important}
+  #hub-home-view .hub-feature p{font-size:11px!important}
+  #hub-home-view .hub-feature button{font-size:10px!important}
+  #hub-home-view .hub-bottom-note{font-size:9px}
+  #hub-traits-view .trait-heading .prep-eyebrow,
+  #hub-traits-view .trait-stage-top{font-size:9px!important}
+  #hub-traits-view .trait-heading h2{font-size:17px!important}
+  #hub-traits-view .trait-heading p:last-child,
+  #hub-traits-view .tower-trait-selected p{font-size:10px!important}
+  #hub-traits-view .trait-heading>span,
+  #hub-traits-view .tower-trait-selected small,
+  #hub-traits-view .trait-pity-heading,
+  #hub-traits-view .trait-pity-block small{font-size:9px!important}
+  #hub-traits-view .tower-trait-selected h3{font-size:13px!important}
+  #hub-traits-view .trait-slot-filled strong{font-size:12px!important}
+  #hub-traits-view .trait-slot-filled em{font-size:10px!important}
+  #hub-traits-view .trait-slot-filled button,
+  #hub-traits-view .trait-stage-actions button,
+  #hub-traits-view #tower-trait-roll,
+  #hub-traits-view .trait-roll-lock{font-size:9px!important}
+  #hub-traits-view .trait-empty-slot strong{font-size:12px!important}
+  #hub-traits-view .trait-empty-slot small,
+  #hub-traits-view .trait-stage-actions span,
+  #hub-traits-view .trait-roll-count span,
+  #hub-traits-view .trait-roll-total{font-size:9px!important}
+  #hub-traits-view .trait-roll-panel h3{font-size:14px!important}
+  #hub-summoning-view .tower-page-heading h2{font-size:18px!important}
+  #hub-summoning-view .tower-page-heading p:last-child,
+  #hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow){font-size:10px!important}
+  #hub-summoning-view .tower-collection-count span,
+  #hub-summoning-view .summon-odds span,
+  #hub-summoning-view .summon-actions button small,
+  #hub-summoning-view .summon-disclaimer,
+  #hub-summoning-view .summon-pity span,
+  #hub-summoning-view .summon-pity small{font-size:9px!important}
+  #hub-summoning-view .summon-odds strong{font-size:11px!important}
+  #hub-summoning-view .summon-actions button{font-size:9px!important}
+}
