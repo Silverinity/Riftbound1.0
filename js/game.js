@@ -606,6 +606,7 @@ window.abandonRiftboundRun=function(){
   document.removeEventListener("keydown",skipCardDraftIntro);
   const draftOverlay=document.getElementById("card-overlay");if(draftOverlay){draftOverlay.hidden=true;draftOverlay.classList.remove("is-opening","is-picking","is-skipping","is-rerolling","is-rift-pick","low-effects");}
   window.riftboundSetDraftMusicDuck?.(1);
+  clearTowerTraitVfx();
   stopGameLoop();
   return true;
 };
