@@ -980,3 +980,29 @@ html{scrollbar-gutter:stable}
     padding-right:10px!important;
   }
 }
+
+
+/* Keep the HUD height identical while switching between contained and scrolling hub views. */
+#hub-screen:not([hidden])>.hub-topbar{
+  flex:0 0 64px!important;height:64px!important;min-height:64px!important;
+}
+@media (min-width:681px) and (max-height:820px){
+  #hub-screen:not([hidden])>.hub-topbar{
+    flex-basis:54px!important;height:54px!important;min-height:54px!important;
+  }
+}
+@media (max-height:560px){
+  #hub-screen:not([hidden])>.hub-topbar{
+    flex-basis:46px!important;height:46px!important;min-height:46px!important;
+  }
+}
+@media (max-width:680px){
+  #hub-screen:not([hidden])>.hub-topbar{
+    flex-basis:54px!important;height:54px!important;min-height:54px!important;
+  }
+}
+@media (max-width:680px) and (max-height:560px){
+  #hub-screen:not([hidden])>.hub-topbar{
+    flex-basis:46px!important;height:46px!important;min-height:46px!important;
+  }
+}
