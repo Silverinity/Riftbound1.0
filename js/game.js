@@ -1196,7 +1196,7 @@ function drawSpecialTower(t,selected){
 function drawNewUnitModel(t,selected){
   const x=Math.round(t.x),y=Math.round(t.y),type=t.type,now=performance.now();
   ctx.save();ctx.imageSmoothingEnabled=false;
-  if(towerTypes[type]?.support&&(getSettings().towerRanges||selected)){
+  if(getSettings().towerRanges||selected){
     ctx.beginPath();ctx.arc(x,y,towerTypes[type].range,0,Math.PI*2);
     ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();
     ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();
