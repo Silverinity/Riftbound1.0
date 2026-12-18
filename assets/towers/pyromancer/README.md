@@ -1,12 +1,18 @@
 # Pyromancer Tower Assets
 
-This folder is reserved for the Pyromancer's separated visual assets.
+Place the supplied PNG frames in these exact paths:
 
-Expected layout:
-- `idle/`: individual idle animation PNG frames.
-- `attack/`: individual staff-casting animation PNG frames.
-- `projectile/`: individual fireball travel PNG frames.
-- `impact/`: individual impact and explosion-effect PNG frames.
-- `animation_manifest.json`: frame counts and animation notes.
+- `idle/idle_01.png` through `idle_04.png`
+- `attack/attack_01.png` through `attack_06.png`
+- `projectile/projectile_01.png` through `projectile_09.png`
+- `impact/impact_01.png` through `impact_10.png`
 
-The complete asset pack is supplied separately as `pyromancer_assets.zip`. Extract its contents directly into this folder. These are art assets; runtime loading and combat integration are a separate step.
+The runtime expects these files individually. Keep the filenames and folder names unchanged.
+
+Animation settings:
+- Idle: 6 FPS
+- Casting: 12 FPS; fireball releases on frame 5
+- Projectile: 18 FPS
+- Impact: 24 FPS
+
+The Pyromancer is already present in the summon catalogue and cloud-save tower allowlist. Its in-battle renderer uses a 46×82 sprite and retains trait overlays, range display, and level indicator.
