@@ -2060,3 +2060,21 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
 .tower-index-tags span{padding:5px 8px;background:rgba(185,154,232,.1);border:1px solid rgba(185,154,232,.28);color:#e0d1ed;font-size:9px;font-weight:800;letter-spacing:.5px}
 @media(max-width:680px){.tower-index-toolbar{flex-wrap:wrap}.tower-index-toolbar .inventory-search{flex-basis:100%}.tower-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tower-index-card{padding:12px}.tower-index-card h3{font-size:16px}}
 @media(max-width:420px){.tower-index-grid{grid-template-columns:1fr}}
+
+
+/* Make unit cards stand out more clearly in the Overview loadout editor. */
+.inventory-unit-grid .inventory-unit-card{
+  border-width:2px;
+}
+.inventory-unit-grid .inventory-unit-card:before{
+  width:4px;
+}
+.inventory-unit-grid .inventory-unit-card.selected{
+  box-shadow:0 0 0 2px rgba(228,200,125,.24);
+}
+.inventory-unit-grid .inventory-unit-card.equipped{
+  box-shadow:inset 0 0 0 2px rgba(126,185,132,.42);
+}
+.inventory-unit-grid .inventory-unit-card.selected.equipped{
+  box-shadow:0 0 0 2px rgba(228,200,125,.24),inset 0 0 0 2px rgba(126,185,132,.42);
+}
