@@ -575,6 +575,13 @@ const towerTypes = {
   bank:{name:"Royal Bank",rarity:"EPIC",cost:250,damage:0,range:0,fireRate:0,color:"#D9B66D",upgradeCosts:[250,350,450],maxPlaced:3,economy:true},
   skyscraper:{name:"Gilded Spire",rarity:"LEGENDARY",cost:650,damage:0,range:0,fireRate:0,color:"#E6D18A",upgradeCosts:[750,1100,1450],maxPlaced:1,economy:true},
   "goblin-camp":{name:"Goblin Camp",rarity:"MYTHIC",cost:650,damage:0,range:0,fireRate:0,color:"#91A85C",upgradeCost:500,maxPlaced:1,summoner:true},
+  "shadow-assassin":{name:"Shadow Assassin",rarity:"RARE",cost:65,damage:16,range:88,fireRate:1.05,color:"#8E72B8",projectileSpeed:0,upgradeCost:75,maxPlaced:5,procedural:true,behavior:"double-slash"},
+  crossbowman:{name:"Crossbowman",rarity:"EPIC",cost:115,damage:48,range:195,fireRate:.48,color:"#B68A62",projectileSpeed:470,upgradeCost:100,maxPlaced:5,procedural:true,behavior:"piercing-bolt"},
+  pyromancer:{name:"Pyromancer",rarity:"EPIC",cost:130,damage:27,range:158,fireRate:.62,color:"#E77B37",projectileSpeed:250,upgradeCost:105,maxPlaced:5,procedural:true,behavior:"fireball"},
+  "ballista-engineer":{name:"Ballista Engineer",rarity:"LEGENDARY",cost:210,damage:132,range:250,fireRate:.24,color:"#9AAB8C",projectileSpeed:620,upgradeCost:150,maxPlaced:3,procedural:true,behavior:"siege-bolt"},
+  "rift-walker":{name:"Rift Walker",rarity:"LEGENDARY",cost:195,damage:74,range:138,fireRate:.58,color:"#63C9D0",projectileSpeed:0,upgradeCost:145,maxPlaced:3,procedural:true,behavior:"rift-strike"},
+  runesmith:{name:"Runesmith",rarity:"EPIC",cost:160,damage:0,range:132,fireRate:0,color:"#78A9D7",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{damage:.16}},
+  "war-drummer":{name:"War Drummer",rarity:"EPIC",cost:155,damage:0,range:148,fireRate:0,color:"#C77A55",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{attackSpeed:.18},behavior:"drum-pulse"}
   "vael-zhar":{name:"Sovereign Vael’Zhar",rarity:"MYTHIC",cost:900,damage:15,range:300,fireRate:.29,color:"#BBA0F3",projectileSpeed:175,upgradeCost:180,maxPlaced:1}
 };
 const enemyTypes = {
@@ -720,7 +727,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'';
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -741,9 +748,23 @@ function showBattleMessage(s){
   if(isWaveAnnouncement){battleMessageTimeout=setTimeout(()=>{message.textContent="";message.classList.remove("wave-announcement");battleMessageTimeout=null;},1000);}
 }
 function setWaveStatus(s){document.getElementById("wave-status").textContent=s;}
+function getUnitSupportBuffs(t){
+  const buffs={damage:0,attackSpeed:0};
+  if(!currentRun?.towers?.length||towerTypes[t.type]?.support)return buffs;
+  currentRun.towers.forEach(source=>{
+    const aura=towerTypes[source.type]?.supportAura;
+    if(!aura)return;
+    const radius=towerTypes[source.type].range||0;
+    if(Math.hypot(source.x-t.x,source.y-t.y)<=radius){
+      const levelScale=1+Math.max(0,(source.level||1)-1)*.12;
+      buffs.damage+=(aura.damage||0)*levelScale;buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale;
+    }
+  });
+  return buffs;
+}
 function getTowerStats(t){
   const base=towerTypes[t.type],u=t.upgrades||{damage:0,range:0,speed:0};
-  if(base.economy||base.summoner)return {...base,damage:0,range:0,fireRate:0,cooldown:Infinity};
+  if(base.economy||base.summoner||base.support)return {...base,damage:0,range:base.range||0,fireRate:0,cooldown:Infinity};
   if(t.type==="vael-zhar"){
     const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
     const baseRange=300,baseCooldown=evolved?1.65:3.45;
@@ -767,8 +788,8 @@ function getTowerStats(t){
   damage*=1+(bonuses.damage||0);
   range*=1+(bonuses.range||0);
   if(t.type==="arcane")range*=1+(bonuses.arcaneRange||0);
-  const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-  damage*=1+(trait.damage||0);range*=1+(trait.range||0);fireRate*=1+(trait.attackSpeed||0);
+  const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},support=getUnitSupportBuffs(t);
+  damage*=1+(trait.damage||0)+support.damage;range*=1+(trait.range||0);fireRate*=1+(trait.attackSpeed||0)+support.attackSpeed;
   if(t.type==="cannon")damage*=1+(bonuses.areaDamage||0);
   if(currentRun.castleHealth>currentRun.maxCastleHealth*.5)damage*=1+(bonuses.healthyDamage||0);
   if(currentRun.castleHealth<currentRun.maxCastleHealth*.35)fireRate*=1+(bonuses.lowHealthSpeed||0);
@@ -1172,6 +1193,48 @@ function drawSpecialTower(t,selected){
   if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Pixelify Sans");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
+function drawNewUnitModel(t,selected){
+  const x=Math.round(t.x),y=Math.round(t.y),type=t.type,now=performance.now();
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  if(towerTypes[type]?.support&&(getSettings().towerRanges||selected)){
+    ctx.beginPath();ctx.arc(x,y,towerTypes[type].range,0,Math.PI*2);
+    ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();
+    ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+8,22,7,0,0,Math.PI*2);ctx.fill();
+  if(type==="shadow-assassin"){
+    ctx.fillStyle="#211A2B";ctx.fillRect(x-9,y-27,18,29);ctx.fillStyle="#514064";ctx.fillRect(x-8,y-35,16,13);
+    ctx.fillStyle="#B58AE8";ctx.fillRect(x-3,y-29,3,2);ctx.fillRect(x+3,y-29,3,2);
+    ctx.fillStyle="#BFC2D1";ctx.fillRect(x-17,y-14,3,17);ctx.fillRect(x+14,y-14,3,17);ctx.fillStyle="#7455A1";ctx.fillRect(x-12,y-2,24,7);
+  }else if(type==="crossbowman"){
+    ctx.fillStyle="#684C3A";ctx.fillRect(x-10,y-19,20,27);ctx.fillStyle="#A9A7A0";ctx.fillRect(x-11,y-34,22,14);
+    ctx.fillStyle="#C2B9A5";ctx.fillRect(x-9,y-36,18,4);ctx.fillStyle="#6E4533";ctx.fillRect(x-16,y-13,32,4);
+    ctx.fillStyle="#D7B77B";ctx.fillRect(x-2,y-17,4,16);ctx.fillStyle="#E2D6BD";ctx.fillRect(x-1,y-22,2,24);
+  }else if(type==="pyromancer"){
+    ctx.fillStyle="#6D3028";ctx.fillRect(x-10,y-22,20,30);ctx.fillStyle="#B94E2F";ctx.fillRect(x-14,y-25,28,8);
+    ctx.fillStyle="#382333";ctx.beginPath();ctx.moveTo(x-12,y-26);ctx.lineTo(x,y-43);ctx.lineTo(x+12,y-26);ctx.fill();
+    ctx.fillStyle="#F1A044";ctx.fillRect(x+13,y-25,5,5);ctx.fillStyle="#FFE08A";ctx.fillRect(x+15,y-31,3,7);
+  }else if(type==="ballista-engineer"){
+    ctx.fillStyle="#66513D";ctx.fillRect(x-20,y-9,40,9);ctx.fillStyle="#A7A59A";ctx.fillRect(x-18,y-25,36,5);
+    ctx.fillStyle="#8C6745";ctx.fillRect(x-4,y-29,8,21);ctx.fillStyle="#B58A57";ctx.fillRect(x-23,y-31,46,4);
+    ctx.fillStyle="#9B9A8B";ctx.fillRect(x-6,y-38,12,10);ctx.fillStyle="#D8C78F";ctx.fillRect(x-3,y-35,6,3);ctx.fillStyle="#4E6B64";ctx.fillRect(x-10,y-16,20,12);
+  }else if(type==="rift-walker"){
+    ctx.fillStyle="#26334A";ctx.fillRect(x-11,y-22,22,30);ctx.fillStyle="#415D7A";ctx.fillRect(x-8,y-34,16,14);
+    ctx.fillStyle="#79F0E8";ctx.fillRect(x-3,y-29,6,3);ctx.fillStyle="#55C7D3";ctx.fillRect(x-16,y-18,5,20);ctx.fillRect(x+11,y-18,5,20);
+    ctx.strokeStyle="#74E5E5";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-8,20+Math.sin(now/180)*2,0,Math.PI*2);ctx.stroke();
+  }else if(type==="runesmith"){
+    ctx.fillStyle="#5A493E";ctx.fillRect(x-13,y-23,26,31);ctx.fillStyle="#B28B66";ctx.fillRect(x-10,y-34,20,12);
+    ctx.fillStyle="#D8D2BE";ctx.fillRect(x-8,y-38,16,5);ctx.fillStyle="#78B8E8";ctx.fillRect(x-3,y-29,6,3);
+    ctx.fillStyle="#6DA9D7";ctx.fillRect(x-18,y-13,4,4);ctx.fillRect(x+14,y-13,4,4);
+    ctx.strokeStyle="rgba(119,193,245,.8)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y-8,18+Math.sin(now/280)*2,0,Math.PI*2);ctx.stroke();
+  }else if(type==="war-drummer"){
+    ctx.fillStyle="#713D36";ctx.fillRect(x-13,y-25,26,33);ctx.fillStyle="#C18A54";ctx.fillRect(x-11,y-36,22,12);
+    ctx.fillStyle="#E0C18B";ctx.fillRect(x-17,y-11,34,17);ctx.fillStyle="#6B3A2D";ctx.fillRect(x-15,y-9,30,13);
+    ctx.fillStyle="#E6BD75";ctx.fillRect(x-2,y-6,4,7);ctx.fillStyle="#D9B57A";ctx.fillRect(x-19,y-32,3,15);ctx.fillRect(x+16,y-32,3,15);
+  }
+  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-24,y-47,48,57);}
+  ctx.restore();
+}
 /* Replaced by per-trait pixel-art passes. */
 function drawTowers(){
   if(!currentRun)return;
@@ -1183,6 +1246,7 @@ function drawTowers(){
        drawVaelZhar(t,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;
      }
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
+    if(towerTypes[t.type].procedural){drawNewUnitModel(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     if(getRunCommanderId()==="arcanist"&&t.type==="arcane"){
       ctx.save();ctx.globalAlpha=.32+Math.sin(performance.now()/360+t.x*.02)*.06;ctx.strokeStyle="#B88AFF";ctx.lineWidth=2;ctx.shadowColor="#A66BFF";ctx.shadowBlur=12;
@@ -1338,6 +1402,10 @@ function drawProjectiles(){
         ctx.fillStyle="#A88BFF";ctx.beginPath();ctx.arc(p.x,p.y,7*pulse,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#E8DCFF";ctx.beginPath();ctx.arc(p.x-2,p.y-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
       }
+    }else if(p.isFireball){
+      const pulse=1+Math.sin((p.animationTime||0)*13)*.12;ctx.save();ctx.shadowColor="#FF7134";ctx.shadowBlur=15;
+      ctx.fillStyle="#E65C2E";ctx.beginPath();ctx.arc(p.x,p.y,8*pulse,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#FFD47A";ctx.beginPath();ctx.arc(p.x-2,p.y-2,4*pulse,0,Math.PI*2);ctx.fill();ctx.restore();
     }else if(p.isVaelOrb){const pulse=1+Math.sin((p.animationTime||0)*10)*.13;ctx.save();ctx.shadowColor="#8E63D8";ctx.shadowBlur=17;ctx.fillStyle="#05040A";ctx.beginPath();ctx.arc(p.x,p.y,7*pulse,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#A88AE8";ctx.lineWidth=2;ctx.stroke();ctx.restore();
     }else if(p.isCannonBall){
       const ball=cannonAnimation.ball;
@@ -1532,7 +1600,14 @@ function drawCommanderEffects(){
     const appear=Math.min(1,progress*7);
     ctx.save();
 
-    if(effect.type==="bastion"){
+    if(effect.type==="unit-pulse"){
+      const radius=effect.radius*(.55+progress*.65);
+      ctx.globalAlpha=fade;ctx.strokeStyle=effect.color||"#E6B66F";ctx.lineWidth=3;
+      ctx.shadowColor=effect.color||"#E6B66F";ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(effect.x,effect.y,radius,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.35;ctx.fillStyle=effect.color||"#E6B66F";
+      ctx.beginPath();ctx.arc(effect.x,effect.y,radius*.72,0,Math.PI*2);ctx.fill();
+    }else if(effect.type==="bastion"){
       const radius=70+progress*52;
       glow(fortress.x,fortress.y,118,"rgba(105,190,255,ALPHA)",fade);
       runeRing(fortress.x,fortress.y,54+progress*30,now/900,"#B9E9FF",fade*.9,12);
@@ -1909,6 +1984,46 @@ function updateTowers(dt){
         const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};const maxUnits=2;if(t.goblinTimer<=0&&alive<maxUnits){spawnGoblinUnit(t);t.goblinTimer=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0)));}}
       return;
     }
+    if(kind.support){
+      if(t.type==="war-drummer"&&currentRun.waveActive){
+        t.pulseTimer=(t.pulseTimer??5.5)-dt;
+        if(t.pulseTimer<=0){
+          const radius=96,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+          currentRun.enemies.forEach(enemy=>{
+            if(enemy.rewarded||enemy.health<=0||Math.hypot(enemy.x-t.x,enemy.y-t.y)>radius)return;
+            damageEnemy(enemy,34*(1+(trait.damage||0))*(1+(t.level-1)*.18)*getEnemyDamageMultiplier(enemy),true);
+            enemy.slowTimer=Math.max(enemy.slowTimer||0,1.1);enemy.slowFactor=Math.min(enemy.slowFactor||1,.82);
+          });
+          currentRun.abilityEffects.push({type:"unit-pulse",x:t.x,y:t.y,radius,life:.5,duration:.5,color:"#E6B66F"});
+          t.pulseTimer=Math.max(4.5,6.5-(t.level-1)*.45);
+        }
+      }
+      return;
+    }
+    if(kind.behavior){
+      const stats=getTowerStats(t);t.cooldown=Math.max(0,(t.cooldown||0)-dt);
+      if(!currentRun.waveActive||t.cooldown>0)return;
+      const targets=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress);
+      const target=targets[0];if(!target)return;
+      const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},attackMultiplier=nextTowerAttackMultiplier();
+      if(kind.behavior==="double-slash"){
+        triggerTowerTraitAttackVfx(t,target);
+        damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
+        damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
+        currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:26,life:.22,duration:.22,color:"#B68BE8"});
+      }else if(kind.behavior==="rift-strike"){
+        triggerTowerTraitAttackVfx(t,target);
+        damageEnemy(target,stats.damage*attackMultiplier*getEnemyDamageMultiplier(target),true);
+        target.slowTimer=Math.max(target.slowTimer||0,.8);target.slowFactor=Math.min(target.slowFactor||1,.72);
+        currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:38,life:.32,duration:.32,color:"#6DE5E5"});
+      }else{
+        const projectile={x:t.x,y:t.y-25,target,damage:stats.damage*getEnemyDamageMultiplier(target)*attackMultiplier,color:stats.color,speed:stats.projectileSpeed,towerType:t.type,pierceRemaining:kind.behavior==="siege-bolt"?3:kind.behavior==="piercing-bolt"?1:0,hitTargets:[]};
+        if(kind.behavior==="fireball")projectile.isFireball=true;
+        currentRun.projectiles.push(projectile);
+      }
+      t.cooldown=stats.cooldown;
+      return;
+    }
     // Advance animated attacks and release their projectiles on the authored frame.
     if(t.type==="archer"&&t.archerAnimation?.mode==="attack"){
       const anim=t.archerAnimation;
@@ -2266,8 +2381,17 @@ function updateCommanderHud(){
 function updateProjectiles(dt){
   currentRun.projectiles=currentRun.projectiles.filter(p=>{
     if(p.isArcaneOrb||p.isVaelOrb)p.animationTime=(p.animationTime||0)+dt;
+    if(p.isFireball)p.animationTime=(p.animationTime||0)+dt;
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
-    const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){damageEnemy(e,p.damage);
+    const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){
+      if(p.isFireball){
+        const radius=54;damageEnemy(e,p.damage);
+        currentRun.enemies.forEach(other=>{if(other!==e&&other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius)damageEnemy(other,p.damage*.48*getEnemyDamageMultiplier(other),true);});
+        currentRun.enemies.filter(other=>other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius).forEach(other=>{other.burnTimer=Math.max(other.burnTimer||0,3.2);other.burnDamage=Math.max(other.burnDamage||0,4);});
+        currentRun.abilityEffects.push({type:"unit-pulse",x:e.x,y:e.y,radius,life:.38,duration:.38,color:"#F08B3E"});
+        return false;
+      }
+      damageEnemy(e,p.damage);
       if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{},radius=(56+(trait.cannonSplash||0))*(1+getCardEffect("splashPct"));currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<radius)damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
       if((p.towerType==="arcane"||p.towerType==="vael-zhar")&&getCardEffect("chainPct")>0){const chained=currentRun.enemies.filter(other=>other!==e&&other.health>0&&Math.hypot(other.x-e.x,other.y-e.y)<=110).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(chained)damageEnemy(chained,p.damage*getCardEffect("chainPct")*getEnemyDamageMultiplier(chained));}
       if((p.pierceRemaining||0)>0){p.hitTargets=p.hitTargets||[];p.hitTargets.push(e);const next=currentRun.enemies.filter(other=>other!==e&&other.health>0&&!p.hitTargets.includes(other)&&Math.hypot(other.x-e.x,other.y-e.y)<=52).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(next){p.pierceRemaining--;p.target=next;return true;}}
@@ -2963,6 +3087,12 @@ function updateTowerPanel(){
     const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},damage=Math.round((20+(t.level-1)*6)*(1+(trait.goblinDamage||0))),hp=Math.round((90+t.level*18)*.65*(1+(trait.goblinHealth||0))),interval=Math.max(3.5,(9-(t.level-1)*1.1)*(1-(trait.summonSpeed||0))),maxUnits=2,traitInfo=window.getRiftboundUnitTrait?.(t.unitUid);
     panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">♟</span><div><small>MYTHIC · LEVEL '+t.level+'</small><strong>Goblin Camp</strong></div></div><div class="tower-stat"><span>Goblin damage</span><strong>'+damage+'</strong></div><div class="tower-stat"><span>Goblin HP</span><strong>'+hp+'</strong></div><div class="tower-stat"><span>Summon interval</span><strong>'+interval.toFixed(1)+'s</strong></div><div class="tower-stat"><span>Maximum goblins</span><strong>'+maxUnits+'</strong></div>'+(traitInfo?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+traitInfo.name+'</strong></div>':"")+'<p class="panel-upgrade-title">CAMP TRAINING · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="training">Train tougher goblins <span>Improve damage, health and training speed</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three training upgrades available · A maximum of two goblins can fight at once.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")))+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE CAMP · '+Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")))+' G</button>';
     panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("training"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
+  }
+  if(towerTypes[t.type].support){
+    const trait=window.getRiftboundUnitTrait?.(t.unitUid),aura=towerTypes[t.type].supportAura||{},supportScale=1+Math.max(0,(t.level||1)-1)*.12;
+    const supportText=aura.damage?"+"+Math.round(aura.damage*supportScale*100)+"% damage to nearby towers":"+"+Math.round((aura.attackSpeed||0)*supportScale*100)+"% attack speed to nearby towers";
+    panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="runesmith"?"⌘":"◉")+'</span><div><small>'+towerTypes[t.type].rarity+' · LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div><div class="tower-stat"><span>Support radius</span><strong>'+towerTypes[t.type].range+' px</strong></div><div class="tower-stat"><span>Passive aura</span><strong>'+supportText+'</strong></div>'+(t.type==="war-drummer"?'<div class="tower-stat"><span>Shockwave</span><strong>34 damage · 18% slow</strong></div>':'')+(trait?.id?'<div class="tower-stat"><span>UNIT TRAIT</span><strong>'+trait.name+'</strong></div>':'')+'<p class="panel-upgrade-title">UPGRADE · '+cost+' GOLD</p><button class="tower-upgrade-button" '+(disabled?'disabled':'')+' data-upgrade="damage">Strengthen support <span>Improve aura effectiveness</span></button><p class="panel-hint">'+(t.level>=4?"MAX LEVEL REACHED":"Three upgrades available · Support auras do not stack from the same unit.")+'</p><div class="tower-sell-summary"><span>INVESTED · '+getTowerInvestment(t)+' G</span><strong>REFUND · '+Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")))+' G</strong></div><button class="tower-sell-button" type="button" data-sell-tower>DISMANTLE UNIT · '+Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")))+' G</button>';
+    panel.querySelector("[data-upgrade]")?.addEventListener("click",()=>upgradeSelectedTower("damage"));panel.querySelector("[data-sell-tower]")?.addEventListener("click",sellSelectedTower);return;
   }
   panel.innerHTML='<div class="tower-panel-heading"><span class="panel-symbol">'+(t.type==="archer"?"♜":t.type==="arcane"?"✧":"◆")+'</span><div><small>LEVEL '+t.level+'</small><strong>'+towerTypes[t.type].name+'</strong></div></div>'+
     '<div class="tower-stat"><span>Damage</span><strong>'+Math.round(s.damage)+'</strong></div>'+
