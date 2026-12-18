@@ -108,7 +108,7 @@ function getCanvasTextScale(){
   const viewportWidth=Math.max(320,window.innerWidth||document.documentElement.clientWidth||960);
   return Math.min(1.2,Math.max(.95,.9+viewportWidth/6400));
 }
-function canvasFont(size,family="Georgia",weight="bold"){
+function canvasFont(size,family="Arial",weight="bold"){
   return `${weight} ${(size*getCanvasTextScale()).toFixed(2)}px ${family}`;
 }
 
@@ -1123,7 +1123,7 @@ function drawCastle(){
     }
     ctx.restore();
   }
-  ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.lineWidth=3;
+  ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.lineWidth=3;
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
@@ -1155,7 +1155,7 @@ function drawSpecialTower(t,selected){
     ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   }
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
-  if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
+  if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
 /* Replaced by per-trait pixel-art passes. */
@@ -1205,7 +1205,7 @@ function drawTowers(){
     }
     drawTowerTraitOverlayVfx(t,traitInfo);
     if(t.level>1){
-      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";
+      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";
       ctx.fillText("+"+(t.level-1),t.x+30,t.y-78);ctx.textAlign="left";
     }
   });
@@ -1264,7 +1264,7 @@ function drawEnemies(){
         ctx.strokeStyle="#D84A4A";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,(size+10)*pulse,0,Math.PI*2);ctx.stroke();
       }
       ctx.restore();
-      ctx.fillStyle="#F18A75";ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
+      ctx.fillStyle="#F18A75";ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillText("MARKED",e.x,e.y-size-22);
     }
     const w=e.isBoss?88:(e.type==="treant"?72:48),p=Math.max(0,e.health/e.maxHealth),barY=e.y-size-17;
     ctx.fillStyle="rgba(8,6,12,.96)";ctx.fillRect(e.x-w/2-2,barY-2,w+4,12);
@@ -1276,9 +1276,9 @@ function drawEnemies(){
       ctx.drawImage(huntmasterPassiveCueImage,e.x-w/2-15,barY-5,16,16);
       ctx.restore();
     }
-    ctx.font=canvasFont(10,"Georgia");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
+    ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
-    if(e.isBoss){ctx.font=canvasFont(11,"Georgia");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
+    if(e.isBoss){ctx.font=canvasFont(11,"Arial");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
   });
   ctx.textAlign="left";
 }
