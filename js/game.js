@@ -585,7 +585,12 @@ window.abandonRiftboundRun=function(){
   if(!currentRun||currentRun.finalized||currentRun.runFinished)return false;
   currentRun.runFinished=true;
   currentRun.waveActive=false;
-  stopCardDraftClock();document.getElementById("card-overlay").hidden=true;
+  stopCardDraftClock();
+  if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);
+  cardDraftTransitionTimer=null;cardDraftSecondaryTimer=null;cardDraftTransitionFinish=null;cardDraftBusy=false;cardDraftInputUnlocked=false;
+  document.removeEventListener("keydown",skipCardDraftIntro);
+  const draftOverlay=document.getElementById("card-overlay");if(draftOverlay){draftOverlay.hidden=true;draftOverlay.classList.remove("is-opening","is-picking","is-skipping","is-rerolling","is-rift-pick","low-effects");}
+  window.riftboundSetDraftMusicDuck?.(1);
   stopGameLoop();
   return true;
 };
@@ -2425,7 +2430,7 @@ function showCardSelection(options={}){
   cardDraftTransitionTimer=null;cardDraftSecondaryTimer=null;cardDraftTransitionFinish=null;cardDraftBusy=false;cardDraftInputUnlocked=false;
   const overlay=document.getElementById("card-overlay"),container=document.getElementById("card-options");
   if(!overlay||!container){console.error("Card draft UI is missing required markup.");return;}
-  overlay.hidden=false;overlay.classList.remove("is-picking","is-skipping","is-rerolling","is-rift-pick");overlay.classList.add("is-opening");
+  overlay.hidden=false;overlay.classList.remove("is-picking","is-skipping","is-rerolling","is-rift-pick");overlay.classList.toggle("low-effects",!!window.riftboundSettings?.lowEffects);overlay.classList.add("is-opening");
   window.riftboundSetDraftMusicDuck?.(0.5);
   try{
     cardDraftIsBonusEpic=!!options.bonusEpic;pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
@@ -2456,7 +2461,7 @@ function finishCardDraft(){
   if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);
   cardDraftTransitionTimer=null;cardDraftSecondaryTimer=null;cardDraftTransitionFinish=null;cardDraftBusy=false;cardDraftInputUnlocked=false;
   const overlay=document.getElementById("card-overlay");
-  if(overlay){overlay.hidden=true;overlay.classList.remove("is-opening","is-picking","is-skipping","is-rerolling","is-rift-pick");}
+  if(overlay){overlay.hidden=true;overlay.classList.remove("is-opening","is-picking","is-skipping","is-rerolling","is-rift-pick","low-effects");}
   document.removeEventListener("keydown",skipCardDraftIntro);window.riftboundSetDraftMusicDuck?.(1);
   currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   cardDraftIsBonusEpic=false;cardDraftGuaranteeArea=null;
