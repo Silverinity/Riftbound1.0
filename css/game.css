@@ -963,7 +963,7 @@ html:fullscreen #game-screen .battle-message{padding:5px;}
 .act-timer-row{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:5px;color:#93879F;font-size:clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);letter-spacing:1.5px;}
 .act-timer-row strong{color:#E5DDF0;font-size:clamp(10.45px, calc(9.9px + 0.17vw), 13.2px);font-variant-numeric:tabular-nums;}
 /* Card choices float over the battlefield instead of replacing it with a dark screen. */
-.card-overlay{background:rgba(5,3,10,.12);backdrop-filter:blur(1px);pointer-events:none;padding:18px;}
+.card-overlay{z-index:1101;background:rgba(5,3,10,.12);backdrop-filter:blur(1px);pointer-events:none;padding:18px;}
 .card-overlay .card-screen{pointer-events:auto;width:min(940px,94vw);padding:24px 28px;background:linear-gradient(155deg,rgba(43,29,59,.97),rgba(17,12,26,.98));box-shadow:0 18px 70px rgba(0,0,0,.62);animation:rift-card-pop .32s cubic-bezier(.2,.8,.2,1) both;}
 .card-overlay .reward-card{min-height:220px;}
 .card-auto-pick{margin:0 0 16px;color:#E5C989;font-size:clamp(9.5px, calc(9px + 0.16vw), 12px);letter-spacing:2px;font-weight:700;}
