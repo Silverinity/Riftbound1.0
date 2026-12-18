@@ -703,3 +703,14 @@ html{scrollbar-gutter:stable}
     width:auto!important;flex:0 0 auto;font-size:9px!important;
   }
 }
+
+
+/* Keep the Overview's ENTER THE FRONTIER feature compact instead of stretching
+   it to fill the full remaining viewport height. */
+#hub-home-view .hub-feature-play{
+  height:fit-content;
+  align-self:start;
+  padding:clamp(10px,1.1vw,15px);
+}
+#hub-home-view .hub-feature-play .hub-feature-actions{margin-top:10px}
+#hub-home-view .hub-feature-play .hub-feature-actions button{margin-top:0}
