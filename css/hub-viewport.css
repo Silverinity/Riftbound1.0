@@ -1028,13 +1028,17 @@ html{scrollbar-gutter:stable}
 }
 
 
-/* Further reduce Enter the Frontier and let it contract in windowed layouts.
-   The previous min-height kept the card oversized when the browser was short. */
+/* Keep the Enter the Frontier card in its original horizontal position.
+   Reduce only its height, trimming space from the bottom rather than scaling
+   and recentering the entire card. */
 #hub-home-view .hub-feature-play{
-  width:76.5%;
-  height:76.5%;
+  width:100%;
+  height:87.5%;
   min-height:0;
-  padding:clamp(10px,1vw,14px);
+  justify-self:stretch;
+  align-self:start;
+  padding:clamp(12px,1.18vw,16px);
+  box-sizing:border-box;
 }
 @media(max-width:680px){
   #hub-home-view .hub-feature-play{
