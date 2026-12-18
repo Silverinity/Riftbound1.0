@@ -16,7 +16,8 @@
   function refreshClaimable(){
     const nav=document.querySelector('.hub-nav-button[data-hub-view="skills"]');
     if(!nav)return;
-    const points=Number(window.getRiftboundSkillProgress?.()?.points)||0;
+    const profile=window.getRiftboundClassProfile?.(window.riftboundCommanderId||"warden");
+    const points=Number(profile?.skillPoints)||0;
     nav.classList.toggle("has-claimable",points>0);
     nav.setAttribute("aria-label",points>0?"Class skill tree, "+points+" unspent skill points":"Class skill tree");
     nav.title=points>0?points+" unspent skill point"+(points===1?"":"s"):"Class skill tree";
@@ -24,10 +25,11 @@
   function init(){
     refreshLoadout();refreshClaimable();
     document.getElementById("hub-edit-loadout")?.addEventListener("click",()=>{
-      window.riftboundTutorialShowHubView?.("inventory");
+      document.querySelector('.hub-nav-button[data-hub-view="inventory"]')?.click();
     });
     window.addEventListener("riftbound:loadout-updated",refreshLoadout);
     window.addEventListener("riftbound:commander-profile-updated",refreshClaimable);
+    window.addEventListener("riftbound:skill-points-updated",refreshClaimable);
     document.addEventListener("riftbound:hub-view",()=>{refreshLoadout();refreshClaimable();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
