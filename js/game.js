@@ -52,9 +52,16 @@ const canvas = document.getElementById("battlefield");
 const ctx = canvas.getContext("2d");
 
 const deferredBattlefieldImageLoads=[];
-let battlefieldAssetsStarted=false;
-function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push(()=>{image.src=source;});}
-function loadBattlefieldAssets(){if(battlefieldAssetsStarted)return;battlefieldAssetsStarted=true;deferredBattlefieldImageLoads.forEach(load=>load());}
+function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push({image,source:String(source)});}
+function getDeferredTowerType(source){const path=String(source).split("?")[0];const patterns={archer:/assets\/towers\/archer(?:\/|\.png$)/,arcane:/assets\/towers\/arcane(?:\/|\.png$)/,cannon:/assets\/towers\/cannon(?:\/|\.png$)/,bank:/assets\/towers\/bank\//,skyscraper:/assets\/towers\/skyscraper\//,"goblin-camp":/assets\/towers\/goblin-camp\//,"vael-zhar":/assets\/towers\/vael-zhar\//};return Object.keys(patterns).find(id=>patterns[id].test(path))||null;}
+function loadDeferredImage(entry){const {image,source}=entry;if(image.complete&&image.naturalWidth>0)return Promise.resolve(true);return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;window.clearTimeout(timeout);image.removeEventListener("load",onLoad);image.removeEventListener("error",onError);if(!ok)console.warn("Riftbound asset unavailable; using fallback:",source);resolve(ok);};const onLoad=()=>finish(true),onError=()=>finish(false),timeout=window.setTimeout(()=>finish(false),12000);image.addEventListener("load",onLoad,{once:true});image.addEventListener("error",onError,{once:true});image.src=source;if(image.complete)finish(image.naturalWidth>0);});}
+async function loadDeferredAssets(filter,onProgress=()=>{}){const entries=deferredBattlefieldImageLoads.filter(entry=>filter(entry.source,entry));if(!entries.length){onProgress(1);return;}let next=0,completed=0;const worker=async()=>{while(next<entries.length){const entry=entries[next++];await loadDeferredImage(entry);completed++;onProgress(completed/entries.length);}};await Promise.all(Array.from({length:Math.min(3,entries.length)},worker));}
+let battleLoadingTipTimer=null;const battleLoadingTips=["Support towers boost everything around them.","Use pause to plan your next placement.","Sell and re-place towers if a lane changes.","Boss waves cost more lives if they leak, so save your gold.","The Treasurer's gold bonus is strongest early.","Cards from the draft last until the end of the act.","Check the damage meter to see which towers carry."];
+function updateBattleLoading(progress,message){const screen=document.getElementById("battle-loading-screen");if(!screen)return;const value=Math.max(0,Math.min(100,Math.round(progress)));screen.style.setProperty("--loading-progress",value+"%");screen.style.setProperty("--rift-growth",Math.max(.12,value/100));const status=document.getElementById("battle-loading-status"),number=document.getElementById("battle-loading-percent"),blocks=document.querySelectorAll("#battle-loading-blocks i");if(status)status.textContent=message;if(number)number.textContent=value+"%";const filled=Math.round(value/100*blocks.length);blocks.forEach((block,index)=>block.classList.toggle("filled",index<filled));}
+function showBattleLoading(){const screen=document.getElementById("battle-loading-screen");if(!screen)return;screen.dataset.region=currentRun?.raid?"raid":["verdant","ashen","frostbound","hollow"][Math.max(0,Math.min(3,(currentRun?.area||1)-1))];const title=document.getElementById("battle-loading-title");if(title)title.textContent=currentRun?.raid?("THE DROWNED THRONE · ACT "+currentRun.raid.stage):((areas[currentRun.area-1]?.name||"VERDANT WOODS").toUpperCase()+" · ACT "+(currentRun.storyAct||1));const tip=document.getElementById("battle-loading-tip");if(tip)tip.textContent="TIP: "+battleLoadingTips[0];let tipIndex=0;if(battleLoadingTipTimer)window.clearInterval(battleLoadingTipTimer);battleLoadingTipTimer=window.setInterval(()=>{tipIndex=(tipIndex+1)%battleLoadingTips.length;if(tip)tip.textContent="TIP: "+battleLoadingTips[tipIndex];},4500);screen.hidden=false;updateBattleLoading(0,"Opening the Rift...");}
+function hideBattleLoading(){const screen=document.getElementById("battle-loading-screen");if(screen)screen.hidden=true;if(battleLoadingTipTimer)window.clearInterval(battleLoadingTipTimer);battleLoadingTipTimer=null;}
+async function runBattleLoadingPhase(label,start,end,loader){updateBattleLoading(start,label);await loader(fraction=>updateBattleLoading(start+(end-start)*fraction,label));updateBattleLoading(end,label);}
+async function loadCurrentBattleAssets(){const mapLoader=currentRun?.raid?ensureRaidMapLoaded():ensureAreaBackgroundLoaded(currentRun?.area||1);await runBattleLoadingPhase("Preparing battlefield...",10,40,async progress=>{let mapDone=false,fortressDone=false;const mapPromise=Promise.resolve(mapLoader).then(()=>{mapDone=true;progress((mapDone?0.65:0)+(fortressDone?0.35:0));});const fortressPromise=loadDeferredAssets(source=>source.startsWith("assets/fortress/"),fraction=>{fortressDone=fraction>=1;progress((mapDone?0.65:0)+fraction*0.35);});await Promise.all([mapPromise,fortressPromise]);});const team=window.getRiftboundTowerTeamInstances?.()||[];const towerIds=new Set([...team.map(unit=>unit?.towerId),...(currentRun?.towers||[]).map(tower=>tower?.type)].filter(Boolean));if(!towerIds.size)towerIds.add("archer");await runBattleLoadingPhase("Summoning your towers...",40,70,async progress=>loadDeferredAssets(source=>towerIds.has(getDeferredTowerType(source)),progress));await runBattleLoadingPhase("Gathering enemies...",70,85,async progress=>loadDeferredAssets(source=>source.startsWith("assets/enemies/"),progress));const commander=String(getRunCommanderId()||"warden").toLowerCase();await runBattleLoadingPhase("Awakening your commander...",85,95,async progress=>loadDeferredAssets(source=>source.startsWith("assets/commanders/"+commander+"/"),progress));updateBattleLoading(100,"Ready!");await new Promise(resolve=>window.setTimeout(resolve,220));}
 
 // Keep canvas typography responsive independently of the fixed 960x540 game world.
 // The battlefield dimensions and gameplay coordinates remain unchanged.
@@ -77,26 +84,8 @@ const backgroundImages = Object.fromEntries(Object.keys(areaBackgrounds).map(are
 const requestedAreaBackgrounds=new Set();
 const loadedAreaBackgrounds=new Set();
 const areaBackgroundAttempts=new Map();
-function ensureAreaBackgroundLoaded(area){
-  const key=String(area),image=backgroundImages[key],source=areaBackgrounds[key];
-  if(!image||!source||loadedAreaBackgrounds.has(key)||requestedAreaBackgrounds.has(key))return;
-  const attempt=(areaBackgroundAttempts.get(key)||0)+1;
-  areaBackgroundAttempts.set(key,attempt);
-  requestedAreaBackgrounds.add(key);
-  image.onload=()=>{
-    requestedAreaBackgrounds.delete(key);
-    loadedAreaBackgrounds.add(key);
-    if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();
-  };
-  image.onerror=()=>{
-    if(attempt<2){
-      window.setTimeout(()=>{requestedAreaBackgrounds.delete(key);ensureAreaBackgroundLoaded(key);},750);
-    }else{
-      console.warn("Riftbound map background could not be loaded after retry:",source);
-    }
-  };
-  image.src=source;
-}
+const areaBackgroundPromises=new Map();
+function ensureAreaBackgroundLoaded(area){const key=String(area),image=backgroundImages[key],source=areaBackgrounds[key];if(!image||!source)return Promise.resolve(false);if(loadedAreaBackgrounds.has(key))return Promise.resolve(true);if(areaBackgroundPromises.has(key))return areaBackgroundPromises.get(key);const attempt=(areaBackgroundAttempts.get(key)||0)+1;areaBackgroundAttempts.set(key,attempt);requestedAreaBackgrounds.add(key);const promise=new Promise(resolve=>{const finish=ok=>{requestedAreaBackgrounds.delete(key);if(ok){loadedAreaBackgrounds.add(key);if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();resolve(true);return;}if(attempt<2)window.setTimeout(()=>{areaBackgroundPromises.delete(key);ensureAreaBackgroundLoaded(key).then(resolve);},750);else{console.warn("Riftbound map background could not be loaded after retry:",source);resolve(false);}};image.onload=()=>finish(true);image.onerror=()=>finish(false);image.src=source;});areaBackgroundPromises.set(key,promise);return promise;}
 
 // Fortress artwork: an 8-frame, 160x160 transparent idle loop.
 // The standalone PNG is retained as a fallback while the sheet loads or if it fails.
@@ -473,22 +462,9 @@ const storySplitPaths={
 };
 const raidMapImage=new Image();
 let raidMapRequested=false,raidMapLoaded=false,raidMapAttempts=0;
-function ensureRaidMapLoaded(){
-  if(raidMapRequested||raidMapLoaded)return;
-  raidMapRequested=true;
-  raidMapAttempts++;
-  raidMapImage.onload=()=>{raidMapLoaded=true;if(currentRun?.raid)drawBattlefield();};
-  raidMapImage.onerror=()=>{
-    if(raidMapAttempts<2)window.setTimeout(()=>{raidMapRequested=false;ensureRaidMapLoaded();},750);
-    else console.warn("Riftbound raid map could not be loaded after retry.");
-  };
-  raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";
-}
-window.preloadRiftboundBattlefieldAssets=function(){
-  loadBattlefieldAssets();
-  Object.keys(areaBackgrounds).forEach(ensureAreaBackgroundLoaded);
-  ensureRaidMapLoaded();
-};
+let raidMapPromise=null;
+function ensureRaidMapLoaded(){if(raidMapLoaded)return Promise.resolve(true);if(raidMapPromise)return raidMapPromise;raidMapRequested=true;raidMapAttempts++;raidMapPromise=new Promise(resolve=>{const finish=ok=>{if(ok){raidMapLoaded=true;if(currentRun?.raid)drawBattlefield();resolve(true);return;}if(raidMapAttempts<2){raidMapRequested=false;raidMapPromise=null;window.setTimeout(()=>ensureRaidMapLoaded().then(resolve),750);}else{console.warn("Riftbound raid map could not be loaded after retry.");resolve(false);}};raidMapImage.onload=()=>finish(true);raidMapImage.onerror=()=>finish(false);raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";});return raidMapPromise;}
+window.preloadRiftboundBattlefieldAssets=function(){return Promise.resolve(false);};
 function getPathPoints(branch){
   if(currentRun?.raid)return raidPaths[currentRun.raid.stage-1].map(p=>({...p}));
   return pathsByArea[getAreaIndex()].map(p=>({...p}));
@@ -672,13 +648,8 @@ function updateAreaLabels(){
   if(details[1])details[1].textContent="ONE GUARDIAN ENCOUNTER";
   if(details[2])details[2].textContent=(act?.boss?.name||"ACT GUARDIAN").toUpperCase();
 }
-function initBattlefield(){
-  if(!currentRun)startNewRun();
-  loadBattlefieldAssets();
-  stopGameLoop();selectedTowerEntity=null;updateAreaLabels();updateGameDisplay();drawBattlefield();
-  setWaveStatus("READY WHEN YOU ARE");showBattleMessage(window.matchMedia("(pointer: coarse)").matches ? "TAP A TOWER TO SELECT IT, THEN TAP AN OPEN AREA TO BUILD" : "BUILD YOUR DEFENSE, THEN PRESS START WAVE WHEN READY");
-  currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();
-}
+function finishBattlefieldInitialization(){hideBattleLoading();stopGameLoop();selectedTowerEntity=null;updateAreaLabels();updateGameDisplay();drawBattlefield();setWaveStatus("READY WHEN YOU ARE");showBattleMessage(window.matchMedia("(pointer: coarse)").matches ? "TAP A TOWER TO SELECT IT, THEN TAP AN OPEN AREA TO BUILD" : "BUILD YOUR DEFENSE, THEN PRESS START WAVE WHEN READY");currentRun.waitingForWave=false;currentRun.nextWaveTimer=0;currentRun.waveIntervalTimer=0;startGameLoop();}
+function initBattlefield(){if(!currentRun)startNewRun();if(!currentRun)return false;stopGameLoop();selectedTowerEntity=null;showBattleLoading();const begin=async()=>{try{await new Promise(resolve=>requestAnimationFrame(()=>resolve()));await loadCurrentBattleAssets();}catch(error){console.error("Riftbound loading encountered an unexpected error:",error);updateBattleLoading(100,"Ready with fallback artwork...");await new Promise(resolve=>window.setTimeout(resolve,180));}finishBattlefieldInitialization();};begin();return true;}
 function updateActTimer(){const timer=document.getElementById("act-timer");if(!timer||!currentRun?.actStartedAt)return;const seconds=Math.max(0,Math.floor((Date.now()-currentRun.actStartedAt)/1000));timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
 function awardBattleGold(amount){const value=Math.max(0,Math.floor(Number(amount)||0));if(!value||!currentRun)return;currentRun.gold+=value;currentRun.goldEarnedTotal=(currentRun.goldEarnedTotal||0)+value;const display=document.getElementById("gold-display");if(display)display.textContent=Math.floor(currentRun.gold).toLocaleString();if(typeof updateTowerButtons==="function")updateTowerButtons();const popup=document.getElementById("gold-gain-popup");if(popup){popup.textContent="+"+value.toLocaleString();popup.classList.remove("show");void popup.offsetWidth;popup.classList.add("show");}}
 function updateGameDisplay(options={}){
