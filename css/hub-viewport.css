@@ -1240,3 +1240,6 @@ html{scrollbar-gutter:stable}
 
 /* Keep the hidden Summoning view from overriding its hidden attribute on Overview. */
 #hub-screen.hub-view-contained #hub-summoning-view[hidden]{display:none!important}
+
+/* Never allow a screen-specific display rule to reveal a hidden hub view. */
+#hub-screen .hub-view[hidden]{display:none!important}
