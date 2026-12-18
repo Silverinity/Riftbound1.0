@@ -1237,3 +1237,6 @@ html{scrollbar-gutter:stable}
 
 /* The Trait Hall has an explicit grid display rule; keep it hidden on Overview. */
 #hub-screen.hub-view-contained #hub-traits-view[hidden]{display:none!important}
+
+/* Keep the hidden Summoning view from overriding its hidden attribute on Overview. */
+#hub-screen.hub-view-contained #hub-summoning-view[hidden]{display:none!important}
