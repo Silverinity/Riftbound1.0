@@ -126,7 +126,7 @@
     window.renderRiftboundTowerTraitHall?.();
     say("SUCCESS · Added "+n.toLocaleString()+" trait rerolls · NEW TOTAL "+after.toLocaleString()+".");
   });
-  $("dev-apply-speed").addEventListener("click",()=>{if(!active())return;currentRun.devGameSpeed=Math.max(.5,Math.min(3,Number($("dev-speed").value)||1));say("Game speed set to "+currentRun.devGameSpeed+"×.");});
+  $("dev-apply-speed").addEventListener("click",()=>{if(!active())return;currentRun.devGameSpeed=Math.max(.5,Math.min(4,Number($("dev-speed").value)||1));say("Game speed set to "+currentRun.devGameSpeed+"×.");});
 
   // Drag by the title bar; clamp the panel so its header remains reachable.
   let dragging=false,startX=0,startY=0,left=0,top=0;
