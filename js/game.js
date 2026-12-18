@@ -2305,7 +2305,7 @@ function finalizeRun(victory){
   const pendingSkipGems=Math.max(0,Math.floor(Number(currentRun.pendingSkipGems)||0));
   if(victory&&pendingSkipGems>0){
     const wallet=window.devRiftboundGrantCurrency?.("gems",pendingSkipGems);
-    if(wallet){currencyReward.gems=(Number(currencyReward.gems)||0)+pendingSkipGems;currentRun.pendingSkipGems=0;}
+    if(wallet){currencyReward.gems=(Number(currencyReward.gems)||0)+pendingSkipGems;currentRun.skipGemsAwarded=pendingSkipGems;currentRun.pendingSkipGems=0;}
     else console.error("Pending card-skip gems could not be granted after victory.");
   }
   const xp=typeof window.calculateRiftboundRunXP==="function"?window.calculateRiftboundRunXP(stats,victory):stats.wavesCompleted*18+stats.enemiesKilled*2+(victory?220:0);
@@ -3041,6 +3041,7 @@ function showActRewardScreen(){
     completedRun.lastActReward=reward;
     try{
       finalizeRun(true);
+      reward.gems+=Math.max(0,Number(completedRun.skipGemsAwarded)||0);
     }catch(error){
       console.error("Could not finalize Story Act progression:",error);
     }
