@@ -2378,7 +2378,7 @@ function beginCardDraftTransition(duration,finish){
   cardDraftBusy=true;cardDraftTransitionFinish=finish;
   const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const lowEffects=!!window.riftboundSettings?.lowEffects;
-  cardDraftTransitionTimer=setTimeout(finishCardDraftTransition,Math.max(120,duration*(reduced?.15:lowEffects?.6:1)));
+  cardDraftTransitionTimer=setTimeout(finishCardDraftTransition,Math.max(120,duration*(reduced ? 0.15 : lowEffects ? 0.6 : 1)));
 }
 function unlockCardDraftInput(){
   const overlay=document.getElementById("card-overlay");
@@ -2505,8 +2505,13 @@ function rerollCardDraft(){
   let swapped=false;
   const swapOffer=()=>{
     if(swapped)return;swapped=true;if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);cardDraftSecondaryTimer=null;
-    try{pendingCards=getCardDraftOffer(false);if(!Array.isArray(pendingCards)||!pendingCards.length)throw new Error("Reroll returned no eligible cards.");renderCardDraftCards(false);renderCardDraftActiveStrip();}
-    catch(error){console.error("Card draft reroll failed:",error);}
+    const previousOffer=pendingCards;
+    try{
+      const nextOffer=getCardDraftOffer(false);
+      if(!Array.isArray(nextOffer)||!nextOffer.length)throw new Error("Reroll returned no eligible cards.");
+      pendingCards=nextOffer;
+    }catch(error){pendingCards=previousOffer;console.error("Card draft reroll failed; keeping the previous offer:",error);}
+    renderCardDraftCards(false);renderCardDraftActiveStrip();
   };
   cardDraftSecondaryTimer=setTimeout(swapOffer,150);
   beginCardDraftTransition(550,()=>{swapOffer();container.classList.remove("is-rerolling");overlay.classList.remove("is-rerolling");unlockCardDraftInput();});
