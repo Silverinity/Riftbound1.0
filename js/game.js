@@ -3025,6 +3025,11 @@ function showActRewardScreen(){
     if(area===4&&act===3)window.setTimeout(()=>showRunCompleteScreen(),0);
   },0);
 }
+window.riftboundReplayCurrentRun=function(){
+  if(!currentRun)return false;
+  document.dispatchEvent(new CustomEvent("riftbound:replay-current-run",{detail:{area:currentRun.area,act:currentRun.storyAct||1,raidStage:currentRun.raid?.stage||null}}));
+  return true;
+};
 window.continueRiftboundAfterActReward=continueAfterActReward;
 function continueAfterActReward(){
   document.getElementById("act-reward-overlay").hidden=true;
