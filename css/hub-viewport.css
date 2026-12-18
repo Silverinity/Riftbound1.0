@@ -1008,3 +1008,21 @@ html{scrollbar-gutter:stable}
 #hub-screen:not([hidden])>.hub-topbar>.hub-brand small{
   line-height:1.15;
 }
+
+/* Slightly reduce the Enter the Frontier feature card without changing
+   the size or layout of the two neighbouring overview cards. */
+#hub-home-view .hub-feature-play{
+  width:87.5%;
+  height:87.5%;
+  min-height:218px;
+  justify-self:center;
+  align-self:center;
+  padding:clamp(12px,1.18vw,16px);
+}
+@media(max-width:680px){
+  #hub-home-view .hub-feature-play{
+    width:100%;
+    height:auto;
+    min-height:218px;
+  }
+}
