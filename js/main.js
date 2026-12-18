@@ -116,12 +116,25 @@
 
   function setMusicTrack(name) {
     if (!musicTracks[name]) return;
+    // Hub navigation can request menu music repeatedly. Do not restart the
+    // current playlist every time the player changes screens.
+    if (activePlaylistName === name) {
+      updateMusicVolume();
+      startActiveMusic();
+      return;
+    }
     activePlaylistName = name;
     activeMusicName = (musicPlaylists[name]||[name])[0];
-    updateMusicVolume();
     Object.entries(musicTracks).forEach(([key, track]) => {
-      if (key !== activeMusicName) { track.pause(); track.currentTime = 0; }
+      if (key !== activeMusicName) {
+        track.pause();
+        try { track.currentTime = 0; } catch (_) {}
+        track.preload = "none";
+      }
     });
+    const selected = musicTracks[activeMusicName];
+    if (selected) selected.preload = "auto";
+    updateMusicVolume();
     startActiveMusic();
   }
 
