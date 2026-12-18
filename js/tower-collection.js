@@ -54,8 +54,8 @@ const towerTraits=[
 {id:"sovereign-might",name:"Sovereign Might",rarity:"LEGENDARY",icon:"♜",desc:"A sovereign command raises damage and attack speed.",effects:{damage:0.25,attackSpeed:0.08}},
 {id:"endless-fortune",name:"Endless Fortune",rarity:"LEGENDARY",icon:"◈",desc:"A legendary combat blessing increases damage and range.",effects:{damage:0.16,range:0.08}},
 {id:"gilded",name:"GILDED",rarity:"LEGENDARY",icon:"♛",desc:"A legendary golden mark. Economy units gain +40% wave income.",effects:{income:0.4}},
-{id:"rift-ascendant",name:"Rift Ascendant",rarity:"MYTHIC",icon:"✥",desc:"The rarest Rift resonance. Vastly amplifies damage, range and attack speed, while granting two extra placements.",effects:{damage:0.6,range:0.25,attackSpeed:0.25,placementBonus:2},chance:0.01},
-{id:"titans-dominion",name:"Titan's Dominion",rarity:"MYTHIC",icon:"♜",desc:"A titanic command increases damage and grants one additional placement.",effects:{damage:0.35,placementBonus:1},chance:0.245},
+{id:"rift-ascendant",name:"Rift Ascendant",rarity:"MYTHIC",icon:"✥",desc:"The rarest Rift resonance. Vastly amplifies damage, range and attack speed, while granting two extra placements.",effects:{damage:0.6,range:0.25,attackSpeed:0.25,placementBonus:2},chance:0.33},
+{id:"titans-dominion",name:"Titan's Dominion",rarity:"MYTHIC",icon:"♜",desc:"A titanic command increases damage and grants one additional placement.",effects:{damage:0.35,placementBonus:1},chance:0.33},
 {id:"chronoheart",name:"Chronoheart",rarity:"MYTHIC",icon:"◷",desc:"A living clockwork pulse increases damage, range and attack speed.",effects:{damage:0.3,range:0.2,attackSpeed:0.28},chance:0.245}
 ];
 const towerTraitById=Object.fromEntries(towerTraits.map(t=>[t.id,t]));
@@ -308,14 +308,14 @@ function awardRunCurrencies(stats,victory){
 function traitRarityForRoll(){
  const p=window.getRiftboundTraitRollState?.()||{};
  if((p.pityMythic||0)>=499)return"MYTHIC";
- const n=Math.random()*100;let r=n<.5?"MYTHIC":n<3.5?"LEGENDARY":n<15.5?"EPIC":n<45?"RARE":"COMMON";
+ const n=Math.random()*100;let r=n<.99?"MYTHIC":n<3.99?"LEGENDARY":n<15.99?"EPIC":n<45.49?"RARE":"COMMON";
  if((p.pityLegendary||0)>=49&&r!=="MYTHIC"&&r!=="LEGENDARY")r="LEGENDARY";
  return r;
 }
 function chooseTraitForRarity(rarity){
  const pool=towerTraits.filter(t=>t.rarity===rarity);
  if(rarity==="MYTHIC"){
-  let roll=Math.random()*.5;
+  let roll=Math.random()*.99;
   for(const trait of pool){roll-=Number(trait.chance)||0;if(roll<0)return trait;}
   return pool[pool.length-1];
  }
@@ -356,7 +356,7 @@ function traitEffectSummary(trait,towerId){
 }
 function traitChanceLabel(trait){
  if(trait.rarity==="MYTHIC")return (Number(trait.chance)||0).toFixed(3).replace(/0+$/,"").replace(/\.$/,"")+"%";
- const totals={COMMON:55,RARE:29.5,EPIC:12,LEGENDARY:3};
+ const totals={COMMON:54.51,RARE:29.5,EPIC:12,LEGENDARY:3};
  const counts={COMMON:5,RARE:4,EPIC:3,LEGENDARY:3};
  return ((totals[trait.rarity]||0)/(counts[trait.rarity]||1)).toFixed(3).replace(/0+$/,"").replace(/\.$/,"")+"%";
 }
