@@ -1233,3 +1233,7 @@ html{scrollbar-gutter:stable}
   #hub-home-view .hub-overview-loadout{min-height:0}
   #hub-home-view .hub-overview-loadout .hub-loadout-slot{height:82px}
 }
+
+
+/* The Trait Hall has an explicit grid display rule; keep it hidden on Overview. */
+#hub-screen.hub-view-contained #hub-traits-view[hidden]{display:none!important}
