@@ -480,7 +480,7 @@ function escapeSummonText(value){
  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 function getFeaturedMythics(){
- return catalogue.filter(t=>String(t.rarity||"").toLowerCase()==="mythic");
+ return catalogue.filter(t=>String(t.rarity||"").toLowerCase()==="mythic"&&t.id!=="vael-zhar");
 }
 function getHourlyFeaturedMythic(now=Date.now()){
  const mythics=getFeaturedMythics();
