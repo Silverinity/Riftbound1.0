@@ -388,23 +388,11 @@ const newTowerAnimations={};
   newTowerAnimations[type]={frameWidth:96,frameHeight:112,frames:8,fps:8,image};
 });
 
-// Shadow Assassin: dedicated 96x112 pixel-art animation strips.
-const shadowAssassinAnimation={
-  frameWidth:96,frameHeight:112,
-  idle:{frames:8,fps:8,image:new Image()},
-  attack:{frames:8,fps:12,image:new Image()},
-  criticalAttack:{frames:8,fps:14,image:new Image()}
-};
-[
-  ["idle","assets/towers/shadow-assassin/shadow_assassin_idle_sheet.png"],
-  ["attack","assets/towers/shadow-assassin/shadow_assassin_attack_sheet.png"],
-  ["criticalAttack","assets/towers/shadow-assassin/shadow_assassin_critical_attack_sheet.png"]
-].forEach(([name,src])=>{
-  const image=shadowAssassinAnimation[name].image;
-  image.onload=()=>{if(currentRun)drawBattlefield();};
-  image.onerror=()=>console.warn("Shadow Assassin animation failed to load:",src);
-  deferBattlefieldImage(image,src);
-});
+// Shadow Assassin: 8-frame idle strip, using Riftbound's 96x112 frame standard.
+const shadowAssassinAnimation={frameWidth:96,frameHeight:112,idle:{frames:8,fps:8,image:new Image()}};
+shadowAssassinAnimation.idle.image.onload=()=>{if(currentRun)drawBattlefield();};
+shadowAssassinAnimation.idle.image.onerror=()=>console.warn("Shadow Assassin idle artwork failed to load.");
+deferBattlefieldImage(shadowAssassinAnimation.idle.image,"assets/towers/shadow-assassin/shadow_assassin_idle_sheet.png");
 
 const enemySpriteFamilies = {
   riftling: "riftling",
@@ -1216,26 +1204,16 @@ function drawSpecialTower(t,selected){
   ctx.restore();
 }
 function drawShadowAssassin(t,selected,traitInfo){
-  const animationState=t.shadowAssassinAnimation,now=performance.now();
-  let active=animationState?.mode==="attack"||animationState?.mode==="critical";
-  let elapsed=active?Math.max(0,(now-(animationState.startedAt||now))/1000):0;
-  let animation=animationState?.mode==="critical"?shadowAssassinAnimation.criticalAttack:active?shadowAssassinAnimation.attack:shadowAssassinAnimation.idle;
-  if(active&&elapsed>=animation.frames/animation.fps){
-    t.shadowAssassinAnimation={mode:"idle",startedAt:0};
-    active=false;elapsed=0;animation=shadowAssassinAnimation.idle;
-  }
-  const sheet=animation.image;
+  const animation=shadowAssassinAnimation.idle,sheet=animation.image;
   const ready=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frames*shadowAssassinAnimation.frameWidth&&sheet.naturalHeight>=shadowAssassinAnimation.frameHeight);
   if(!ready){drawNewUnitModel(t,selected);return;}
-  const stats=getTowerStats(t),x=Math.round(t.x),y=Math.round(t.y);
+  const stats=getTowerStats(t),x=Math.round(t.x),y=Math.round(t.y),now=performance.now();
   if(getSettings().towerRanges||selected){
     ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);
     ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();
     ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();
   }
-  const frame=active
-    ?Math.min(animation.frames-1,Math.floor(elapsed*animation.fps))
-    :Math.floor(now/1000*animation.fps)%animation.frames;
+  const frame=Math.floor(now/1000*animation.fps)%animation.frames;
   ctx.save();ctx.imageSmoothingEnabled=false;
   drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*96,0,96,112,x-38,y-84,76,88);
   ctx.drawImage(sheet,frame*96,0,96,112,x-38,y-84,76,88);
@@ -2069,7 +2047,6 @@ function updateTowers(dt){
       const target=targets[0];if(!target)return;
       const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},attackMultiplier=nextTowerAttackMultiplier();
       if(kind.behavior==="double-slash"){
-        t.shadowAssassinAnimation={mode:"attack",startedAt:performance.now()};
         triggerTowerTraitAttackVfx(t,target);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
