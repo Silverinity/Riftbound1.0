@@ -740,7 +740,7 @@ function updateTowerButtons(){
   const team=(window.getRiftboundTowerTeamInstances?.()||[]).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:[{uid:"starter-archer",towerId:"archer"}];const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
       return '<button class="tower-button" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span><small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small><strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -1211,8 +1211,15 @@ function drawSpecialTower(t,selected){
   ctx.restore();
 }
 function drawShadowAssassin(t,selected,traitInfo){
-  const now=performance.now(),x=Math.round(t.x),y=Math.round(t.y),attack=t.shadowAssassinAttack;
+  const now=performance.now(),attack=t.shadowAssassinAttack;
   const attacking=!!(attack&&attack.remaining>0);
+  let x=t.x,y=t.y,drawAlpha=1;
+  if(attacking){const p=Math.max(0,Math.min(1,attack.elapsed/attack.duration));const outEnd=.24,holdEnd=.68;
+    if(p<outEnd){const q=p/outEnd;x=attack.originX+(attack.targetX-attack.originX)*q;y=attack.originY+(attack.targetY-attack.originY)*q;drawAlpha=Math.max(.08,1-q*.92);}
+    else if(p<holdEnd){x=attack.targetX;y=attack.targetY;drawAlpha=1;}
+    else{const q=(p-holdEnd)/(1-holdEnd);x=attack.targetX+(attack.originX-attack.targetX)*q;y=attack.targetY+(attack.originY-attack.targetY)*q;drawAlpha=Math.max(.08,q);}
+  }
+  x=Math.round(x);y=Math.round(y);
   const animation=attacking?(attack.critical?shadowAssassinAnimation.critical:shadowAssassinAnimation.attack):shadowAssassinAnimation.idle;
   const sheet=animation.image;
   const ready=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frames*shadowAssassinAnimation.frameWidth&&sheet.naturalHeight>=shadowAssassinAnimation.frameHeight);
@@ -1225,10 +1232,10 @@ function drawShadowAssassin(t,selected,traitInfo){
   }
   const elapsed=attacking?attack.duration-attack.remaining:now/1000;
   const frame=attacking?Math.min(animation.frames-1,Math.floor(elapsed*animation.fps)):Math.floor(elapsed*animation.fps)%animation.frames;
-  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=drawAlpha;
   if(attacking){ctx.shadowColor=attack.critical?"#E8C8FF":"#9D72D4";ctx.shadowBlur=attack.critical?15:7;}
-  drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*96,0,96,112,x-38,y-84,76,88);
-  ctx.drawImage(sheet,frame*96,0,96,112,x-38,y-84,76,88);
+  drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*96,0,96,112,x-38,y-74,76,88);
+  ctx.drawImage(sheet,frame*96,0,96,112,x-38,y-74,76,88);
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
   if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Pixelify Sans");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
   ctx.restore();
@@ -2072,7 +2079,7 @@ function updateTowers(dt){
       const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},attackMultiplier=nextTowerAttackMultiplier();
       if(kind.behavior==="double-slash"){
         const critical=Math.random()<.12;
-        t.shadowAssassinAttack={elapsed:0,remaining:critical?.58:.67,duration:critical?.58:.67,critical};
+        t.shadowAssassinAttack={elapsed:0,remaining:critical?.68:.78,duration:critical?.68:.78,critical,originX:t.x,originY:t.y,targetX:target.x,targetY:target.y};
         triggerTowerTraitAttackVfx(t,target);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
