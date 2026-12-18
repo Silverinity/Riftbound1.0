@@ -1322,10 +1322,10 @@ html{scrollbar-gutter:stable}
 #hub-home-view .hub-feature-play .hub-feature-actions button{flex:0 0 auto;}
 @media(max-width:680px){
   #hub-home-view .hub-feature-play .hub-community-panel{
-    grid-template-columns:48px minmax(0,1fr);gap:7px 9px;
+    grid-template-columns:64px minmax(0,1fr);gap:7px 9px;
     margin-top:9px;padding:8px;
   }
-  #hub-home-view .hub-feature-play .hub-community-icon{width:48px;height:48px;}
+  #hub-home-view .hub-feature-play .hub-community-icon{width:64px;height:64px;}
   #hub-home-view .hub-feature-play .hub-community-label{font-size:9px;}
   #hub-home-view .hub-feature-play .hub-community-copy p{font-size:9px!important;}
   #hub-home-view .hub-feature-play .hub-community-link{min-height:44px;min-width:116px;}
