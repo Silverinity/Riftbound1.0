@@ -606,9 +606,6 @@ button:not(:disabled):active{transform:translateY(1px)}
 .commander-card[data-commander-id="warden"]:before{background-image:url("../assets/commanders/warden.svg")}
 .commander-card[data-commander-id="arcanist"]:before{background-image:url("../assets/commanders/arcanist.svg")}
 .commander-card[data-commander-id="huntmaster"]:before{background-image:url("../assets/commanders/huntmaster.svg")}
-.commander-card[data-commander-id="treasurer"]:before{background-image:url("../assets/commanders/treasurer.svg")}
-.commander-card[data-commander-id="pyromancer"]:before{background-image:url("../assets/commanders/pyromancer.svg")}
-.commander-card[data-commander-id="necromancer"]:before{background-image:url("../assets/commanders/necromancer.svg")}
 .commander-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 0,rgba(10,9,13,.08) 25%,#111116 53%)}
 .commander-card-top{margin:175px -2px 9px;align-items:center}
 .commander-emblem{width:36px;height:36px;background:rgba(20,17,23,.9);border-color:var(--rk-line-strong);color:var(--rk-gold-bright)}
