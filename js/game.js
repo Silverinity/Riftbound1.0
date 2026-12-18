@@ -1198,7 +1198,7 @@ function drawTowers(){
       drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,t.x-38,t.y-84,76,88);ctx.drawImage(sprite,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else{
-      drawTowerTraitSpriteOutline(t,traitInfo,null);ctx.fillStyle="#241932";ctx.fillRect(t.x-16,t.y-16,32,32);ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.strokeRect(t.x-16,t.y-16,32,32);
+      drawTowerTraitSpriteOutline(t,traitInfo,null,0,0,0,0,t.x-18,t.y-18,36,36);ctx.fillStyle="#241932";ctx.fillRect(t.x-16,t.y-16,32,32);ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.strokeRect(t.x-16,t.y-16,32,32);
       ctx.fillStyle=s.color;ctx.fillRect(t.x-8,t.y-8,16,16);ctx.fillStyle="#E5DDF0";ctx.fillRect(t.x-3,t.y-3,6,6);
     }
     drawTowerTraitOverlayVfx(t,traitInfo);
