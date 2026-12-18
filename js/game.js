@@ -333,6 +333,10 @@ pyromancerPassiveCueImage.onerror=()=>console.warn("The Pyromancer passive cue c
 deferBattlefieldImage(pyromancerPassiveCueImage,"assets/commanders/pyromancer/pyromancer_passive_cue.png");
 
 
+// Pyromancer tower animation assets.
+const pyromancerTowerAnimation={idle:Array.from({length:4},()=>new Image()),attack:Array.from({length:6},()=>new Image()),projectile:Array.from({length:9},()=>new Image()),impact:Array.from({length:10},()=>new Image()),idleFps:6,attackFps:12,releaseFrame:4,projectileFps:18,impactFps:24};
+[["idle",pyromancerTowerAnimation.idle,"idle/idle_"],["attack",pyromancerTowerAnimation.attack,"attack/attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile/projectile_"],["impact",pyromancerTowerAnimation.impact,"impact/impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix+String(index+1).padStart(2,"0")+".png");}));
+ 
 // Necromancer artwork: six idle frames, full model, HUD icon, ability art and wraith.
 const necromancerIdleImages=Array.from({length:6},()=>new Image()),necromancerIdleFrameBounds=Array(6).fill(null);
 const necromancerFullImage=new Image(),necromancerHudIconImage=new Image(),necromancerRaiseFallenImage=new Image(),necromancerPassiveCueImage=new Image(),spectralWraithImage=new Image();
@@ -1296,6 +1300,14 @@ function drawNewUnitModel(t,selected){
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-24,y-47,48,57);}
   ctx.restore();
 }
+function drawPyromancer(t,selected,traitInfo){
+ const x=Math.round(t.x),y=Math.round(t.y),anim=t.pyromancerAnimation,attacking=anim?.mode==="attack",frames=attacking?pyromancerTowerAnimation.attack:pyromancerTowerAnimation.idle,fps=attacking?pyromancerTowerAnimation.attackFps:pyromancerTowerAnimation.idleFps,frame=attacking?Math.min(frames.length-1,Math.floor(anim.elapsed*fps)):Math.floor(performance.now()/1000*fps)%frames.length,sprite=frames[frame]||frames[0],w=46,h=82;
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.pyromancer.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(240,126,55,.10)":"rgba(240,126,55,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(255,174,105,.75)":"rgba(240,126,55,.2)";ctx.lineWidth=1;ctx.stroke();}
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+7,18,6,0,0,Math.PI*2);ctx.fill();
+ if(sprite?.complete&&sprite.naturalWidth>0){drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,x-w/2,y-h,w,h);ctx.drawImage(sprite,x-w/2,y-h,w,h);}
+ else{ctx.fillStyle="#713126";ctx.fillRect(x-9,y-27,18,30);ctx.fillStyle="#B64C2E";ctx.beginPath();ctx.moveTo(x-15,y-24);ctx.lineTo(x,y-48);ctx.lineTo(x+15,y-24);ctx.fill();ctx.fillStyle="#F5A33B";ctx.fillRect(x+12,y-43,4,10);ctx.fillStyle="#FFF0A0";ctx.fillRect(x+13,y-48,3,7);}
+ if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-29,y-86,58,89);}ctx.restore();
+}
 function drawCrossbowman(t,selected,traitInfo){
  const x=Math.round(t.x),y=Math.round(t.y),anim=t.crossbowmanAnimation,attacking=anim?.mode==="attack";
  if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.crossbowman.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
@@ -1320,6 +1332,7 @@ function drawTowers(){
      }
     if(t.type==="shadow-assassin"){drawShadowAssassin(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="crossbowman"){drawCrossbowman(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
+    if(t.type==="pyromancer"){drawPyromancer(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].procedural){drawNewUnitModel(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
@@ -1486,9 +1499,9 @@ function drawProjectiles(){
       ctx.fillStyle=p.towerType==="ballista-engineer"?"#E8E2CD":"#E9E0C8";
       ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(7,-4);ctx.lineTo(7,4);ctx.closePath();ctx.fill();ctx.restore();
     }else if(p.isFireball){
-      const pulse=1+Math.sin((p.animationTime||0)*13)*.12;ctx.save();ctx.shadowColor="#FF7134";ctx.shadowBlur=15;
-      ctx.fillStyle="#E65C2E";ctx.beginPath();ctx.arc(p.x,p.y,8*pulse,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#FFD47A";ctx.beginPath();ctx.arc(p.x-2,p.y-2,4*pulse,0,Math.PI*2);ctx.fill();ctx.restore();
+       const frames=pyromancerTowerAnimation.projectile,sprite=frames[Math.floor((p.animationTime||0)*pyromancerTowerAnimation.projectileFps)%frames.length];
+       ctx.save();ctx.imageSmoothingEnabled=false;ctx.shadowColor="#FF7134";ctx.shadowBlur=12;
+       if(sprite?.complete&&sprite.naturalWidth>0){ctx.drawImage(sprite,p.x-17,p.y-17,34,34);}else{const pulse=1+Math.sin((p.animationTime||0)*13)*.12;ctx.fillStyle="#E65C2E";ctx.beginPath();ctx.arc(p.x,p.y,8*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle="#FFD47A";ctx.beginPath();ctx.arc(p.x-2,p.y-2,4*pulse,0,Math.PI*2);ctx.fill();}ctx.restore();
     }else if(p.isVaelOrb){const pulse=1+Math.sin((p.animationTime||0)*10)*.13;ctx.save();ctx.shadowColor="#8E63D8";ctx.shadowBlur=17;ctx.fillStyle="#05040A";ctx.beginPath();ctx.arc(p.x,p.y,7*pulse,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#A88AE8";ctx.lineWidth=2;ctx.stroke();ctx.restore();
     }else if(p.isCannonBall){
       const ball=cannonAnimation.ball;
@@ -2118,6 +2131,18 @@ function updateTowers(dt){
       t.crossbowmanAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:nextTowerAttackMultiplier()};
       t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);
       return;
+    }
+    if(t.type==="pyromancer"){
+      const stats=getTowerStats(t),anim=t.pyromancerAnimation;
+      if(anim?.mode==="attack"){
+        anim.elapsed+=dt;const frame=Math.floor(anim.elapsed*pyromancerTowerAnimation.attackFps);
+        if(!anim.fired&&frame>=pyromancerTowerAnimation.releaseFrame){anim.fired=true;const target=anim.target;if(target&&currentRun.enemies.includes(target)){triggerTowerTraitAttackVfx(t,target);currentRun.projectiles.push({x:t.x+13,y:t.y-48,target,damage:stats.damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),color:"#F07832",speed:stats.projectileSpeed,towerType:"pyromancer",isFireball:true,animationTime:0,pierceRemaining:0,hitTargets:[]});}}
+        if(anim.elapsed>=pyromancerTowerAnimation.attack.length/pyromancerTowerAnimation.attackFps)t.pyromancerAnimation=null;
+        if(t.pyromancerAnimation)return;
+      }
+      t.cooldown=Math.max(0,(t.cooldown||0)-dt);if(!currentRun.waveActive||t.cooldown>0)return;
+      const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress)[0];if(!target)return;
+      t.pyromancerAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:nextTowerAttackMultiplier()};t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);return;
     }
     if(kind.behavior){
       if(t.shadowAssassinAttack){t.shadowAssassinAttack.elapsed+=dt;t.shadowAssassinAttack.remaining=Math.max(0,t.shadowAssassinAttack.remaining-dt);if(!t.shadowAssassinAttack.remaining)t.shadowAssassinAttack=null;}
