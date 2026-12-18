@@ -75,9 +75,12 @@ const areaBackgrounds = {
 const backgroundImages = Object.fromEntries(Object.keys(areaBackgrounds).map(area=>[area,new Image()]));
 const requestedAreaBackgrounds=new Set();
 const loadedAreaBackgrounds=new Set();
+const areaBackgroundAttempts=new Map();
 function ensureAreaBackgroundLoaded(area){
   const key=String(area),image=backgroundImages[key],source=areaBackgrounds[key];
   if(!image||!source||loadedAreaBackgrounds.has(key)||requestedAreaBackgrounds.has(key))return;
+  const attempt=(areaBackgroundAttempts.get(key)||0)+1;
+  areaBackgroundAttempts.set(key,attempt);
   requestedAreaBackgrounds.add(key);
   image.onload=()=>{
     requestedAreaBackgrounds.delete(key);
@@ -85,8 +88,11 @@ function ensureAreaBackgroundLoaded(area){
     if(currentRun&&!currentRun.raid&&currentRun.area===Number(key))drawBattlefield();
   };
   image.onerror=()=>{
-    requestedAreaBackgrounds.delete(key);
-    console.warn("Riftbound map background could not be loaded:",source);
+    if(attempt<2){
+      window.setTimeout(()=>{requestedAreaBackgrounds.delete(key);ensureAreaBackgroundLoaded(key);},750);
+    }else{
+      console.warn("Riftbound map background could not be loaded after retry:",source);
+    }
   };
   image.src=source;
 }
@@ -465,12 +471,16 @@ const storySplitPaths={
   lower:[{x:72,y:270},{x:205,y:270},{x:295,y:350},{x:415,y:390},{x:545,y:375},{x:655,y:310},{x:760,y:270},{x:880,y:270}]
 };
 const raidMapImage=new Image();
-let raidMapRequested=false,raidMapLoaded=false;
+let raidMapRequested=false,raidMapLoaded=false,raidMapAttempts=0;
 function ensureRaidMapLoaded(){
   if(raidMapRequested||raidMapLoaded)return;
   raidMapRequested=true;
-  raidMapImage.onload=()=>{raidMapRequested=false;raidMapLoaded=true;if(currentRun?.raid)drawBattlefield();};
-  raidMapImage.onerror=()=>{raidMapRequested=false;console.warn("Riftbound raid map could not be loaded.");};
+  raidMapAttempts++;
+  raidMapImage.onload=()=>{raidMapLoaded=true;if(currentRun?.raid)drawBattlefield();};
+  raidMapImage.onerror=()=>{
+    if(raidMapAttempts<2)window.setTimeout(()=>{raidMapRequested=false;ensureRaidMapLoaded();},750);
+    else console.warn("Riftbound raid map could not be loaded after retry.");
+  };
   raidMapImage.src="assets/maps/raid-vael-dominion/vael-raid-background.webp";
 }
 window.preloadRiftboundBattlefieldAssets=function(){
