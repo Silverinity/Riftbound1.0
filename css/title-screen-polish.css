@@ -192,3 +192,31 @@
 .hub-feature-icon{filter:none!important;}
 .tower-button.selected,.tower-button:hover,.hub-nav-button.active,.mode-area-card.selected{box-shadow:none!important;}
 #battlefield{box-shadow:0 8px 20px rgba(0,0,0,.24)!important;}
+
+
+/* Keep the title menu inside the viewport so hidden/overflowing controls cannot peek below it. */
+#main-menu{
+  box-sizing:border-box;
+  height:100dvh;
+  min-height:100dvh;
+  overflow:hidden;
+}
+#main-menu .menu-content{
+  box-sizing:border-box;
+  max-height:100%;
+  min-height:0;
+}
+#main-menu [hidden]{display:none!important}
+@media(max-height:760px){
+  #main-menu{padding-top:16px;padding-bottom:16px}
+  #main-menu .menu-content{padding-top:14px;padding-bottom:14px}
+  #main-menu .description{margin-top:10px;margin-bottom:14px}
+  #main-menu .beta-access{margin-top:12px;padding:8px 10px}
+  #main-menu .version{margin-top:10px}
+}
+@media(max-height:620px){
+  #main-menu .menu-content{overflow-y:auto;scrollbar-width:thin}
+  #main-menu .menu-content h1{font-size:clamp(42px,5vw,62px)}
+  #main-menu .beta-access .playtime-disclosure{display:none}
+  #main-menu .menu-buttons button{min-height:40px;padding:8px 14px}
+}
