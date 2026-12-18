@@ -7,7 +7,7 @@ function scopedCollectionKey(){return storageScope==="guest"?null:KEY+"::"+stora
 // Canonical tower tags. "ranged" is included because Piercing Shots uses it.
 const RIFTBOUND_TOWER_TAGS={
   damageType:["physical","magic","fire","ice","nature"],
-  delivery:["single-target","splash","line","chain","ranged"],
+  delivery:["single-target","splash","line","chain","ranged","melee","piercing"],
   role:["damage","control","support","economy","summoner"],
   rangeBand:["short-range","long-range"],
   rarity:["rare","epic","legendary","mythic"],
