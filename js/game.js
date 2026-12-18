@@ -16,6 +16,7 @@ let pendingCards = [];
 let cardAutoPickTimer = null;
 let cardAutoPickCountdown = null;
 let cardDraftIsBonusEpic=false,cardDraftGuaranteeArea=null;
+let cardDraftBusy=false,cardDraftInputUnlocked=false,cardDraftTransitionTimer=null,cardDraftTransitionFinish=null,cardDraftSecondaryTimer=null;
 function getRunCards(){return (currentRun?.cards||[]).map(id=>window.RiftboundCardDraft?.getCard(id)).filter(Boolean);}
 function getCardCount(id){return (currentRun?.cards||[]).filter(cardId=>cardId===id).length;}
 function hasRunCard(id){return getCardCount(id)>0;}
@@ -2357,40 +2358,79 @@ function getCardDraftOffer(bonusEpic=false){
   cardDraftGuaranteeArea=guarantee?currentRun.area:null;
   return window.RiftboundCardDraft.rollOffer(context,{guaranteeRift:guarantee});
 }
+function finishCardDraftTransition(){
+  if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);
+  cardDraftTransitionTimer=null;
+  const finish=cardDraftTransitionFinish;
+  cardDraftTransitionFinish=null;
+  cardDraftBusy=false;
+  if(typeof finish==="function"){
+    try{finish();}catch(error){
+      console.error("Card draft transition failed:",error);
+      const overlay=document.getElementById("card-overlay");
+      if(overlay&&!overlay.hidden){overlay.classList.remove("is-opening","is-picking","is-skipping");unlockCardDraftInput();}
+      else if(currentRun&&!currentRun.finalized&&!currentRun.runFinished)finishCardDraft();
+    }
+  }
+}
+function beginCardDraftTransition(duration,finish){
+  if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);
+  cardDraftBusy=true;cardDraftTransitionFinish=finish;
+  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const lowEffects=!!window.riftboundSettings?.lowEffects;
+  cardDraftTransitionTimer=setTimeout(finishCardDraftTransition,Math.max(120,duration*(reduced?.15:lowEffects?.6:1)));
+}
+function unlockCardDraftInput(){
+  const overlay=document.getElementById("card-overlay");
+  if(!overlay||overlay.hidden)return;
+  cardDraftInputUnlocked=true;overlay.classList.remove("is-opening","is-rerolling");
+  overlay.querySelectorAll(".reward-card").forEach(button=>button.disabled=false);
+  document.removeEventListener("keydown",skipCardDraftIntro);
+  renderCardDraftActions();
+}
+function skipCardDraftIntro(event){
+  if(!cardDraftInputUnlocked&&!document.getElementById("card-overlay")?.hidden){
+    if(["Shift","Control","Alt","Meta"].includes(event?.key))return;
+    finishCardDraftTransition();
+  }
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cardDraftBusy)finishCardDraftTransition();});
 function renderCardDraftActions(){
   const reroll=document.getElementById("card-reroll"),skip=document.getElementById("card-skip");
-  if(reroll){reroll.hidden=cardDraftIsBonusEpic;reroll.disabled=cardDraftIsBonusEpic||!!currentRun?.rerollUsedThisAct;reroll.textContent=currentRun?.rerollUsedThisAct?"REROLL USED THIS ACT":"REROLL · 1 PER ACT";}
-  if(skip){skip.hidden=cardDraftIsBonusEpic;skip.disabled=cardDraftIsBonusEpic||!!currentRun?.skipUsedThisMatch;skip.textContent=currentRun?.skipUsedThisMatch?"SKIP USED THIS MATCH":"SKIP · 50 GEMS · ONCE PER MATCH";}
+  if(reroll){reroll.hidden=cardDraftIsBonusEpic;reroll.disabled=!cardDraftInputUnlocked||cardDraftIsBonusEpic||!!currentRun?.rerollUsedThisAct;reroll.textContent=currentRun?.rerollUsedThisAct?"REROLL USED THIS ACT":"REROLL · 1 PER ACT";}
+  if(skip){skip.hidden=cardDraftIsBonusEpic;skip.disabled=!cardDraftInputUnlocked||cardDraftIsBonusEpic||!!currentRun?.skipUsedThisMatch;skip.textContent=currentRun?.skipUsedThisMatch?"SKIP USED THIS MATCH":"SKIP · 50 GEMS · ONCE PER MATCH";}
+}
+function renderCardDraftActiveStrip(){
+  const content=document.getElementById("card-active-items");if(!content)return;
+  const counts=new Map();getRunCards().forEach(card=>counts.set(card.id,(counts.get(card.id)||0)+1));
+  if(!counts.size){content.innerHTML='<span class="card-strip-empty">NO BOONS SELECTED</span>';return;}
+  content.innerHTML=[...counts.entries()].map(([id,count])=>{const card=window.RiftboundCardDraft?.getCard(id);return card?'<span class="card-strip-item"><strong>'+card.name+'</strong>'+(count>1?'<b>x'+count+'</b>':'')+'</span>':"";}).join("");
+}
+function renderCardDraftCards(animate=false){
+  const container=document.getElementById("card-options");if(!container)return;
+  container.replaceChildren();
+  pendingCards.forEach((card,index)=>{
+    const button=document.createElement("button");button.type="button";button.disabled=!cardDraftInputUnlocked;
+    button.className="reward-card rarity-"+String(card.rarity||"COMMON").toLowerCase()+" category-"+String(card.category||"UTILITY").toLowerCase()+" card-id-"+String(card.id||"").toLowerCase();
+    if(animate)button.classList.add("draft-card-enter");
+    button.style.setProperty("--draft-delay",(index*.08)+"s");button.dataset.cardId=card.id;
+    button.innerHTML='<span class="card-rarity">'+card.rarity+'</span><span class="card-icon">'+card.icon+'</span><strong>'+card.name+'</strong><span class="card-type">'+card.category+'</span><p>'+card.description+'</p><span class="card-pick">CHOOSE CARD</span>';
+    button.addEventListener("click",()=>chooseCard(card.id));container.appendChild(button);
+  });
 }
 function showCardSelection(options={}){
-  // Stop the simulation before doing any reward-screen work. This prevents a
-  // failing UI render from being retried every animation frame.
-  stopGameLoop();
-  stopCardDraftClock();
-  const overlay=document.getElementById("card-overlay");
-  const container=document.getElementById("card-options");
+  stopGameLoop();stopCardDraftClock();
+  if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);
+  if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);
+  cardDraftTransitionTimer=null;cardDraftSecondaryTimer=null;cardDraftTransitionFinish=null;cardDraftBusy=false;cardDraftInputUnlocked=false;
+  const overlay=document.getElementById("card-overlay"),container=document.getElementById("card-options");
   if(!overlay||!container){console.error("Card draft UI is missing required markup.");return;}
-  overlay.hidden=false;
+  overlay.hidden=false;overlay.classList.remove("is-picking","is-skipping","is-rerolling","is-rift-pick");overlay.classList.add("is-opening");
+  window.riftboundSetDraftMusicDuck?.(0.5);
   try{
-    cardDraftIsBonusEpic=!!options.bonusEpic;
-    pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
+    cardDraftIsBonusEpic=!!options.bonusEpic;pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
     if(!Array.isArray(pendingCards)||!pendingCards.length)throw new Error("Card draft returned no eligible cards.");
-    container.replaceChildren();
-    pendingCards.forEach(card=>{
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="reward-card rarity-"+String(card.rarity||"COMMON").toLowerCase()+" category-"+String(card.category||"UTILITY").toLowerCase()+" card-id-"+String(card.id||"").toLowerCase();
-      button.dataset.cardId=card.id;
-      button.innerHTML=
-        '<span class="card-rarity">'+card.rarity+'</span>'+
-        '<span class="card-icon">'+card.icon+'</span>'+
-        '<strong>'+card.name+'</strong>'+
-        '<span class="card-type">'+card.category+'</span>'+
-        '<p>'+card.description+'</p>'+
-        '<span class="card-pick">CHOOSE CARD</span>';
-      button.addEventListener("click",()=>chooseCard(card.id));
-      container.appendChild(button);
-    });
+    renderCardDraftCards(true);renderCardDraftActiveStrip();
     const label=document.getElementById("card-area-label");
     if(label)label.textContent=cardDraftIsBonusEpic?"BLOOD PACT · BONUS EPIC SELECTION":currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+currentRun.currentWave+" CLEARED";
     const stageReward=currentRun.lastStageReward,rewardLabel=document.getElementById("card-stage-reward");
@@ -2398,29 +2438,26 @@ function showCardSelection(options={}){
     const intro=document.querySelector("#card-overlay .card-intro");
     if(intro)intro.textContent=cardDraftIsBonusEpic?"Blood Pact opens a second selection. Choose one Epic card.":"Choose one card. Its effects last for this act or raid.";
     renderCardDraftActions();
-    let remaining=7;
-    const autoLabel=document.getElementById("card-auto-pick");
+    let remaining=7;const autoLabel=document.getElementById("card-auto-pick");
     if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
-    cardAutoPickCountdown=setInterval(()=>{
-      remaining--;
-      if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";
-      if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
-    },1000);
-    cardAutoPickTimer=setTimeout(()=>{
-      if(!overlay.hidden&&pendingCards.length)chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);
-    },7000);
+    cardAutoPickCountdown=setInterval(()=>{remaining--;if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}},1000);
+    cardAutoPickTimer=setTimeout(()=>{if(!overlay.hidden&&pendingCards.length){if(!cardDraftInputUnlocked)finishCardDraftTransition();chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);}},7000);
+    document.addEventListener("keydown",skipCardDraftIntro);
+    beginCardDraftTransition(760,unlockCardDraftInput);
   }catch(error){
-    stopCardDraftClock();
-    console.error("Card draft failed to render:",error);
-    pendingCards=[];
+    stopCardDraftClock();console.error("Card draft failed to render:",error);pendingCards=[];
     container.innerHTML='<p class="card-draft-error">THE REWARD SELECTION COULD NOT LOAD. RELOAD THE PAGE TO CONTINUE.</p>';
-    const autoLabel=document.getElementById("card-auto-pick");
-    if(autoLabel)autoLabel.textContent="CARD SELECTION ERROR";
+    const autoLabel=document.getElementById("card-auto-pick");if(autoLabel)autoLabel.textContent="CARD SELECTION ERROR";
+    cardDraftInputUnlocked=true;cardDraftBusy=false;document.removeEventListener("keydown",skipCardDraftIntro);
   }
 }
 function finishCardDraft(){
   stopCardDraftClock();
-  document.getElementById("card-overlay").hidden=true;
+  if(cardDraftTransitionTimer)clearTimeout(cardDraftTransitionTimer);if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);
+  cardDraftTransitionTimer=null;cardDraftSecondaryTimer=null;cardDraftTransitionFinish=null;cardDraftBusy=false;cardDraftInputUnlocked=false;
+  const overlay=document.getElementById("card-overlay");
+  if(overlay){overlay.hidden=true;overlay.classList.remove("is-opening","is-picking","is-skipping","is-rerolling","is-rift-pick");}
+  document.removeEventListener("keydown",skipCardDraftIntro);window.riftboundSetDraftMusicDuck?.(1);
   currentRun.pendingCardSelection=false;currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
   cardDraftIsBonusEpic=false;cardDraftGuaranteeArea=null;
   updateGameDisplay();startWave();startGameLoop();
@@ -2444,35 +2481,48 @@ function completeCardSelection(){
   finishCardDraft();
 }
 function chooseCard(id){
-  if(!currentRun||!pendingCards.some(card=>card.id===id))return;
-  stopCardDraftClock();
-  currentRun.cards.push(id);
+  const overlay=document.getElementById("card-overlay");
+  if(!currentRun||cardDraftBusy||!cardDraftInputUnlocked||!overlay||overlay.hidden||!pendingCards.some(card=>card.id===id))return;
+  cardDraftInputUnlocked=false;stopCardDraftClock();currentRun.cards.push(id);
   if(id==="R01")awardBattleGold(getCardEffect("instantGold"));
   if(id==="R03"){currentRun.castleHealth=Math.max(1,currentRun.castleHealth-getCardEffect("loseLife"));currentRun.pendingBloodPactEpic=getCardEffect("bonusEpicPick")>0;}
   if(cardDraftGuaranteeArea!==null){
     currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
     if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
   }
-  document.getElementById("card-overlay").hidden=true;
-  if(id==="U03"){showSpareHandsPicker();return;}
-  completeCardSelection();
+  const chosen=overlay.querySelector('[data-card-id="'+id+'"]');
+  overlay.classList.add("is-picking");
+  if(id==="R06"&&window.riftboundSettings?.screenShake!==false)overlay.classList.add("is-rift-pick");
+  overlay.querySelectorAll(".reward-card").forEach(card=>card.classList.add(card===chosen?"is-chosen":"is-dismissed"));
+  renderCardDraftActiveStrip();
+  beginCardDraftTransition(650,()=>{overlay.hidden=true;overlay.classList.remove("is-picking","is-rift-pick");if(id==="U03"){showSpareHandsPicker();return;}completeCardSelection();});
 }
 function rerollCardDraft(){
-  if(!currentRun||cardDraftIsBonusEpic||currentRun.rerollUsedThisAct||!document.getElementById("card-overlay")||document.getElementById("card-overlay").hidden)return;
-  currentRun.rerollUsedThisAct=true;
-  showCardSelection();
+  const overlay=document.getElementById("card-overlay"),container=document.getElementById("card-options");
+  if(!currentRun||cardDraftBusy||!cardDraftInputUnlocked||cardDraftIsBonusEpic||currentRun.rerollUsedThisAct||!overlay||overlay.hidden||!container)return;
+  currentRun.rerollUsedThisAct=true;cardDraftInputUnlocked=false;renderCardDraftActions();
+  overlay.classList.add("is-rerolling");container.classList.add("is-rerolling");
+  let swapped=false;
+  const swapOffer=()=>{
+    if(swapped)return;swapped=true;if(cardDraftSecondaryTimer)clearTimeout(cardDraftSecondaryTimer);cardDraftSecondaryTimer=null;
+    try{pendingCards=getCardDraftOffer(false);if(!Array.isArray(pendingCards)||!pendingCards.length)throw new Error("Reroll returned no eligible cards.");renderCardDraftCards(false);renderCardDraftActiveStrip();}
+    catch(error){console.error("Card draft reroll failed:",error);}
+  };
+  cardDraftSecondaryTimer=setTimeout(swapOffer,150);
+  beginCardDraftTransition(550,()=>{swapOffer();container.classList.remove("is-rerolling");overlay.classList.remove("is-rerolling");unlockCardDraftInput();});
 }
 function skipCardDraft(){
-  if(!currentRun||cardDraftIsBonusEpic||currentRun.skipUsedThisMatch||document.getElementById("card-overlay").hidden)return;
+  const overlay=document.getElementById("card-overlay");
+  if(!currentRun||cardDraftBusy||!cardDraftInputUnlocked||cardDraftIsBonusEpic||currentRun.skipUsedThisMatch||!overlay||overlay.hidden)return;
   const wallet=window.devRiftboundGrantCurrency?.("gems",50);
   if(!wallet){showBattleMessage("GEM WALLET UNAVAILABLE · DRAFT NOT SKIPPED");return;}
-  currentRun.skipUsedThisMatch=true;
+  currentRun.skipUsedThisMatch=true;cardDraftInputUnlocked=false;stopCardDraftClock();
   if(cardDraftGuaranteeArea!==null){
     currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
     if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
   }
-  finishCardDraft();
-  showBattleMessage("DRAFT SKIPPED · +50 GEMS");
+  overlay.classList.add("is-skipping");
+  beginCardDraftTransition(400,()=>{finishCardDraft();showBattleMessage("DRAFT SKIPPED · +50 GEMS");});
 }
 document.getElementById("card-reroll")?.addEventListener("click",rerollCardDraft);
 document.getElementById("card-skip")?.addEventListener("click",skipCardDraft);
