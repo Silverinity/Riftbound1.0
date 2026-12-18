@@ -48,6 +48,45 @@ function getCardDraftContext(){
 function stopCardDraftClock(){if(cardAutoPickTimer)clearTimeout(cardAutoPickTimer);cardAutoPickTimer=null;if(cardAutoPickCountdown)clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
 function getSettings(){ return window.riftboundSettings || { towerRanges:false }; }
 
+const TOWER_TRAIT_VFX_CONFIG=Object.freeze({
+ "sovereign-might":{rarity:"LEGENDARY",color:"#E8B94F",outline:"#E8B94F",shape:"diamond",maxParticles:4,outlineSize:1},
+ "endless-fortune":{rarity:"LEGENDARY",color:"#F2E6A1",outline:"#F2E6A1",shape:"circle",maxParticles:4,outlineSize:1},
+ gilded:{rarity:"LEGENDARY",color:"#FFD76A",outline:"#D5A93B",shape:"coin",maxParticles:4,outlineSize:1,economyOnly:true},
+ "rift-ascendant":{rarity:"MYTHIC",color:"#D52F49",highlight:"#F5E9E7",outline:"#E43C53",shape:"shard",maxParticles:8,outlineSize:1},
+ "titans-dominion":{rarity:"MYTHIC",color:"#9C7435",highlight:"#D0A84D",outline:"#A9823E",shape:"square",maxParticles:8,outlineSize:2},
+ chronoheart:{rarity:"MYTHIC",color:"#55D6C8",highlight:"#B5FFF2",outline:"#55D6C8",shape:"cross",maxParticles:8,outlineSize:1}
+});
+const TOWER_TRAIT_VFX_GLOBAL_CAP=96,towerTraitVfxParticles=[],towerTraitVfxPool=[],towerTraitVfxOutlineCache=new Map();
+let towerTraitVfxStates=new WeakMap();
+function getTowerTraitVfxState(t){let s=towerTraitVfxStates.get(t);if(!s){s={elapsed:0,coinTimer:1.2,shardTimer:.7,dustTimer:1.4,twinkleTimer:1.1,attackLine:0,attackTarget:null,stamp:0,pulse:0,chronoBoost:0};towerTraitVfxStates.set(t,s);}return s;}
+function clearTowerTraitVfx(tower=null){for(let i=towerTraitVfxParticles.length-1;i>=0;i--){const p=towerTraitVfxParticles[i];if(!tower||p.tower===tower){towerTraitVfxParticles.splice(i,1);p.tower=null;towerTraitVfxPool.push(p);}}if(tower)towerTraitVfxStates.delete(tower);else towerTraitVfxStates=new WeakMap();}
+function getTowerTraitVfxInfo(t){const info=window.getRiftboundUnitTraitInfo?.(t.unitUid),config=info&&TOWER_TRAIT_VFX_CONFIG[info.id];if(!config||(config.economyOnly&&!towerTypes[t.type]?.economy))return null;return{info,config};}
+function spawnTowerTraitParticle(t,c,kind,o={}){if(getSettings().lowEffects)return null;let owned=0;for(const p of towerTraitVfxParticles)if(p.tower===t)owned++;if(owned>=c.maxParticles||towerTraitVfxParticles.length>=TOWER_TRAIT_VFX_GLOBAL_CAP)return null;const p=towerTraitVfxPool.pop()||{};Object.assign(p,{tower:t,kind,x:Math.round(o.x??t.x),y:Math.round(o.y??t.y-24),startX:Math.round(o.x??t.x),startY:Math.round(o.y??t.y-24),vx:o.vx||0,vy:o.vy??-18,life:o.life??.65,maxLife:o.life??.65,size:o.size||2,color:o.color||c.color,progress:0,value:o.value||0,targetX:o.targetX||0,targetY:o.targetY||0});towerTraitVfxParticles.push(p);return p;}
+function getTraitGoldCounterPoint(){const cr=canvas.getBoundingClientRect(),r=document.getElementById("gold-display")?.getBoundingClientRect();return r&&cr.width&&cr.height?{x:Math.round(((r.left+r.width/2-cr.left)/cr.width)*960),y:Math.round(((r.top+r.height/2-cr.top)/cr.height)*540)}:{x:916,y:28};}
+function triggerTowerTraitAttackVfx(t,target){const m=getTowerTraitVfxInfo(t);if(!m)return;const s=getTowerTraitVfxState(t);s.attackTarget=target?{x:Math.round(target.x),y:Math.round(target.y)}:null;if(m.info.id==="sovereign-might")spawnTowerTraitParticle(t,m.config,"spark",{x:t.x+18,y:t.y-58,life:.016,size:2,color:"#FFF0A6",vy:-3});if(m.info.id==="rift-ascendant")s.attackLine=.016;if(m.info.id==="titans-dominion"){s.stamp=.075;spawnTowerTraitParticle(t,m.config,"dust",{x:t.x,y:t.y+8,life:.24,size:2,vy:-9});}if(m.info.id==="chronoheart")s.chronoBoost=.7;}
+function triggerTowerTraitIncomeVfx(t,amount){const m=getTowerTraitVfxInfo(t);if(!m||m.info.id!=="gilded")return;const target=getTraitGoldCounterPoint();spawnTowerTraitParticle(t,m.config,"income",{x:t.x,y:t.y-18,life:.65,size:4,value:Math.floor(amount),targetX:target.x,targetY:target.y,color:"#FFE58A"});spawnTowerTraitParticle(t,m.config,"coin",{x:t.x-5,y:t.y-18,life:.55,size:3,vy:-28,color:"#E6B944"});spawnTowerTraitParticle(t,m.config,"coin",{x:t.x+5,y:t.y-16,life:.62,size:3,vy:-34,color:"#FFF0A6"});}
+function updateTowerTraitVfx(dt,realDt){if(!currentRun)return;for(let i=towerTraitVfxParticles.length-1;i>=0;i--){const p=towerTraitVfxParticles[i];p.life-=dt;if(p.kind==="income"){p.progress=Math.min(1,p.progress+dt/.65);const a=p.progress;p.x=Math.round(p.startX+(p.targetX-p.startX)*a);p.y=Math.round(p.startY+(p.targetY-p.startY)*a-Math.sin(a*Math.PI)*42);}else{if(p.kind==="spark")p.life-=realDt-dt;p.x=Math.round(p.x+p.vx*dt);p.y=Math.round(p.y+p.vy*dt);p.vy+=24*dt;}if(p.life<=0){towerTraitVfxParticles.splice(i,1);p.tower=null;towerTraitVfxPool.push(p);}}
+ currentRun.towers.forEach(t=>{const m=getTowerTraitVfxInfo(t);if(!m)return;const id=m.info.id,c=m.config,s=getTowerTraitVfxState(t);s.elapsed+=dt;s.attackLine=Math.max(0,s.attackLine-realDt);s.stamp=Math.max(0,s.stamp-realDt);s.pulse=Math.max(0,s.pulse-dt);s.chronoBoost=Math.max(0,s.chronoBoost-dt);if(getSettings().lowEffects)return;
+ if(id==="endless-fortune"){s.twinkleTimer-=dt;if(s.twinkleTimer<=0){s.twinkleTimer=1.7;spawnTowerTraitParticle(t,c,"twinkle",{x:t.x+(Math.random()-.5)*34,y:t.y+5+(Math.random()-.5)*8,life:.12,size:2,color:"#FFF3B5"});}}
+ else if(id==="gilded"){s.coinTimer-=dt;if(s.coinTimer<=0){s.coinTimer=2.5;spawnTowerTraitParticle(t,c,"coin",{x:t.x-5,y:t.y-18,life:.65,size:3,vy:-24});spawnTowerTraitParticle(t,c,"coin",{x:t.x+5,y:t.y-20,life:.7,size:3,vy:-29,color:"#FFF0A6"});}}
+ else if(id==="rift-ascendant"){s.shardTimer-=dt;if(s.shardTimer<=0){s.shardTimer=1.45;spawnTowerTraitParticle(t,c,"shard",{x:t.x+(Math.random()-.5)*34,y:t.y-25,life:.85,size:3,vx:(Math.random()-.5)*9,vy:-13});}if(s.elapsed>=8){s.elapsed=0;s.pulse=.28;}}
+ else if(id==="titans-dominion"){s.dustTimer-=dt;if(s.dustTimer<=0){s.dustTimer=2.1;spawnTowerTraitParticle(t,c,"dust",{x:t.x+(Math.random()-.5)*38,y:t.y-57,life:.42,size:2,vx:(Math.random()-.5)*8,vy:-10,color:"#B59A70"});}}
+ });}
+function drawPixelSegment(x1,y1,x2,y2,color,width=1){let x=Math.round(x1),y=Math.round(y1),ex=Math.round(x2),ey=Math.round(y2),dx=Math.abs(ex-x),sx=x<ex?1:-1,dy=-Math.abs(ey-y),sy=y<ey?1:-1,err=dx+dy;ctx.fillStyle=color;while(true){ctx.fillRect(x-Math.floor(width/2),y-Math.floor(width/2),width,width);if(x===ex&&y===ey)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}}
+function drawPixelRing(x,y,r,color,count=20,size=2){ctx.fillStyle=color;for(let i=0;i<count;i++){const a=i/count*Math.PI*2;ctx.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.42),size,size);}}
+function drawTraitColorblindMark(t,c){if(!getSettings().colorblindMode)return;const x=Math.round(t.x+31),y=Math.round(t.y+4);ctx.save();ctx.fillStyle=c.highlight||c.color;if(c.shape==="diamond"){ctx.fillRect(x+2,y,2,2);ctx.fillRect(x+1,y+1,4,2);ctx.fillRect(x+2,y+3,2,2);}else if(c.shape==="circle"){ctx.fillRect(x+1,y,3,1);ctx.fillRect(x,y+1,1,3);ctx.fillRect(x+4,y+1,1,3);ctx.fillRect(x+1,y+4,3,1);}else if(c.shape==="coin"){ctx.fillRect(x,y,5,5);ctx.clearRect(x+2,y+1,1,3);ctx.fillRect(x+1,y+2,3,1);}else if(c.shape==="shard"){ctx.fillRect(x+2,y,2,2);ctx.fillRect(x+1,y+2,3,2);ctx.fillRect(x,y+4,2,2);}else if(c.shape==="square"){ctx.fillRect(x,y,5,1);ctx.fillRect(x,y+1,1,4);ctx.fillRect(x+4,y+1,1,4);ctx.fillRect(x,y+4,5,1);}else{ctx.fillRect(x+2,y,1,5);ctx.fillRect(x,y+2,5,1);}ctx.restore();}
+function getTraitOutlineCanvas(image,sx,sy,sw,sh,w,h,c){if(!image||!image.complete||!image.naturalWidth)return null;const n=c.outlineSize||1,key=[image.src,sx,sy,sw,sh,w,h,c.outline,n].join("|");if(towerTraitVfxOutlineCache.has(key))return towerTraitVfxOutlineCache.get(key);try{const source=document.createElement("canvas");source.width=w+n*2;source.height=h+n*2;const sc=source.getContext("2d",{willReadFrequently:true});sc.imageSmoothingEnabled=false;sc.drawImage(image,sx,sy,sw,sh,n,n,w,h);const px=sc.getImageData(0,0,source.width,source.height).data,out=document.createElement("canvas");out.width=source.width;out.height=source.height;const oc=out.getContext("2d"),im=oc.createImageData(out.width,out.height),rgb=c.outline.match(/[0-9a-f]{2}/gi).slice(0,3).map(v=>parseInt(v,16));for(let y=0;y<source.height;y++)for(let x=0;x<source.width;x++){const k=(y*source.width+x)*4;if(px[k+3]>20)continue;let edge=false;for(let oy=-n;oy<=n&&!edge;oy++)for(let ox=-n;ox<=n;ox++){if(!ox&&!oy)continue;const nx=x+ox,ny=y+oy;if(nx>=0&&ny>=0&&nx<source.width&&ny<source.height&&px[(ny*source.width+nx)*4+3]>20){edge=true;break;}}if(edge){im.data[k]=rgb[0];im.data[k+1]=rgb[1];im.data[k+2]=rgb[2];im.data[k+3]=255;}}oc.putImageData(im,0,0);if(towerTraitVfxOutlineCache.size>=120)towerTraitVfxOutlineCache.delete(towerTraitVfxOutlineCache.keys().next().value);towerTraitVfxOutlineCache.set(key,out);return out;}catch(e){return null;}}
+function drawTowerTraitSpriteOutline(t,trait,image,sx=0,sy=0,sw=0,sh=0,dx=t.x-38,dy=t.y-84,w=76,h=88){const c=trait&&TOWER_TRAIT_VFX_CONFIG[trait.id];if(!c)return;const out=getTraitOutlineCanvas(image,sx,sy,sw,sh,w,h,c);ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=getSettings().lowEffects?.9:(c.rarity==="MYTHIC"?.94:.72);if(out)ctx.drawImage(out,Math.round(dx-(c.outlineSize||1)),Math.round(dy-(c.outlineSize||1)));else{ctx.strokeStyle=c.outline;ctx.lineWidth=c.outlineSize||1;ctx.strokeRect(Math.round(dx)-1,Math.round(dy)-1,Math.round(w)+2,Math.round(h)+2);}ctx.restore();}
+function drawTowerTraitGroundVfx(t,trait){const c=trait&&TOWER_TRAIT_VFX_CONFIG[trait.id];if(!c||getSettings().lowEffects)return;const s=getTowerTraitVfxState(t),x=Math.round(t.x),y=Math.round(t.y+7);ctx.save();if(trait.id==="endless-fortune"){for(let i=0;i<3;i++){const a=s.elapsed*1.1+i*Math.PI*2/3;ctx.fillStyle=c.color;ctx.fillRect(Math.round(x+Math.cos(a)*22),Math.round(y+Math.sin(a)*8),2,2);}}if(trait.id==="rift-ascendant"){if(Math.floor(s.elapsed*8)%3!==0){drawPixelSegment(x-15,y+2,x-7,y+6,c.color);drawPixelSegment(x-7,y+6,x-3,y+1,c.highlight);drawPixelSegment(x+3,y+3,x+10,y+7,c.color);drawPixelSegment(x+10,y+7,x+16,y+2,c.highlight);}if(s.pulse>0)drawPixelRing(x,y+1,18+(1-s.pulse/.28)*9,c.highlight,24,2);}if(trait.id==="chronoheart"){for(let i=0;i<12;i+=2){const a=i/12*Math.PI*2;ctx.fillStyle=c.color;ctx.fillRect(Math.round(x+Math.cos(a)*20),Math.round(y+Math.sin(a)*8),1,1);}}ctx.restore();}
+function drawTowerTraitOverlayVfx(t,trait){const c=trait&&TOWER_TRAIT_VFX_CONFIG[trait.id];if(!c)return;const s=getTowerTraitVfxState(t),x=Math.round(t.x),y=Math.round(t.y);ctx.save();ctx.imageSmoothingEnabled=false;if(getSettings().lowEffects){drawTraitColorblindMark(t,c);ctx.restore();return;}
+ if(trait.id==="sovereign-might"){const p=(s.elapsed%3)/3;ctx.fillStyle="#FFF0A6";ctx.fillRect(x-34+Math.round(p*68),y-84,2,2);}
+ else if(trait.id==="gilded"){ctx.fillStyle="#E6B944";ctx.fillRect(x-23,y-77,46,1);ctx.fillStyle="#FFF0A6";ctx.fillRect(x-8,y-78,16,1);}
+ else if(trait.id==="rift-ascendant"){ctx.fillStyle=c.highlight;ctx.fillRect(x-38,y-84,1,88);ctx.fillRect(x+37,y-84,1,88);if(s.attackLine>0&&s.attackTarget)drawPixelSegment(x,y-34,s.attackTarget.x,s.attackTarget.y,c.highlight,1);}
+ else if(trait.id==="titans-dominion"){ctx.fillStyle="#80602D";ctx.fillRect(x-27,y-64,6,6);ctx.fillRect(x+21,y-64,6,6);ctx.fillStyle=c.highlight;ctx.fillRect(x-26,y-63,2,2);ctx.fillRect(x+22,y-63,2,2);if(s.stamp>0){ctx.fillStyle=c.color;ctx.fillRect(x-9,y+8,18,1);ctx.fillRect(x-9,y+8,1,5);ctx.fillRect(x+8,y+8,1,5);ctx.fillRect(x-12,y+13,2,2);ctx.fillRect(x+10,y+14,2,2);}}
+ else if(trait.id==="chronoheart"){const hy=y-101;ctx.fillStyle=c.color;ctx.fillRect(x-5,hy,4,3);ctx.fillRect(x+2,hy,4,3);ctx.fillRect(x-8,hy+3,17,4);ctx.fillRect(x-6,hy+7,13,3);ctx.fillRect(x-3,hy+10,7,2);ctx.fillStyle=c.highlight;ctx.fillRect(x-1,hy+3,3,3);ctx.fillRect(x-1,hy+9,2,2);const speed=s.chronoBoost>0?5.8:2.2;for(let i=0;i<3;i++){const a=s.elapsed*speed+i*Math.PI*2/3;ctx.fillStyle=c.color;ctx.fillRect(Math.round(x+Math.cos(a)*19),Math.round(y-91+Math.sin(a)*5),2,2);}if(s.chronoBoost>0){ctx.globalAlpha=.55;ctx.fillStyle=c.highlight;ctx.fillRect(x-40,y-77,2,30);}}
+ towerTraitVfxParticles.forEach(p=>{if(p.tower!==t)return;ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.maxLife));ctx.fillStyle=p.color;if(p.kind==="shard"){ctx.fillRect(p.x,p.y,2,4);ctx.fillRect(p.x+1,p.y-1,2,2);}else if(p.kind==="income"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillStyle="#FFF4B0";ctx.fillRect(p.x+1,p.y+1,1,1);if(p.progress<.9){ctx.globalAlpha=1-p.progress;ctx.font="8px monospace";ctx.fillText("+"+p.value,p.x-8,p.y-5);}}else if(p.kind==="twinkle"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillRect(p.x-1,p.y+1,1,1);}else if(p.kind==="spark"){ctx.fillRect(p.x,p.y,2,2);ctx.fillRect(p.x+2,p.y-1,1,1);}else ctx.fillRect(p.x,p.y,p.size,p.size);});
+ drawTraitColorblindMark(t,c);ctx.restore();}
+
 const canvas = document.getElementById("battlefield");
 const ctx = canvas.getContext("2d");
 
@@ -602,7 +641,7 @@ function startNewRun(startArea=1,startAct=1,options={}){
   // The guided tutorial supplies a temporary starter Archer, so new players can
   // learn the game before they have equipped anything in their collection.
   if(!hasEquippedUnit&&!options.allowEmptyTeam){window.alert("Equip at least one unit before starting an expedition.");return false;}
-  stopGameLoop();currentRun=createNewRun();
+  stopGameLoop();clearTowerTraitVfx();currentRun=createNewRun();
   currentRun.area=Math.max(1,Math.min(4,Math.floor(Number(startArea)||1)));
   currentRun.storyAct=Math.max(1,Math.min(3,Math.floor(Number(startAct)||1)));
   currentRun.story=true;
@@ -1095,15 +1134,15 @@ function drawSpecialTower(t,selected){
   // These sprites contain their own ground shadow at source y=104. Align that
   // shadow with the build point; do not paint a second, disconnected ellipse.
   const spriteTop=y-73,traitInfo=window.getRiftboundUnitTraitInfo?.(t.unitUid);
-  ctx.save();if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
+  ctx.save();
   if(sheetReady){
     const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,spriteTop,76,88);
+    drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,spriteTop,76,88);ctx.drawImage(sheet,frame*animation.frameWidth,0,animation.frameWidth,animation.frameHeight,x-38,spriteTop,76,88);
   }else if(fallbackReady){
     ctx.imageSmoothingEnabled=false;
-    if(t.type==="goblin-camp")ctx.drawImage(fallback,x-45,spriteTop,90,90);
-    else ctx.drawImage(fallback,x-38,spriteTop,76,88);
+    if(t.type==="goblin-camp"){drawTowerTraitSpriteOutline(t,traitInfo,fallback,0,0,fallback.naturalWidth,fallback.naturalHeight,x-45,spriteTop,90,90);ctx.drawImage(fallback,x-45,spriteTop,90,90);}
+    else{drawTowerTraitSpriteOutline(t,traitInfo,fallback,0,0,fallback.naturalWidth,fallback.naturalHeight,x-38,spriteTop,76,88);ctx.drawImage(fallback,x-38,spriteTop,76,88);}
   }else{
     ctx.fillStyle="#332A3D";ctx.fillRect(x-20,y-27,40,42);
     ctx.fillStyle="#B99A66";ctx.fillRect(x-24,y-32,48,6);
@@ -1116,27 +1155,17 @@ function drawSpecialTower(t,selected){
   if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
-function drawTowerTraitVfx(t,trait){
-  if(!trait)return;
-  const colors={"keen-edge":"#D9D5E8","long-sight":"#8FD8E8","swift-mechanism":"#B9D7FF","reinforced-craft":"#A6B8C6","prosperity":"#E6C978","piercing-volley":"#E4D7B5","arcane-resonance":"#8EC8FF","siegecraft":"#D69A6E","royal-ledger":"#E8C879","overclocked":"#9DE8F0","kings-tribute":"#F0D18B","rift-infusion":"#9B8BFA","sovereign-might":"#E8B27B","endless-fortune":"#9DDBA2","gilded":"#FFD76A","rift-ascendant":"#D1A0FF","titans-dominion":"#F08B72","chronoheart":"#83E7E0"};
-  const color=colors[trait.id]||"#B99AE8",pulse=1+Math.sin(performance.now()/210)*.08;
-  ctx.save();ctx.globalAlpha=.42;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=trait.rarity==="MYTHIC"?2.5:1.5;
-  ctx.beginPath();ctx.ellipse(t.x,t.y+8,23*pulse,9*pulse,0,0,Math.PI*2);ctx.stroke();
-  if(trait.id==="gilded"){ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(t.x,t.y-12,34*pulse,0,Math.PI*2);ctx.fill();}
-  else if(trait.id==="chronoheart"||trait.id==="overclocked"){ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(t.x,t.y-14,27*pulse,performance.now()/800,performance.now()/800+Math.PI*1.35);ctx.stroke();}
-  else if(trait.id==="rift-ascendant"||trait.id==="titans-dominion"){ctx.globalAlpha=.45;for(let i=0;i<4;i++){const x=t.x+(i-1.5)*12;ctx.fillRect(x,t.y-42-(i%2)*7,2,12);}}
-  ctx.globalAlpha=.9;ctx.font=canvasFont(12,"Georgia");ctx.textAlign="center";ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillText(trait.icon||"✦",t.x,t.y-48);ctx.restore();
-}
+/* Replaced by per-trait pixel-art passes. */
 function drawTowers(){
   if(!currentRun)return;
   currentRun.towers.forEach(t=>{
     const s=getTowerStats(t),selected=t===selectedTowerEntity,traitInfo=window.getRiftboundUnitTraitInfo?.(t.unitUid);
-    drawTowerTraitVfx(t,traitInfo);
+    drawTowerTraitGroundVfx(t,traitInfo);
     if(t.type==="vael-zhar"){
        if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
-       drawVaelZhar(t);return;
+       drawVaelZhar(t,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;
      }
-    if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);return;}
+    if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     if(getRunCommanderId()==="arcanist"&&t.type==="arcane"){
       ctx.save();ctx.globalAlpha=.32+Math.sin(performance.now()/360+t.x*.02)*.06;ctx.strokeStyle="#B88AFF";ctx.lineWidth=2;ctx.shadowColor="#A66BFF";ctx.shadowBlur=12;
@@ -1159,18 +1188,19 @@ function drawTowers(){
         :activeAttack?Math.min(animationConfig.attack.frames-1,Math.floor(towerAnimation.elapsed*animationConfig.attack.fps)):Math.floor(performance.now()/1000*animationConfig.idle.fps)%animationConfig.idle.frames;
       ctx.save();ctx.imageSmoothingEnabled=false;if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
       if(getRunCommanderId()==="arcanist"&&t.type==="arcane"){ctx.shadowColor="#B88AFF";ctx.shadowBlur=10;}
-      ctx.drawImage(animationSheet,frame*96,0,96,112,t.x-38,t.y-84,76,88);
+      drawTowerTraitSpriteOutline(t,traitInfo,animationSheet,frame*96,0,96,112,t.x-38,t.y-84,76,88);ctx.drawImage(animationSheet,frame*96,0,96,112,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else if(sprite&&sprite.complete&&sprite.naturalWidth>0){
       ctx.save();
       ctx.imageSmoothingEnabled=false;if(traitInfo?.id==="gilded")ctx.filter="sepia(1) saturate(1.8) hue-rotate(350deg)";
       if(getRunCommanderId()==="arcanist"&&t.type==="arcane"){ctx.shadowColor="#B88AFF";ctx.shadowBlur=10;}
-      ctx.drawImage(sprite,t.x-38,t.y-84,76,88);
+      drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,t.x-38,t.y-84,76,88);ctx.drawImage(sprite,t.x-38,t.y-84,76,88);
       ctx.restore();
     }else{
-      ctx.fillStyle="#241932";ctx.fillRect(t.x-16,t.y-16,32,32);ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.strokeRect(t.x-16,t.y-16,32,32);
+      drawTowerTraitSpriteOutline(t,traitInfo,null);ctx.fillStyle="#241932";ctx.fillRect(t.x-16,t.y-16,32,32);ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.strokeRect(t.x-16,t.y-16,32,32);
       ctx.fillStyle=s.color;ctx.fillRect(t.x-8,t.y-8,16,16);ctx.fillStyle="#E5DDF0";ctx.fillRect(t.x-3,t.y-3,6,6);
     }
+    drawTowerTraitOverlayVfx(t,traitInfo);
     if(t.level>1){
       ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Georgia");ctx.textAlign="center";
       ctx.fillText("+"+(t.level-1),t.x+30,t.y-78);ctx.textAlign="left";
@@ -1651,6 +1681,7 @@ function drawPlacementPreview(){
   const s=towerTypes[selectedTower];const valid=canBuild(pointerWorld.x,pointerWorld.y,false);
   if(s.range>0){const range=s.range;ctx.beginPath();ctx.arc(pointerWorld.x,pointerWorld.y,range,0,Math.PI*2);ctx.fillStyle=valid?"rgba(185,154,232,.09)":"rgba(214,107,117,.09)";ctx.fill();ctx.strokeStyle=valid?"rgba(185,154,232,.65)":"rgba(214,107,117,.8)";ctx.lineWidth=2;ctx.stroke();}
   ctx.globalAlpha=.65;ctx.fillStyle=valid?s.color:"#D66B75";ctx.fillRect(pointerWorld.x-14,pointerWorld.y-14,28,28);ctx.globalAlpha=1;
+  const ghostTrait=window.getRiftboundUnitTraitInfo?.(selectedTowerUnitUid),ghostConfig=ghostTrait&&TOWER_TRAIT_VFX_CONFIG[ghostTrait.id];if(ghostConfig){ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle=ghostConfig.outline;ctx.lineWidth=ghostConfig.outlineSize;ctx.strokeRect(Math.round(pointerWorld.x-16),Math.round(pointerWorld.y-16),32,32);ctx.restore();drawTraitColorblindMark({x:pointerWorld.x,y:pointerWorld.y},ghostConfig);}
 }
 function getTotalPathLength(branch){const points=getPathPoints(branch);let n=0;for(let i=0;i<points.length-1;i++)n+=Math.hypot(points[i+1].x-points[i].x,points[i+1].y-points[i].y);return n;}
 function getPathPosition(progress,branch){
@@ -1682,7 +1713,9 @@ function startWave(automatic=false){
     const base=t.type==="bank"?100+(level-1)*60:t.type==="skyscraper"?350+(level-1)*180:0;
     if(!base)return sum;
     const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
-    return sum+Math.floor(base*(1+(trait.income||0)));
+    const contribution=Math.floor(base*(1+(trait.income||0)));
+    if(window.getRiftboundUnitTraitInfo?.(t.unitUid)?.id==="gilded")triggerTowerTraitIncomeVfx(t,contribution);
+    return sum+contribution;
   },0);
   let cardWaveGold=getCardEffect("goldPerWave");
   if(currentRun.currentWave===1)cardWaveGold+=getCardEffect("firstWaveGold");
@@ -1820,7 +1853,7 @@ function nextTowerAttackMultiplier(){currentRun.attacksThisWave=(currentRun.atta
 function fireVaelBeam(t,power=1,ultimate=false){
    const range=getTowerStats(t).range;
    const targets=currentRun.enemies.filter(e=>e.health>0&&!e.rewarded&&Math.hypot(e.x-t.x,e.y-t.y)<=range).sort((a,b)=>b.progress-a.progress);if(!targets.length)return;
-   const target=targets[0],dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1,ux=dx/length,uy=dy/length;
+   const target=targets[0],dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1,ux=dx/length,uy=dy/length;triggerTowerTraitAttackVfx(t,target);
    const edgeX=ux>0?(960-t.x)/ux:ux<0?(0-t.x)/ux:1200,edgeY=uy>0?(540-t.y)/uy:uy<0?(0-t.y)/uy:1200,endDistance=Math.max(0,Math.min(range,Math.max(0,Math.min(edgeX,edgeY))));
    const hits=targets.map(e=>({e,along:(e.x-t.x)*ux+(e.y-t.y)*uy,side:Math.abs((e.x-t.x)*uy-(e.y-t.y)*ux),distance:Math.hypot(e.x-t.x,e.y-t.y)})).filter(h=>h.along>0&&h.along<=endDistance+12&&h.distance<=range&&h.side<=(ultimate?25:18)).sort((a,b)=>a.along-b.along);
    const attackMultiplier=nextTowerAttackMultiplier();
@@ -1851,7 +1884,7 @@ function updateTowers(dt){
       const attackFrame=Math.floor(anim.elapsed*archerAnimation.attack.fps);
       if(!anim.fired&&attackFrame>=archerAnimation.attack.releaseFrame){
         anim.fired=true;
-        if(anim.target&&currentRun.enemies.includes(anim.target)){
+        if(anim.target&&currentRun.enemies.includes(anim.target)){triggerTowerTraitAttackVfx(t,anim.target);triggerTowerTraitAttackVfx(t,anim.target);triggerTowerTraitAttackVfx(t,anim.target);
           const target=anim.target;
           const dx=target.x-t.x,dy=target.y-t.y,length=Math.hypot(dx,dy)||1;
           const originX=t.x-38+78*archerAnimation.scaleX;
@@ -2272,6 +2305,7 @@ function finalizeRun(victory){
   if(!currentRun||currentRun.finalized)return;
   currentRun.finalized=true;
   const stats=currentRun.stats||{},classId=currentRun.commanderId||"warden";
+  clearTowerTraitVfx();
   const currencyReward=currentRun.story&&victory?{gems:0,gold:0}:(window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0});
   const pendingSkipGems=Math.max(0,Math.floor(Number(currentRun.pendingSkipGems)||0));
   if(victory&&pendingSkipGems>0){
@@ -2599,7 +2633,7 @@ function chooseDestination(id,completedWaves){
 function continueFromProgress(){document.getElementById("progress-overlay").hidden=true;setWaveStatus("READY WHEN YOU ARE");showBattleMessage("PREPARE YOUR DEFENSE, THEN PRESS START WAVE");startGameLoop();}
 function gameLoop(timestamp){
   if(!gameRunning||!currentRun)return;
-  const speed=Math.max(.5,Math.min(3,Number(currentRun.devGameSpeed)||1));
+  const speed=Math.max(.5,Math.min(4,Number(currentRun.devGameSpeed)||1));
   // At 3×, update the simulation at 30 FPS instead of doing 60 full updates.
   // Keep lastFrameTime unchanged on skipped frames so the next update receives the full elapsed delta.
   if(speed>=2.5&&timestamp-lastFrameTime<1000/30){animationFrame=requestAnimationFrame(gameLoop);return;}
@@ -2608,6 +2642,7 @@ function gameLoop(timestamp){
   lastFrameTime=timestamp;
   updateVaelUltimateState(dt);updateVaelBeams(dt);
   updateCommanderAbilityState(dt);
+  updateTowerTraitVfx(dt,rawDt);
   if(currentRun.vfxParticles?.length){const particles=currentRun.vfxParticles;let write=0;for(let i=0;i<particles.length;i++){const p=particles[i];p.life-=dt;if(p.life<=0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;particles[write++]=p;}particles.length=write;}
   // Tower attack animations must finish even between waves. Only enemy and
   // projectile simulation is paused when no wave is active.
@@ -2782,7 +2817,7 @@ function sellSelectedTower(){
   const index=currentRun.towers.indexOf(t);if(index<0)return;
   const refund=Math.floor(getTowerInvestment(t)*(.5+getCardEffect("sellRefundPct")));
   awardBattleGold(refund);
-  currentRun.towers.splice(index,1);
+  clearTowerTraitVfx(t);currentRun.towers.splice(index,1);
   selectedTowerEntity=null;selectedTower=null;
   updateGameDisplay();persistRunCheckpoint("battle");
   showBattleMessage("TOWER DISMANTLED · "+refund+" GOLD REFUNDED");
@@ -2817,13 +2852,13 @@ function updateVaelUltimateState(rawDt){
 }
 function updateVaelBeams(dt){if(currentRun?.vaelBeams)currentRun.vaelBeams=currentRun.vaelBeams.filter(b=>(b.life-=dt)>0);}
 function drawVaelBeams(){if(!currentRun?.vaelBeams?.length)return;currentRun.vaelBeams.forEach(b=>{ctx.save();ctx.globalAlpha=Math.max(0,b.life/(b.ultimate?.19:.3));ctx.lineCap="square";ctx.strokeStyle=b.ultimate?"#D8C6FF":"#A68BEA";ctx.lineWidth=b.ultimate?9:6;ctx.shadowColor="#8E63D8";ctx.shadowBlur=b.ultimate?26:15;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#100D18";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y-25);ctx.lineTo(b.endX,b.endY);ctx.stroke();ctx.restore();});}
-function drawVaelZhar(t){
+function drawVaelZhar(t,traitInfo=null){
   const x=t.x,y=t.y,evolved=!!t.evolved;
   const sprite=evolved?vaelZharSpriteImages.evolved:vaelZharSpriteImages.normal;
   ctx.save();
   ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,y+7,evolved?34:29,7,0,0,Math.PI*2);ctx.fill();
   if(sprite&&sprite.complete&&sprite.naturalWidth>0){
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,x-38,y-88,76,88);
+    ctx.imageSmoothingEnabled=false;drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,x-38,y-88,76,88);ctx.drawImage(sprite,x-38,y-88,76,88);
   }else{
     ctx.fillStyle="#100C1B";ctx.fillRect(x-23,y-58,46,57);
     ctx.fillStyle="#2D2144";ctx.fillRect(x-30,y-35,60,31);
