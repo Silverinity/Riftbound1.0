@@ -1,0 +1,51 @@
+{
+  "unit": "shadow-assassin",
+  "pixel_art": true,
+  "frame_width": 96,
+  "frame_height": 112,
+  "sheet_layout": "horizontal_strip",
+  "animations": {
+    "idle": {
+      "file": "shadow_assassin_idle_sheet.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "movement": {
+      "file": "shadow_assassin_movement_sheet.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "note": "Eight extracted/normalized frames; final frame repeats the last distinct pose to fill the strip."
+    },
+    "attack": {
+      "file": "shadow_assassin_attack_sheet.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "note": "Extracted from the attack row of the generated master atlas."
+    },
+    "critical_attack": {
+      "file": "shadow_assassin_critical_attack_sheet.png",
+      "frames": 8,
+      "fps": 14,
+      "loop": false,
+      "note": "Extracted from the critical-attack row of the generated master atlas."
+    },
+    "death": {
+      "file": "shadow_assassin_death_sheet.png",
+      "frames": 5,
+      "fps": 8,
+      "loop": false,
+      "note": "Five visible poses extracted from the death row of the generated master atlas."
+    }
+  },
+  "effects": {
+    "slash": "effects/shadow_assassin_effects_atlas.png",
+    "smoke": "effects/shadow_assassin_effects_atlas.png",
+    "critical_impact": "effects/shadow_assassin_slash_smoke_crit_atlas.png",
+    "projectile": null,
+    "projectile_note": "Not applicable to this melee unit; use dagger slash arcs as attack effects."
+  },
+  "integration_note": "This is an art asset package, not a code integration. Animation strips are normalized to Riftbound's documented 96x112 frame size and use horizontal frame order. Review extracted attack/movement/death frames before wiring them into the renderer."
+}
