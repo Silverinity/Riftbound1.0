@@ -335,6 +335,11 @@ deferBattlefieldImage(pyromancerPassiveCueImage,"assets/commanders/pyromancer/py
 
 // Pyromancer tower animation assets.
 const pyromancerTowerAnimation={idle:Array.from({length:4},()=>new Image()),attack:Array.from({length:6},()=>new Image()),projectile:Array.from({length:9},()=>new Image()),impact:Array.from({length:10},()=>new Image()),idleFps:6,attackFps:12,releaseFrame:4,projectileFps:18,impactFps:24};
+
+// Ballista Engineer: frame-based tower and siege-bolt effects.
+const ballistaEngineerAnimation={idle:Array.from({length:4},()=>new Image()),attack:Array.from({length:4},()=>new Image()),projectile:Array.from({length:10},()=>new Image()),impact:Array.from({length:10},()=>new Image()),idleFps:5,attackFps:12,releaseFrame:2,projectileFps:18,impactFps:24};
+const ballistaEngineerArt=new Image();ballistaEngineerArt.onerror=()=>console.warn("Ballista Engineer standalone artwork failed to load.");deferBattlefieldImage(ballistaEngineerArt,"assets/towers/ballista-engineer/ballista_engineer.png?v=ballista-engineer-1");
+[["idle",ballistaEngineerAnimation.idle],["attack",ballistaEngineerAnimation.attack],["projectile",ballistaEngineerAnimation.projectile],["impact",ballistaEngineerAnimation.impact]].forEach(([kind,frames])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Ballista Engineer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/ballista-engineer/"+kind+"_"+String(index+1).padStart(2,"0")+".png?v=ballista-engineer-1");}));
 [["idle",pyromancerTowerAnimation.idle,"idle_"],["attack",pyromancerTowerAnimation.attack,"attack_"],["projectile",pyromancerTowerAnimation.projectile,"projectile_"],["impact",pyromancerTowerAnimation.impact,"impact_"]].forEach(([kind,frames,prefix])=>frames.forEach((image,index)=>{image.onload=()=>{if(currentRun)drawBattlefield();};image.onerror=()=>console.warn("Pyromancer "+kind+" frame "+(index+1)+" failed to load.");deferBattlefieldImage(image,"assets/towers/pyromancer/"+prefix+String(index+1).padStart(2,"0")+".png?v=pyromancer-tower-assets-5");}));
  
 // Necromancer artwork: six idle frames, full model, HUD icon, ability art and wraith.
@@ -1320,6 +1325,18 @@ function drawPyromancer(t,selected,traitInfo){
  }
  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-94,86,102);}ctx.restore();
 }
+function drawBallistaEngineer(t,selected,traitInfo){
+ const x=Math.round(t.x),y=Math.round(t.y),anim=t.ballistaEngineerAnimation,attacking=anim?.mode==="attack";
+ const frames=attacking?ballistaEngineerAnimation.attack:ballistaEngineerAnimation.idle,fps=attacking?ballistaEngineerAnimation.attackFps:ballistaEngineerAnimation.idleFps;
+ const frame=attacking?Math.min(frames.length-1,Math.floor(anim.elapsed*fps)):Math.floor(performance.now()/1000*fps)%frames.length;
+ const sprite=frames[frame]||frames[0],w=76,h=88,dx=x-w/2,dy=y+6-h;
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes["ballista-engineer"].range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(153,177,145,.11)":"rgba(153,177,145,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(191,216,173,.76)":"rgba(153,177,145,.2)";ctx.lineWidth=1;ctx.stroke();}
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+7,23,7,0,0,Math.PI*2);ctx.fill();
+ if(sprite?.complete&&sprite.naturalWidth>0){drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,dx,dy,w,h);ctx.drawImage(sprite,dx,dy,w,h);}
+ else if(ballistaEngineerArt.complete&&ballistaEngineerArt.naturalWidth>0){const scale=Math.min(w/ballistaEngineerArt.naturalWidth,h/ballistaEngineerArt.naturalHeight),aw=ballistaEngineerArt.naturalWidth*scale,ah=ballistaEngineerArt.naturalHeight*scale;ctx.drawImage(ballistaEngineerArt,Math.round(x-aw/2),Math.round(y+6-ah),Math.round(aw),Math.round(ah));}
+ else{ctx.fillStyle="#52665A";ctx.fillRect(x-11,y-26,22,32);ctx.fillStyle="#C39A5B";ctx.fillRect(x-9,y-38,18,14);ctx.fillStyle="#77A99A";ctx.fillRect(x-12,y-17,24,12);}
+ if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-42,y-91,84,101);}ctx.restore();
+}
 function drawCrossbowman(t,selected,traitInfo){
  const x=Math.round(t.x),y=Math.round(t.y),anim=t.crossbowmanAnimation,attacking=anim?.mode==="attack";
  if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.crossbowman.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
@@ -1344,6 +1361,7 @@ function drawTowers(){
      }
     if(t.type==="shadow-assassin"){drawShadowAssassin(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="crossbowman"){drawCrossbowman(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
+    if(t.type==="ballista-engineer"){drawBallistaEngineer(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="pyromancer"){drawPyromancer(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].procedural){drawNewUnitModel(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
@@ -1388,7 +1406,7 @@ function drawTowers(){
     }
   });
 }
-function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;ctx.save();ctx.imageSmoothingEnabled=false;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);if(p.spriteType==="pyromancer-impact"){const list=pyromancerTowerAnimation.impact,progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){ctx.drawImage(sprite,Math.round(p.x-31),Math.round(p.y-31),62,62);continue;}}if(p.spriteType==="crossbow-impact"||p.spriteType==="crossbow-ability"){const list=p.spriteType==="crossbow-impact"?crossbowmanAnimation.impacts:crossbowmanAnimation.abilities;const progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){const size=p.spriteType==="crossbow-ability"?48:42;ctx.drawImage(sprite,Math.round(p.x-size/2),Math.round(p.y-size/2),size,size);continue;}}ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.restore();}
+function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;ctx.save();ctx.imageSmoothingEnabled=false;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);if(p.spriteType==="ballista-impact"){const list=ballistaEngineerAnimation.impact,progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){ctx.drawImage(sprite,Math.round(p.x-34),Math.round(p.y-34),68,68);continue;}}if(p.spriteType==="pyromancer-impact"){const list=pyromancerTowerAnimation.impact,progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){ctx.drawImage(sprite,Math.round(p.x-31),Math.round(p.y-31),62,62);continue;}}if(p.spriteType==="crossbow-impact"||p.spriteType==="crossbow-ability"){const list=p.spriteType==="crossbow-impact"?crossbowmanAnimation.impacts:crossbowmanAnimation.abilities;const progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){const size=p.spriteType==="crossbow-ability"?48:42;ctx.drawImage(sprite,Math.round(p.x-size/2),Math.round(p.y-size/2),size,size);continue;}}ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.restore();}
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
@@ -1504,6 +1522,9 @@ function drawProjectiles(){
       }
     }else if(p.towerType==="crossbowman"&&p.isCrossbowBolt){
       const frames=crossbowmanAnimation.bolts,sprite=frames[Math.floor((p.animationTime||0)*18)%frames.length];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);ctx.imageSmoothingEnabled=false;if(sprite?.complete&&sprite.naturalWidth>0)ctx.drawImage(sprite,-14,-6,28,12);else{ctx.strokeStyle="#D7B77B";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.stroke();}ctx.restore();
+    }else if(p.towerType==="ballista-engineer"&&p.isBallistaBolt){
+      const frames=ballistaEngineerAnimation.projectile,sprite=frames[Math.floor((p.animationTime||0)*ballistaEngineerAnimation.projectileFps)%frames.length];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);ctx.imageSmoothingEnabled=false;
+      if(sprite?.complete&&sprite.naturalWidth>0)ctx.drawImage(sprite,-25,-10,50,20);else{ctx.strokeStyle="#D6D1B7";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(22,0);ctx.stroke();ctx.fillStyle="#E8E2CD";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(15,-5);ctx.lineTo(15,5);ctx.closePath();ctx.fill();}ctx.restore();
     }else if(p.towerType==="ballista-engineer"){
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);
       ctx.strokeStyle=p.towerType==="ballista-engineer"?"#D6D1B7":"#D7B77B";ctx.lineWidth=p.towerType==="ballista-engineer"?4:2.5;
@@ -2144,6 +2165,18 @@ function updateTowers(dt){
       t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);
       return;
     }
+    if(t.type==="ballista-engineer"){
+      const stats=getTowerStats(t),anim=t.ballistaEngineerAnimation;
+      if(anim?.mode==="attack"){
+        anim.elapsed+=dt;const frame=Math.floor(anim.elapsed*ballistaEngineerAnimation.attackFps);
+        if(!anim.fired&&frame>=ballistaEngineerAnimation.releaseFrame){anim.fired=true;const target=anim.target;if(target&&currentRun.enemies.includes(target)){triggerTowerTraitAttackVfx(t,target);const originX=t.x+15,originY=t.y-47;currentRun.projectiles.push({x:originX,y:originY,target,damage:stats.damage*getEnemyDamageMultiplier(target)*(anim.damageMultiplier||1),color:"#D7C99D",speed:stats.projectileSpeed,towerType:"ballista-engineer",isBallistaBolt:true,animationTime:0,angle:Math.atan2(target.y-originY,target.x-originX),pierceRemaining:3+getCardEffect("pierce",t),hitTargets:[]});}}
+        if(anim.elapsed>=ballistaEngineerAnimation.attack.length/ballistaEngineerAnimation.attackFps)t.ballistaEngineerAnimation=null;
+        if(t.ballistaEngineerAnimation)return;
+      }
+      t.cooldown=Math.max(0,(t.cooldown||0)-dt);if(!currentRun.waveActive||t.cooldown>0)return;
+      const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress)[0];if(!target)return;
+      t.ballistaEngineerAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:nextTowerAttackMultiplier()};t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);return;
+    }
     if(t.type==="pyromancer"){
       const stats=getTowerStats(t),anim=t.pyromancerAnimation;
       if(anim?.mode==="attack"){
@@ -2544,7 +2577,7 @@ function updateCommanderHud(){
 }
 function updateProjectiles(dt){
   currentRun.projectiles=currentRun.projectiles.filter(p=>{
-    if(p.isArcaneOrb||p.isVaelOrb||p.isCrossbowBolt)p.animationTime=(p.animationTime||0)+dt;
+    if(p.isArcaneOrb||p.isVaelOrb||p.isCrossbowBolt||p.isBallistaBolt)p.animationTime=(p.animationTime||0)+dt;
     if(p.isFireball)p.animationTime=(p.animationTime||0)+dt;
     const e=p.target;if(!currentRun.enemies.includes(e)||e.health<=0)return false;
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0)p.angle=Math.atan2(dy,dx);if(d<=p.speed*dt+8){
@@ -2556,6 +2589,7 @@ function updateProjectiles(dt){
         return false;
       }
       damageEnemy(e,p.damage);
+      if(p.towerType==="ballista-engineer"){currentRun.vfxParticles=currentRun.vfxParticles||[];currentRun.vfxParticles.push({x:e.x,y:e.y-4,vx:0,vy:0,life:.42,maxLife:.42,size:1,color:"#D9C89B",spriteType:"ballista-impact"});}
       if(p.towerType==="cannon"){const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{},radius=(56+(trait.cannonSplash||0))*(1+getCardEffect("splashPct"));currentRun.enemies.forEach(other=>{if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<radius)damageEnemy(other,p.damage*.5*getEnemyDamageMultiplier(other));});}
       if((p.towerType==="arcane"||p.towerType==="vael-zhar")&&getCardEffect("chainPct")>0){const chained=currentRun.enemies.filter(other=>other!==e&&other.health>0&&Math.hypot(other.x-e.x,other.y-e.y)<=110).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(chained)damageEnemy(chained,p.damage*getCardEffect("chainPct")*getEnemyDamageMultiplier(chained));}
       if(p.towerType==="crossbowman"){const piercing=(p.pierceRemaining||0)>0;currentRun.vfxParticles.push({x:e.x,y:e.y-4,vx:0,vy:0,life:.34,maxLife:.34,size:1,color:"#E6BD75",spriteType:piercing?"crossbow-ability":"crossbow-impact"});}
