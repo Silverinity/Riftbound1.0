@@ -925,6 +925,19 @@
     }
   }
 
+  document.addEventListener("riftbound:replay-current-run",event=>{
+    const detail=event.detail||{};
+    if(Number(detail.raidStage)>0){
+      try{
+        if(window.startRiftboundRaidRun?.(Number(detail.raidStage))!==true)return;
+        modeScreen.hidden=true;stopMenuMusic();setMusicTrack("battle");hideScreens();gameScreen.hidden=false;
+        document.documentElement.classList.add("expedition-active");document.body.classList.add("expedition-active");initBattlefield();
+      }catch(error){console.error("Could not replay the raid:",error);openHub();}
+      return;
+    }
+    startMainExpedition(Number(detail.area)||1,Number(detail.act)||1);
+  });
+
   window.returnRiftboundToStoryMenu=function(){
     document.documentElement.classList.remove("expedition-active");
     document.body.classList.remove("expedition-active");
@@ -984,6 +997,8 @@
       window.renderRiftboundCommanders?.();
     }
   });
+  byId("result-replay").addEventListener("click",()=>window.riftboundReplayCurrentRun?.());
+  byId("act-reward-replay").addEventListener("click",()=>window.riftboundReplayCurrentRun?.());
   byId("result-continue").addEventListener("click", () => openHub());
   byId("act-reward-continue").addEventListener("click",()=>window.continueRiftboundAfterActReward?.());
   byId("result-stats-toggle").addEventListener("click", () => {
