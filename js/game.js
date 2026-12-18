@@ -1217,9 +1217,9 @@ function drawSpecialTower(t,selected){
 }
 function drawShadowAssassin(t,selected,traitInfo){
   const animationState=t.shadowAssassinAnimation,now=performance.now();
-  let active=animationState?.mode==="attack";
+  let active=animationState?.mode==="attack"||animationState?.mode==="critical";
   let elapsed=active?Math.max(0,(now-(animationState.startedAt||now))/1000):0;
-  let animation=active?shadowAssassinAnimation.attack:shadowAssassinAnimation.idle;
+  let animation=animationState?.mode==="critical"?shadowAssassinAnimation.criticalAttack:active?shadowAssassinAnimation.attack:shadowAssassinAnimation.idle;
   if(active&&elapsed>=animation.frames/animation.fps){
     t.shadowAssassinAnimation={mode:"idle",startedAt:0};
     active=false;elapsed=0;animation=shadowAssassinAnimation.idle;
