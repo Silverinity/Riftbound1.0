@@ -594,3 +594,42 @@
   }
   #hub-screen:not([hidden]) .hub-nav-button span{display:inline}
 }
+
+
+/* Keep the header physically anchored when page scrollbar visibility changes. */
+html{scrollbar-gutter:stable}
+#hub-screen:not([hidden])>.hub-topbar{
+  position:relative;
+  inset:auto;
+  align-self:stretch;
+  flex-shrink:0;
+  width:100%;
+  margin:0;
+  box-sizing:border-box;
+  transform:none;
+}
+#hub-screen:not([hidden])>.hub-layout{min-width:0}
+#hub-screen:not([hidden]) .hub-nav-button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+#hub-screen:not([hidden]) .hub-nav-icon{
+  display:block;
+  width:26px;
+  height:26px;
+  flex:0 0 26px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+#hub-screen:not([hidden]) .hub-nav-button span{display:none!important}
+#hub-screen:not([hidden]) .hub-nav-button:hover .hub-nav-icon,
+#hub-screen:not([hidden]) .hub-nav-button.active .hub-nav-icon{
+  filter:drop-shadow(0 0 4px rgba(185,154,232,.55));
+}
+@media(max-width:680px){
+  #hub-screen:not([hidden]) .hub-nav-button{gap:7px}
+  #hub-screen:not([hidden]) .hub-nav-icon{width:20px;height:20px;flex-basis:20px}
+}
