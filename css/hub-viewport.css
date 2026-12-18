@@ -580,3 +580,17 @@
   .settings-footer{flex-direction:column}
   .settings-footer button{width:100%;min-height:42px}
 }
+
+/* Undo legacy tablet-only navigation rules so the desktop rail stays vertical. */
+@media (min-width:681px){
+  #hub-screen:not([hidden]) .hub-sidebar{position:relative;top:auto;z-index:auto}
+  #hub-screen:not([hidden]) .hub-side-label{display:block}
+  #hub-screen:not([hidden]) .hub-sidebar-bottom{display:flex}
+  #hub-screen:not([hidden]) .hub-nav-button{
+    flex:0 0 auto;
+    width:100%;
+    justify-content:flex-start;
+    white-space:normal;
+  }
+  #hub-screen:not([hidden]) .hub-nav-button span{display:inline}
+}
