@@ -610,7 +610,7 @@ function createNewRun(){
   return {
     commanderId,skillBonuses,gold:1000+(skillBonuses.startingGold||0),goldEarnedTotal:0,goldRateSampleAt:Date.now(),goldRateSampleTotal:0,goldRatePerMinute:0,castleHealth:startingHealth,maxCastleHealth:startingHealth,area:1,story:true,storyAct:1,campsite:1,stage:1,currentWave:0,totalWaves:15,waveLimit:15,actStartedAt:Date.now(),
     traitRevivalUsed:false,kingdomWardTimer:0,revivalAnimation:0,eclipsePulseTimer:18,
-    rerollUsedThisAct:false,skipUsedThisMatch:false,riftGuaranteeClaimedAreas:[],phoenixReviveUsed:false,
+    rerollUsedThisAct:false,skipUsedThisMatch:false,pendingSkipGems:0,riftGuaranteeClaimedAreas:[],phoenixReviveUsed:false,
     firstTowerPlacedThisWave:false,attacksThisWave:0,firstEnemiesSpawnedThisWave:0,hunterEyeTarget:null,placementBonusTowerType:null,abilityRefundUsedThisWave:false,
     towers:[],
     enemies:[],projectiles:[],goblinUnits:[],spawnBatches:[],vfxParticles:[],waveActive:false,gameOver:false,waveStarted:false,waveIntervalTimer:0,
@@ -1618,32 +1618,21 @@ function drawCommanderEffects(){
         const w=390,h=w*(pyromancerInfernoImage.naturalHeight/pyromancerInfernoImage.naturalWidth);
         ctx.drawImage(pyromancerInfernoImage,480-w/2,270-h/2,w,h);ctx.restore();
       }
-      currentRun.enemies.forEach((enemy,i)=>{
-        const x=enemy.x,y=enemy.y;
-        const rise=progress*32;
-        glow(x,y,54,"rgba(255,92,24,ALPHA)",fade);
-        ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);
-        ctx.strokeStyle="#FF9B42";ctx.lineWidth=2.5;ctx.shadowColor="#FF4B16";ctx.shadowBlur=18;
-        const ring=18+progress*43;
-        ctx.beginPath();ctx.ellipse(0,5,ring,ring*.48,0,0,Math.PI*2);ctx.stroke();
-        ctx.strokeStyle="#FFD17A";ctx.lineWidth=2;
-        for(let f=0;f<4;f++){
-          const offset=(f-1.5)*9,flameH=25+12*pulse(90,i+f);
-          ctx.beginPath();ctx.moveTo(offset-5,8);
-          ctx.bezierCurveTo(offset-17,-flameH*.25,offset+9,-flameH*.65,offset+Math.sin(now/80+f)*4,-flameH-rise);
-          ctx.bezierCurveTo(offset+13,-flameH*.4,offset+12,-flameH*.15,offset+5,8);ctx.stroke();
-        }
-        ctx.fillStyle="rgba(255,194,87,.7)";ctx.beginPath();ctx.arc(0,-8-rise*.25,5+2*pulse(70,i),0,Math.PI*2);ctx.fill();
-        ctx.restore();
-      });
-      for(let i=0;i<24;i++){
-        const enemy=currentRun.enemies[i%Math.max(1,currentRun.enemies.length)];
-        if(!enemy)break;
-        const a=now/320+i*2.399,r=16+(i%5)*7+progress*26;
-        const x=enemy.x+Math.cos(a)*r,y=enemy.y+Math.sin(a)*r-(now/18+i*11)%42;
-        ctx.fillStyle="rgba(255,"+(110+i%4*28)+",45,"+(fade*.78)+")";ctx.shadowColor="#FF6B25";ctx.shadowBlur=10;
-        ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();
+      // Keep Inferno's visual cost constant regardless of how many enemies are alive.
+      // Damage and burning are applied once when the ability is activated, not here.
+      const cx=480,cy=270,ring=58+progress*72;
+      glow(cx,cy,150,"rgba(255,92,24,ALPHA)",fade*.42);
+      ctx.save();ctx.globalAlpha=fade*.72;ctx.strokeStyle="#FF9B42";ctx.lineWidth=3;
+      ctx.shadowColor="#FF4B16";ctx.shadowBlur=12;
+      ctx.beginPath();ctx.ellipse(cx,cy+18,ring,ring*.42,0,0,Math.PI*2);ctx.stroke();
+      ctx.shadowBlur=0;ctx.fillStyle="#FFD17A";
+      for(let i=0;i<5;i++){
+        const angle=now/850+i*Math.PI*2/5;
+        const x=cx+Math.cos(angle)*(42+progress*30);
+        const y=cy+Math.sin(angle)*18-((now/28+i*17)%30);
+        ctx.beginPath();ctx.arc(x,y,2.5+(i%2),0,Math.PI*2);ctx.fill();
       }
+      ctx.restore();
 
     }else if(effect.type==="spirits"){
       glow(fortress.x,fortress.y,145,"rgba(67,255,139,ALPHA)",fade);
@@ -1992,8 +1981,8 @@ function damageEnemy(e,dmg,applyPassive=true){
     }
   }
   if(applyPassive&&dmg>0&&Math.random()<Math.min(.9,(getRunCommanderId()==="pyromancer"?.25:0)+(bonuses.burnChance||0)+(trait.burnChance||0))) {
-    e.burnTimer=Math.max(e.burnTimer||0,3+(trait.burnDuration||0)+(bonuses.burnDuration||0));
-    e.burnDamage=3+(bonuses.burnDamage||0);
+    e.burnTimer=Math.max(e.burnTimer||0,4+(trait.burnDuration||0)+(bonuses.burnDuration||0));
+    e.burnDamage=6+(bonuses.burnDamage||0);
   }
   if(applyPassive&&dmg>0&&trait.slowChance&&Math.random()<trait.slowChance){e.slowTimer=Math.max(e.slowTimer||0,2);e.slowFactor=.75;}
   if(e.health<=0&&!e.rewarded){
@@ -2313,6 +2302,12 @@ function finalizeRun(victory){
   currentRun.finalized=true;
   const stats=currentRun.stats||{},classId=currentRun.commanderId||"warden";
   const currencyReward=currentRun.story&&victory?{gems:0,gold:0}:(window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0});
+  const pendingSkipGems=Math.max(0,Math.floor(Number(currentRun.pendingSkipGems)||0));
+  if(victory&&pendingSkipGems>0){
+    const wallet=window.devRiftboundGrantCurrency?.("gems",pendingSkipGems);
+    if(wallet){currencyReward.gems=(Number(currencyReward.gems)||0)+pendingSkipGems;currentRun.pendingSkipGems=0;}
+    else console.error("Pending card-skip gems could not be granted after victory.");
+  }
   const xp=typeof window.calculateRiftboundRunXP==="function"?window.calculateRiftboundRunXP(stats,victory):stats.wavesCompleted*18+stats.enemiesKilled*2+(victory?220:0);
   const result=typeof window.awardRiftboundClassXP==="function"?window.awardRiftboundClassXP(classId,xp):{level:1,levelsGained:0,skillPointsGained:0};
   currentRun.xpAwarded=xp;
@@ -2524,15 +2519,14 @@ function rerollCardDraft(){
 function skipCardDraft(){
   const overlay=document.getElementById("card-overlay");
   if(!currentRun||cardDraftBusy||!cardDraftInputUnlocked||cardDraftIsBonusEpic||currentRun.skipUsedThisMatch||!overlay||overlay.hidden)return;
-  const wallet=window.devRiftboundGrantCurrency?.("gems",50);
-  if(!wallet){showBattleMessage("GEM WALLET UNAVAILABLE · DRAFT NOT SKIPPED");return;}
+  currentRun.pendingSkipGems=(Number(currentRun.pendingSkipGems)||0)+50;
   currentRun.skipUsedThisMatch=true;cardDraftInputUnlocked=false;stopCardDraftClock();
   if(cardDraftGuaranteeArea!==null){
     currentRun.riftGuaranteeClaimedAreas=currentRun.riftGuaranteeClaimedAreas||[];
     if(!currentRun.riftGuaranteeClaimedAreas.includes(cardDraftGuaranteeArea))currentRun.riftGuaranteeClaimedAreas.push(cardDraftGuaranteeArea);
   }
   overlay.classList.add("is-skipping");
-  beginCardDraftTransition(400,()=>{finishCardDraft();showBattleMessage("DRAFT SKIPPED · +50 GEMS");});
+  beginCardDraftTransition(400,()=>{finishCardDraft();showBattleMessage("DRAFT SKIPPED · 50 GEMS PENDING VICTORY");});
 }
 document.getElementById("card-reroll")?.addEventListener("click",rerollCardDraft);
 document.getElementById("card-skip")?.addEventListener("click",skipCardDraft);
