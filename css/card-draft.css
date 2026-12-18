@@ -152,7 +152,7 @@
 .card-overlay.is-picking{animation:draft-overlay-close .3s ease .35s both;}
 .card-overlay.is-skipping{animation:draft-overlay-close .38s ease both;}
 .card-overlay.is-skipping .reward-card{animation:draft-card-dismiss .3s ease-in both;}
-.card-overlay.is-rift-pick{animation:draft-rift-shake .2s steps(2,end) 1;}
+.card-overlay.is-rift-pick{animation:draft-overlay-close .3s ease .35s both,draft-rift-shake .2s steps(2,end) 1;}
 .card-overlay.is-rerolling .card-options .reward-card{animation:draft-reroll-card .3s ease both;}
 .card-overlay .rarity-epic:not(.is-chosen)::before{animation:draft-epic-border .8s steps(1,end) infinite;}
 .card-overlay .rarity-rift::after{animation:draft-rift-crack 1.5s steps(1,end) infinite;}
@@ -182,3 +182,12 @@
   .card-overlay .rarity-epic::before,.card-overlay .rarity-rift::after{animation:none!important;transition:none!important;}
   .card-overlay .reward-card.draft-card-enter{opacity:1;transform:none;}
 }
+
+/* Optional low-effects preference, when enabled in settings or by the player profile. */
+.card-overlay.low-effects.is-opening .card-screen{animation-duration:.21s;}
+.card-overlay.low-effects .reward-card.draft-card-enter{animation-duration:.24s;}
+.card-overlay.low-effects .reward-card.is-chosen{animation-duration:.39s;}
+.card-overlay.low-effects .reward-card.is-dismissed{animation-duration:.16s;}
+.card-overlay.low-effects.is-picking{animation-duration:.18s;animation-delay:.21s;}
+.card-overlay.low-effects.is-skipping{animation-duration:.24s;}
+.card-overlay.low-effects.is-rerolling .card-options .reward-card{animation-duration:.18s;}
