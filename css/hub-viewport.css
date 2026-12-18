@@ -1116,3 +1116,55 @@ html{scrollbar-gutter:stable}
   #hub-home-view .hub-loadout-slot{width:27px;height:27px;flex-basis:27px}
   #hub-home-view #hub-edit-loadout{font-size:8px!important;padding:5px 6px}
 }
+
+
+/* Sidebar loadout sits directly below Commander and Class Skill Tree. */
+#hub-screen:not([hidden]) .hub-sidebar-loadout{
+  display:flex;flex-direction:column;gap:8px;
+  margin:5px 0 7px;padding:12px 9px;
+  border:1px solid rgba(190,157,111,.28);
+  background:rgba(13,12,16,.72);
+}
+#hub-screen:not([hidden]) .hub-sidebar-loadout-title{
+  color:#b8a17e;font-size:10px;font-weight:800;
+  letter-spacing:1.35px;text-align:left;
+}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slots{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;justify-items:stretch;
+}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot{
+  display:grid;place-items:center;min-width:0;width:100%;height:38px;
+  overflow:hidden;background:#17151a;border:1px solid rgba(150,139,126,.38);
+}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot img{
+  display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;
+}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot.rarity-rare{border-color:#6d9fc0}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot.rarity-epic{border-color:#a27bc8}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot.rarity-legendary{border-color:#d4a04f}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot.rarity-mythic{border-color:#d879bd}
+#hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot.empty{border-style:dashed;opacity:.38}
+#hub-screen:not([hidden]) .hub-sidebar-loadout #hub-edit-loadout{
+  width:100%;min-height:32px;margin:0;padding:7px 8px;
+  font-size:11px!important;letter-spacing:1px;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{
+  font-size:15px!important;font-weight:800!important;
+  line-height:1.2!important;letter-spacing:.65px!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button.has-claimable::after{
+  content:""!important;display:block!important;position:static!important;
+  width:9px!important;height:9px!important;min-width:9px!important;
+  flex:0 0 9px!important;margin-left:auto!important;
+  border-radius:50%!important;background:#ed4545!important;
+  border:1px solid #ff8989!important;
+  box-shadow:0 0 0 3px rgba(237,69,69,.13),0 0 11px rgba(237,69,69,.55)!important;
+}
+@media(max-width:680px){
+  #hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{font-size:12px!important}
+  #hub-screen:not([hidden]) .hub-sidebar-loadout{padding:8px 6px;gap:6px}
+  #hub-screen:not([hidden]) .hub-sidebar-loadout .hub-loadout-slot{height:30px}
+  #hub-screen:not([hidden]) .hub-sidebar-loadout #hub-edit-loadout{font-size:9px!important}
+}
