@@ -1376,7 +1376,7 @@ function drawTowers(){
     }
   });
 }
-function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;ctx.save();ctx.imageSmoothingEnabled=false;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);if(p.spriteType==="crossbow-impact"||p.spriteType==="crossbow-ability"){const list=p.spriteType==="crossbow-impact"?crossbowmanAnimation.impacts:crossbowmanAnimation.abilities;const progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){const size=p.spriteType==="crossbow-ability"?48:42;ctx.drawImage(sprite,Math.round(p.x-size/2),Math.round(p.y-size/2),size,size);continue;}}ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.restore();}
+function drawCombatVfx(){const particles=currentRun?.vfxParticles;if(!particles?.length)return;ctx.save();ctx.imageSmoothingEnabled=false;for(let i=0;i<particles.length;i++){const p=particles[i];ctx.globalAlpha=Math.max(0,p.life/p.maxLife);if(p.spriteType==="pyromancer-impact"){const list=pyromancerTowerAnimation.impact,progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){ctx.drawImage(sprite,Math.round(p.x-31),Math.round(p.y-31),62,62);continue;}}if(p.spriteType==="crossbow-impact"||p.spriteType==="crossbow-ability"){const list=p.spriteType==="crossbow-impact"?crossbowmanAnimation.impacts:crossbowmanAnimation.abilities;const progress=1-p.life/p.maxLife,frame=Math.min(list.length-1,Math.floor(progress*list.length)),sprite=list[frame];if(sprite?.complete&&sprite.naturalWidth>0){const size=p.spriteType==="crossbow-ability"?48:42;ctx.drawImage(sprite,Math.round(p.x-size/2),Math.round(p.y-size/2),size,size);continue;}}ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}ctx.restore();}
 function drawEnemies(){
   if(!currentRun)return;
   currentRun.enemies.forEach(e=>{
@@ -2540,7 +2540,7 @@ function updateProjectiles(dt){
         const radius=54;damageEnemy(e,p.damage);
         currentRun.enemies.forEach(other=>{if(other!==e&&other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius)damageEnemy(other,p.damage*.48*getEnemyDamageMultiplier(other),true);});
         currentRun.enemies.filter(other=>other.health>0&&!other.rewarded&&Math.hypot(other.x-e.x,other.y-e.y)<=radius).forEach(other=>{other.burnTimer=Math.max(other.burnTimer||0,3.2);other.burnDamage=Math.max(other.burnDamage||0,4);});
-        currentRun.abilityEffects.push({type:"unit-pulse",x:e.x,y:e.y,radius,life:.38,duration:.38,color:"#F08B3E"});
+        currentRun.vfxParticles=currentRun.vfxParticles||[];currentRun.vfxParticles.push({x:e.x,y:e.y-5,vx:0,vy:0,life:.42,maxLife:.42,size:1,color:"#F08B3E",spriteType:"pyromancer-impact"});currentRun.abilityEffects.push({type:"unit-pulse",x:e.x,y:e.y,radius,life:.38,duration:.38,color:"#F08B3E"});
         return false;
       }
       damageEnemy(e,p.damage);
