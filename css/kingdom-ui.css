@@ -2039,7 +2039,10 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
 }
 .commander-card[data-commander-id="warden"] .commander-card-top,
 .commander-card[data-commander-id="arcanist"] .commander-card-top,
-.commander-card[data-commander-id="huntmaster"] .commander-card-top{
+.commander-card[data-commander-id="huntmaster"] .commander-card-top,
+.commander-card[data-commander-id="treasurer"] .commander-card-top,
+.commander-card[data-commander-id="pyromancer"] .commander-card-top,
+.commander-card[data-commander-id="necromancer"] .commander-card-top{
   margin-top:12px;
 }
 
