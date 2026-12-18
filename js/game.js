@@ -2293,7 +2293,11 @@ function checkWaveCompletion(){
   if(shouldTriggerCardDraft(currentRun.currentWave)){
     currentRun.waveActive=false;currentRun.waveIntervalTimer=0;
     currentRun.pendingCardSelection=true;
-    persistRunCheckpoint("reward");showCardSelection();return;
+    showCardSelection();
+    // Save after the reward overlay is visible so synchronous storage work
+    // cannot delay the first paint of the card selection screen.
+    window.setTimeout(()=>{if(currentRun?.pendingCardSelection)persistRunCheckpoint("reward");},0);
+    return;
   }
   setWaveStatus("WAVE "+currentRun.currentWave+" CLEARED · NEXT WAVE IN "+Math.ceil(currentRun.waveIntervalTimer)+"s");
   showBattleMessage("WAVE CLEARED. THE NEXT GROUP IS APPROACHING.");
@@ -2359,48 +2363,60 @@ function renderCardDraftActions(){
   if(skip){skip.hidden=cardDraftIsBonusEpic;skip.disabled=cardDraftIsBonusEpic||!!currentRun?.skipUsedThisMatch;skip.textContent=currentRun?.skipUsedThisMatch?"SKIP USED THIS MATCH":"SKIP · 50 GEMS · ONCE PER MATCH";}
 }
 function showCardSelection(options={}){
-  stopCardDraftClock();
-  cardDraftIsBonusEpic=!!options.bonusEpic;
-  pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
-  const container=document.getElementById("card-options");if(!container)return;
-  container.innerHTML="";
-  pendingCards.forEach(card=>{
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="reward-card rarity-"+card.rarity.toLowerCase()+" category-"+card.category.toLowerCase()+" card-id-"+card.id.toLowerCase();
-    button.dataset.cardId=card.id;
-    button.innerHTML=
-      '<span class="card-rarity">'+card.rarity+'</span>'+
-      '<span class="card-icon">'+card.icon+'</span>'+
-      '<strong>'+card.name+'</strong>'+
-      '<span class="card-type">'+card.category+'</span>'+
-      '<p>'+card.description+'</p>'+
-      '<span class="card-pick">CHOOSE CARD</span>';
-    button.addEventListener("click",()=>chooseCard(card.id));
-    container.appendChild(button);
-  });
-  const label=document.getElementById("card-area-label");
-  if(label)label.textContent=cardDraftIsBonusEpic?"BLOOD PACT · BONUS EPIC SELECTION":currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+currentRun.currentWave+" CLEARED";
-  const stageReward=currentRun.lastStageReward,rewardLabel=document.getElementById("card-stage-reward");
-  if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
-  const intro=document.querySelector("#card-overlay .card-intro");
-  if(intro)intro.textContent=cardDraftIsBonusEpic?"Blood Pact opens a second selection. Choose one Epic card.":"Choose one card. Its effects last for this act or raid.";
-  renderCardDraftActions();
-  let remaining=7;
-  const autoLabel=document.getElementById("card-auto-pick");
-  if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
-  cardAutoPickCountdown=setInterval(()=>{
-    remaining--;
-    if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";
-    if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
-  },1000);
-  cardAutoPickTimer=setTimeout(()=>{
-    if(!document.getElementById("card-overlay").hidden&&pendingCards.length){
-      chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);
-    }
-  },7000);
-  document.getElementById("card-overlay").hidden=false;
+  // Stop the simulation before doing any reward-screen work. This prevents a
+  // failing UI render from being retried every animation frame.
   stopGameLoop();
+  stopCardDraftClock();
+  const overlay=document.getElementById("card-overlay");
+  const container=document.getElementById("card-options");
+  if(!overlay||!container){console.error("Card draft UI is missing required markup.");return;}
+  overlay.hidden=false;
+  try{
+    cardDraftIsBonusEpic=!!options.bonusEpic;
+    pendingCards=getCardDraftOffer(cardDraftIsBonusEpic);
+    if(!Array.isArray(pendingCards)||!pendingCards.length)throw new Error("Card draft returned no eligible cards.");
+    container.replaceChildren();
+    pendingCards.forEach(card=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="reward-card rarity-"+String(card.rarity||"COMMON").toLowerCase()+" category-"+String(card.category||"UTILITY").toLowerCase()+" card-id-"+String(card.id||"").toLowerCase();
+      button.dataset.cardId=card.id;
+      button.innerHTML=
+        '<span class="card-rarity">'+card.rarity+'</span>'+
+        '<span class="card-icon">'+card.icon+'</span>'+
+        '<strong>'+card.name+'</strong>'+
+        '<span class="card-type">'+card.category+'</span>'+
+        '<p>'+card.description+'</p>'+
+        '<span class="card-pick">CHOOSE CARD</span>';
+      button.addEventListener("click",()=>chooseCard(card.id));
+      container.appendChild(button);
+    });
+    const label=document.getElementById("card-area-label");
+    if(label)label.textContent=cardDraftIsBonusEpic?"BLOOD PACT · BONUS EPIC SELECTION":currentRun.raid?"RAID "+currentRun.raid.stage+" · WAVE "+currentRun.currentWave+" CLEARED":"STORY 0"+currentRun.area+" · ACT 0"+(currentRun.storyAct||1)+" · WAVE "+currentRun.currentWave+" CLEARED";
+    const stageReward=currentRun.lastStageReward,rewardLabel=document.getElementById("card-stage-reward");
+    if(rewardLabel){rewardLabel.hidden=!stageReward;rewardLabel.textContent=stageReward?"STAGE REWARD · +"+stageReward.gems+" GEMS · +"+stageReward.gold+" GOLD":"";}
+    const intro=document.querySelector("#card-overlay .card-intro");
+    if(intro)intro.textContent=cardDraftIsBonusEpic?"Blood Pact opens a second selection. Choose one Epic card.":"Choose one card. Its effects last for this act or raid.";
+    renderCardDraftActions();
+    let remaining=7;
+    const autoLabel=document.getElementById("card-auto-pick");
+    if(autoLabel)autoLabel.textContent="RANDOM SELECTION IN "+remaining+"s";
+    cardAutoPickCountdown=setInterval(()=>{
+      remaining--;
+      if(autoLabel)autoLabel.textContent=remaining>0?"RANDOM SELECTION IN "+remaining+"s":"SELECTING...";
+      if(remaining<=0){clearInterval(cardAutoPickCountdown);cardAutoPickCountdown=null;}
+    },1000);
+    cardAutoPickTimer=setTimeout(()=>{
+      if(!overlay.hidden&&pendingCards.length)chooseCard(pendingCards[Math.floor(Math.random()*pendingCards.length)].id);
+    },7000);
+  }catch(error){
+    stopCardDraftClock();
+    console.error("Card draft failed to render:",error);
+    pendingCards=[];
+    container.innerHTML='<p class="card-draft-error">THE REWARD SELECTION COULD NOT LOAD. RELOAD THE PAGE TO CONTINUE.</p>';
+    const autoLabel=document.getElementById("card-auto-pick");
+    if(autoLabel)autoLabel.textContent="CARD SELECTION ERROR";
+  }
 }
 function finishCardDraft(){
   stopCardDraftClock();
