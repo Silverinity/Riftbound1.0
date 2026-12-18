@@ -37,6 +37,7 @@ function sortTraitPickerUnits(units){
  });
 }
 const rarityOdds=[{rarity:"RARE",chance:70},{rarity:"EPIC",chance:22},{rarity:"LEGENDARY",chance:7},{rarity:"MYTHIC",chance:1}];
+const SUMMON_COSTS={single:50,ten:500};
 const SELL_VALUES={COMMON:40,RARE:100,EPIC:250,LEGENDARY:600,MYTHIC:1500};
 const towerTraits=[
 {id:"keen-edge",name:"Keen Edge",rarity:"COMMON",icon:"⚔",desc:"A universal edge that increases damage.",effects:{damage:0.08}},
@@ -463,7 +464,7 @@ window.riftboundPerformTutorialSummon=function(){
 };
 function summon(count){
  if(window.isRiftboundRunActive?.())return;
- const cost=count===10?500:50;
+ const cost=count===10?SUMMON_COSTS.ten:SUMMON_COSTS.single;
  if(state.gems<cost)return;
  state.gems-=cost;
  lastResults=Array.from({length:count},summonOne);save();renderSummoning();renderInventory();showSummonAnimation(lastResults);
@@ -474,14 +475,113 @@ function showSummonAnimation(results){
  else window.riftboundPlayCommanderSfx?.("summon-open");
 }
 
+function escapeSummonText(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function getFeaturedMythics(){
+ return catalogue.filter(t=>String(t.rarity||"").toLowerCase()==="mythic");
+}
+function getHourlyFeaturedMythic(now=Date.now()){
+ const mythics=getFeaturedMythics();
+ if(!mythics.length)return null;
+ const hourIndex=Math.floor(now/3600000);
+ return mythics[hourIndex%mythics.length];
+}
+function summonFeaturedMarkup(tower){
+ if(!tower)return "";
+ const name=escapeSummonText(tower.name||tower.short||"Unknown Mythic");
+ const image=String(tower.image||"").trim();
+ const icon=escapeSummonText(tower.icon||"");
+ return '<div class="summon-featured" data-featured-id="'+escapeSummonText(tower.id)+'"><div class="summon-featured-frame"><span class="summon-featured-ribbon">FEATURED</span><div class="summon-featured-art">'+(image?'<img class="summon-featured-image" src="'+escapeSummonText(image)+'" alt="'+name+'" loading="lazy" decoding="async">':'')+'<span class="summon-featured-icon" '+(image||!icon?'hidden':'')+'>'+icon+'</span><span class="summon-featured-fallback" '+(image||icon?'hidden':'')+'>R</span></div></div><div class="summon-featured-meta"><strong>'+name+'</strong><span>MYTHIC</span></div></div>';
+}
+function summonRosterMarkup(featured){
+ if(!catalogue.length)return '<p class="summon-roster-empty">The tower roster is currently empty.</p>';
+ const groups=["MYTHIC","LEGENDARY","EPIC","RARE"];
+ return groups.map(rarity=>{
+  const towers=catalogue.filter(t=>String(t.rarity||"").toUpperCase()===rarity);
+  if(!towers.length)return "";
+  return '<section class="summon-roster-group"><h4 class="rarity-'+rarity.toLowerCase()+'">'+rarity+'</h4><div class="summon-roster-grid">'+towers.map(t=>{
+   const owned=state.owned.some(u=>u.towerId===t.id),isFeatured=featured?.id===t.id;
+   return '<article class="summon-roster-unit rarity-'+rarity.toLowerCase()+(owned?'':' is-unowned')+(isFeatured?' is-featured':'')+'"><div class="summon-roster-art"><span>'+escapeSummonText(t.icon||"✦")+'</span></div><strong>'+escapeSummonText(t.name||t.short||"Unknown Unit")+'</strong><small>'+rarity+'</small>'+(isFeatured?'<b class="summon-roster-featured">FEATURED</b>':'')+'</article>';
+  }).join("")+'</div></section>';
+ }).join("");
+}
+function updateSummonFeatured(root,featured){
+ const panel=root.querySelector("#summon-featured-panel");
+ if(panel)panel.innerHTML=summonFeaturedMarkup(featured);
+ const roster=root.querySelector("#summon-roster-content");
+ if(roster)roster.innerHTML=summonRosterMarkup(featured);
+ const modal=root.querySelector("#summon-roster-modal");
+ if(modal)modal.setAttribute("aria-label",featured?"Tower roster. Featured Mythic: "+featured.name:"Tower roster");
+ const image=panel?.querySelector(".summon-featured-image");
+ if(image){
+  image.addEventListener("error",()=>{
+   image.hidden=true;
+   const icon=image.parentElement.querySelector(".summon-featured-icon");
+   const fallback=image.parentElement.querySelector(".summon-featured-fallback");
+   if(icon&&icon.textContent.trim())icon.hidden=false;
+   else if(fallback)fallback.hidden=false;
+  },{once:true});
+ }
+}
+function formatFeaturedCountdown(now=Date.now()){
+ const remaining=Math.max(0,3600000-(now%3600000));
+ const totalSeconds=Math.floor(remaining/1000);
+ const minutes=String(Math.floor(totalSeconds/60)).padStart(2,"0");
+ const seconds=String(totalSeconds%60).padStart(2,"0");
+ return minutes+":"+seconds;
+}
 function renderSummoning(){
  const root=document.getElementById("tower-summoning");if(!root)return;
+ if(summonFeaturedTimer){clearInterval(summonFeaturedTimer);summonFeaturedTimer=null;}
+ const featured=getHourlyFeaturedMythic();
+ const hasFeatured=!!featured;
+ const costs=SUMMON_COSTS;
  const results="";
- root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner"><div class="summon-banner-art"><div class="summon-orbit orbit-a"></div><div class="summon-orbit orbit-b"></div><div class="summon-gate"><span>R</span></div><span class="summon-star star-a">✦</span><span class="summon-star star-b">✧</span><span class="summon-star star-c">✦</span></div><div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p>Summon new towers to defend the last fortress. Spend gems to call new defenders. Each pull costs 50 gems, and a ten-pull costs 500 gems.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>50 GEMS</small></button><button type="button" data-summon="10">SUMMON ×10 <small>500 GEMS</small></button></div><small class="summon-disclaimer">Every summon adds a separate unit copy. Gems are permanent and are earned by playing expeditions, even when you lose.</small></div></section><section class="summon-auto-sell"><button type="button" class="summon-auto-sell-trigger" id="summon-auto-sell-toggle" aria-expanded="false"><span><small>SUMMON SETTINGS</small><strong>⚒ AUTO SELL</strong><em>'+(state.autoSell.rarities.length?state.autoSell.rarities.length+' RARITIES ACTIVE':'SELECT RARITIES TO AUTO SELL')+'</em></span><b>⌄</b></button><div class="summon-auto-sell-panel" id="summon-auto-sell-panel" hidden><div class="auto-sell-header"><div><p class="prep-eyebrow">AUTOMATED ARMOURY POLICY</p><h3>AUTO SELL</h3><p>Selected rarities are immediately converted into gold when summoned. Existing and equipped units are never touched.</p></div></div><div class="auto-sell-rarities">'+['RARE','EPIC','LEGENDARY','MYTHIC'].map(r=>'<label class="auto-sell-rarity rarity-'+r.toLowerCase()+'"><input type="checkbox" data-auto-sell-rarity="'+r+'" '+(state.autoSell.rarities.includes(r)?'checked':'')+'><span><b>'+r+'</b><small>SELL · '+SELL_VALUES[r].toLocaleString()+' GOLD</small></span></label>').join('')+'</div><div class="auto-sell-footer"><span>Auto-sold pulls still count toward banner pity.</span><strong>Only affects future summons</strong></div></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 250</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/250*100)+'%"></i></div><small>A Mythic is guaranteed on summon 250. Only a Mythic resets this counter.</small></article></section>'+results;
- root.querySelectorAll("[data-summon]").forEach(b=>{const n=Number(b.dataset.summon),cost=n===10?500:50;b.disabled=state.gems<cost;b.title=state.gems<cost?"You need "+cost+" gems.":"Spend "+cost+" gems.";b.addEventListener("click",()=>summon(n));});
+ const rateColors={RARE:"#4DA3FF",EPIC:"#B866FF",LEGENDARY:"#FFD34D",MYTHIC:"#FF3B4D"};
+ root.innerHTML='<div class="tower-page-heading"><div><p class="prep-eyebrow">THE RIFTBOUND SUMMONING GATE</p><h2>SUMMON TOWERS</h2><p>Call new defenders from beyond the Rift and expand your royal armoury.</p></div><div class="tower-collection-count"><strong>'+state.totalSummons.toLocaleString()+'</strong><span>TOTAL SUMMONS</span></div></div><section class="summon-banner'+(hasFeatured?'':' summon-banner-no-feature')+'">'+(hasFeatured?'<div class="summon-featured-column"><div id="summon-featured-panel">'+summonFeaturedMarkup(featured)+'</div><p class="summon-featured-countdown">Changes in <strong id="summon-featured-countdown">'+formatFeaturedCountdown()+'</strong></p></div>':'')+'<div class="summon-banner-copy"><p class="prep-eyebrow">RIFT PORTAL · FOUNDERS BANNER</p><h3>CALL OF THE KINGDOM</h3><p class="summon-description">Summon defenders to strengthen your armoury.<br>Each pull costs '+costs.single+' gems; ten pulls cost '+costs.ten+' gems.</p><div class="summon-odds">'+rarityOdds.map(o=>'<div class="rarity-'+o.rarity.toLowerCase()+'" style="--summon-rarity-color:'+rateColors[o.rarity]+'"><span>'+o.rarity+'</span><strong>'+o.chance+'%</strong></div>').join("")+'</div><button type="button" class="summon-view-all" id="summon-view-all">VIEW ALL UNITS</button><div class="summon-actions"><button type="button" data-summon="1">SUMMON ×1 <small>'+costs.single+' GEMS</small></button><button type="button" data-summon="10">SUMMON ×10 <small>'+costs.ten+' GEMS</small></button></div><small class="summon-disclaimer">Every summon adds a separate unit copy.</small></div></section><section class="summon-auto-sell"><button type="button" class="summon-auto-sell-trigger" id="summon-auto-sell-toggle" aria-expanded="false"><span><small>SUMMON SETTINGS</small><strong>⚒ AUTO SELL</strong><em>'+(state.autoSell.rarities.length?state.autoSell.rarities.length+' RARITIES ACTIVE':'SELECT RARITIES TO AUTO SELL')+'</em></span><b>⌄</b></button><div class="summon-auto-sell-panel" id="summon-auto-sell-panel" hidden><div class="auto-sell-header"><div><p class="prep-eyebrow">AUTOMATED ARMOURY POLICY</p><h3>AUTO SELL</h3><p>Selected rarities are immediately converted into gold when summoned. Existing and equipped units are never touched.</p></div></div><div class="auto-sell-rarities">'+["RARE","EPIC","LEGENDARY","MYTHIC"].map(r=>'<label class="auto-sell-rarity rarity-'+r.toLowerCase()+'"><input type="checkbox" data-auto-sell-rarity="'+r+'" '+(state.autoSell.rarities.includes(r)?"checked":"")+'><span><b>'+r+'</b><small>SELL · '+SELL_VALUES[r].toLocaleString()+' GOLD</small></span></label>').join("")+'</div><div class="auto-sell-footer"><span>Auto-sold pulls still count toward banner pity.</span><strong>Only affects future summons</strong></div></div></section><section class="summon-pity-grid"><article class="summon-pity"><div><span>LEGENDARY PITY</span><strong>'+state.pityLegendary+' / 50</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityLegendary/50*100)+'%"></i></div><small>A Legendary is guaranteed on summon 50 if one has not appeared sooner. Mythics also reset this counter.</small></article><article class="summon-pity mythic"><div><span>MYTHIC PITY</span><strong>'+state.pityMythic+' / 250</strong></div><div class="summon-pity-track"><i style="width:'+(state.pityMythic/250*100)+'%"></i></div><small>A Mythic is guaranteed on summon 250. Only a Mythic resets this counter.</small></article></section><div class="summon-roster-overlay" id="summon-roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="summon-roster-title"><section class="summon-roster-dialog"><header class="summon-roster-header"><div><p class="prep-eyebrow">ROYAL ARMOURY · COMPLETE CATALOGUE</p><h3 id="summon-roster-title">ALL UNITS</h3></div><button type="button" id="summon-roster-close">CLOSE</button></header><div class="summon-roster-content" id="summon-roster-content">'+summonRosterMarkup(featured)+'</div></section></div>'+results;
+ root.querySelectorAll("[data-summon]").forEach(b=>{const n=Number(b.dataset.summon),cost=n===10?costs.ten:costs.single;b.disabled=state.gems<cost;b.title=state.gems<cost?"You need "+cost+" gems.":"Spend "+cost+" gems.";b.addEventListener("click",()=>summon(n));});
  root.querySelector("#summon-auto-sell-toggle")?.addEventListener("click",()=>{const p=root.querySelector("#summon-auto-sell-panel"),b=root.querySelector("#summon-auto-sell-toggle");p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));});
  root.querySelectorAll("[data-auto-sell-rarity]").forEach(input=>input.addEventListener("change",()=>{state.autoSell.rarities=[...root.querySelectorAll("[data-auto-sell-rarity]:checked")].map(x=>x.dataset.autoSellRarity);save();renderSummoning();root.querySelector("#summon-auto-sell-panel").hidden=false;root.querySelector("#summon-auto-sell-toggle").setAttribute("aria-expanded","true");}));
+ const modal=root.querySelector("#summon-roster-modal"),viewAll=root.querySelector("#summon-view-all"),closeButton=root.querySelector("#summon-roster-close");
+ let previousFocus=null;
+ const closeRoster=()=>{
+  if(!modal||modal.hidden)return;
+  modal.hidden=true;
+  document.removeEventListener("keydown",onRosterKeydown);
+  if(previousFocus?.isConnected)previousFocus.focus();
+ };
+ const onRosterKeydown=event=>{if(event.key==="Escape"){event.preventDefault();closeRoster();}};
+ viewAll?.addEventListener("click",()=>{
+  previousFocus=document.activeElement;
+  modal.hidden=false;
+  closeButton?.focus();
+  document.addEventListener("keydown",onRosterKeydown);
+ });
+ closeButton?.addEventListener("click",closeRoster);
+ modal?.addEventListener("click",event=>{if(event.target===modal)closeRoster();});
+ if(hasFeatured){
+  let lastMinute=Math.floor(Date.now()/60000);
+  let lastHour=Math.floor(Date.now()/3600000);
+  const featuredColumn=root.querySelector(".summon-featured-column");
+  summonFeaturedTimer=window.setInterval(()=>{
+   if(!root.isConnected||document.getElementById("hub-summoning-view")?.hidden){clearInterval(summonFeaturedTimer);summonFeaturedTimer=null;return;}
+   const now=Date.now();
+   const countdown=root.querySelector("#summon-featured-countdown");
+   if(countdown)countdown.textContent=formatFeaturedCountdown(now);
+   const minute=Math.floor(now/60000);
+   if(minute!==lastMinute){
+    lastMinute=minute;
+    const hour=Math.floor(now/3600000);
+    if(hour!==lastHour){
+     lastHour=hour;
+     updateSummonFeatured(root,getHourlyFeaturedMythic(now));
+    }
+   }
+  },1000);
  }
+}
+
 window.renderRiftboundTowerInventory=renderInventory;window.renderRiftboundTowerSummoning=renderSummoning;
 window.getRiftboundTowerCollectionState=()=>JSON.parse(JSON.stringify(state));
 window.getRiftboundTowerTraitCatalogue=()=>towerTraits.map(t=>({...t}));
