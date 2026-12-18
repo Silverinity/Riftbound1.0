@@ -937,6 +937,8 @@
 
   byId("new-run").addEventListener("click", () => {
     playerStartedBeforeAuth = true;
+    // Begin loading battlefield art and every realm map while the player moves through the hub.
+    window.preloadRiftboundBattlefieldAssets?.();
     const equipped=(window.getRiftboundTowerTeamInstances?.()||[]).some(unit=>unit&&unit.towerId);
     // Players with no equipped units must be able to enter the guided tutorial,
     // even if an older save marked the tutorial as completed or skipped.
