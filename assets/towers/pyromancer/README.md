@@ -1,13 +1,11 @@
 # Pyromancer Tower Assets
 
-Place the supplied PNG frames in these exact paths:
+The tower animation pack is stored directly in this directory. The runtime loads these individual transparent PNG frames:
 
-- `idle/idle_01.png` through `idle_04.png`
-- `attack/attack_01.png` through `attack_06.png`
-- `projectile/projectile_01.png` through `projectile_09.png`
-- `impact/impact_01.png` through `impact_10.png`
-
-The runtime expects these files individually. Keep the filenames and folder names unchanged.
+- `idle_01.png` through `idle_04.png` — idle animation
+- `attack_01.png` through `attack_06.png` — casting animation
+- `projectile_01.png` through `projectile_09.png` — fireball travel animation
+- `impact_01.png` through `impact_10.png` — impact animation
 
 Animation settings:
 - Idle: 6 FPS
@@ -15,4 +13,6 @@ Animation settings:
 - Projectile: 18 FPS
 - Impact: 24 FPS
 
-The Pyromancer is already present in the summon catalogue and cloud-save tower allowlist. Its in-battle renderer uses a 46×82 sprite and retains trait overlays, range display, and level indicator.
+The tower uses the idle frame for its catalogue and inventory artwork, and the same animation pack in battle. Its renderer retains trait overlays, range display, and selection/level presentation.
+
+Commander Pyromancer artwork is separate under `assets/commanders/pyromancer/` and is not part of this tower pack.
