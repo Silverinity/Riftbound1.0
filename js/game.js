@@ -388,11 +388,18 @@ const newTowerAnimations={};
   newTowerAnimations[type]={frameWidth:96,frameHeight:112,frames:8,fps:8,image};
 });
 
-// Shadow Assassin: 8-frame idle strip, using Riftbound's 96x112 frame standard.
-const shadowAssassinAnimation={frameWidth:96,frameHeight:112,idle:{frames:8,fps:8,image:new Image()}};
-shadowAssassinAnimation.idle.image.onload=()=>{if(currentRun)drawBattlefield();};
-shadowAssassinAnimation.idle.image.onerror=()=>console.warn("Shadow Assassin idle artwork failed to load.");
-deferBattlefieldImage(shadowAssassinAnimation.idle.image,"assets/towers/shadow-assassin/shadow_assassin_idle_sheet.png");
+// Shadow Assassin animation set: all character strips use 96x112 frames.
+const shadowAssassinAnimation={frameWidth:96,frameHeight:112,
+  idle:{frames:8,fps:8,image:new Image()},
+  attack:{frames:8,fps:12,image:new Image()},
+  critical:{frames:8,fps:14,image:new Image()}
+};
+Object.entries({idle:"shadow_assassin_idle_sheet.png",attack:"shadow_assassin_attack_sheet.png",critical:"shadow_assassin_critical_attack_sheet.png"}).forEach(([name,file])=>{
+  const animation=shadowAssassinAnimation[name];
+  animation.image.onload=()=>{if(currentRun)drawBattlefield();};
+  animation.image.onerror=()=>console.warn("Shadow Assassin "+name+" artwork failed to load:",file);
+  deferBattlefieldImage(animation.image,"assets/towers/shadow-assassin/"+file);
+});
 
 const enemySpriteFamilies = {
   riftling: "riftling",
@@ -1204,17 +1211,22 @@ function drawSpecialTower(t,selected){
   ctx.restore();
 }
 function drawShadowAssassin(t,selected,traitInfo){
-  const animation=shadowAssassinAnimation.idle,sheet=animation.image;
+  const now=performance.now(),x=Math.round(t.x),y=Math.round(t.y),attack=t.shadowAssassinAttack;
+  const attacking=!!(attack&&attack.remaining>0);
+  const animation=attacking?(attack.critical?shadowAssassinAnimation.critical:shadowAssassinAnimation.attack):shadowAssassinAnimation.idle;
+  const sheet=animation.image;
   const ready=!!(sheet&&sheet.complete&&sheet.naturalWidth>=animation.frames*shadowAssassinAnimation.frameWidth&&sheet.naturalHeight>=shadowAssassinAnimation.frameHeight);
   if(!ready){drawNewUnitModel(t,selected);return;}
-  const stats=getTowerStats(t),x=Math.round(t.x),y=Math.round(t.y),now=performance.now();
+  const stats=getTowerStats(t);
   if(getSettings().towerRanges||selected){
     ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);
     ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();
     ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();
   }
-  const frame=Math.floor(now/1000*animation.fps)%animation.frames;
+  const elapsed=attacking?attack.duration-attack.remaining:now/1000;
+  const frame=attacking?Math.min(animation.frames-1,Math.floor(elapsed*animation.fps)):Math.floor(elapsed*animation.fps)%animation.frames;
   ctx.save();ctx.imageSmoothingEnabled=false;
+  if(attacking){ctx.shadowColor=attack.critical?"#E8C8FF":"#9D72D4";ctx.shadowBlur=attack.critical?15:7;}
   drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*96,0,96,112,x-38,y-84,76,88);
   ctx.drawImage(sheet,frame*96,0,96,112,x-38,y-84,76,88);
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
@@ -1647,6 +1659,17 @@ function drawCommanderEffects(){
       ctx.beginPath();ctx.arc(effect.x,effect.y,radius,0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=fade*.35;ctx.fillStyle=effect.color||"#E6B66F";
       ctx.beginPath();ctx.arc(effect.x,effect.y,radius*.72,0,Math.PI*2);ctx.fill();
+    }else if(effect.type==="assassin-slash"){
+      ctx.translate(effect.x,effect.y);ctx.rotate(effect.angle||0);ctx.globalAlpha=fade;
+      ctx.lineCap="round";ctx.shadowColor=effect.critical?"#D6A7FF":"#A77BE0";ctx.shadowBlur=effect.critical?18:10;
+      const sweep=progress*Math.PI*.92;
+      ctx.strokeStyle=effect.critical?"rgba(239,218,255,.98)":"rgba(226,213,248,.92)";ctx.lineWidth=effect.critical?4:2.5;
+      ctx.beginPath();ctx.arc(0,0,effect.critical?27:22,-.95+sweep,-.95+sweep+.72);ctx.stroke();
+      ctx.strokeStyle=effect.critical?"rgba(160,94,226,.8)":"rgba(125,82,177,.65)";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(0,0,effect.critical?34:29,-.8+sweep,-.8+sweep+.55);ctx.stroke();
+    }else if(effect.type==="assassin-smoke"){
+      ctx.globalAlpha=fade*.48;ctx.fillStyle="#7952A0";ctx.shadowColor="#A76CE0";ctx.shadowBlur=12;
+      for(let i=0;i<4;i++){const drift=(progress*18)+(i-1.5)*5;ctx.beginPath();ctx.arc(effect.x+Math.sin(progress*5+i)*5,effect.y-drift,3+progress*3,0,Math.PI*2);ctx.fill();}
     }else if(effect.type==="bastion"){
       const radius=70+progress*52;
       glow(fortress.x,fortress.y,118,"rgba(105,190,255,ALPHA)",fade);
@@ -2041,16 +2064,23 @@ function updateTowers(dt){
       return;
     }
     if(kind.behavior){
+      if(t.shadowAssassinAttack){t.shadowAssassinAttack.elapsed+=dt;t.shadowAssassinAttack.remaining=Math.max(0,t.shadowAssassinAttack.remaining-dt);if(!t.shadowAssassinAttack.remaining)t.shadowAssassinAttack=null;}
       const stats=getTowerStats(t);t.cooldown=Math.max(0,(t.cooldown||0)-dt);
       if(!currentRun.waveActive||t.cooldown>0)return;
       const targets=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress);
       const target=targets[0];if(!target)return;
       const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},attackMultiplier=nextTowerAttackMultiplier();
       if(kind.behavior==="double-slash"){
+        const critical=Math.random()<.12;
+        t.shadowAssassinAttack={elapsed:0,remaining:critical?.58:.67,duration:critical?.58:.67,critical};
         triggerTowerTraitAttackVfx(t,target);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
         damageEnemy(target,stats.damage*.62*attackMultiplier*getEnemyDamageMultiplier(target),true);
-        currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:26,life:.22,duration:.22,color:"#B68BE8"});
+        const angle=Math.atan2(target.y-t.y,target.x-t.x);
+        currentRun.abilityEffects.push({type:"assassin-slash",x:target.x,y:target.y,angle,critical,life:.28,duration:.28});
+        currentRun.abilityEffects.push({type:"assassin-slash",x:target.x,y:target.y,angle:angle+.32,critical,life:.24,duration:.24});
+        currentRun.abilityEffects.push({type:"assassin-smoke",x:t.x,y:t.y+5,life:.38,duration:.38});
+        if(critical)currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:34,life:.3,duration:.3,color:"#D5A5FF"});
       }else if(kind.behavior==="rift-strike"){
         triggerTowerTraitAttackVfx(t,target);
         damageEnemy(target,stats.damage*attackMultiplier*getEnemyDamageMultiplier(target),true);
