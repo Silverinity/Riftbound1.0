@@ -12,7 +12,7 @@ root.hidden=true;
 root.innerHTML='<div class="rift-tutorial-scrim"></div><section class="rift-tutorial-card" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="rift-tutorial-title"><div class="rift-tutorial-top"><span class="rift-tutorial-kicker">RIFTBOUND · FIELD GUIDE</span><button type="button" class="rift-tutorial-skip" id="rift-tutorial-skip">SKIP TUTORIAL</button></div><div class="rift-tutorial-body"><div class="rift-tutorial-portrait" aria-hidden="true"><span>R</span></div><div class="rift-tutorial-copy"><h2 id="rift-tutorial-title">WELCOME TO RIFTBOUND</h2><p id="rift-tutorial-text"></p></div></div><div class="rift-tutorial-footer"><span id="rift-tutorial-step">INTRODUCTION</span><button type="button" id="rift-tutorial-next">CONTINUE <span aria-hidden="true">→</span></button></div></section><div class="rift-tutorial-skip-confirm" id="rift-tutorial-skip-confirm" hidden role="dialog" aria-modal="true"><section><p class="rift-tutorial-kicker">LEAVE THE FIELD GUIDE?</p><h3>Skip the tutorial?</h3><p>You can explore Riftbound on your own. The free tutorial summon will not be granted.</p><div><button type="button" id="rift-tutorial-skip-cancel">CONTINUE TUTORIAL</button><button type="button" id="rift-tutorial-skip-confirmed">SKIP TUTORIAL</button></div></section></div>';
 document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(root));
 if(document.body)document.body.appendChild(root);
-let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit",positionFrame=0;
+let active=false,step="welcome",highlight=null,waitFor=null,accountScope="guest",freeSummonGranted=false,summonedName="your new unit",positionFrame=0,waitingForBattleReady=false;
 const $=id=>document.getElementById(id);
 const battleSteps=new Set(["place-select","archer-selected","place-unit","tower-placed","start-wave","wave-started","select-placed","tower-selected","upgrade-damage","tower-upgraded","battle-ready","battle-finish","battle-won","return-lobby"]);
 function scheduleDialogPosition(){
@@ -124,8 +124,8 @@ function beginBattle(){
   return;
  }
  step="welcome";writeState({step,completed:false});
+ waitingForBattleReady=true;
  window.startRiftboundTutorialBattle?.();
- show({title:"WELCOME TO RIFTBOUND",text:"Hello, and welcome to Riftbound! I'll be guiding you through the basics so you can get started on your journey.",label:"YOUR FIRST EXPEDITION",button:"LET'S BEGIN"});
 }
 function next(){
  if(!active||waitFor)return;
@@ -179,6 +179,11 @@ $("rift-tutorial-next").addEventListener("click",next);
 $("rift-tutorial-skip").addEventListener("click",skip);
 $("rift-tutorial-skip-cancel").addEventListener("click",()=>$("rift-tutorial-skip-confirm").hidden=true);
 $("rift-tutorial-skip-confirmed").addEventListener("click",confirmSkip);
+document.addEventListener("riftbound:battlefield-ready",()=>{
+ if(!waitingForBattleReady)return;
+ waitingForBattleReady=false;
+ show({title:"WELCOME TO RIFTBOUND",text:"Hello, and welcome to Riftbound! I'll be guiding you through the basics so you can get started on your journey.",label:"YOUR FIRST EXPEDITION",button:"LET'S BEGIN"});
+});
 document.addEventListener("riftbound:tower-selected",e=>{if(e.detail?.source==="build"&&e.detail?.type==="archer")event("archer-selected");else if((step==="select-placed"||step==="upgrade-damage")&&e.detail?.type==="archer")event("tower-selected");});
 document.addEventListener("riftbound:tower-placed",e=>{if(e.detail?.type==="archer")event("tower-placed");});
 document.addEventListener("riftbound:wave-started",()=>event("wave-started"));
