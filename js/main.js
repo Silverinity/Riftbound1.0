@@ -70,6 +70,7 @@
     wave: createDeferredAudio("assets/audio/sfx/wave-start.wav")
   };
   Object.values(soundEffects).forEach(sound => { sound.preload = "none"; });
+  let draftMusicDuck = 1;
   let activePlaylistName = "menu";
   let activeMusicName = "menu";
   let audioUnlocked = false;
@@ -91,7 +92,7 @@
     const volume = Math.max(0, Math.min(1,
       (Number(settings.masterVolume) / 100) * (Number(settings.musicVolume) / 100)
     ));
-    Object.values(musicTracks).forEach(track => { track.volume = volume; });
+    Object.values(musicTracks).forEach(track => { track.volume = volume * draftMusicDuck; });
     Object.values(soundEffects).forEach(sound => {
       sound.volume = Math.max(0, Math.min(1,
         (Number(settings.masterVolume) / 100) * (Number(settings.sfxVolume) / 100)
@@ -125,6 +126,10 @@
   function stopMenuMusic() {
     Object.values(musicTracks).forEach(track => track.pause());
   }
+  window.riftboundSetDraftMusicDuck = amount => {
+    draftMusicDuck = Math.max(0, Math.min(1, Number(amount) || 0));
+    updateMusicVolume();
+  };
   window.riftboundSetMusicTrack = setMusicTrack;
   window.riftboundPlaySfx = function(name) {
     const sound = soundEffects[name];
