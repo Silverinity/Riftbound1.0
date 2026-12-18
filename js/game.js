@@ -581,7 +581,7 @@ const towerTypes = {
   "ballista-engineer":{name:"Ballista Engineer",rarity:"LEGENDARY",cost:210,damage:132,range:250,fireRate:.24,color:"#9AAB8C",projectileSpeed:620,upgradeCost:150,maxPlaced:3,procedural:true,behavior:"siege-bolt"},
   "rift-walker":{name:"Rift Walker",rarity:"LEGENDARY",cost:195,damage:74,range:138,fireRate:.58,color:"#63C9D0",projectileSpeed:0,upgradeCost:145,maxPlaced:3,procedural:true,behavior:"rift-strike"},
   runesmith:{name:"Runesmith",rarity:"EPIC",cost:160,damage:0,range:132,fireRate:0,color:"#78A9D7",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{damage:.16}},
-  "war-drummer":{name:"War Drummer",rarity:"EPIC",cost:155,damage:0,range:148,fireRate:0,color:"#C77A55",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{attackSpeed:.18},behavior:"drum-pulse"}
+  "war-drummer":{name:"War Drummer",rarity:"EPIC",cost:155,damage:0,range:148,fireRate:0,color:"#C77A55",upgradeCost:110,maxPlaced:3,procedural:true,support:true,supportAura:{attackSpeed:.18},behavior:"drum-pulse"},
   "vael-zhar":{name:"Sovereign Vael’Zhar",rarity:"MYTHIC",cost:900,damage:15,range:300,fireRate:.29,color:"#BBA0F3",projectileSpeed:175,upgradeCost:180,maxPlaced:1}
 };
 const enemyTypes = {
