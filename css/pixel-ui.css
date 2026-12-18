@@ -943,3 +943,19 @@ html.expedition-active #commander-ability-cooldown{
 .destination-card small{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
 .destination-card button{font-size:clamp(11px,calc(10px + .3vw),14px)!important}
 
+
+
+/* Pixel typography for the hub navigation sidebar. */
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button,
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span,
+#hub-screen:not([hidden]) .hub-sidebar .hub-side-label,
+#hub-screen:not([hidden]) .hub-sidebar .hub-sidebar-bottom{
+  font-family:var(--px-font-display,"Silkscreen","Pixelify Sans",monospace)!important;
+  font-weight:400!important;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-nav-button > span{
+  letter-spacing:.35px!important;
+}
+#hub-screen:not([hidden]) .hub-sidebar .hub-side-label{
+  letter-spacing:1.1px!important;
+}
