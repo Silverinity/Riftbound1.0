@@ -85,3 +85,48 @@
 @media(max-width:520px){.card-spare-hands-options{grid-template-columns:1fr}}
 
 .card-draft-error{grid-column:1/-1;padding:28px;border:1px solid #a86d72;background:#21171b;color:#f0c4c4;text-align:center;line-height:1.6;font-weight:800;letter-spacing:.08em}
+
+/* Card draft readability: use a clear UI sans-serif for supporting text. */
+.card-overlay,
+.card-overlay .card-screen,
+.card-overlay .reward-card,
+.card-overlay .card-draft-actions button {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.card-overlay .card-intro {
+  color: #d2cbd8;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.card-overlay .reward-card .card-rarity {
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .12em;
+}
+.card-overlay .reward-card .card-type {
+  color: #ddd4c6;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .1em;
+}
+.card-overlay .reward-card p {
+  color: #e0dbe3;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.card-overlay .reward-card .card-pick {
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .1em;
+}
+.card-overlay .card-auto-pick {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.card-overlay .card-draft-actions button {
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
