@@ -884,3 +884,69 @@ html{scrollbar-gutter:stable}
   #hub-summoning-view .summon-banner-copy{min-height:0!important;padding:14px!important}
   #hub-summoning-view .summon-pity-grid{grid-template-columns:1fr!important}
 }
+
+
+/* FIXED COMMAND HUB TOPBAR
+   Keep the brand and action group in fixed layout slots so switching hub
+   views cannot make the header contents reflow or slide horizontally. */
+#hub-screen:not([hidden])>.hub-topbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:18px;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+#hub-screen:not([hidden])>.hub-topbar>.hub-brand{
+  display:flex;
+  flex:0 0 auto;
+  width:max-content;
+  max-width:100%;
+  min-width:0;
+  justify-self:start;
+  flex-wrap:nowrap;
+}
+#hub-screen:not([hidden])>.hub-topbar>.hub-topbar-right{
+  display:flex;
+  flex:0 0 auto;
+  width:max-content;
+  min-width:max-content;
+  justify-self:end;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+}
+#hub-screen:not([hidden]) #hub-selected-commander{
+  display:block;
+  width:180px;
+  min-width:180px;
+  flex:0 0 180px;
+  text-align:right;
+  white-space:nowrap;
+}
+#hub-screen:not([hidden]) #settings{
+  width:42px;
+  min-width:42px;
+  flex:0 0 42px;
+  padding-left:0;
+  padding-right:0;
+}
+#hub-screen:not([hidden]) #hub-back{
+  width:116px;
+  min-width:116px;
+  flex:0 0 116px;
+  white-space:nowrap;
+}
+@media(max-width:680px){
+  #hub-screen:not([hidden])>.hub-topbar{
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:8px;
+  }
+  #hub-screen:not([hidden]) #hub-selected-commander{display:none!important}
+  #hub-screen:not([hidden]) #hub-back{
+    width:auto;
+    min-width:92px;
+    flex:0 0 auto;
+  }
+}
