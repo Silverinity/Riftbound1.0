@@ -83,3 +83,5 @@
 .card-spare-hands-options button{min-height:48px;padding:10px;border:1px solid #665b70;background:#211c29;color:#f1e9dc;font-weight:800;cursor:pointer}
 .card-spare-hands-options button:hover{border-color:#c5a6ed;background:#2c2338}
 @media(max-width:520px){.card-spare-hands-options{grid-template-columns:1fr}}
+
+.card-draft-error{grid-column:1/-1;padding:28px;border:1px solid #a86d72;background:#21171b;color:#f0c4c4;text-align:center;line-height:1.6;font-weight:800;letter-spacing:.08em}
