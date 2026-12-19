@@ -109,7 +109,7 @@ function normalize(raw){
   const match=uid.match(/^unit-(\d+)$/);if(match)next=Math.max(next,Number(match[1])+1);
   const legacyStarter=(uid==="unit-1"&&id==="archer")||(uid==="unit-2"&&id==="arcane")||(uid==="unit-3"&&id==="cannon");
   if(legacyStarter)return;
-  owned.push({uid,towerId:id,traitId:typeof item==="object"&&towerTraitById[item?.traitId]?item.traitId:null,evolved:!!(typeof item==="object"&&item?.evolved)});
+  owned.push({uid,towerId:id,traitId:typeof item==="object"&&towerTraitById[item?.traitId]?item.traitId:null,evolved:!!(typeof item==="object"&&item?.evolved),locked:!!(typeof item==="object"&&item?.locked)});
  });
  const teamSource=Array.isArray(s.team)?s.team:[];
  const team=Array.from({length:TEAM_LIMIT},(_,index)=>{
@@ -182,8 +182,8 @@ function getIconMarkup(t,extra="",evolved=false){
  return image?'<img class="unit-art-image '+extra+'" src="'+image+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="unit-art-fallback" hidden>'+t.icon+'</span>':'<span class="unit-art-fallback '+extra+'">'+t.icon+'</span>';
 }
 function getUnitCardMarkup(u){
- const t=towerFor(u),equipped=state.team.includes(u.uid),selectedForSale=selectedSellUids.has(u.uid),trait=towerTraitById[u.traitId];
- return '<article class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+(selectedForSale?" bulk-selected":"")+'"><button type="button" class="inventory-unit-select" data-select-unit="'+u.uid+'" aria-pressed="'+(bulkSellMode?String(selectedForSale):String(selectedUid===u.uid))+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":selectedForSale?"SELECTED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t,"",u.evolved)+(trait?getTraitIconMarkup(trait,"unit-trait-badge"):"")+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+(trait?trait.name+" · "+t.role:t.role)+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button></article>';
+ const t=towerFor(u),equipped=state.team.includes(u.uid),locked=!!u.locked,selectedForSale=selectedSellUids.has(u.uid),trait=towerTraitById[u.traitId];
+ return '<article class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+(selectedForSale?" bulk-selected":"")+(locked?" locked":"")+'"><button type="button" class="inventory-unit-select" data-select-unit="'+u.uid+'" aria-pressed="'+(bulkSellMode?String(selectedForSale):String(selectedUid===u.uid))+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":locked?"LOCKED":selectedForSale?"SELECTED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t,"",u.evolved)+(trait?getTraitIconMarkup(trait,"unit-trait-badge"):"")+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+(trait?trait.name+" · "+t.role:t.role)+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button></article>';
 }
 function filteredUnits(){
  const equipped=state.team.map(uid=>unit(uid)).filter(Boolean);
@@ -200,7 +200,7 @@ function selectAllUnitsOfRarity(rarity){
  [...selectedSellUids].forEach(uid=>{const u=unit(uid);if(u)selectedCounts[u.towerId]=(selectedCounts[u.towerId]||0)+1;});
  let added=0;
  state.owned.filter(u=>towerFor(u)?.rarity===rarity).forEach(u=>{
-  if(selectedSellUids.has(u.uid)||state.team.includes(u.uid))return;
+  if(selectedSellUids.has(u.uid)||u.locked||state.team.includes(u.uid))return;
   const copies=state.owned.filter(x=>x.towerId===u.towerId).length,already=selectedCounts[u.towerId]||0;
   
   selectedSellUids.add(u.uid);selectedCounts[u.towerId]=already+1;added++;
@@ -220,7 +220,7 @@ function renderUnitGrid(){
    if(selectedSellUids.has(uid))selectedSellUids.delete(uid);
    else{
     const candidate=unit(uid),copies=candidate?state.owned.filter(x=>x.towerId===candidate.towerId).length:0,already=[...selectedSellUids].filter(x=>unit(x)?.towerId===candidate?.towerId).length;
-    if(!candidate||state.team.includes(uid)||window.isRiftboundRunActive?.()){window.alert("Equipped units cannot be sold.");return;}
+    if(!candidate||candidate.locked||state.team.includes(uid)||window.isRiftboundRunActive?.()){window.alert(candidate?.locked?"Unlock this unit before selecting it for sale.":"Equipped units cannot be sold.");return;}
     selectedSellUids.add(uid);
    }
   }else{selectedUid=uid;evolutionExpandedUid=null;}
@@ -229,11 +229,12 @@ function renderUnitGrid(){
  const u=unit(selectedUid),t=towerFor(u);
  updateBulkSellControls();
  if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
- const equipped=state.team.includes(u.uid),full=state.team.filter(Boolean).length>=TEAM_LIMIT;
+ const equipped=state.team.includes(u.uid),locked=!!u.locked,full=state.team.filter(Boolean).length>=TEAM_LIMIT;
  const evolutionOpen=evolutionExpandedUid===u.uid;
  const evolutionReady=state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold&&state.voidShards>=EVOLUTION_REQUIREMENTS.voidShards&&state.riftCores>=EVOLUTION_REQUIREMENTS.riftCores;
  const evolutionPanel=t.evolvedImage&&!u.evolved&&evolutionOpen?'<section class="evolution-requirements-panel" role="dialog" aria-modal="true" aria-label="Evolution requirements"><header class="evolution-modal-header"><div><small>UNIT ASCENSION</small><h3>EVOLUTION REQUIREMENTS</h3></div><button type="button" class="evolution-modal-close" data-close-evolution aria-label="Close evolution preview">×</button></header><div class="evolution-modal-content"><div class="evolution-model-row"><div class="evolution-model"><small>YOUR UNIT</small><img src="'+t.image+'" alt="'+t.name+' current form"><strong>BASE FORM</strong></div><span class="evolution-arrow">➜</span><div class="evolution-model evolved"><small>EVOLUTION</small><img src="'+t.evolvedImage+'" alt="'+t.name+' evolved form"><strong>ASCENDED FORM</strong></div></div><div class="evolution-materials"><h4>EVOLUTION REQUIREMENTS</h4><div class="evolution-cost-row '+(state.walletGold>=EVOLUTION_REQUIREMENTS.bankedGold?"met":"missing")+'"><span>Banked Gold</span><strong>'+state.walletGold.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.bankedGold.toLocaleString()+'</strong></div><div class="evolution-cost-row '+(state.voidShards>=EVOLUTION_REQUIREMENTS.voidShards?"met":"missing")+'"><span>Void Shards</span><strong>'+state.voidShards.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.voidShards.toLocaleString()+'</strong></div><div class="evolution-cost-row '+(state.riftCores>=EVOLUTION_REQUIREMENTS.riftCores?"met":"missing")+'"><span>Rift Cores</span><strong>'+state.riftCores.toLocaleString()+' / '+EVOLUTION_REQUIREMENTS.riftCores.toLocaleString()+'</strong></div><button type="button" class="inventory-evolve-action evolution-confirm-action" data-confirm-evolve '+(evolutionReady?"":"disabled")+'>EVOLVE UNIT</button></div></div></section>':'';
- detail.innerHTML='<div class="inventory-detail-art rarity-'+t.rarity.toLowerCase()+'">'+getIconMarkup(t,"",u.evolved)+'</div><p class="prep-eyebrow">'+t.rarity+' · '+t.role+'</p><h3>'+t.name+'</h3><p class="inventory-detail-description">'+t.description+'</p><div class="inventory-detail-meta"><span>UNIT ID</span><strong>#'+u.uid.replace("unit-","").padStart(3,"0")+'</strong></div><div class="inventory-detail-meta"><span>LOADOUT STATUS</span><strong>'+(equipped?"EQUIPPED":"IN INVENTORY")+'</strong></div><button type="button" class="inventory-equip-action" data-detail-equip '+(equipped||full?"disabled":"")+'>'+(equipped?"ALREADY EQUIPPED":full?"ALL SIX SLOTS FILLED":"EQUIP TO TEAM")+'</button>'+(t.evolvedImage?'<div class="unit-evolution-status">'+(u.evolved?'<span>✦ EVOLVED FORM UNLOCKED</span>':'<span>EVOLUTION · 15,000 GOLD · 10 SHARDS · 3 CORES</span>')+'</div>'+(u.evolved?'':'<button type="button" class="inventory-evolve-action" data-toggle-evolution aria-expanded="'+String(evolutionOpen)+'">'+(evolutionOpen?'CLOSE EVOLUTION DETAILS':'VIEW EVOLUTION REQUIREMENTS')+'</button>'+evolutionPanel):'')+'<button type="button" class="inventory-detail-sell" data-detail-sell '+(equipped||window.isRiftboundRunActive?.()?"disabled":"")+'>'+(equipped?"UNEQUIP TO SELL":"SELL UNIT · "+(SELL_VALUES[t.rarity]||0).toLocaleString()+" GOLD")+'</button>'+(equipped?'<button type="button" class="inventory-unequip-action" data-detail-unequip>REMOVE FROM TEAM</button>':"");
+ detail.innerHTML='<div class="inventory-detail-art rarity-'+t.rarity.toLowerCase()+'">'+getIconMarkup(t,"",u.evolved)+'</div><p class="prep-eyebrow">'+t.rarity+' · '+t.role+'</p><h3>'+t.name+'</h3><p class="inventory-detail-description">'+t.description+'</p><div class="inventory-detail-meta"><span>UNIT ID</span><strong>#'+u.uid.replace("unit-","").padStart(3,"0")+'</strong></div><div class="inventory-detail-meta"><span>LOADOUT STATUS</span><strong>'+(equipped?"EQUIPPED":"IN INVENTORY")+'</strong></div><div class="inventory-detail-meta"><span>SALE PROTECTION</span><strong>'+(locked?"LOCKED":"UNLOCKED")+'</strong></div><button type="button" class="inventory-unit-lock" data-toggle-unit-lock aria-pressed="'+String(locked)+'">'+(locked?"UNLOCK UNIT":"LOCK UNIT")+'</button><button type="button" class="inventory-equip-action" data-detail-equip '+(equipped||full?"disabled":"")+'>'+(equipped?"ALREADY EQUIPPED":full?"ALL SIX SLOTS FILLED":"EQUIP TO TEAM")+'</button>'+(t.evolvedImage?'<div class="unit-evolution-status">'+(u.evolved?'<span>✦ EVOLVED FORM UNLOCKED</span>':'<span>EVOLUTION · 15,000 GOLD · 10 SHARDS · 3 CORES</span>')+'</div>'+(u.evolved?'':'<button type="button" class="inventory-evolve-action" data-toggle-evolution aria-expanded="'+String(evolutionOpen)+'">'+(evolutionOpen?'CLOSE EVOLUTION DETAILS':'VIEW EVOLUTION REQUIREMENTS')+'</button>'+evolutionPanel):'')+'<button type="button" class="inventory-detail-sell" data-detail-sell '+(equipped||window.isRiftboundRunActive?.()?"disabled":"")+'>'+(equipped?"UNEQUIP TO SELL":"SELL UNIT · "+(SELL_VALUES[t.rarity]||0).toLocaleString()+" GOLD")+'</button>'+(equipped?'<button type="button" class="inventory-unequip-action" data-detail-unequip>REMOVE FROM TEAM</button>':"");
+ detail.querySelector("[data-toggle-unit-lock]")?.addEventListener("click",()=>toggleUnitLock(u.uid));
  detail.querySelector("[data-detail-equip]")?.addEventListener("click",()=>equipUnit(u.uid));
  detail.querySelector("[data-detail-sell]")?.addEventListener("click",()=>sellUnit(u.uid));
  detail.querySelector("[data-detail-unequip]")?.addEventListener("click",()=>unequipUnit(u.uid));
@@ -251,19 +252,26 @@ function renderTeamBar(){
  const summary=document.getElementById("inventory-team-count");if(summary)summary.textContent=state.team.filter(Boolean).length+" / "+TEAM_LIMIT+" EQUIPPED";
 }
 function canSellUnit(uid){
- const u=unit(uid);if(!u||window.isRiftboundRunActive?.()||state.team.includes(uid))return false;
+ const u=unit(uid);if(!u||u.locked||window.isRiftboundRunActive?.()||state.team.includes(uid))return false;
  return true;
 }
 function sellUnit(uid){
  if(window.isRiftboundRunActive?.())return false;
  const u=unit(uid);if(!u)return false;
  if(state.team.includes(uid)){window.alert("Unequip this unit before selling it.");return false;}
+ if(u.locked){window.alert("Unlock this unit before selling it.");return false;}
  const t=towerFor(u);
  const value=SELL_VALUES[t.rarity]||0;
  if((t.rarity==="LEGENDARY"||t.rarity==="MYTHIC")&&!window.confirm("Sell "+t.name+" for "+value.toLocaleString()+" gold? This cannot be undone."))return false;
  state.owned=state.owned.filter(x=>x.uid!==uid);state.walletGold+=value;
  if(selectedTraitUid===uid)selectedTraitUid=null;
  selectedUid=null;selectedSellUids.delete(uid);save();renderInventory();renderSummoning();return true;
+}
+function toggleUnitLock(uid){
+ const u=unit(uid);if(!u)return false;
+ u.locked=!u.locked;
+ if(u.locked)selectedSellUids.delete(uid);
+ save();renderInventory();return u.locked;
 }
 function bulkSellUnits(){
  if(window.isRiftboundRunActive?.())return false;
