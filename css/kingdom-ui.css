@@ -2099,3 +2099,11 @@ html.expedition-active #game-screen>#battle-message.wave-announcement{animation:
   .inventory-unit-grid .inventory-card-art .unit-art-image{height:106px}
 }
 
+
+
+/* Direct unequip control on each equipped unit card. */
+.inventory-unit-card.equipped{min-height:220px;padding-bottom:38px}
+.inventory-unit-card.equipped .inventory-unit-select{min-height:200px;padding-bottom:32px}
+.inventory-card-unequip{position:absolute;z-index:3;left:8px;right:8px;bottom:7px;width:calc(100% - 16px);min-height:27px;padding:5px 6px;background:linear-gradient(180deg,#31533d,#1c3025);border:1px solid rgba(126,185,132,.65);color:#d5f0d7;font-size:clamp(7.6px, calc(7.2px + 0.13vw), 9.6px);font-weight:900;letter-spacing:.9px;cursor:pointer}
+.inventory-card-unequip:hover{background:linear-gradient(180deg,#426b4d,#263e2d);border-color:#a6d6ad;color:#fff}
+.inventory-card-unequip:focus-visible{outline:2px solid #e4c87d;outline-offset:2px}
