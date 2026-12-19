@@ -1118,3 +1118,39 @@
   #hub-home-view .hub-overview-loadout .hub-loadout-slot{min-height:142px!important}
   #hub-home-view .hub-overview-loadout .hub-loadout-slot img{min-height:105px!important}
 }
+
+
+/* Explicit sprite dimensions override earlier legacy slot-height rules */
+#hub-home-view .hub-overview-loadout .hub-loadout-slots{
+  grid-template-rows:150px!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot{
+  height:150px!important;
+  min-height:150px!important;
+  grid-template-rows:124px auto!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+  height:124px!important;
+  min-height:124px!important;
+  max-height:124px!important;
+}
+@media(max-width:980px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-rows:repeat(2,150px)!important;
+  }
+}
+@media(max-width:680px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-rows:repeat(3,142px)!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{
+    height:142px!important;
+    min-height:142px!important;
+    grid-template-rows:116px auto!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+    height:116px!important;
+    min-height:116px!important;
+    max-height:116px!important;
+  }
+}
