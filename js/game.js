@@ -738,7 +738,7 @@ function openRiftDraftTowerOffer(){
  if(!currentRun?.riftDraft||currentRun.riftDraft.offerOpen||currentRun.riftDraft.pickLocked)return;
  const offer=riftDraftOffer();if(!offer.length){currentRun.gold+=RIFT_DRAFT_CONFIG.skipGold;currentRun.riftDraft.draftResolvedForWave=currentRun.currentWave+1;showBattleMessage("NO OWNED TOWERS AVAILABLE · +50 GOLD");startWave();return;}
  currentRun.riftDraft.offerOpen=true;const overlay=document.createElement("div");overlay.id="rift-draft-offer";overlay.className="rift-draft-overlay";
- overlay.innerHTML='<section class="rift-draft-panel" role="dialog" aria-modal="true" aria-labelledby="rift-draft-title"><p class="hub-eyebrow">RIFT DRAFT · WAVE '+(currentRun.currentWave+1)+'</p><h2 id="rift-draft-title">CHOOSE YOUR NEXT TOWER</h2><p class="rift-draft-copy">Choose one owned tower. New towers receive a mutation; duplicates increase Rift Rank.</p><div class="rift-draft-offers">'+offer.map((u,i)=>'<button type="button" class="rift-draft-card" data-offer="'+i+'"><span class="rift-draft-rarity">'+u.tower.rarity+'</span><span class="rift-draft-card-icon">'+(u.tower.image?'<img src="'+u.tower.image+'" alt="">':(u.tower.icon||"✦"))+'</span><strong>'+u.tower.name+'</strong><span class="rift-draft-role">'+(u.tower.role||"BATTLEFIELD UNIT")+'</span><span class="rift-draft-upside">'+u.mutation.upside+'</span><span class="rift-draft-downside">'+u.mutation.downside+'</span><small>'+(currentRun.riftDraft.roster.some(r=>r.towerId===u.towerId)?"DUPLICATE · RANK UP":"ADD TO ROSTER")+'</small></button>').join("")+'</div><div class="rift-draft-actions"><button type="button" class="rift-draft-reroll" '+(currentRun.riftDraft.freeReroll?"":"hidden")+'>FREE REROLL</button><button type="button" class="rift-draft-skip">SKIP · +50 GOLD</button></div><div class="rift-draft-replace" hidden></div></section>';
+ overlay.innerHTML='<section class="rift-draft-panel" role="dialog" aria-modal="true" aria-labelledby="rift-draft-title"><p class="hub-eyebrow">RIFTS · WAVE '+(currentRun.currentWave+1)+'</p><h2 id="rift-draft-title">CHOOSE YOUR NEXT TOWER</h2><p class="rift-draft-copy">Choose one owned tower. New towers receive a mutation; duplicates increase Rift Rank.</p><div class="rift-draft-offers">'+offer.map((u,i)=>'<button type="button" class="rift-draft-card" data-offer="'+i+'"><span class="rift-draft-rarity">'+u.tower.rarity+'</span><span class="rift-draft-card-icon">'+(u.tower.image?'<img src="'+u.tower.image+'" alt="">':(u.tower.icon||"✦"))+'</span><strong>'+u.tower.name+'</strong><span class="rift-draft-role">'+(u.tower.role||"BATTLEFIELD UNIT")+'</span><span class="rift-draft-upside">'+u.mutation.upside+'</span><span class="rift-draft-downside">'+u.mutation.downside+'</span><small>'+(currentRun.riftDraft.roster.some(r=>r.towerId===u.towerId)?"DUPLICATE · RANK UP":"ADD TO ROSTER")+'</small></button>').join("")+'</div><div class="rift-draft-actions"><button type="button" class="rift-draft-reroll" '+(currentRun.riftDraft.freeReroll?"":"hidden")+'>FREE REROLL</button><button type="button" class="rift-draft-skip">SKIP · +50 GOLD</button></div><div class="rift-draft-replace" hidden></div></section>';
  document.body.appendChild(overlay);
  overlay.querySelectorAll("[data-offer]").forEach(button=>button.addEventListener("click",()=>{const unit=offer[Number(button.dataset.offer)],roster=currentRun.riftDraft.roster;if(roster.some(r=>r.towerId===unit.towerId)||roster.length<RIFT_DRAFT_CONFIG.rosterCap){resolveRiftDraftPick(unit);return;}const replace=overlay.querySelector(".rift-draft-replace");replace.hidden=false;replace.innerHTML='<strong>ROSTER FULL · REPLACE A TOWER</strong>'+roster.map(r=>'<button type="button" data-replace="'+r.uid+'">'+towerTypes[r.towerId].name+' · RANK '+r.rank+'</button>').join("");replace.querySelectorAll("[data-replace]").forEach(choice=>choice.addEventListener("click",()=>resolveRiftDraftPick(unit,choice.dataset.replace)));}));
  overlay.querySelector(".rift-draft-skip").addEventListener("click",()=>{if(currentRun.riftDraft.pickLocked)return;currentRun.gold+=RIFT_DRAFT_CONFIG.skipGold;currentRun.riftDraft.freeReroll=false;currentRun.riftDraft.draftResolvedForWave=currentRun.currentWave+1;closeRiftDraftOffer();updateGameDisplay();startWave();startGameLoop();});
@@ -847,7 +847,7 @@ function getUnitSupportBuffs(t){
     const aura=towerTypes[source.type]?.supportAura;
     if(!aura||seenSupportUnits.has(source.unitUid))return;
     const mutation=source.riftMutation||currentRun.riftDraft?.roster.find(unit=>unit.uid===source.unitUid)?.mutation||{};
-    const radius=(towerTypes[source.type].range||0)*(1+(mutation.range||0)+Math.max(0,(source.riftRank||1)-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel);
+    const radius=getTowerStats(source).range;
     if(Math.hypot(source.x-t.x,source.y-t.y)<=radius){
       seenSupportUnits.add(source.unitUid);
       const levelScale=(1+Math.max(0,(source.level||1)-1)*.12)*(1+Math.max(0,(source.riftRank||1)-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel);
@@ -860,7 +860,15 @@ function getUnitSupportBuffs(t){
 }
 function getTowerStats(t){
   const base=towerTypes[t.type],u=t.upgrades||{damage:0,range:0,speed:0};
-  if(base.economy||base.summoner||base.support)return {...base,damage:0,range:base.range||0,fireRate:0,cooldown:Infinity};
+  if(base.economy||base.summoner||base.support){
+    const trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
+    const roster=currentRun?.riftDraft?.roster.find(item=>item.uid===t.unitUid);
+    const mutation=roster?.mutation||t.riftMutation||{};
+    const rank=Math.max(1,roster?.rank||t.riftRank||1);
+    const range=(base.range||0)+(u.range||0)*22;
+    const modifiedRange=range*(1+(trait.range||0))*(1+getCardEffect("rangePct",t))*(1+(mutation.range||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel);
+    return {...base,damage:0,range:modifiedRange,fireRate:0,cooldown:Infinity};
+  }
   if(t.type==="vael-zhar"){
     const evolved=!!t.evolved,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{},support=getUnitSupportBuffs(t);
     const baseRange=300,baseCooldown=evolved?1.65:3.45;
@@ -963,11 +971,11 @@ function drawBattlefield(){
   }
   }
   // Keep the route and all interactive game elements above the background artwork.
-  drawPath();
+  if(!currentRun.riftDraft)drawPath();
   drawScorchedGround();
   // Illustrated map backgrounds provide the terrain; the fortress remains a separate model.
   const illustratedStoryMap=!!(currentRun.story&&backgroundImages[currentRun.area]?.complete&&backgroundImages[currentRun.area].naturalWidth>0);
-  if (!illustratedStoryMap) drawPortal();
+  if (!currentRun.riftDraft && !illustratedStoryMap) drawPortal();
   // Keep the existing separate fortress model visible at the end of every realm road.
   drawCastle();
   drawCommanderModel();
@@ -3225,13 +3233,13 @@ function handleBattlefieldClick(e){
   // than the old oversized rectangle. Other towers retain the existing target area.
   const touchMode=window.matchMedia("(pointer: coarse)").matches;
   const rect=canvas.getBoundingClientRect();
-  const touchPadding=touchMode&&rect.width?20*canvas.width/rect.width:0;
+  const touchPadding=touchMode&&rect.width?8*canvas.width/rect.width:0;
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     // Tight selection bounds: keep clicks close to the visible tower sprite.
-    const horizontalHalf=t.type==="rift-walker"?19:t.type==="pyromancer"?22:t.type==="ballista-engineer"?25:34;
-    const topOffset=t.type==="rift-walker"?-48:t.type==="pyromancer"?-68:t.type==="ballista-engineer"?-62:-76;
-    const bottomOffset=t.type==="rift-walker"?6:t.type==="pyromancer"?8:12;
+    const horizontalHalf=t.type==="rift-walker"?18:t.type==="pyromancer"?20:t.type==="ballista-engineer"?22:24;
+    const topOffset=t.type==="rift-walker"?-44:t.type==="pyromancer"?-60:t.type==="ballista-engineer"?-56:-62;
+    const bottomOffset=t.type==="rift-walker"?5:t.type==="pyromancer"?6:7;
     const dx=Math.max(Math.abs(p.x-t.x)-horizontalHalf,0);
     const dy=Math.max((t.y+topOffset)-p.y,0,p.y-(t.y+bottomOffset));
     return {tower:t,distance:Math.hypot(dx,dy)};
