@@ -94,7 +94,7 @@ const ctx = canvas.getContext("2d");
 
 const deferredBattlefieldImageLoads=[];
 function deferBattlefieldImage(image,source){deferredBattlefieldImageLoads.push({image,source:String(source)});}
-function getDeferredTowerType(source){const path=String(source).split("?")[0];const patterns={archer:/assets\/towers\/archer(?:\/|\.png$)/,arcane:/assets\/towers\/arcane(?:\/|\.png$)/,cannon:/assets\/towers\/cannon(?:\/|\.png$)/,bank:/assets\/towers\/bank\//,skyscraper:/assets\/towers\/skyscraper\//,"goblin-camp":/assets\/towers\/goblin-camp\//,"shadow-assassin":/assets\/towers\/shadow-assassin\//,crossbowman:/assets\/towers\/crossbowman\//,"ballista-engineer":/assets\/towers\/ballista-engineer\//,pyromancer:/assets\/towers\/pyromancer\//,"vael-zhar":/assets\/towers\/vael-zhar\//};patterns["rift-walker"]=/assets\/towers\/rift-walker\//;return Object.keys(patterns).find(id=>patterns[id].test(path))||null;}
+function getDeferredTowerType(source){const path=String(source).split("?")[0];const patterns={archer:/assets\/towers\/archer(?:\/|\.png$)/,arcane:/assets\/towers\/arcane(?:\/|\.png$)/,cannon:/assets\/towers\/cannon(?:\/|\.png$)/,bank:/assets\/towers\/bank\//,skyscraper:/assets\/towers\/skyscraper\//,"goblin-camp":/assets\/towers\/goblin-camp\//,"shadow-assassin":/assets\/towers\/shadow-assassin\//,crossbowman:/assets\/towers\/crossbowman\//,"ballista-engineer":/assets\/towers\/ballista-engineer\//,pyromancer:/assets\/towers\/pyromancer\//,"vael-zhar":/assets\/towers\/vael-zhar\//};patterns["rift-walker"]=/assets\/towers\/rift-walker\//;patterns.runesmith=/assets\/towers\/runesmith\//;return Object.keys(patterns).find(id=>patterns[id].test(path))||null;}
 const battleAssetLoadReport=[];
 function loadDeferredImage(entry){const {image,source}=entry;if(image.complete&&image.naturalWidth>0)return Promise.resolve(true);const started=performance.now();return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;window.clearTimeout(timeout);image.removeEventListener("load",onLoad);image.removeEventListener("error",onError);const elapsed=Math.round(performance.now()-started);battleAssetLoadReport.push({asset:source,ms:elapsed,loaded:ok});if(!ok)console.warn("[Riftbound loading] Asset failed; using fallback:",source,elapsed+"ms");else if(elapsed>1200)console.info("[Riftbound loading] Slow asset:",source,elapsed+"ms");resolve(ok);};const onLoad=()=>finish(true),onError=()=>finish(false),timeout=window.setTimeout(()=>finish(false),6000);image.addEventListener("load",onLoad,{once:true});image.addEventListener("error",onError,{once:true});image.src=source;if(image.complete)finish(image.naturalWidth>0);});}
 async function loadDeferredAssets(filter,onProgress=()=>{}){const entries=deferredBattlefieldImageLoads.filter(entry=>filter(entry.source,entry));if(!entries.length){onProgress(1);return;}let next=0,completed=0;const worker=async()=>{while(next<entries.length){const entry=entries[next++];await loadDeferredImage(entry);completed++;onProgress(completed/entries.length);}};await Promise.all(Array.from({length:Math.min(8,entries.length)},worker));}
@@ -402,6 +402,14 @@ const newTowerAnimations={};
   deferBattlefieldImage(image,src);
   newTowerAnimations[type]={frameWidth:96,frameHeight:112,frames:8,fps:8,image};
 });
+
+// Runesmith uses eight separately uploaded 96x112 transparent idle frames.
+const runesmithAnimation={frameWidth:96,frameHeight:112,frames:8,fps:8,images:Array.from({length:8},(_,index)=>{
+  const file="idle_"+String(index+1).padStart(2,"0")+".png",image=new Image();
+  image.onload=()=>{if(currentRun)drawBattlefield();};
+  image.onerror=()=>console.warn("Runesmith idle frame failed to load:",file);
+  deferBattlefieldImage(image,"assets/towers/runesmith/"+file);return image;
+})};
 
 // Shadow Assassin animation set: all character strips use 96x112 frames.
 const shadowAssassinAnimation={frameWidth:96,frameHeight:112,
@@ -817,7 +825,7 @@ function updateTowerButtons(){
   const team=(currentRun?.riftDraft?currentRun.riftDraft.roster:(window.getRiftboundTowerTeamInstances?.()||[])).filter(unit=>towerTypes[unit.towerId]);const fallback=team.length?team:(currentRun?.riftDraft?[]:[{uid:"starter-archer",towerId:"archer"}]);const signature=fallback.map(u=>u.uid+":"+u.towerId+":"+!!u.evolved+":"+(u.rank||1)+":"+(u.mutation?.id||"")).join("|");
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
-    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1","ballista-engineer":"assets/towers/ballista-engineer/ballista_engineer.png?v=ballista-engineer-1","rift-walker":"assets/towers/rift-walker/idle_01.png?v=rift-walker-hotbar-2",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-5",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
+    root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1","ballista-engineer":"assets/towers/ballista-engineer/ballista_engineer.png?v=ballista-engineer-1","rift-walker":"assets/towers/rift-walker/idle_01.png?v=rift-walker-hotbar-2",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-5",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1" ,runesmith:"assets/towers/runesmith/idle_01.png?v=runesmith-idle-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
       const rank=unit.rank||1,mutation=unit.mutation;const pips="●".repeat(rank)+"○".repeat(RIFT_DRAFT_CONFIG.maxRank-rank);const meta=currentRun?.riftDraft?'<small class="tower-unit-serial">'+(mutation?mutation.name.toUpperCase():"NO MUTATION")+' · '+pips+'</small>':'<small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small>';
       return '<button class="tower-button" title="'+(mutation?mutation.name+": "+mutation.upside+" / "+mutation.downside:"")+'" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span>'+meta+'<strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
@@ -1335,6 +1343,24 @@ function drawShadowAssassin(t,selected,traitInfo){
   if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
   ctx.restore();
 }
+function drawRunesmith(t,selected,traitInfo){
+  const x=Math.round(t.x),y=Math.round(t.y),animation=runesmithAnimation;
+  const frame=Math.floor(performance.now()/1000*animation.fps)%animation.frames;
+  const sprite=animation.images[frame];
+  const ready=!!(sprite&&sprite.complete&&sprite.naturalWidth>=animation.frameWidth&&sprite.naturalHeight>=animation.frameHeight);
+  if(!ready){drawNewUnitModel(t,selected);return;}
+  const now=performance.now(),stats=getTowerStats(t);
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.strokeStyle="rgba(119,193,245,"+(0.10+Math.sin(now/330)*.025)+")";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);ctx.stroke();
+  if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
+  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+8,22,7,0,0,Math.PI*2);ctx.fill();
+  drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,96,112,x-38,y-74,76,88);
+  ctx.drawImage(sprite,0,0,96,112,x-38,y-74,76,88);
+  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
+  if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
+  ctx.restore();
+}
 function drawNewUnitModel(t,selected){
   const x=Math.round(t.x),y=Math.round(t.y),type=t.type,now=performance.now();
   ctx.save();ctx.imageSmoothingEnabled=false;
@@ -1441,6 +1467,7 @@ function drawTowers(){
      if(t.type==="rift-walker"){drawRiftWalker(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].economy||towerTypes[t.type].summoner){drawSpecialTower(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="shadow-assassin"){drawShadowAssassin(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
+    if(t.type==="runesmith"){drawRunesmith(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(towerTypes[t.type].procedural){drawNewUnitModel(t,selected);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
     if(getRunCommanderId()==="arcanist"&&t.type==="arcane"){
