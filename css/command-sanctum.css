@@ -629,3 +629,203 @@
   #hub-home-view .hub-feature-commander,
   #hub-home-view .hub-feature-skills{padding:9px 12px!important}
 }
+
+
+/* COMMAND SANCTUM — commander beside expedition, full-width party */
+#hub-home-view .hub-feature-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(145px,.78fr) minmax(190px,1.22fr)!important;
+  grid-template-areas:"expedition commander" "party party"!important;
+  gap:0!important;
+  overflow:auto!important;
+  align-content:stretch;
+}
+#hub-home-view .hub-feature-play{
+  grid-area:expedition!important;
+  min-height:0!important;
+  justify-content:center!important;
+  padding:clamp(14px,1.5vw,22px)!important;
+}
+#hub-home-view .hub-feature-play h2{
+  margin:5px 0!important;
+  font-size:clamp(19px,1.8vw,27px)!important;
+}
+#hub-home-view .hub-feature-play>p:not(.hub-feature-kicker){
+  max-width:440px;
+  margin:4px 0 0!important;
+  line-height:1.4!important;
+}
+#hub-home-view .hub-feature-play .hub-feature-actions{
+  margin-top:12px!important;
+  padding:0!important;
+}
+#hub-home-view .hub-feature-play button{min-height:38px!important}
+#hub-home-view .hub-feature-commander{
+  grid-area:commander!important;
+  display:grid!important;
+  grid-template-columns:clamp(76px,8vw,106px) minmax(0,1fr);
+  grid-template-rows:auto auto auto 1fr;
+  column-gap:16px;
+  align-content:center;
+  justify-items:start!important;
+  align-items:center!important;
+  min-height:0!important;
+  padding:14px clamp(14px,1.5vw,22px)!important;
+  text-align:left!important;
+}
+#hub-home-view .hub-feature-commander .hub-home-commander-art{
+  grid-column:1;grid-row:1 / 5;
+  width:clamp(76px,8vw,106px)!important;
+  height:clamp(76px,8vw,106px)!important;
+  margin:0!important;
+}
+#hub-home-view .hub-feature-commander .hub-feature-kicker,
+#hub-home-view .hub-feature-commander h2,
+#hub-home-view .hub-feature-commander p,
+#hub-home-view .hub-feature-commander button{
+  grid-column:2;
+  min-width:0;
+}
+#hub-home-view .hub-feature-commander h2{margin:5px 0!important}
+#hub-home-view .hub-feature-commander p{margin:2px 0 0!important}
+#hub-home-view .hub-feature-commander button{
+  justify-self:start;
+  align-self:end;
+  min-height:36px!important;
+  margin:10px 0 0!important;
+}
+#hub-home-view .hub-overview-loadout{
+  grid-area:party!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  padding:14px 16px!important;
+  gap:12px!important;
+  border-top:1px solid #55495a!important;
+  border-left:0!important;
+}
+#hub-home-view .hub-overview-loadout-heading strong{font-size:14px!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slots{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:minmax(86px,1fr)!important;
+  gap:9px!important;
+  flex:1 1 auto!important;
+  min-height:0;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-items:center!important;
+  gap:5px!important;
+  height:auto!important;
+  min-height:86px!important;
+  padding:7px!important;
+  text-align:center!important;
+  background:#211c27!important;
+  border:1px solid #55495a!important;
+  border-top:3px solid #80639a!important;
+  border-radius:0!important;
+  opacity:1!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  height:clamp(45px,7vh,76px)!important;
+  max-height:76px!important;
+  object-fit:contain!important;
+  image-rendering:pixelated;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-copy{
+  grid-column:1!important;
+  grid-row:2!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  gap:3px!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-name{
+  font-size:clamp(8px,.72vw,11px)!important;
+  line-height:1.2!important;
+  text-align:center;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-rarity{
+  font-size:8px!important;
+  text-align:center;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-rare{border-top-color:#6d9fc0!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-epic{border-top-color:#a27bc8!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-legendary{border-top-color:#d4a04f!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-mythic{border-top-color:#d879bd!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty{
+  border:1px dashed #514657!important;
+  background:#1b1821!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty .hub-empty-number{
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  color:#8c8177;border:1px solid #514657;
+  font:700 12px/1 "Courier New",monospace;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty .hub-empty-copy{
+  color:#8c8177;font:700 9px/1.2 "Courier New",monospace;
+}
+#hub-home-view .hub-overview-loadout #hub-edit-loadout{
+  min-height:38px!important;
+  margin:0!important;
+}
+@media(max-width:980px){
+  #hub-home-view .hub-feature-grid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:"expedition commander" "party party"!important;
+    overflow:visible!important;
+  }
+  #hub-home-view .hub-feature-play,
+  #hub-home-view .hub-feature-commander{min-height:150px!important}
+  #hub-home-view .hub-overview-loadout{grid-column:1 / -1!important;grid-row:2!important}
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(82px,auto))!important;
+  }
+}
+@media(max-width:680px){
+  #hub-home-view .hub-feature-grid{
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:visible!important;
+  }
+  #hub-home-view .hub-feature-play{min-height:155px!important}
+  #hub-home-view .hub-feature-commander{
+    grid-template-columns:64px minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto!important;
+    min-height:120px!important;
+    padding:12px!important;
+    column-gap:12px!important;
+  }
+  #hub-home-view .hub-feature-commander .hub-home-commander-art{
+    grid-column:1!important;grid-row:1 / 5!important;
+    width:64px!important;height:64px!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:repeat(3,minmax(82px,auto))!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot img{height:58px!important}
+}
+@media(max-height:650px) and (min-width:981px){
+  #hub-home-view .hub-feature-grid{
+    grid-template-rows:minmax(130px,.7fr) minmax(165px,1.3fr)!important;
+  }
+  #hub-home-view .hub-feature-play,
+  #hub-home-view .hub-feature-commander{padding:10px 14px!important}
+  #hub-home-view .hub-overview-loadout{padding:10px 14px!important;gap:8px!important}
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{min-height:72px!important}
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot img{height:48px!important}
+}
