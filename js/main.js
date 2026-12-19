@@ -876,6 +876,9 @@
       const commander = byId("rift-draft-commander");
       if (commander) commander.value = window.riftboundCommanderId || "warden";
       const best = window.getRiftboundRiftDraftBestWaves?.() || {};
+      const ownedCount = window.getRiftboundTowerCollectionState?.()?.owned?.length || 0;
+      byId("rift-draft-start").disabled = ownedCount < 1;
+      byId("rift-draft-entry-note").textContent = ownedCount ? "Bosses arrive every five waves. Defeat them for a stat-card draft and a free tower-draft reroll." : "You need at least one owned tower. Return to the Command Sanctum and use Summoning first.";
       if (byId("rift-draft-best-wave")) byId("rift-draft-best-wave").textContent = "BEST WAVE · " + (Number(best[commander?.value || "warden"]) || 0);
     } else if (mode === "raids") {
       byId("mode-stage-eyebrow").textContent = "ENDGAME RAID";
