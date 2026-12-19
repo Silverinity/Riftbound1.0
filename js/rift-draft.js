@@ -10,7 +10,7 @@
     firstOfferMaxCost: 100,
     baseEnemiesPerWave: 7,
     enemyGrowthPerWave: 0.8,
-    bossHpMultiplier: 1.12,
+    bossHpMultiplier: 0.9,
     traitRerollMilestones: Object.freeze([10, 20, 30]),
     startingGold: 1000,
     goldPerWave: 300,
