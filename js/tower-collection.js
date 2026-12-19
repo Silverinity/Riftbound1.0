@@ -183,7 +183,7 @@ function getIconMarkup(t,extra="",evolved=false){
 }
 function getUnitCardMarkup(u){
  const t=towerFor(u),equipped=state.team.includes(u.uid),locked=!!u.locked,selectedForSale=selectedSellUids.has(u.uid),trait=towerTraitById[u.traitId];
- return '<article class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+(selectedForSale?" bulk-selected":"")+(locked?" locked":"")+'"><button type="button" class="inventory-unit-select" data-select-unit="'+u.uid+'" aria-pressed="'+(bulkSellMode?String(selectedForSale):String(selectedUid===u.uid))+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":locked?"LOCKED":selectedForSale?"SELECTED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t,"",u.evolved)+(trait?getTraitIconMarkup(trait,"unit-trait-badge"):"")+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+(trait?trait.name+" · "+t.role:t.role)+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button></article>';
+ return '<article class="inventory-unit-card rarity-'+t.rarity.toLowerCase()+(selectedUid===u.uid?" selected":"")+(equipped?" equipped":"")+(selectedForSale?" bulk-selected":"")+(locked?" locked":"")+'"><button type="button" class="inventory-unit-select" data-select-unit="'+u.uid+'" aria-pressed="'+(bulkSellMode?String(selectedForSale):String(selectedUid===u.uid))+'"><span class="inventory-card-rarity">'+t.rarity+'</span><span class="inventory-card-status">'+(equipped?"EQUIPPED":locked?"LOCKED":selectedForSale?"SELECTED":"UNIT")+'</span><span class="inventory-card-art">'+getIconMarkup(t,"",u.evolved)+(trait?getTraitIconMarkup(trait,"unit-trait-badge"):"")+'</span><strong>'+t.name+'</strong><span class="inventory-card-role">'+(trait?trait.name+" · "+t.role:t.role)+'</span><span class="inventory-card-id">UNIT #'+u.uid.replace("unit-","").padStart(3,"0")+'</span></button>'+(equipped&&!bulkSellMode?'<button type="button" class="inventory-card-unequip" data-card-unequip="'+u.uid+'" aria-label="Unequip '+t.name+'">UNEQUIP</button>':"")+'</article>';
 }
 function filteredUnits(){
  const equipped=state.team.map(uid=>unit(uid)).filter(Boolean);
@@ -226,6 +226,7 @@ function renderUnitGrid(){
   }else{selectedUid=uid;evolutionExpandedUid=null;}
   renderUnitGrid();
  }));
+ grid.querySelectorAll("[data-card-unequip]").forEach(b=>b.addEventListener("click",event=>{event.stopPropagation();unequipUnit(b.dataset.cardUnequip);}));
  const u=unit(selectedUid),t=towerFor(u);
  updateBulkSellControls();
  if(!u||!t){detail.innerHTML='<div class="inventory-detail-empty"><span>♜</span><strong>SELECT A UNIT</strong><p>Select one of your units to view its details and equip it.</p></div>';return;}
