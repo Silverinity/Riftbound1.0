@@ -100,6 +100,10 @@
   $("dev-pause-rendering").addEventListener("change",e=>{window.riftboundDiagnosticPauseRendering=!!e.target.checked;say(e.target.checked?"DIAGNOSTIC ON · Battlefield drawing paused; combat simulation remains active.":"DIAGNOSTIC OFF · Battlefield drawing resumed.");});
   $("dev-pause").addEventListener("click",()=>{if(!active())return;stopGameLoop();say("Game loop paused. Use Resume Game to continue.");});
   $("dev-resume").addEventListener("click",()=>{if(!active())return;const visible=["card-overlay","progress-overlay","result-overlay","act-reward-overlay","campsite-screen"].filter(id=>!$(id).hidden);if(!visible.length)startGameLoop();say(visible.length?"RESUME BLOCKED · "+visible.join(", "):"RESUME CLICKED · LOOP "+!!gameRunning+" · RAF "+(animationFrame===null?"NONE":"SCHEDULED")+" · ENEMIES "+currentRun.enemies.length+" · QUEUED "+currentRun.spawnBatches.length+" · LAST ERROR "+(window.riftboundLastGameError||"NONE"));});
+  $("dev-rift-force-wave").addEventListener("click",()=>{if(!active())return;if(!window.devRiftDraftForceWave?.(amount("dev-rift-wave",1,9999)))say("Start a Rift Draft run first.");else say("Forced Rift Draft offer for wave "+amount("dev-rift-wave",1,9999)+".");});
+  $("dev-rift-force-offer").addEventListener("click",()=>{if(!active())return;say(window.devRiftDraftForceOffer?.()?"Rift Draft tower offer opened.":"Start a Rift Draft run first.");});
+  $("dev-rift-force-mutation").addEventListener("click",()=>{if(!active())return;say(window.devRiftDraftForceMutation?.($("dev-rift-mutation").value)?"Applied mutation to first roster tower.":"Add a tower to the Rift Draft roster first.");});
+  $("dev-rift-grant-gold").addEventListener("click",()=>{if(!active())return;say(window.devRiftDraftGrantGold?.(1000)?"Granted 1,000 Rift Draft gold.":"Start a Rift Draft run first.");});
   $("dev-add-class-xp").addEventListener("click",()=>{
     if(!active())return;
     const id=$("dev-class").value,n=amount("dev-xp-amount",500,100000);
