@@ -1,14 +1,14 @@
 .mode-card-rift-draft{border-color:var(--rk-line-strong);background:linear-gradient(145deg,rgba(55,46,34,.5),rgba(20,19,21,.98));}
 .mode-card-rift-draft .mode-card-status{color:var(--rk-gold-bright);}
-.rift-draft-entry{max-width:760px;margin:22px auto;padding:clamp(20px,4vw,36px);border:1px solid var(--rk-line-strong);background:var(--rk-ink);color:#eee5f5;}
+.rift-draft-entry{max-width:760px;margin:22px auto;padding:clamp(20px,4vw,36px);border:1px solid var(--rk-line-strong);background:var(--rk-ink);color:var(--rk-parchment);}
 .rift-draft-entry h2{margin:8px 0 12px;font-size:clamp(25px,4vw,38px);letter-spacing:2px;}
 .rift-draft-entry>p:not(.hub-eyebrow){max-width:620px;color:var(--rk-muted);line-height:1.6;}
 .rift-draft-entry-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0;}
-.rift-draft-entry-stats span{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--rk-line);color:#a997b8;font-size:10px;letter-spacing:1px;}
+.rift-draft-entry-stats span{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--rk-line);color:var(--rk-muted);font-size:10px;letter-spacing:1px;}
 .rift-draft-entry-stats strong{color:var(--rk-gold-bright);font-size:21px;}
 .rift-draft-entry label{display:block;margin:18px 0 7px;color:var(--rk-gold);font-size:11px;letter-spacing:1.5px;}
 #rift-draft-commander{width:100%;max-width:420px;min-height:46px;padding:10px 12px;border:1px solid var(--rk-line-strong);background:var(--rk-stone-raised);color:var(--rk-parchment);}
-#rift-draft-start{display:block;min-height:48px;margin:18px 0 8px;padding:12px 24px;border:1px solid var(--rk-gold-bright);background:var(--rk-stone-light);color:#fff;font-weight:800;letter-spacing:1px;cursor:pointer;}
+#rift-draft-start{display:block;min-height:48px;margin:18px 0 8px;padding:12px 24px;border:1px solid var(--rk-gold-bright);background:var(--rk-stone-light);color:var(--rk-parchment);font-weight:800;letter-spacing:1px;cursor:pointer;}
 #rift-draft-start:disabled{opacity:.5;cursor:not-allowed;}
 .rift-draft-best{color:var(--rk-gold-bright)!important;font-weight:800;letter-spacing:1px;}
 .rift-draft-entry-note{font-size:11px;}
@@ -35,9 +35,9 @@
 
 .rift-draft-card-icon{display:grid;place-items:center;width:68px;height:68px;overflow:hidden;border:1px solid #554169;background:var(--rk-void);color:var(--rk-parchment);font-size:30px;}
 .rift-draft-card-icon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;}
-.rift-draft-card .rift-draft-upside{color:#8fdaa7;}
-.rift-draft-card .rift-draft-downside{color:#e58e94;}
+.rift-draft-card .rift-draft-upside{color:#9bc49b;}
+.rift-draft-card .rift-draft-downside{color:#d28b83;}
 @media(max-width:680px){.rift-draft-card-icon{width:52px;height:52px;}}
 
-/* Rift Draft uses the existing roster button but makes its mutation/rank line visible. */
+/* Rifts uses the existing roster button but makes its mutation/rank line visible. */
 #tower-options .tower-button .tower-unit-serial{display:block!important;max-width:100%;overflow:hidden;color:var(--rk-gold-bright);font-size:9px;font-weight:800;line-height:1.25;letter-spacing:.35px;text-overflow:ellipsis;white-space:nowrap;}
