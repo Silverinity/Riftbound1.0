@@ -5,13 +5,42 @@
     const root=document.getElementById("hub-loadout-slots");
     const team=window.getRiftboundTowerTeamInstances?.()||[];
     if(root){
-      root.innerHTML=Array.from({length:6},(_,index)=>{
+      root.replaceChildren();
+      Array.from({length:6},(_,index)=>{
         const unit=team[index],tower=unit?.tower;
-        if(!unit||!tower)return '<span class="hub-loadout-slot empty" aria-label="Empty loadout slot"></span>';
-        const image=unit.evolved&&tower.evolvedImage?tower.evolvedImage:tower.image;
-        const rarity=String(tower.rarity||"").toLowerCase();
-        return '<span class="hub-loadout-slot rarity-'+rarity+'" title="'+tower.name+' · '+tower.rarity+'"><img src="'+image+'" alt="'+tower.name+'" loading="lazy"></span>';
-      }).join("");
+        const slot=document.createElement("span");
+        slot.className="hub-loadout-slot";
+        if(!unit||!tower){
+          slot.classList.add("empty");
+          slot.setAttribute("aria-label","Empty loadout slot "+(index+1));
+          const number=document.createElement("span");
+          number.className="hub-empty-number";
+          number.textContent=String(index+1).padStart(2,"0");
+          const copy=document.createElement("span");
+          copy.className="hub-empty-copy";
+          copy.textContent="OPEN SLOT";
+          slot.append(number,copy);
+        }else{
+          const rarity=String(tower.rarity||"").toLowerCase();
+          slot.classList.add("rarity-"+rarity);
+          slot.title=tower.name+" · "+(tower.rarity||"Tower");
+          const image=document.createElement("img");
+          image.src=unit.evolved&&tower.evolvedImage?tower.evolvedImage:tower.image;
+          image.alt=tower.name||"Equipped tower";
+          image.loading="lazy";
+          const copy=document.createElement("span");
+          copy.className="hub-slot-copy";
+          const name=document.createElement("span");
+          name.className="hub-slot-name";
+          name.textContent=tower.name||"UNKNOWN TOWER";
+          const rank=document.createElement("span");
+          rank.className="hub-slot-rarity";
+          rank.textContent=tower.rarity||"TOWER";
+          copy.append(name,rank);
+          slot.append(image,copy);
+        }
+        root.append(slot);
+      });
     }
     const count=document.getElementById("hub-party-count");
     if(count)count.textContent=team.length+" / 6 EQUIPPED";
