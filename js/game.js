@@ -884,7 +884,7 @@ function getTowerStats(t){
   const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
   damage*=1+cardDamage;
   range*=1+getCardEffect("rangePct",t);
-  if(currentRun.riftDraft){const roster=currentRun.riftDraft.roster.find(item=>item.uid===t.unitUid);const mutation=roster?.mutation;if(mutation){damage*=1+(mutation.damage||0);range*=1+(mutation.range||0);fireRate*=1+(mutation.speed||0);}}
+  if(currentRun.riftDraft){const roster=currentRun.riftDraft.roster.find(item=>item.uid===t.unitUid);const mutation=roster?.mutation;if(mutation){const rank=Math.max(1,roster.rank||1);damage*=1+(mutation.damage||0)+(rank-1)*.10;range*=1+(mutation.range||0)+(rank-1)*.05;fireRate*=1+(mutation.speed||0);}}
   fireRate*=1+getCardEffect("attackSpeedPct",t);
   cooldown=1/fireRate;
   fireRate=1/cooldown;
@@ -2369,7 +2369,7 @@ function updateTowers(dt){
     if(marked&&currentRun.enemies.includes(marked)&&Math.hypot(marked.x-t.x,marked.y-t.y)<=s.range)target=marked;
     if(!target)currentRun.enemies.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<=s.range&&e.progress>best){best=e.progress;target=e;}});
     if(!target)return;
-    const targetBonus=getEnemyDamageMultiplier(target),attackMultiplier=nextTowerAttackMultiplier();
+    const targetBonus=getEnemyDamageMultiplier(target),riftMutation=currentRun.riftDraft?.roster.find(unit=>unit.uid===t.unitUid)?.mutation,volatileMultiplier=riftMutation?.doubleChance&&Math.random()<riftMutation.doubleChance?2:1,attackMultiplier=nextTowerAttackMultiplier()*volatileMultiplier;
      if(t.type==="archer"){t.archerAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
      else if(t.type==="arcane"){t.arcaneAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
      else if(t.type==="cannon"){t.cannonAnimation={mode:"attack",elapsed:0,fired:false,target,damageMultiplier:attackMultiplier};}
@@ -3266,7 +3266,7 @@ function getTowerInvestment(t){
 function sellSelectedTower(){
   const t=selectedTowerEntity;if(!t||!currentRun)return;
   const index=currentRun.towers.indexOf(t);if(index<0)return;
-  const refund=Math.floor(getTowerInvestment(t)*(currentRun.riftDraft?.sellAtFullRefund?1:(currentRun.riftDraft?.sellRefundPct??.5)+getCardEffect("sellRefundPct")));
+  const refund=Math.floor(getTowerInvestment(t)*(currentRun.riftDraft?.sellAtFullRefund?1:(currentRun.riftDraft?.sellRefundPct??.7)+getCardEffect("sellRefundPct")));
   awardBattleGold(refund);
   clearTowerTraitVfx(t);currentRun.towers.splice(index,1);
   selectedTowerEntity=null;selectedTower=null;
