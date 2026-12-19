@@ -3,6 +3,15 @@
   "use strict";
   window.RIFT_DRAFT_CONFIG = Object.freeze({
     rosterCap: 6,
+    maxRank: 3,
+    rankDamagePerLevel: 0.10,
+    rankRangePerLevel: 0.05,
+    sellRefundPct: 0.70,
+    firstOfferMaxCost: 100,
+    baseEnemiesPerWave: 7,
+    enemyGrowthPerWave: 0.8,
+    bossHpMultiplier: 1.12,
+    traitRerollMilestones: Object.freeze([10, 20, 30]),
     startingGold: 1000,
     goldPerWave: 300,
     startingLives: 5,
