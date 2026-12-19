@@ -887,10 +887,28 @@ html.expedition-active #game-screen .tower-button .tower-count,
 html.expedition-active #game-screen .resource strong,
 html.expedition-active #game-screen>.wave-controls #wave-status,
 html.expedition-active #commander-ability-cooldown{
-  font-family:'Pixelify Sans','Courier New',monospace!important;
-  font-variant-numeric:lining-nums;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-variant-numeric:tabular-nums;
   font-feature-settings:normal;
   letter-spacing:.35px;
+}
+
+html body .trait-chance-label,
+html body .trait-roll-total,
+html body .skill-points strong,
+html body .result-xp strong,
+html body .result-stat-row strong,
+html body .act-timer-row strong,
+html body .act-reward-items strong,
+html body .gold-rate-display,
+html body .team-slot-number,
+html body .inventory-card-id,
+html body .rift-draft-entry-stats strong,
+html body .summon-pity strong,
+html body input[type="number"],
+html body .developer-panel input[type="number"]{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-variant-numeric:tabular-nums;
 }
 
 /* Single-action placement prompt: the remaining control is CANCEL. */
