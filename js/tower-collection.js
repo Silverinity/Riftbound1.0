@@ -99,7 +99,7 @@ const EVOLUTION_REQUIREMENTS={bankedGold:15000,voidShards:10,riftCores:3};
 function unitTowerIdFromList(owned,uid){return owned.find(x=>x.uid===uid)?.towerId||null;}
 function normalize(raw){
  const s=raw&&typeof raw==="object"?raw:{},source=Array.isArray(s.owned)?s.owned:[];
- let next=Math.max(1,Math.floor(Number(s.nextUnitId)||1));
+ let next=Math.max(4,Math.floor(Number(s.nextUnitId)||4));
  const owned=[];
  source.forEach(item=>{
   const id=typeof item==="string"?item:item?.towerId||item?.id;
@@ -462,7 +462,10 @@ window.riftboundPerformTutorialSummon=function(){
  if(state.tutorialSummonClaimed){
   const existing=unit(state.tutorialSummonUnitUid);
   const tower=existing?towerFor(existing):null;
-  return existing&&tower?{unit:{...existing},name:tower.name,rarity:tower.rarity,alreadyClaimed:true}:null;
+  if(existing&&tower)return{unit:{...existing},name:tower.name,rarity:tower.rarity,alreadyClaimed:true};
+  // Older guest profiles could mark the tutorial summon as claimed while
+  // normalize() removed its reserved unit-1/2/3 identifier. Recover it once.
+  state.tutorialSummonClaimed=false;state.tutorialSummonUnitUid=null;state.nextUnitId=Math.max(4,state.nextUnitId||4);
  }
  const pool=catalogue.filter(t=>t.rarity==="RARE"&&t.id!=="vael-zhar");
  if(!pool.length)return null;
