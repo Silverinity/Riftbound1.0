@@ -28,7 +28,7 @@
     const selected=document.getElementById("hub-selected-commander");
     const homeName=document.getElementById("hub-home-commander-name");
     if(selected&&homeName){
-      homeName.textContent=selected.textContent.replace(/\\s+SELECTED\\s*$/i,"").trim()||"ACTIVE COMMANDER";
+      homeName.textContent=selected.textContent.replace(/\s+SELECTED\s*$/i,"").trim()||"ACTIVE COMMANDER";
     }
   }
   function refreshClaimable(){
