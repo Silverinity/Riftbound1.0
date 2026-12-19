@@ -1350,15 +1350,16 @@ function drawRunesmith(t,selected,traitInfo){
   const ready=!!(sprite&&sprite.complete&&sprite.naturalWidth>=animation.frameWidth&&sprite.naturalHeight>=animation.frameHeight);
   if(!ready){drawNewUnitModel(t,selected);return;}
   const now=performance.now(),stats=getTowerStats(t);
+  const spriteWidth=62,spriteHeight=72,spriteX=x-spriteWidth/2,spriteY=y+14-spriteHeight;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.strokeStyle="rgba(119,193,245,"+(0.10+Math.sin(now/330)*.025)+")";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);ctx.stroke();
   if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
-  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+8,22,7,0,0,Math.PI*2);ctx.fill();
-  drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,96,112,x-38,y-74,76,88);
-  ctx.drawImage(sprite,0,0,96,112,x-38,y-74,76,88);
-  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
-  if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
+  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+8,18,6,0,0,Math.PI*2);ctx.fill();
+  drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,96,112,spriteX,spriteY,spriteWidth,spriteHeight);
+  ctx.drawImage(sprite,0,0,96,112,spriteX,spriteY,spriteWidth,spriteHeight);
+  if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-36,y-63,72,78);}
+  if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+25,y-61);}
   ctx.restore();
 }
 function drawNewUnitModel(t,selected){
