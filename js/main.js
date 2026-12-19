@@ -871,8 +871,8 @@
     byId("rift-draft-panel").hidden = mode !== "rifts";
     if (mode === "rifts") {
       byId("mode-stage-eyebrow").textContent = "ROGUELIKE SURVIVAL";
-      byId("mode-stage-title").textContent = "RIFT DRAFT";
-      byId("mode-stage-intro").textContent = "Draft your army from owned towers. Mutations and permanent run pressure make every attempt different.";
+      byId("mode-stage-title").textContent = "RIFTS";
+      byId("mode-stage-intro").textContent = "Build a roster from your collection, adapt to mutations, and survive the endless Rift.";
       const commander = byId("rift-draft-commander");
       if (commander) commander.value = window.riftboundCommanderId || "warden";
       const best = window.getRiftboundRiftDraftBestWaves?.() || {};
