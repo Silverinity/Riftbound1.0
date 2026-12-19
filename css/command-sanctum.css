@@ -354,3 +354,117 @@
   #hub-home-view .hub-home-commander-art{width:72px;margin-bottom:8px}
   #hub-home-view .hub-feature-play{min-height:220px}
 }
+
+
+/* EXPEDITION PARTY — readable tower cards */
+#hub-home-view .hub-overview-loadout{
+  gap:12px!important;
+  padding:15px!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slots{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(62px,auto));
+  gap:8px!important;
+  flex:0 0 auto!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot{
+  position:relative;
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr);
+  grid-template-rows:1fr;
+  align-items:center;
+  justify-items:stretch;
+  gap:9px;
+  height:68px!important;
+  min-height:68px;
+  padding:5px 9px 5px 5px!important;
+  text-align:left;
+  background:#211c27!important;
+  border:1px solid #55495a!important;
+  border-left:3px solid #80639a!important;
+  border-radius:0!important;
+  opacity:1!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+  grid-column:1;
+  grid-row:1;
+  width:58px!important;
+  height:56px!important;
+  min-width:0;
+  object-fit:contain!important;
+  object-position:center center;
+  image-rendering:pixelated;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  min-width:0;
+  gap:5px;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-name{
+  display:block;
+  max-width:100%;
+  color:#eee4d0;
+  font:700 10px/1.25 "Courier New",monospace;
+  letter-spacing:.15px;
+  overflow-wrap:anywhere;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-rarity{
+  color:#a99b8c;
+  font:700 8px/1.2 "Courier New",monospace;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-rare{border-left-color:#6d9fc0!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-epic{border-left-color:#a27bc8!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-legendary{border-left-color:#d4a04f!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.rarity-mythic{border-left-color:#d879bd!important}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty{
+  grid-template-columns:38px minmax(0,1fr);
+  border:1px dashed #514657!important;
+  border-left:1px dashed #514657!important;
+  background:#1b1821!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty .hub-empty-number{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  color:#8c8177;
+  border:1px solid #514657;
+  font:700 12px/1 "Courier New",monospace;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot.empty .hub-empty-copy{
+  color:#8c8177;
+  font:700 9px/1.3 "Courier New",monospace;
+  letter-spacing:.45px;
+}
+#hub-home-view .hub-overview-loadout #hub-edit-loadout{
+  min-height:42px!important;
+  margin-top:1px!important;
+}
+@media(max-width:980px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:auto;
+  }
+}
+@media(max-width:680px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{
+    grid-template-columns:48px minmax(0,1fr);
+    gap:6px;
+    height:64px!important;
+    min-height:64px;
+    padding:4px 6px 4px 4px!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+    width:48px!important;height:52px!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot .hub-slot-name{font-size:9px}
+}
