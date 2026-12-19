@@ -421,3 +421,33 @@ html body :is(
     grid-template-columns:1fr;
   }
 }
+
+/* Unit sale protection in the inventory detail panel. */
+#tower-inventory .inventory-unit-lock{
+  width:100%;
+  min-height:34px;
+  margin-top:10px;
+  padding:8px 10px;
+  color:#D8C0FF;
+  background:linear-gradient(180deg,#302044,#1C1428);
+  border:1px solid rgba(185,154,232,.48);
+  font-size:clamp(8px, calc(7.6px + .13vw), 10px);
+  font-weight:900;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+#tower-inventory .inventory-unit-lock[aria-pressed="true"]{
+  color:#F2D99A;
+  background:linear-gradient(180deg,#49371F,#261D17);
+  border-color:#B99A78;
+}
+#tower-inventory .inventory-unit-card.locked{
+  border-color:rgba(185,154,232,.68);
+}
+#tower-inventory .inventory-unit-card.locked .inventory-card-status{
+  color:#E0C7F7;
+}
+#tower-inventory .inventory-unit-lock:focus-visible{
+  outline:2px solid #E4C87D;
+  outline-offset:2px;
+}
