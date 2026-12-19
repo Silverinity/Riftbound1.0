@@ -716,7 +716,14 @@ function riftDraftOffer(){
  if(!pool.length)return [];
  const wave=currentRun.currentWave+1,weights=RIFT_DRAFT_CONFIG.rarityBands.find(b=>wave>=b.min&&wave<=b.max).weights,rarities=["MYTHIC","LEGENDARY","EPIC","RARE"],offer=[];
  if(wave===1){const guaranteed=pool.filter(u=>!towerTypes[u.towerId].economy&&!towerTypes[u.towerId].summoner&&!towerTypes[u.towerId].support&&towerTypes[u.towerId].cost<=100);if(guaranteed.length)offer.push(guaranteed[Math.floor(Math.random()*guaranteed.length)]);}
- while(offer.length<3){const remaining=pool.filter(u=>!offer.some(o=>o.towerId===u.towerId));if(!remaining.length)break;const present=rarities.filter(r=>remaining.some(u=>u.tower.rarity===r)&&weights[r]>0);const total=present.reduce((n,r)=>n+weights[r],0);let roll=Math.random()*total,pickedRarity=present[present.length-1];for(const rarity of present){roll-=weights[rarity];if(roll<0){pickedRarity=rarity;break;}}const same=remaining.filter(u=>u.tower.rarity===pickedRarity),idx=rarities.indexOf(pickedRarity),lower=remaining.filter(u=>rarities.indexOf(u.tower.rarity)>=idx),choices=same.length?same:(lower.length?lower:remaining);offer.push(choices[Math.floor(Math.random()*choices.length)]);}
+ while(offer.length<3){
+  const remaining=pool.filter(u=>!offer.some(o=>o.towerId===u.towerId));if(!remaining.length)break;
+  const total=rarities.reduce((n,r)=>n+(weights[r]||0),0);let roll=Math.random()*total,desired=rarities[rarities.length-1];
+  for(const rarity of rarities){roll-=weights[rarity]||0;if(roll<0){desired=rarity;break;}}
+  let chosen=desired,idx=rarities.indexOf(desired);
+  if(!remaining.some(u=>u.tower.rarity===chosen)){const lower=rarities.slice(idx+1).find(r=>remaining.some(u=>u.tower.rarity===r));const higher=rarities.slice(0,idx).reverse().find(r=>remaining.some(u=>u.tower.rarity===r));chosen=lower||higher||remaining[0].tower.rarity;}
+  const choices=remaining.filter(u=>u.tower.rarity===chosen);offer.push(choices[Math.floor(Math.random()*choices.length)]);
+ }
  return offer.map(u=>({...u,mutation:riftDraftMutation(u.towerId)}));
 }
 function closeRiftDraftOffer(){document.getElementById("rift-draft-offer")?.remove();if(currentRun?.riftDraft)currentRun.riftDraft.offerOpen=false;}
