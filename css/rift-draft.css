@@ -32,3 +32,9 @@
 .rift-draft-replace strong{width:100%;color:#e8c98d;font-size:11px;letter-spacing:1px;}
 @media(max-width:680px){.rift-draft-entry-stats{grid-template-columns:1fr 1fr 1fr;}.rift-draft-entry-stats span{font-size:8px;padding:8px;}.rift-draft-entry-stats strong{font-size:18px;}.rift-draft-offers{grid-template-columns:1fr;}.rift-draft-card{min-height:0;}.rift-draft-panel{margin:auto 0;}.rift-draft-overlay{place-items:start center;padding:8px;}}
 @media(prefers-reduced-motion:reduce){.rift-draft-card{transition:none!important;}}
+
+.rift-draft-card-icon{display:grid;place-items:center;width:68px;height:68px;overflow:hidden;border:1px solid #554169;background:#120d19;color:#d9c2ee;font-size:30px;}
+.rift-draft-card-icon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;}
+.rift-draft-card .rift-draft-upside{color:#8fdaa7;}
+.rift-draft-card .rift-draft-downside{color:#e58e94;}
+@media(max-width:680px){.rift-draft-card-icon{width:52px;height:52px;}}
