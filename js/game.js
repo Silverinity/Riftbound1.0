@@ -842,13 +842,14 @@ function getUnitSupportBuffs(t){
   currentRun.towers.forEach(source=>{
     const aura=towerTypes[source.type]?.supportAura;
     if(!aura||seenSupportUnits.has(source.unitUid))return;
-    const radius=towerTypes[source.type].range||0;
+    const mutation=source.riftMutation||currentRun.riftDraft?.roster.find(unit=>unit.uid===source.unitUid)?.mutation||{};
+    const radius=(towerTypes[source.type].range||0)*(1+(mutation.range||0)+Math.max(0,(source.riftRank||1)-1)*.05);
     if(Math.hypot(source.x-t.x,source.y-t.y)<=radius){
       seenSupportUnits.add(source.unitUid);
       const levelScale=(1+Math.max(0,(source.level||1)-1)*.12)*(1+Math.max(0,(source.riftRank||1)-1)*.10);
       const trait=window.getRiftboundUnitTraitEffects?.(source.unitUid,source.type)||{};
-      buffs.damage+=(aura.damage||0)*levelScale*(1+(trait.damage||0));
-      buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale*(1+(trait.attackSpeed||0));
+      buffs.damage+=(aura.damage||0)*levelScale*(1+(trait.damage||0))*(1+(mutation.damage||0));
+      buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale*(1+(trait.attackSpeed||0))*(1+(mutation.speed||0));
     }
   });
   return buffs;
@@ -2513,7 +2514,7 @@ function updateSpectralAllies(dt){
 }
 function spawnGoblinUnit(camp){
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
-  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*.65*(1+(trait.goblinHealth||0))*(1+getCardEffect("summonDurationPct"))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0)));
+  const p=getPathPosition(.94,pathBranch),level=camp.level||1,trait=window.getRiftboundUnitTraitEffects?.(camp.unitUid,camp.type)||{},hp=Math.round((90+level*18)*.65*(1+(trait.goblinHealth||0))*(1+getCardEffect("summonDurationPct"))),damage=Math.round((20+(level-1)*6)*1.2*(1+(trait.goblinDamage||0))*(1+(camp.riftMutation?.damage||0)+Math.max(0,(camp.riftRank||1)-1)*.10));
   currentRun.goblinUnits.push({camp,progress:.94,pathBranch,x:p.x,y:p.y,health:hp,maxHealth:hp,damage,cooldown:.25,hitCooldown:.6,animationTime:0});
 }
 function updateGoblinUnits(dt){
@@ -2531,7 +2532,7 @@ function updateGoblinUnits(dt){
     const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
     if(target){const distance=Math.hypot(target.x-u.x,target.y-u.y);
       if(distance>27){const step=105*dt/getTotalPathLength(u.pathBranch);u.progress+=Math.sign(target.progress-u.progress)*Math.min(Math.abs(target.progress-u.progress),step);}
-      else if(u.cooldown<=0){damageEnemy(target,u.damage*getEnemyDamageMultiplier(target),true);u.cooldown=.9;}
+      else if(u.cooldown<=0){const mutation=u.camp?.riftMutation||{},volatile=mutation.doubleChance&&Math.random()<mutation.doubleChance?2:1;damageEnemy(target,u.damage*getEnemyDamageMultiplier(target)*volatile,true);u.cooldown=.9/Math.max(.25,1+(mutation.speed||0));}
       if(distance<29&&u.hitCooldown<=0){u.health-=Math.max(4,(enemyTypes[target.type]?.damage||10)*.28);u.hitCooldown=1.15;}
     }else{u.progress-=82*dt/getTotalPathLength(u.pathBranch);if(u.progress<=.015)u.progress=.94;}
     u.progress=Math.max(0,Math.min(1,u.progress));const p=getPathPosition(u.progress,u.pathBranch);u.x=p.x;u.y=p.y;return u.health>0;
