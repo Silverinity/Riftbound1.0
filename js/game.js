@@ -420,7 +420,7 @@ function createWarDrummerFrames(prefix,count){
     deferBattlefieldImage(image,"assets/towers/war-drummer/"+file);return image;
   });
 }
-const warDrummerAnimation={frameWidth:96,frameHeight:112,idleFps:8,attackFps:12,
+const warDrummerAnimation={frameWidth:96,frameHeight:112,idleFps:8,attackFps:12,attackFrameOrder:[0,1,2,5],
   idle:createWarDrummerFrames("idle",8),attack:createWarDrummerFrames("attack",6),
   shockwave:createWarDrummerFrames("shockwave",4),musicalImpact:createWarDrummerFrames("musical_impact",4),
   speedLines:createWarDrummerFrames("speed_lines",4)
@@ -1380,7 +1380,7 @@ function drawRunesmith(t,selected,traitInfo){
 function drawWarDrummer(t,selected,traitInfo){
   const x=Math.round(t.x),y=Math.round(t.y),now=performance.now(),stats=getTowerStats(t),attack=t.warDrummerAttack,attacking=!!attack;
   const frames=attacking?warDrummerAnimation.attack:warDrummerAnimation.idle,fps=attacking?warDrummerAnimation.attackFps:warDrummerAnimation.idleFps;
-  const frame=attacking?Math.min(frames.length-1,Math.floor(attack.elapsed*fps)):Math.floor(now/1000*fps)%frames.length;
+  const frame=attacking?warDrummerAnimation.attackFrameOrder[Math.min(warDrummerAnimation.attackFrameOrder.length-1,Math.floor(attack.elapsed*fps))]:Math.floor(now/1000*fps)%frames.length;
   const sprite=frames[frame]||frames[0];if(!(sprite&&sprite.complete&&sprite.naturalWidth>=96&&sprite.naturalHeight>=112)){drawNewUnitModel(t,selected);return;}
   const w=68,h=80,dx=x-w/2,dy=y+14-h;ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.strokeStyle="rgba(222,112,65,"+(0.12+Math.sin(now/330)*.035)+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,stats.range,0,Math.PI*2);ctx.stroke();
@@ -2283,7 +2283,7 @@ function updateTowers(dt){
       // Runesmith is a passive aura source only; its buff is applied by getUnitSupportBuffs().
       // It must never enter an attack, target-selection, projectile or damage cycle.
       if(t.type==="runesmith")return;
-      if(t.warDrummerAttack){t.warDrummerAttack.elapsed+=dt;if(t.warDrummerAttack.elapsed>=warDrummerAnimation.attack.length/warDrummerAnimation.attackFps)t.warDrummerAttack=null;}
+      if(t.warDrummerAttack){t.warDrummerAttack.elapsed+=dt;if(t.warDrummerAttack.elapsed>=warDrummerAnimation.attackFrameOrder.length/warDrummerAnimation.attackFps)t.warDrummerAttack=null;}
       if(t.type==="war-drummer"&&currentRun.waveActive){
         t.pulseTimer=(t.pulseTimer??5.5)-dt;
         if(t.pulseTimer<=0){
