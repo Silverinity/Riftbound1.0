@@ -749,7 +749,7 @@ window.canStartRiftDraft=function(){
  return owned.some(u=>{const tower=towerTypes[u.towerId];return tower&&!tower.economy&&!tower.summoner&&!tower.support&&tower.cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost;});
 };
 window.startRiftboundRiftDraftRun=function(commanderId){
- if(!window.canStartRiftDraft()){window.alert("Rift Draft requires at least one owned combat tower costing 100 gold or less so your first draft can guarantee a starter pick.");return false;}
+ if(!window.canStartRiftDraft()){window.alert("Rifts requires at least one owned combat tower costing 100 gold or less so your first draft can guarantee a starter pick.");return false;}
  const valid=["warden","arcanist","huntmaster","treasurer","pyromancer","necromancer"],commander=valid.includes(commanderId)?commanderId:(window.riftboundCommanderId||"warden");window.riftboundCommanderId=commander;
  if(!startNewRun(1,1,{allowEmptyTeam:true}))return false;
  currentRun.commanderId=commander;currentRun.story=false;currentRun.raid=null;currentRun.waveLimit=999999;currentRun.totalWaves=999999;currentRun.currentWave=0;currentRun.gold=RIFT_DRAFT_CONFIG.startingGold;currentRun.castleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.maxCastleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.towers=[];currentRun.cards=[];currentRun.riftDraft={roster:[],draftResolvedForWave:0,offerOpen:false,pickLocked:false,freeReroll:false,rewardsGranted:false,milestoneRewards:[],sellRefundPct:RIFT_DRAFT_CONFIG.sellRefundPct};selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;updateAreaLabels();updateGameDisplay();return true;
@@ -767,7 +767,7 @@ function areaData(){return areas[currentRun.area-1]||areas[0];}
 
 function persistRunCheckpoint(){return false;}
 function updateAreaLabels(){
-  if(currentRun?.riftDraft){const a=document.querySelector(".battle-region span"),b=document.querySelector(".battle-region h1");if(a)a.textContent="RIFT DRAFT · "+currentRun.commanderId.toUpperCase();if(b)b.textContent="SURVIVE THE RIFT";return;}
+  if(currentRun?.riftDraft){const a=document.querySelector(".battle-region span"),b=document.querySelector(".battle-region h1");if(a)a.textContent="RIFTS · "+currentRun.commanderId.toUpperCase();if(b)b.textContent="SURVIVE THE RIFT";return;}
   if(currentRun?.raid){const a=document.querySelector(".battle-region span"),b=document.querySelector(".battle-region h1");if(a)a.textContent="THE SHATTERED RIFT · RAID "+currentRun.raid.stage;if(b)b.textContent=currentRun.raid.name;return;}
   const a=areaData();
   const act=storyActData[currentRun.area-1]?.[(currentRun.storyAct||1)-1];
@@ -801,7 +801,7 @@ function updateGameDisplay(options={}){
   const actTotal=currentRun.riftDraft?"∞":(currentRun.raid?(currentRun.totalWaves||15):15);
   document.getElementById("wave-display").textContent=actWave+" / "+actTotal;
   const heading=document.querySelector(".wave-counter-heading>span");
-  if(heading)heading.textContent=currentRun.riftDraft?"RIFT DRAFT":(currentRun.raid?"RAID PROGRESS":"ACT PROGRESS");
+  if(heading)heading.textContent=currentRun.riftDraft?"RIFTS":(currentRun.raid?"RAID PROGRESS":"ACT PROGRESS");
   const progress=document.getElementById("progress-summary");
   if(progress)progress.textContent=currentRun.riftDraft?"LIVES "+currentRun.castleHealth+" · ROSTER "+currentRun.riftDraft.roster.length+"/"+RIFT_DRAFT_CONFIG.rosterCap:(currentRun.raid?"RAID "+currentRun.raid.stage+"/3 · "+currentRun.raid.name:"ACT 0"+(currentRun.storyAct||1)+"/03 · "+(currentRun.actName||areaData().name));
   updateActTimer();
@@ -2780,7 +2780,7 @@ function finalizeRun(victory){
   const stats=currentRun.stats||{},classId=currentRun.commanderId||"warden";
   clearTowerTraitVfx();
   let currencyReward=currentRun.riftDraft?{gems:0,gold:0}:(currentRun.story&&victory?{gems:0,gold:0}:(window.awardRiftboundRunCurrencies?.(stats,victory)||{gems:0,gold:0}));
-  if(currentRun.riftDraft&&!currentRun.riftDraft.rewardsGranted){currentRun.riftDraft.rewardsGranted=true;const reached=Math.max(0,Number(currentRun.currentWave)||0),gems=reached*RIFT_DRAFT_CONFIG.gemsPerWave+(Number(stats.bossesDefeated)||0)*RIFT_DRAFT_CONFIG.gemsPerBoss;const wallet=window.devRiftboundGrantCurrency?.("gems",gems);if(wallet)currencyReward.gems=gems;try{const key="riftbound-rift-draft-best-v1",saved=JSON.parse(localStorage.getItem(key)||"{}");saved[currentRun.commanderId]=Math.max(Number(saved[currentRun.commanderId])||0,reached);localStorage.setItem(key,JSON.stringify(saved));}catch(error){console.warn("Could not save Rift Draft best wave:",error);}}
+  if(currentRun.riftDraft&&!currentRun.riftDraft.rewardsGranted){currentRun.riftDraft.rewardsGranted=true;const reached=Math.max(0,Number(currentRun.currentWave)||0),gems=reached*RIFT_DRAFT_CONFIG.gemsPerWave+(Number(stats.bossesDefeated)||0)*RIFT_DRAFT_CONFIG.gemsPerBoss;const wallet=window.devRiftboundGrantCurrency?.("gems",gems);if(wallet)currencyReward.gems=gems;try{const key="riftbound-rift-draft-best-v1",saved=JSON.parse(localStorage.getItem(key)||"{}");saved[currentRun.commanderId]=Math.max(Number(saved[currentRun.commanderId])||0,reached);localStorage.setItem(key,JSON.stringify(saved));}catch(error){console.warn("Could not save Rifts best wave:",error);}}
   const pendingSkipGems=Math.max(0,Math.floor(Number(currentRun.pendingSkipGems)||0));
   if(victory&&pendingSkipGems>0){
     const wallet=window.devRiftboundGrantCurrency?.("gems",pendingSkipGems);
@@ -2815,7 +2815,7 @@ function finalizeRun(victory){
 function endGame(){
   if(currentRun.gameOver)return;currentRun.gameOver=true;currentRun.waveActive=false;stopCardDraftClock();document.getElementById("card-overlay").hidden=true;stopGameLoop();setWaveStatus("DEFEAT");showBattleMessage("THE CASTLE HAS FALLEN");
   document.getElementById("result-eyebrow").textContent="THE FORTRESS HAS FALLEN";document.getElementById("result-title").textContent="DEFEAT";
-  document.getElementById("result-description").textContent=currentRun.riftDraft?"Rift Draft ended at wave "+currentRun.currentWave+". Your gems have been added to the wallet.":"Your expedition ended in area "+currentRun.area+". The fortress will rise again.";
+  document.getElementById("result-description").textContent=currentRun.riftDraft?"Rifts ended at wave "+currentRun.currentWave+". Your gems have been added to the wallet.":"Your expedition ended in area "+currentRun.area+". The fortress will rise again.";
   finalizeRun(false);document.getElementById("result-continue").textContent="RETURN TO LOBBY";document.getElementById("result-overlay").hidden=false;
 }
 function shouldTriggerCardDraft(wave){
