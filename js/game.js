@@ -807,7 +807,7 @@ function updateTowerButtons(){
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
     root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1","ballista-engineer":"assets/towers/ballista-engineer/ballista_engineer.png?v=ballista-engineer-1","rift-walker":"assets/towers/rift-walker/idle_01.png?v=rift-walker-hotbar-2",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-5",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
-      const rank=unit.rank||1,mutation=unit.mutation;const meta=currentRun?.riftDraft?'<small class="tower-unit-serial">'+(mutation?mutation.name.toUpperCase():"NO MUTATION")+' · RANK '+rank+'/3</small>':'<small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small>';
+      const rank=unit.rank||1,mutation=unit.mutation;const pips="●".repeat(rank)+"○".repeat(3-rank);const meta=currentRun?.riftDraft?'<small class="tower-unit-serial">'+(mutation?mutation.name.toUpperCase():"NO MUTATION")+' · '+pips+'</small>':'<small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small>';
       return '<button class="tower-button" title="'+(mutation?mutation.name+": "+mutation.upside+" / "+mutation.downside:"")+'" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span>'+meta+'<strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -2062,6 +2062,7 @@ function spawnEnemy(type,waveNumber){
 function trySoulKingdomRevival(){
   const trait=getRunTraitEffects();
   if(getCardEffect("phoenixRevive")>0&&!currentRun.phoenixReviveUsed){currentRun.phoenixReviveUsed=true;currentRun.castleHealth=Math.min(currentRun.maxCastleHealth,2);showBattleMessage("PHOENIX EMBER · TWO LIVES RESTORED");updateGameDisplay();return true;}
+  if(currentRun.riftDraft)return false;
   if(!trait.reviveOnce||currentRun.traitRevivalUsed)return false;
   currentRun.traitRevivalUsed=true;
   currentRun.castleHealth=Math.max(1,Math.ceil(currentRun.maxCastleHealth*.1));
@@ -2783,6 +2784,7 @@ function finalizeRun(victory){
     ["WAVES COMPLETED",Math.floor(stats.wavesCompleted||0).toLocaleString()],
     ["BOSSES DEFEATED",Math.floor(stats.bossesDefeated||0).toLocaleString()]
   ];
+  if(currentRun.riftDraft){rows.unshift(["HIGHEST WAVE REACHED",String(currentRun.currentWave)],["DRAFTED TOWERS",currentRun.riftDraft.roster.map(unit=>towerTypes[unit.towerId].name+" · RANK "+unit.rank).join(", ")||"NONE"],["MUTATIONS",currentRun.riftDraft.roster.map(unit=>unit.mutation?.name||"NONE").join(", ")||"NONE"]);}
   document.getElementById("result-stats").innerHTML=rows.map(([label,value])=>'<div class="result-stat-row"><span>'+label+'</span><strong>'+value+'</strong></div>').join("");
   document.getElementById("result-stats").hidden=true;
   document.getElementById("result-stats-toggle").textContent="VIEW RUN STATISTICS";
