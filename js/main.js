@@ -867,8 +867,17 @@
     byId("mode-stage-kicker").textContent = mode === "main" ? "STORY CAMPAIGN · ACT SELECT" : mode.toUpperCase() + " · ACT SELECT";
     byId("mode-stage-main-content").hidden = mode !== "main";
     byId("riftbound-raid-map").hidden = mode !== "raids";
-    byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids";
-    if (mode === "raids") {
+    byId("mode-coming-soon-content").hidden = mode === "main" || mode === "raids" || mode === "rifts";
+    byId("rift-draft-panel").hidden = mode !== "rifts";
+    if (mode === "rifts") {
+      byId("mode-stage-eyebrow").textContent = "ROGUELIKE SURVIVAL";
+      byId("mode-stage-title").textContent = "RIFT DRAFT";
+      byId("mode-stage-intro").textContent = "Draft your army from owned towers. Mutations and permanent run pressure make every attempt different.";
+      const commander = byId("rift-draft-commander");
+      if (commander) commander.value = window.riftboundCommanderId || "warden";
+      const best = window.getRiftboundRiftDraftBestWaves?.() || {};
+      if (byId("rift-draft-best-wave")) byId("rift-draft-best-wave").textContent = "BEST WAVE · " + (Number(best[commander?.value || "warden"]) || 0);
+    } else if (mode === "raids") {
       byId("mode-stage-eyebrow").textContent = "ENDGAME RAID";
       byId("mode-stage-title").textContent = "CHOOSE A RAID";
       byId("mode-stage-intro").textContent = "Select The Drowned Throne and choose one of its three raid acts.";
@@ -994,6 +1003,24 @@
   });
   modeScreen.querySelectorAll("[data-mode]").forEach(card => {
     card.addEventListener("click", () => openModeDetails(card.dataset.mode));
+  });
+  byId("rift-draft-commander").addEventListener("change", event => {
+    const best = window.getRiftboundRiftDraftBestWaves?.() || {};
+    byId("rift-draft-best-wave").textContent = "BEST WAVE · " + (Number(best[event.target.value]) || 0);
+  });
+  byId("rift-draft-start").addEventListener("click", () => {
+    if (window.isRiftboundRunActive?.() && !window.confirm("Starting Rift Draft will abandon your current expedition. Continue?")) return;
+    try {
+      const started = window.startRiftboundRiftDraftRun?.(byId("rift-draft-commander").value);
+      if (started !== true) { window.alert("Rift Draft could not start. Make sure you own at least one tower."); return; }
+      modeScreen.hidden = true; stopMenuMusic(); setMusicTrack("battle"); hideScreens();
+      gameScreen.hidden = false;
+      document.documentElement.classList.add("expedition-active"); document.body.classList.add("expedition-active");
+      initBattlefield();
+    } catch (error) {
+      console.error("Could not start Rift Draft:", error);
+      window.alert("Rift Draft could not start. Check the console for details.");
+    }
   });
   byId("mode-stage-back").addEventListener("click", showModePicker);
   byId("hub-back").addEventListener("click", returnToMenu);
