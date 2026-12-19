@@ -744,10 +744,12 @@ function openRiftDraftTowerOffer(){
  overlay.querySelector(".rift-draft-skip").addEventListener("click",()=>{if(currentRun.riftDraft.pickLocked)return;currentRun.gold+=RIFT_DRAFT_CONFIG.skipGold;currentRun.riftDraft.freeReroll=false;currentRun.riftDraft.draftResolvedForWave=currentRun.currentWave+1;closeRiftDraftOffer();updateGameDisplay();startWave();startGameLoop();});
  overlay.querySelector(".rift-draft-reroll").addEventListener("click",()=>{if(!currentRun.riftDraft.freeReroll)return;currentRun.riftDraft.freeReroll=false;closeRiftDraftOffer();openRiftDraftTowerOffer();});
 }
-window.startRiftboundRiftDraftRun=function(commanderId){
+window.canStartRiftDraft=function(){
  const owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[];
- const starter=owned.some(u=>{const tower=towerTypes[u.towerId];return tower&&!tower.economy&&!tower.summoner&&!tower.support&&tower.cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost;});
- if(!starter){window.alert("Rift Draft requires at least one owned combat tower costing 100 gold or less so your first draft can guarantee a starter pick.");return false;}
+ return owned.some(u=>{const tower=towerTypes[u.towerId];return tower&&!tower.economy&&!tower.summoner&&!tower.support&&tower.cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost;});
+};
+window.startRiftboundRiftDraftRun=function(commanderId){
+ if(!window.canStartRiftDraft()){window.alert("Rift Draft requires at least one owned combat tower costing 100 gold or less so your first draft can guarantee a starter pick.");return false;}
  const valid=["warden","arcanist","huntmaster","treasurer","pyromancer","necromancer"],commander=valid.includes(commanderId)?commanderId:(window.riftboundCommanderId||"warden");window.riftboundCommanderId=commander;
  if(!startNewRun(1,1,{allowEmptyTeam:true}))return false;
  currentRun.commanderId=commander;currentRun.story=false;currentRun.raid=null;currentRun.waveLimit=999999;currentRun.totalWaves=999999;currentRun.currentWave=0;currentRun.gold=RIFT_DRAFT_CONFIG.startingGold;currentRun.castleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.maxCastleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.towers=[];currentRun.cards=[];currentRun.riftDraft={roster:[],draftResolvedForWave:0,offerOpen:false,pickLocked:false,freeReroll:false,rewardsGranted:false,milestoneRewards:[],sellRefundPct:RIFT_DRAFT_CONFIG.sellRefundPct};selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;updateAreaLabels();updateGameDisplay();return true;
