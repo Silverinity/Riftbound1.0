@@ -871,7 +871,8 @@ function getTowerStats(t){
     const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,wavesClearedThisAct));
     const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
     const roster=currentRun.riftDraft?.roster.find(item=>item.uid===t.unitUid),mutation=roster?.mutation,rank=Math.max(1,roster?.rank||1);
-    const damage=(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)+support.damage)*(1+cardDamage)*(1+(mutation?.damage||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel);
+    let damage=(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)+support.damage)*(1+cardDamage)*(1+(mutation?.damage||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel);
+    if(["shadow-assassin","crossbowman","pyromancer","ballista-engineer","rift-walker"].includes(t.type))damage*=.8;
     const range=upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t))*(1+(mutation?.range||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel);
     const mutatedFireRate=fireRate*(1+(mutation?.speed||0));
     return {...base,damage,range,fireRate:mutatedFireRate,cooldown:1/mutatedFireRate};
@@ -907,6 +908,7 @@ function getTowerStats(t){
   damage+=currentRun.towerDamageBonus;
   // Global +20% damage buff for all offensive tower types.
   damage*=1.2;
+  if(["shadow-assassin","crossbowman","pyromancer","ballista-engineer","rift-walker"].includes(t.type))damage*=.8;
   return {...base,damage,range,fireRate,cooldown};
 }
 function environmentPalette(){
@@ -2203,7 +2205,7 @@ function updateTowers(dt){
           const radius=96,trait=window.getRiftboundUnitTraitEffects?.(t.unitUid,t.type)||{};
           currentRun.enemies.forEach(enemy=>{
             if(enemy.rewarded||enemy.health<=0||Math.hypot(enemy.x-t.x,enemy.y-t.y)>radius)return;
-            damageEnemy(enemy,34*(1+(trait.damage||0))*(1+(t.level-1)*.18)*getEnemyDamageMultiplier(enemy),true);
+            damageEnemy(enemy,34*.8*(1+(trait.damage||0))*(1+(t.level-1)*.18)*getEnemyDamageMultiplier(enemy),true);
             enemy.slowTimer=Math.max(enemy.slowTimer||0,1.1);enemy.slowFactor=Math.min(enemy.slowFactor||1,.82);
           });
           currentRun.abilityEffects.push({type:"unit-pulse",x:t.x,y:t.y,radius,life:.5,duration:.5,color:"#E6B66F"});
