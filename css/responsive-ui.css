@@ -246,3 +246,160 @@
     scroll-behavior:auto;
   }
 }
+
+
+/* TYPE READABILITY PASS
+   Small labels and supporting copy are raised without changing the layout
+   system or the fixed 960 x 540 battlefield coordinates. */
+#hub-screen:not([hidden]) .hub-eyebrow,
+#hub-screen:not([hidden]) .hub-side-label,
+#hub-screen:not([hidden]) .hub-sidebar-bottom,
+#hub-screen:not([hidden]) .hub-nav-button span,
+#hub-screen:not([hidden]) .hub-feature-kicker,
+#hub-screen:not([hidden]) .hub-overview-loadout .hub-slot-rarity,
+#hub-screen:not([hidden]) .hub-overview-loadout .hub-slot-name,
+#hub-screen:not([hidden]) #hub-party-count,
+#hub-screen:not([hidden]) .hub-return {
+  font-size:clamp(10px, .72vw + 8px, 12px)!important;
+}
+#hub-screen:not([hidden]) .hub-feature p,
+#hub-screen:not([hidden]) .hub-intro {
+  font-size:clamp(12px, .55vw + 10px, 15px)!important;
+  line-height:1.5;
+}
+#hub-screen:not([hidden]) .hub-overview-loadout .hub-empty-copy {
+  font-size:10px!important;
+}
+
+/* Trait Hall: restore readable labels in the compact viewport layout. */
+#hub-traits-view .trait-heading .prep-eyebrow,
+#hub-traits-view .trait-heading p:last-child,
+#hub-traits-view .trait-heading>span,
+#hub-traits-view .trait-stage-top,
+#hub-traits-view .tower-trait-selected small,
+#hub-traits-view .tower-trait-selected p,
+#hub-traits-view .trait-slot-filled em,
+#hub-traits-view .trait-empty-slot small,
+#hub-traits-view .trait-stage-actions span,
+#hub-traits-view .trait-roll-panel>.prep-eyebrow,
+#hub-traits-view .trait-roll-count span,
+#hub-traits-view .trait-roll-lock,
+#hub-traits-view .trait-pity-heading,
+#hub-traits-view .trait-pity-block small,
+#hub-traits-view .trait-roll-total {
+  font-size:clamp(9px, .45vw + 8px, 11px)!important;
+  line-height:1.4!important;
+}
+#hub-traits-view .trait-slot-filled strong,
+#hub-traits-view .trait-empty-slot strong {
+  font-size:clamp(12px, .5vw + 10px, 14px)!important;
+}
+
+/* Summoning: descriptions, odds labels and supporting information. */
+#hub-summoning-view .tower-page-heading .prep-eyebrow,
+#hub-summoning-view .tower-collection-count span,
+#hub-summoning-view .summon-banner-copy .prep-eyebrow,
+#hub-summoning-view .summon-odds span,
+#hub-summoning-view .summon-actions button small,
+#hub-summoning-view .summon-disclaimer,
+#hub-summoning-view .summon-auto-sell-trigger small,
+#hub-summoning-view .summon-auto-sell-trigger em,
+#hub-summoning-view .summon-pity span,
+#hub-summoning-view .summon-pity small {
+  font-size:clamp(9px, .45vw + 8px, 11px)!important;
+  line-height:1.4!important;
+}
+#hub-summoning-view .tower-page-heading p:last-child,
+#hub-summoning-view .summon-banner-copy>p:not(.prep-eyebrow) {
+  font-size:clamp(11px, .55vw + 9px, 13px)!important;
+  line-height:1.45!important;
+}
+
+/* Tower Index and tower identifiers. */
+#tower-inventory .tower-index-rarity,
+#tower-inventory .tower-index-id,
+#tower-inventory .tower-index-card>p,
+#tower-inventory .tower-index-tags span {
+  font-size:clamp(10px, .45vw + 9px, 12px)!important;
+  line-height:1.4!important;
+}
+#tower-inventory .tower-index-card h3 {
+  line-height:1.25;
+}
+#tower-options .tower-button .tower-unit-serial {
+  font-size:clamp(10px, .35vw + 9px, 11px)!important;
+}
+
+/* Other compact metadata and secondary copy across the menus and battle UI. */
+#mode-screen .mode-area-meta,
+#mode-screen .mode-route-kind,
+#mode-screen .mode-area-reward,
+#mode-screen .story-act-kicker,
+#mode-screen .story-act-boss,
+#mode-screen .story-act-reward,
+#game-screen .card-rarity,
+#game-screen .card-type,
+#game-screen .card-pick,
+#game-screen .act-reward-first-clear,
+#game-screen .act-reward-items small,
+#game-screen .battle-region span,
+#game-screen .wave-counter-heading small,
+#game-screen .tower-selection-title,
+#game-screen .gold-rate-display,
+#game-screen .progress-summary,
+#game-screen .panel-hint,
+#game-screen .tower-panel-heading small,
+#game-screen .tower-sell-summary,
+#game-screen .rift-draft-entry-note,
+#game-screen .rift-draft-rarity,
+#game-screen .rift-draft-role,
+#game-screen .rift-draft-card small,
+#game-screen .battle-loading-eyebrow,
+#game-screen .battle-loading-tip,
+#game-screen .battle-loading-first-load {
+  font-size:clamp(9px, .45vw + 8px, 11px)!important;
+  line-height:1.4!important;
+}
+#game-screen .reward-card p,
+#game-screen .destination-card p,
+#game-screen .rift-draft-entry-note {
+  font-size:clamp(12px, .5vw + 10px, 14px)!important;
+  line-height:1.5!important;
+}
+
+/* Use conventional lining, tabular numerals for values and identifiers.
+   This overrides display-font numerals without changing surrounding labels. */
+html body :is(
+  .tower-index-id,
+  .inventory-card-id,
+  .tower-unit-serial,
+  .team-slot-number,
+  .hub-empty-number,
+  #hub-party-count,
+  .tower-count,
+  .mode-area-number,
+  .mode-area-meta,
+  .wave-counter strong,
+  .resource strong,
+  .tower-collection-count strong,
+  .inventory-heading-count strong,
+  .summon-odds strong,
+  .wallet-currency strong,
+  .result-currency-reward,
+  .inventory-item-amount,
+  .trait-chance-label,
+  .trait-roll-total,
+  .skill-points strong,
+  .result-xp strong,
+  .result-stat-row strong,
+  .act-timer-row strong,
+  .act-reward-items strong,
+  .gold-rate-display,
+  .rift-draft-entry-stats strong,
+  .summon-pity strong
+) {
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+  letter-spacing:normal;
+}
