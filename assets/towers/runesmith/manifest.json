@@ -1,0 +1,27 @@
+{
+  "unit": "runesmith",
+  "role": "passive_support",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 8,
+      "frameWidth": 96,
+      "frameHeight": 112,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 48,
+        "y": 112
+      }
+    }
+  },
+  "format": "PNG RGBA",
+  "excluded": [
+    "attack",
+    "movement",
+    "death",
+    "projectile",
+    "standalone_vfx",
+    "background"
+  ]
+}
