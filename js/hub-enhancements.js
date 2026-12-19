@@ -44,10 +44,6 @@
     }
     const count=document.getElementById("hub-party-count");
     if(count)count.textContent=team.length+" / 6 EQUIPPED";
-    const status=document.getElementById("hub-expedition-status");
-    if(status)status.textContent=team.length===0
-      ?"NO TOWERS EQUIPPED · OPEN INVENTORY TO BUILD YOUR PARTY."
-      :team.length+" OF 6 TOWER SLOTS FILLED";
     const headerPortrait=document.getElementById("hub-commander-portrait");
     const homePortrait=document.getElementById("hub-home-commander-portrait");
     if(headerPortrait&&homePortrait){
