@@ -346,23 +346,24 @@
 #game-screen .wave-counter-heading small,
 #game-screen .tower-selection-title,
 #game-screen .gold-rate-display,
-#game-screen .progress-summary,
+#game-screen #progress-summary,
 #game-screen .panel-hint,
 #game-screen .tower-panel-heading small,
 #game-screen .tower-sell-summary,
-#game-screen .rift-draft-entry-note,
-#game-screen .rift-draft-rarity,
-#game-screen .rift-draft-role,
-#game-screen .rift-draft-card small,
-#game-screen .battle-loading-eyebrow,
-#game-screen .battle-loading-tip,
-#game-screen .battle-loading-first-load {
+#mode-screen .rift-draft-entry-note,
+#mode-screen .rift-draft-entry-stats span,
+#mode-screen .rift-draft-rarity,
+#mode-screen .rift-draft-role,
+#mode-screen .rift-draft-card small,
+#battle-loading-screen .battle-loading-eyebrow,
+#battle-loading-screen .battle-loading-tip,
+#battle-loading-screen .battle-loading-first-load {
   font-size:clamp(9px, .45vw + 8px, 11px)!important;
   line-height:1.4!important;
 }
 #game-screen .reward-card p,
 #game-screen .destination-card p,
-#game-screen .rift-draft-entry-note {
+#mode-screen .rift-draft-entry-note {
   font-size:clamp(12px, .5vw + 10px, 14px)!important;
   line-height:1.5!important;
 }
