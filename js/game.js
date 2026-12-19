@@ -2208,6 +2208,9 @@ function updateTowers(dt){
       return;
     }
     if(kind.support){
+      // Runesmith is a passive aura source only; its buff is applied by getUnitSupportBuffs().
+      // It must never enter an attack, target-selection, projectile or damage cycle.
+      if(t.type==="runesmith")return;
       if(t.type==="war-drummer"&&currentRun.waveActive){
         t.pulseTimer=(t.pulseTimer??5.5)-dt;
         if(t.pulseTimer<=0){
