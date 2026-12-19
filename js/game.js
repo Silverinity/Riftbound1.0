@@ -711,10 +711,10 @@ window.startRiftboundNewRun=startNewRun;
 
 function riftDraftMutation(towerId){const pool=towerTypes[towerId]?.economy?RIFT_DRAFT_CONFIG.economyMutations:RIFT_DRAFT_CONFIG.mutations,total=pool.reduce((n,m)=>n+m.weight,0);let roll=Math.random()*total;for(const m of pool){roll-=m.weight;if(roll<0)return {...m};}return {...pool[pool.length-1]};}
 function riftDraftOffer(){
- const owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[],catalogue=window.getRiftboundTowerCatalogue?.()||[],lookup=new Map(catalogue.map(t=>[t.id,t]));
- const pool=[...new Map(owned.filter(u=>towerTypes[u.towerId]&&lookup.has(u.towerId)).map(u=>[u.towerId,{...u,tower:lookup.get(u.towerId)}])).values()];
+ const wave=currentRun.currentWave+1,owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[],catalogue=window.getRiftboundTowerCatalogue?.()||[],lookup=new Map(catalogue.map(t=>[t.id,t]));
+ const pool=[...new Map(owned.filter(u=>towerTypes[u.towerId]&&lookup.has(u.towerId)&&(!towerTypes[u.towerId].economy||wave>=3)).map(u=>[u.towerId,{...u,tower:lookup.get(u.towerId)}])).values()];
  if(!pool.length)return [];
- const wave=currentRun.currentWave+1,weights=RIFT_DRAFT_CONFIG.rarityBands.find(b=>wave>=b.min&&wave<=b.max).weights,rarities=["MYTHIC","LEGENDARY","EPIC","RARE"],offer=[];
+ const weights=RIFT_DRAFT_CONFIG.rarityBands.find(b=>wave>=b.min&&wave<=b.max).weights,rarities=["MYTHIC","LEGENDARY","EPIC","RARE"],offer=[];
  if(wave===1){const guaranteed=pool.filter(u=>!towerTypes[u.towerId].economy&&!towerTypes[u.towerId].summoner&&!towerTypes[u.towerId].support&&towerTypes[u.towerId].cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost);if(guaranteed.length)offer.push(guaranteed[Math.floor(Math.random()*guaranteed.length)]);}
  while(offer.length<3){
   const remaining=pool.filter(u=>!offer.some(o=>o.towerId===u.towerId));if(!remaining.length)break;
@@ -745,7 +745,9 @@ function openRiftDraftTowerOffer(){
  overlay.querySelector(".rift-draft-reroll").addEventListener("click",()=>{if(!currentRun.riftDraft.freeReroll)return;currentRun.riftDraft.freeReroll=false;closeRiftDraftOffer();openRiftDraftTowerOffer();});
 }
 window.startRiftboundRiftDraftRun=function(commanderId){
- const owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[];if(!owned.some(u=>towerTypes[u.towerId])){window.alert("Obtain at least one tower before entering Rift Draft.");return false;}
+ const owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[];
+ const starter=owned.some(u=>{const tower=towerTypes[u.towerId];return tower&&!tower.economy&&!tower.summoner&&!tower.support&&tower.cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost;});
+ if(!starter){window.alert("Rift Draft requires at least one owned combat tower costing 100 gold or less so your first draft can guarantee a starter pick.");return false;}
  const valid=["warden","arcanist","huntmaster","treasurer","pyromancer","necromancer"],commander=valid.includes(commanderId)?commanderId:(window.riftboundCommanderId||"warden");window.riftboundCommanderId=commander;
  if(!startNewRun(1,1,{allowEmptyTeam:true}))return false;
  currentRun.commanderId=commander;currentRun.story=false;currentRun.raid=null;currentRun.waveLimit=999999;currentRun.totalWaves=999999;currentRun.currentWave=0;currentRun.gold=RIFT_DRAFT_CONFIG.startingGold;currentRun.castleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.maxCastleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.towers=[];currentRun.cards=[];currentRun.riftDraft={roster:[],draftResolvedForWave:0,offerOpen:false,pickLocked:false,freeReroll:false,rewardsGranted:false,milestoneRewards:[],sellRefundPct:RIFT_DRAFT_CONFIG.sellRefundPct};selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;updateAreaLabels();updateGameDisplay();return true;
