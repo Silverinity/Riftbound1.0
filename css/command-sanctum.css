@@ -1220,3 +1220,14 @@
     min-height:132px!important;
   }
 }
+
+
+/* Keep the overview itself in normal document flow at every breakpoint. */
+#hub-home-view{
+  overflow:visible!important;
+  overflow-y:visible!important;
+}
+#hub-home-view .hub-feature-grid{
+  overflow:visible!important;
+  overflow-y:visible!important;
+}
