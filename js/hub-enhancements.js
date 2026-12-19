@@ -46,7 +46,7 @@
       document.querySelector('.hub-nav-button[data-hub-view="inventory"]')?.click();
     });
     window.addEventListener("riftbound:loadout-updated",refreshLoadout);
-    window.addEventListener("riftbound:commander-profile-updated",refreshClaimable);
+    window.addEventListener("riftbound:commander-profile-updated",()=>{refreshLoadout();refreshClaimable();});
     window.addEventListener("riftbound:skill-points-updated",refreshClaimable);
     document.addEventListener("riftbound:hub-view",()=>{refreshLoadout();refreshClaimable();});
   }
