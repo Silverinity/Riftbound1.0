@@ -715,7 +715,7 @@ function riftDraftOffer(){
  const pool=[...new Map(owned.filter(u=>towerTypes[u.towerId]&&lookup.has(u.towerId)).map(u=>[u.towerId,{...u,tower:lookup.get(u.towerId)}])).values()];
  if(!pool.length)return [];
  const wave=currentRun.currentWave+1,weights=RIFT_DRAFT_CONFIG.rarityBands.find(b=>wave>=b.min&&wave<=b.max).weights,rarities=["MYTHIC","LEGENDARY","EPIC","RARE"],offer=[];
- if(wave===1){const guaranteed=pool.filter(u=>!towerTypes[u.towerId].economy&&!towerTypes[u.towerId].summoner&&!towerTypes[u.towerId].support&&towerTypes[u.towerId].cost<=100);if(guaranteed.length)offer.push(guaranteed[Math.floor(Math.random()*guaranteed.length)]);}
+ if(wave===1){const guaranteed=pool.filter(u=>!towerTypes[u.towerId].economy&&!towerTypes[u.towerId].summoner&&!towerTypes[u.towerId].support&&towerTypes[u.towerId].cost<=RIFT_DRAFT_CONFIG.firstOfferMaxCost);if(guaranteed.length)offer.push(guaranteed[Math.floor(Math.random()*guaranteed.length)]);}
  while(offer.length<3){
   const remaining=pool.filter(u=>!offer.some(o=>o.towerId===u.towerId));if(!remaining.length)break;
   const total=rarities.reduce((n,r)=>n+(weights[r]||0),0);let roll=Math.random()*total,desired=rarities[rarities.length-1];
@@ -729,7 +729,7 @@ function riftDraftOffer(){
 function closeRiftDraftOffer(){document.getElementById("rift-draft-offer")?.remove();if(currentRun?.riftDraft)currentRun.riftDraft.offerOpen=false;}
 function resolveRiftDraftPick(unit,replaceUid=null){
  const state=currentRun?.riftDraft;if(!state||state.pickLocked)return;state.pickLocked=true;const existing=state.roster.find(u=>u.towerId===unit.towerId);
- if(existing){if(existing.rank<3)existing.rank++;else currentRun.gold+=RIFT_DRAFT_CONFIG.skipGold;}
+ if(existing){if(existing.rank<RIFT_DRAFT_CONFIG.maxRank)existing.rank++;else currentRun.gold+=RIFT_DRAFT_CONFIG.skipGold;}
  else if(state.roster.length<RIFT_DRAFT_CONFIG.rosterCap)state.roster.push({uid:unit.uid,towerId:unit.towerId,rank:1,mutation:unit.mutation,evolved:!!unit.evolved});
  else if(replaceUid){const index=state.roster.findIndex(u=>u.uid===replaceUid);if(index>=0){const old=state.roster[index];currentRun.towers.filter(t=>t.unitUid===old.uid).forEach(t=>{currentRun.gold+=Math.floor(getTowerInvestment(t));clearTowerTraitVfx(t);});currentRun.towers=currentRun.towers.filter(t=>t.unitUid!==old.uid);if(selectedTowerUnitUid===old.uid){selectedTower=null;selectedTowerUnitUid=null;selectedTowerEntity=null;}state.roster.splice(index,1,{uid:unit.uid,towerId:unit.towerId,rank:1,mutation:unit.mutation,evolved:!!unit.evolved});}}
  state.draftResolvedForWave=currentRun.currentWave+1;state.freeReroll=false;state.pickLocked=false;closeRiftDraftOffer();updateGameDisplay();startWave();startGameLoop();
@@ -748,7 +748,7 @@ window.startRiftboundRiftDraftRun=function(commanderId){
  const owned=(window.getRiftboundTowerCollectionState?.()||{}).owned||[];if(!owned.some(u=>towerTypes[u.towerId])){window.alert("Obtain at least one tower before entering Rift Draft.");return false;}
  const valid=["warden","arcanist","huntmaster","treasurer","pyromancer","necromancer"],commander=valid.includes(commanderId)?commanderId:(window.riftboundCommanderId||"warden");window.riftboundCommanderId=commander;
  if(!startNewRun(1,1,{allowEmptyTeam:true}))return false;
- currentRun.commanderId=commander;currentRun.story=false;currentRun.raid=null;currentRun.waveLimit=999999;currentRun.totalWaves=999999;currentRun.currentWave=0;currentRun.gold=RIFT_DRAFT_CONFIG.startingGold;currentRun.castleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.maxCastleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.towers=[];currentRun.cards=[];currentRun.riftDraft={roster:[],draftResolvedForWave:0,offerOpen:false,pickLocked:false,freeReroll:false,rewardsGranted:false,milestoneRewards:[],sellRefundPct:.7};selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;updateAreaLabels();updateGameDisplay();return true;
+ currentRun.commanderId=commander;currentRun.story=false;currentRun.raid=null;currentRun.waveLimit=999999;currentRun.totalWaves=999999;currentRun.currentWave=0;currentRun.gold=RIFT_DRAFT_CONFIG.startingGold;currentRun.castleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.maxCastleHealth=RIFT_DRAFT_CONFIG.startingLives;currentRun.towers=[];currentRun.cards=[];currentRun.riftDraft={roster:[],draftResolvedForWave:0,offerOpen:false,pickLocked:false,freeReroll:false,rewardsGranted:false,milestoneRewards:[],sellRefundPct:RIFT_DRAFT_CONFIG.sellRefundPct};selectedTower=null;selectedTowerEntity=null;selectedTowerUnitUid=null;updateAreaLabels();updateGameDisplay();return true;
 };
 window.getRiftboundRiftDraftBestWaves=()=>{try{return JSON.parse(localStorage.getItem("riftbound-rift-draft-best-v1")||"{}");}catch{return {};};};
 window.devRiftDraftForceWave=wave=>{if(!currentRun?.riftDraft)return false;currentRun.currentWave=Math.max(0,Math.floor(Number(wave)||1)-1);currentRun.riftDraft.draftResolvedForWave=0;openRiftDraftTowerOffer();return true;};
@@ -814,7 +814,7 @@ function updateTowerButtons(){
   if(root.dataset.teamSignature!==signature){
     root.dataset.teamSignature=signature;
     root.innerHTML=fallback.map((unit,index)=>{const id=unit.towerId,t=towerTypes[id],artPath=({archer:"assets/towers/archer.png",arcane:"assets/towers/arcane.png",cannon:"assets/towers/cannon.png",crossbowman:"assets/towers/crossbowman/idle_01.png?v=crossbowman-hotbar-1","ballista-engineer":"assets/towers/ballista-engineer/ballista_engineer.png?v=ballista-engineer-1","rift-walker":"assets/towers/rift-walker/idle_01.png?v=rift-walker-hotbar-2",pyromancer:"assets/towers/pyromancer/pyromancer.png?v=pyromancer-tower-assets-5",bank:"assets/towers/bank/bank_preview.png?v=tower-art-5",skyscraper:"assets/towers/skyscraper/skyscraper_preview.png?v=tower-art-5","goblin-camp":"assets/towers/goblin-camp/goblin_camp_preview.png?v=goblin-camp-art-2","shadow-assassin":"assets/towers/shadow-assassin/frame_01.png?v=shadow-assassin-hotbar-1","vael-zhar":(window.getRiftboundUnitEvolution?.(unit.uid)?.evolved??unit.evolved)?"assets/towers/vael-zhar/vael_zhar_evolved.png?v=vael-zhar-hotbar-art-2":"assets/towers/vael-zhar/vael_zhar_unevolved.png?v=vael-zhar-hotbar-art-2"})[id],art=artPath?'<img src="'+artPath+'" alt="" loading="lazy">':'<span class="tower-hotbar-glyph">'+({ "shadow-assassin":"✦",crossbowman:"⌁",pyromancer:"♨","ballista-engineer":"➤","rift-walker":"◇",runesmith:"⌘","war-drummer":"◉" }[id]||"✦")+'</span>';
-      const rank=unit.rank||1,mutation=unit.mutation;const pips="●".repeat(rank)+"○".repeat(3-rank);const meta=currentRun?.riftDraft?'<small class="tower-unit-serial">'+(mutation?mutation.name.toUpperCase():"NO MUTATION")+' · '+pips+'</small>':'<small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small>';
+      const rank=unit.rank||1,mutation=unit.mutation;const pips="●".repeat(rank)+"○".repeat(RIFT_DRAFT_CONFIG.maxRank-rank);const meta=currentRun?.riftDraft?'<small class="tower-unit-serial">'+(mutation?mutation.name.toUpperCase():"NO MUTATION")+' · '+pips+'</small>':'<small class="tower-unit-serial">'+unit.uid.replace("unit-","UNIT #")+'</small>';
       return '<button class="tower-button" title="'+(mutation?mutation.name+": "+mutation.upside+" / "+mutation.downside:"")+'" data-tower="'+id+'" data-unit-uid="'+unit.uid+'"><span class="tower-hotkey">'+(index+1)+'</span><span class="tower-icon">'+art+'</span><span>'+t.name.toUpperCase()+'</span>'+meta+'<strong>'+t.cost.toLocaleString()+' G</strong><span class="tower-count" data-tower-count>0/'+getTowerLimit(id,unit.uid)+'</span><span class="tower-limit-label" data-tower-limit hidden>MAX PLACED</span></button>';
     }).join("");
   }
@@ -843,10 +843,10 @@ function getUnitSupportBuffs(t){
     const aura=towerTypes[source.type]?.supportAura;
     if(!aura||seenSupportUnits.has(source.unitUid))return;
     const mutation=source.riftMutation||currentRun.riftDraft?.roster.find(unit=>unit.uid===source.unitUid)?.mutation||{};
-    const radius=(towerTypes[source.type].range||0)*(1+(mutation.range||0)+Math.max(0,(source.riftRank||1)-1)*.05);
+    const radius=(towerTypes[source.type].range||0)*(1+(mutation.range||0)+Math.max(0,(source.riftRank||1)-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel);
     if(Math.hypot(source.x-t.x,source.y-t.y)<=radius){
       seenSupportUnits.add(source.unitUid);
-      const levelScale=(1+Math.max(0,(source.level||1)-1)*.12)*(1+Math.max(0,(source.riftRank||1)-1)*.10);
+      const levelScale=(1+Math.max(0,(source.level||1)-1)*.12)*(1+Math.max(0,(source.riftRank||1)-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel);
       const trait=window.getRiftboundUnitTraitEffects?.(source.unitUid,source.type)||{};
       buffs.damage+=(aura.damage||0)*levelScale*(1+(trait.damage||0))*(1+(mutation.damage||0));
       buffs.attackSpeed+=(aura.attackSpeed||0)*levelScale*(1+(trait.attackSpeed||0))*(1+(mutation.speed||0));
@@ -867,8 +867,8 @@ function getTowerStats(t){
     const veteran=Math.min(getCardEffect("veteranDamageCap"),getCardEffect("veteranDamagePerWave")*Math.min(10,wavesClearedThisAct));
     const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
     const roster=currentRun.riftDraft?.roster.find(item=>item.uid===t.unitUid),mutation=roster?.mutation,rank=Math.max(1,roster?.rank||1);
-    const damage=(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)+support.damage)*(1+cardDamage)*(1+(mutation?.damage||0)+(rank-1)*.10);
-    const range=upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t))*(1+(mutation?.range||0)+(rank-1)*.05);
+    const damage=(evolved?52:15)*1.2*(1+(u.damage||0)*.3)*(1+(trait.damage||0)+support.damage)*(1+cardDamage)*(1+(mutation?.damage||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel);
+    const range=upgradedRange*(1+(trait.range||0))*(1+getCardEffect("rangePct",t))*(1+(mutation?.range||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel);
     const mutatedFireRate=fireRate*(1+(mutation?.speed||0));
     return {...base,damage,range,fireRate:mutatedFireRate,cooldown:1/mutatedFireRate};
   }
@@ -896,7 +896,7 @@ function getTowerStats(t){
   const cardDamage=Math.min(.25,getCardEffect("damagePct",t)+(currentRun.castleHealth<=1?getCardEffect("lastStandDamage",t):0)+veteran);
   damage*=1+cardDamage;
   range*=1+getCardEffect("rangePct",t);
-  if(currentRun.riftDraft){const roster=currentRun.riftDraft.roster.find(item=>item.uid===t.unitUid);const mutation=roster?.mutation;if(mutation){const rank=Math.max(1,roster.rank||1);damage*=1+(mutation.damage||0)+(rank-1)*.10;range*=1+(mutation.range||0)+(rank-1)*.05;fireRate*=1+(mutation.speed||0);}}
+  if(currentRun.riftDraft){const roster=currentRun.riftDraft.roster.find(item=>item.uid===t.unitUid);const mutation=roster?.mutation;if(mutation){const rank=Math.max(1,roster.rank||1);damage*=1+(mutation.damage||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankDamagePerLevel;range*=1+(mutation.range||0)+(rank-1)*RIFT_DRAFT_CONFIG.rankRangePerLevel;fireRate*=1+(mutation.speed||0);}}
   fireRate*=1+getCardEffect("attackSpeedPct",t);
   cooldown=1/fireRate;
   fireRate=1/cooldown;
@@ -1986,7 +1986,7 @@ function getPathPosition(progress,branch){
   return points[points.length-1];
 }
 function createWaveQueue(wave){
-  if(currentRun?.riftDraft){if(wave%RIFT_DRAFT_CONFIG.bossEvery===0)return [RIFT_DRAFT_CONFIG.bosses[(Math.floor(wave/RIFT_DRAFT_CONFIG.bossEvery)-1)%RIFT_DRAFT_CONFIG.bosses.length]];const pool=RIFT_DRAFT_CONFIG.enemyPools.find(group=>wave>=group.min&&wave<=group.max)?.types||RIFT_DRAFT_CONFIG.enemyPools[RIFT_DRAFT_CONFIG.enemyPools.length-1].types;const count=7+Math.floor(wave*.8)+Math.floor((wave-1)/3)*RIFT_DRAFT_CONFIG.enemiesPerThreeWaves;return Array.from({length:count},(_,index)=>pool[(index+wave)%pool.length]);}
+  if(currentRun?.riftDraft){if(wave%RIFT_DRAFT_CONFIG.bossEvery===0)return [RIFT_DRAFT_CONFIG.bosses[(Math.floor(wave/RIFT_DRAFT_CONFIG.bossEvery)-1)%RIFT_DRAFT_CONFIG.bosses.length]];const pool=RIFT_DRAFT_CONFIG.enemyPools.find(group=>wave>=group.min&&wave<=group.max)?.types||RIFT_DRAFT_CONFIG.enemyPools[RIFT_DRAFT_CONFIG.enemyPools.length-1].types;const count=RIFT_DRAFT_CONFIG.baseEnemiesPerWave+Math.floor(wave*RIFT_DRAFT_CONFIG.enemyGrowthPerWave)+Math.floor((wave-1)/3)*RIFT_DRAFT_CONFIG.enemiesPerThreeWaves;return Array.from({length:count},(_,index)=>pool[(index+wave)%pool.length]);}
   if(currentRun?.raid){if(wave===currentRun.raid.waves)return [currentRun.raid.boss];const baseCount=6+Math.floor(wave*1.35+currentRun.raid.stage*2),count=Math.max(1,Math.floor(baseCount*.9)),q=[];for(let i=0;i<count;i++){if(currentRun.raid.stage===1)q.push(i%3===0?"briar-stalker":i%4===0?"riftwing":"riftling");else if(currentRun.raid.stage===2)q.push(i%3===0?"cinder-revenant":i%3===1?"brute":"goblin");else q.push(i%3===0?"glacier-wraith":i%3===1?"riftwing":"goblin");}return q;}
   if(currentRun?.story&&wave===currentRun.waveLimit)return [currentRun.actBoss?.id||"riftbound-knight"];
   const totalWave=(currentRun.area-1)*45+((currentRun.storyAct||1)-1)*15+wave;
@@ -2058,7 +2058,7 @@ function spawnEnemy(type,waveNumber){
   const damageScale=(currentRun.raid?raidScale*.65*Math.pow(1.045,waveNumber-1):(1+(currentRun.area-1)*.12)*actScale*Math.pow(1.035,waveNumber-1))*openingDifficultyScale;
   const curseSpeed=currentRun.riftDraft?Math.max(0,...currentRun.riftDraft.roster.map(unit=>unit.mutation?.enemySpeed||0)):0;
   const speedScale=(currentRun.riftDraft?1:1+(currentRun.raid?currentRun.raid.stage*.006:0)+progression*.001)*(1+getCardEffect("enemySpeedPct"))*(1+curseSpeed);
-  let health=d.health*healthScale*(d.boss?1.12:1);
+  let health=d.health*healthScale*(d.boss?(currentRun.riftDraft?RIFT_DRAFT_CONFIG.bossHpMultiplier:1.12):1);
   const trait=typeof window.getRiftboundTraitEffects==="function"?getRunTraitEffects():{};
   const pathBranch=currentRun.story&&currentRun.area===4?(Math.random()<.5?"upper":"lower"):undefined;
   const spawnPoint=getPathPoints(pathBranch)[0];
@@ -2702,7 +2702,7 @@ function checkWaveCompletion(){
     currentRun._lastCountedWave=currentRun.currentWave;currentRun.stats.wavesCompleted++;
 
   }
-  if(currentRun.riftDraft){currentRun.waveActive=false;currentRun.waveIntervalTimer=0;if(currentRun.currentWave%10===0){currentRun.riftDraft.milestoneRewards=currentRun.riftDraft.milestoneRewards||[];if(!currentRun.riftDraft.milestoneRewards.includes(currentRun.currentWave)){currentRun.riftDraft.milestoneRewards.push(currentRun.currentWave);const granted=window.devRiftboundGrantTraitRolls?.(1);showBattleMessage(granted!==undefined?"RIFT MILESTONE · +1 TRAIT REROLL":"RIFT MILESTONE REACHED");}}if(currentRun.currentWave%RIFT_DRAFT_CONFIG.bossEvery===0){currentRun.riftDraft.freeReroll=true;currentRun.pendingCardSelection=true;showCardSelection();window.setTimeout(()=>{if(currentRun?.pendingCardSelection)persistRunCheckpoint("reward");},0);return;}updateGameDisplay();startWave();return;}
+  if(currentRun.riftDraft){currentRun.waveActive=false;currentRun.waveIntervalTimer=0;if(RIFT_DRAFT_CONFIG.traitRerollMilestones.includes(currentRun.currentWave)){currentRun.riftDraft.milestoneRewards=currentRun.riftDraft.milestoneRewards||[];if(!currentRun.riftDraft.milestoneRewards.includes(currentRun.currentWave)){currentRun.riftDraft.milestoneRewards.push(currentRun.currentWave);const granted=window.devRiftboundGrantTraitRolls?.(1);showBattleMessage(granted!==undefined?"RIFT MILESTONE · +1 TRAIT REROLL":"RIFT MILESTONE REACHED");}}if(currentRun.currentWave%RIFT_DRAFT_CONFIG.bossEvery===0){currentRun.riftDraft.freeReroll=true;currentRun.pendingCardSelection=true;showCardSelection();window.setTimeout(()=>{if(currentRun?.pendingCardSelection)persistRunCheckpoint("reward");},0);return;}updateGameDisplay();startWave();return;}
   if(currentRun.raid){
     if(currentRun.currentWave>=currentRun.waveLimit){
       const completedRun=currentRun;
@@ -3280,7 +3280,7 @@ function getTowerInvestment(t){
 function sellSelectedTower(){
   const t=selectedTowerEntity;if(!t||!currentRun)return;
   const index=currentRun.towers.indexOf(t);if(index<0)return;
-  const refund=Math.floor(getTowerInvestment(t)*(currentRun.riftDraft?.sellAtFullRefund?1:(currentRun.riftDraft?.sellRefundPct??.7)+getCardEffect("sellRefundPct")));
+  const refund=Math.floor(getTowerInvestment(t)*(currentRun.riftDraft?.sellAtFullRefund?1:(currentRun.riftDraft?.sellRefundPct??RIFT_DRAFT_CONFIG.sellRefundPct)+getCardEffect("sellRefundPct")));
   awardBattleGold(refund);
   clearTowerTraitVfx(t);currentRun.towers.splice(index,1);
   selectedTowerEntity=null;selectedTower=null;
