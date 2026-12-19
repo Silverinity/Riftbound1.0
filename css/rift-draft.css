@@ -38,3 +38,6 @@
 .rift-draft-card .rift-draft-upside{color:#8fdaa7;}
 .rift-draft-card .rift-draft-downside{color:#e58e94;}
 @media(max-width:680px){.rift-draft-card-icon{width:52px;height:52px;}}
+
+/* Rift Draft uses the existing roster button but makes its mutation/rank line visible. */
+#tower-options .tower-button .tower-unit-serial{display:block!important;max-width:100%;overflow:hidden;color:#c6a9df;font-size:9px;font-weight:800;line-height:1.25;letter-spacing:.35px;text-overflow:ellipsis;white-space:nowrap;}
