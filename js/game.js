@@ -1363,15 +1363,6 @@ function drawTowers(){
        if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(t.x,t.y,s.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.12)":"rgba(185,154,232,.06)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.75)":"rgba(185,154,232,.2)";ctx.lineWidth=selected?2:1;ctx.stroke();}
        drawVaelZhar(t,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;
      }
-    if(t.type==="rift-walker"){drawRiftWalker(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
-     if(t.type==="shadow-assassin"){drawShadowAssassin(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
-    if(t.type==="rift-walker"){
-      const stats=getTowerStats(t),anim=t.riftWalkerAnimation;
-      if(anim){anim.elapsed+=dt;if(!anim.fired&&anim.elapsed>=.57){anim.fired=true;const target=anim.target;if(target&&currentRun.enemies.includes(target)&&target.health>0){triggerTowerTraitAttackVfx(t,target);damageEnemy(target,stats.damage*(anim.damageMultiplier||1)*getEnemyDamageMultiplier(target),true);target.slowTimer=Math.max(target.slowTimer||0,.8);target.slowFactor=Math.min(target.slowFactor||1,.72);currentRun.vfxParticles=currentRun.vfxParticles||[];currentRun.vfxParticles.push({x:target.x,y:target.y-4,vx:0,vy:0,life:.4,maxLife:.4,size:1,color:"#6DE5E5",spriteType:"rift-walker-impact"});currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:38,life:.32,duration:.32,color:"#6DE5E5"});}}if(anim.elapsed>=.94)t.riftWalkerAnimation=null;if(t.riftWalkerAnimation)return;}
-      t.cooldown=Math.max(0,(t.cooldown||0)-dt);if(!currentRun.waveActive||t.cooldown>0)return;
-      const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress)[0];if(!target)return;
-      t.riftWalkerAnimation={elapsed:0,target,targetX:target.x,targetY:target.y,fired:false,damageMultiplier:nextTowerAttackMultiplier()};t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);return;
-    }
     if(t.type==="crossbowman"){drawCrossbowman(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="ballista-engineer"){drawBallistaEngineer(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
     if(t.type==="pyromancer"){drawPyromancer(t,selected,traitInfo);drawTowerTraitOverlayVfx(t,traitInfo);return;}
@@ -2152,6 +2143,34 @@ function updateTowers(dt){
           t.pulseTimer=Math.max(4.5,6.5-(t.level-1)*.45);
         }
       }
+      return;
+    }
+    if(t.type==="rift-walker"){
+      const stats=getTowerStats(t),anim=t.riftWalkerAnimation;
+      if(anim){
+        anim.elapsed+=dt;
+        if(!anim.fired&&anim.elapsed>=.57){
+          anim.fired=true;
+          const target=anim.target;
+          if(target&&currentRun.enemies.includes(target)&&target.health>0){
+            triggerTowerTraitAttackVfx(t,target);
+            damageEnemy(target,stats.damage*(anim.damageMultiplier||1)*getEnemyDamageMultiplier(target),true);
+            target.slowTimer=Math.max(target.slowTimer||0,.8);
+            target.slowFactor=Math.min(target.slowFactor||1,.72);
+            currentRun.vfxParticles=currentRun.vfxParticles||[];
+            currentRun.vfxParticles.push({x:target.x,y:target.y-4,vx:0,vy:0,life:.4,maxLife:.4,size:1,color:"#6DE5E5",spriteType:"rift-walker-impact"});
+            currentRun.abilityEffects.push({type:"unit-pulse",x:target.x,y:target.y,radius:38,life:.32,duration:.32,color:"#6DE5E5"});
+          }
+        }
+        if(anim.elapsed>=.94)t.riftWalkerAnimation=null;
+        if(t.riftWalkerAnimation)return;
+      }
+      t.cooldown=Math.max(0,(t.cooldown||0)-dt);
+      if(!currentRun.waveActive||t.cooldown>0)return;
+      const target=currentRun.enemies.filter(e=>!e.rewarded&&e.health>0&&Math.hypot(e.x-t.x,e.y-t.y)<=stats.range).sort((a,b)=>b.progress-a.progress)[0];
+      if(!target)return;
+      t.riftWalkerAnimation={elapsed:0,target,targetX:target.x,targetY:target.y,fired:false,damageMultiplier:nextTowerAttackMultiplier()};
+      t.cooldown=stats.cooldown*(currentRun.bastionTimer>0?.8:1);
       return;
     }
     if(t.type==="crossbowman"){
@@ -3138,9 +3157,9 @@ function handleBattlefieldClick(e){
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     // Tight selection bounds: keep clicks close to the visible tower sprite.
-    const horizontalHalf=t.type==="pyromancer"?22:t.type==="ballista-engineer"?25:34;
-    const topOffset=t.type==="pyromancer"?-68:t.type==="ballista-engineer"?-62:-76;
-    const bottomOffset=t.type==="pyromancer"?8:12;
+    const horizontalHalf=t.type==="rift-walker"?19:t.type==="pyromancer"?22:t.type==="ballista-engineer"?25:34;
+    const topOffset=t.type==="rift-walker"?-48:t.type==="pyromancer"?-68:t.type==="ballista-engineer"?-62:-76;
+    const bottomOffset=t.type==="rift-walker"?6:t.type==="pyromancer"?8:12;
     const dx=Math.max(Math.abs(p.x-t.x)-horizontalHalf,0);
     const dy=Math.max((t.y+topOffset)-p.y,0,p.y-(t.y+bottomOffset));
     return {tower:t,distance:Math.hypot(dx,dy)};
