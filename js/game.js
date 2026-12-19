@@ -86,7 +86,7 @@ function drawTowerTraitOverlayVfx(t,trait){if(getSettings().disableTraitEffects)
  else if(trait.id==="rift-ascendant"){ctx.fillStyle=c.highlight;ctx.fillRect(x-38,y-84,1,88);ctx.fillRect(x+37,y-84,1,88);if(s.attackLine>0&&s.attackTarget)drawPixelSegment(x,y-34,s.attackTarget.x,s.attackTarget.y,c.highlight,1);}
  else if(trait.id==="titans-dominion"){const bob=Math.round(Math.sin(s.elapsed*2)*2);ctx.fillStyle="#80602D";ctx.fillRect(x-27,y-64+bob,6,6);ctx.fillRect(x+21,y-64-bob,6,6);ctx.fillStyle=c.highlight;ctx.fillRect(x-26,y-63+bob,2,2);ctx.fillRect(x+22,y-63-bob,2,2);if(s.stamp>0){ctx.fillStyle=c.color;ctx.fillRect(x-9,y+8,18,1);ctx.fillRect(x-9,y+8,1,5);ctx.fillRect(x+8,y+8,1,5);ctx.fillRect(x-12,y+13,2,2);ctx.fillRect(x+10,y+14,2,2);}}
  else if(trait.id==="chronoheart"){const hy=y-101-Math.round((Math.sin(s.elapsed*4)+1)*.5*2);ctx.fillStyle=c.color;ctx.fillRect(x-5,hy,4,3);ctx.fillRect(x+2,hy,4,3);ctx.fillRect(x-8,hy+3,17,4);ctx.fillRect(x-6,hy+7,13,3);ctx.fillRect(x-3,hy+10,7,2);ctx.fillStyle=c.highlight;ctx.fillRect(x-1,hy+3,3,3);ctx.fillRect(x-1,hy+9,2,2);const speed=s.chronoBoost>0?5.8:2.2;for(let i=0;i<3;i++){const a=s.elapsed*speed+i*Math.PI*2/3;ctx.fillStyle=c.color;ctx.fillRect(Math.round(x+Math.cos(a)*19),Math.round(y-91+Math.sin(a)*5),2,2);}if(s.afterimage>0){ctx.globalAlpha=.55;ctx.fillStyle=c.highlight;ctx.fillRect(x-40,y-77,2,30);}}
- towerTraitVfxParticles.forEach(p=>{if(p.tower!==t)return;ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.maxLife));ctx.fillStyle=p.color;if(p.kind==="shard"){ctx.fillRect(p.x,p.y,2,4);ctx.fillRect(p.x+1,p.y-1,2,2);}else if(p.kind==="income"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillStyle="#FFF4B0";ctx.fillRect(p.x+1,p.y+1,1,1);if(p.progress<.9){ctx.globalAlpha=1-p.progress;ctx.font="8px monospace";ctx.fillText("+"+p.value+"G",p.x-10,p.y-5);}}else if(p.kind==="twinkle"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillRect(p.x-1,p.y+1,1,1);}else if(p.kind==="spark"){ctx.fillRect(p.x,p.y,2,2);ctx.fillRect(p.x+2,p.y-1,1,1);}else ctx.fillRect(p.x,p.y,p.size,p.size);});
+ towerTraitVfxParticles.forEach(p=>{if(p.tower!==t)return;ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.maxLife));ctx.fillStyle=p.color;if(p.kind==="shard"){ctx.fillRect(p.x,p.y,2,4);ctx.fillRect(p.x+1,p.y-1,2,2);}else if(p.kind==="income"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillStyle="#FFF4B0";ctx.fillRect(p.x+1,p.y+1,1,1);if(p.progress<.9){ctx.globalAlpha=1-p.progress;ctx.font="8px Arial,Helvetica,sans-serif";ctx.fillText("+"+p.value+"G",p.x-10,p.y-5);}}else if(p.kind==="twinkle"){ctx.fillRect(p.x,p.y,p.size,p.size);ctx.fillRect(p.x-1,p.y+1,1,1);}else if(p.kind==="spark"){ctx.fillRect(p.x,p.y,2,2);ctx.fillRect(p.x+2,p.y-1,1,1);}else ctx.fillRect(p.x,p.y,p.size,p.size);});
  ctx.globalAlpha=1;drawTraitColorblindMark(t,c);ctx.restore();}
 
 const canvas = document.getElementById("battlefield");
@@ -1270,7 +1270,7 @@ function drawCastle(){
     }
     ctx.restore();
   }
-  ctx.font=canvasFont(10,"Pixelify Sans");ctx.textAlign="center";ctx.lineWidth=3;
+  ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.lineWidth=3;
   ctx.strokeStyle="#100B16";ctx.strokeText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.fillStyle="#FFF";ctx.fillText("FORTRESS  "+Math.ceil(currentRun.castleHealth)+" / "+currentRun.maxCastleHealth,898,190);
   ctx.textAlign="left";
@@ -1302,7 +1302,7 @@ function drawSpecialTower(t,selected){
     ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x,y+8,27,7,0,0,Math.PI*2);ctx.fill();
   }
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
-  if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Pixelify Sans");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
+  if(level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(level-1),x+34,y-66);}
   ctx.restore();
 }
 function drawShadowAssassin(t,selected,traitInfo){
@@ -1332,7 +1332,7 @@ function drawShadowAssassin(t,selected,traitInfo){
   drawTowerTraitSpriteOutline(t,traitInfo,sheet,frame*96,0,96,112,x-38,y-74,76,88);
   ctx.drawImage(sheet,frame*96,0,96,112,x-38,y-74,76,88);
   if(selected){ctx.strokeStyle="#F0D58A";ctx.lineWidth=2;ctx.strokeRect(x-43,y-80,86,92);}
-  if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Pixelify Sans");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
+  if(t.level>1){ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";ctx.fillText("+"+(t.level-1),x+30,y-78);}
   ctx.restore();
 }
 function drawNewUnitModel(t,selected){
@@ -1478,7 +1478,7 @@ function drawTowers(){
     }
     drawTowerTraitOverlayVfx(t,traitInfo);
     if(t.level>1){
-      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Pixelify Sans");ctx.textAlign="center";
+      ctx.fillStyle="#F0D58A";ctx.font=canvasFont(11,"Arial");ctx.textAlign="center";
       ctx.fillText("+"+(t.level-1),t.x+30,t.y-78);ctx.textAlign="left";
     }
   });
@@ -1551,7 +1551,7 @@ function drawEnemies(){
       ctx.drawImage(huntmasterPassiveCueImage,e.x-w/2-15,barY-5,16,16);
       ctx.restore();
     }
-    ctx.font=canvasFont(10,"Pixelify Sans");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
+    ctx.font=canvasFont(10,"Arial");ctx.textAlign="center";ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#100B16";ctx.lineWidth=3;
     const hp=Math.max(0,Math.ceil(e.health))+"/"+Math.ceil(e.maxHealth);ctx.strokeText(hp,e.x,barY-3);ctx.fillText(hp,e.x,barY-3);
     if(e.isBoss){ctx.font=canvasFont(11,"Pixelify Sans");ctx.fillStyle="#F0D58A";ctx.fillText((e.name||t.name).toUpperCase(),e.x,e.y-size-26);ctx.strokeStyle="rgba(240,213,138,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,size+5,0,Math.PI*2);ctx.stroke();}
   });
@@ -1921,7 +1921,7 @@ function drawCommanderEffects(){
         ctx.beginPath();ctx.ellipse(0,0,4,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
         ctx.restore();
       }
-      ctx.globalAlpha=fade;ctx.textAlign="center";ctx.font=canvasFont(21,"Georgia");ctx.fillStyle="#FFF1B9";ctx.shadowColor="#E7A83C";ctx.shadowBlur=16;
+      ctx.globalAlpha=fade;ctx.textAlign="center";ctx.font=canvasFont(21,"Arial");ctx.fillStyle="#FFF1B9";ctx.shadowColor="#E7A83C";ctx.shadowBlur=16;
       ctx.fillText("+"+(125+(currentRun.skillBonuses?.abilityGold||0))+" GOLD",x,y-55-progress*18);
 
     }else if(effect.type==="inferno"){
