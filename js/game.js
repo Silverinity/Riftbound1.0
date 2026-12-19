@@ -1388,7 +1388,7 @@ function drawPyromancer(t,selected,traitInfo){
  const fps=attacking?pyromancerTowerAnimation.attackFps:pyromancerTowerAnimation.idleFps;
  const frame=attacking?Math.min(frames.length-1,Math.floor(anim.elapsed*fps)):Math.floor(performance.now()/1000*fps)%frames.length;
  const sprite=frames[frame]||frames[0],maxWidth=76,maxHeight=88;
- if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.pyromancer.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(240,126,55,.10)":"rgba(240,126,55,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(255,174,105,.75)":"rgba(240,126,55,.2)";ctx.lineWidth=1;ctx.stroke();}
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,getTowerStats(t).range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(240,126,55,.10)":"rgba(240,126,55,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(255,174,105,.75)":"rgba(240,126,55,.2)";ctx.lineWidth=1;ctx.stroke();}
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+7,22,7,0,0,Math.PI*2);ctx.fill();
  if(sprite?.complete&&sprite.naturalWidth>0){
    const scale=Math.min(maxWidth/sprite.naturalWidth,maxHeight/sprite.naturalHeight);
@@ -1406,7 +1406,7 @@ function drawBallistaEngineer(t,selected,traitInfo){
  const frames=attacking?ballistaEngineerAnimation.attack:ballistaEngineerAnimation.idle,fps=attacking?ballistaEngineerAnimation.attackFps:ballistaEngineerAnimation.idleFps;
  const frame=attacking?Math.min(frames.length-1,Math.floor(anim.elapsed*fps)):Math.floor(performance.now()/1000*fps)%frames.length;
  const sprite=frames[frame]||frames[0],w=76,h=88,dx=x-w/2,dy=y+6-h;
- if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes["ballista-engineer"].range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(153,177,145,.11)":"rgba(153,177,145,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(191,216,173,.76)":"rgba(153,177,145,.2)";ctx.lineWidth=1;ctx.stroke();}
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,getTowerStats(t).range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(153,177,145,.11)":"rgba(153,177,145,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(191,216,173,.76)":"rgba(153,177,145,.2)";ctx.lineWidth=1;ctx.stroke();}
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+7,23,7,0,0,Math.PI*2);ctx.fill();
  if(sprite?.complete&&sprite.naturalWidth>0){drawTowerTraitSpriteOutline(t,traitInfo,sprite,0,0,sprite.naturalWidth,sprite.naturalHeight,dx,dy,w,h);ctx.drawImage(sprite,dx,dy,w,h);}
  else if(ballistaEngineerArt.complete&&ballistaEngineerArt.naturalWidth>0){const scale=Math.min(w/ballistaEngineerArt.naturalWidth,h/ballistaEngineerArt.naturalHeight),aw=ballistaEngineerArt.naturalWidth*scale,ah=ballistaEngineerArt.naturalHeight*scale;ctx.drawImage(ballistaEngineerArt,Math.round(x-aw/2),Math.round(y+6-ah),Math.round(aw),Math.round(ah));}
@@ -1415,7 +1415,7 @@ function drawBallistaEngineer(t,selected,traitInfo){
 }
 function drawCrossbowman(t,selected,traitInfo){
  const x=Math.round(t.x),y=Math.round(t.y),anim=t.crossbowmanAnimation,attacking=anim?.mode==="attack";
- if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,towerTypes.crossbowman.range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
+ if(getSettings().towerRanges||selected){ctx.beginPath();ctx.arc(x,y,getTowerStats(t).range,0,Math.PI*2);ctx.fillStyle=selected?"rgba(185,154,232,.10)":"rgba(185,154,232,.035)";ctx.fill();ctx.strokeStyle=selected?"rgba(220,195,255,.72)":"rgba(185,154,232,.18)";ctx.lineWidth=1;ctx.stroke();}
  const spriteWidth=52,spriteHeight=70,spriteX=x-spriteWidth/2,spriteY=y-spriteHeight;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,y+7,19,6,0,0,Math.PI*2);ctx.fill();
  const frames=attacking?crossbowmanAnimation.attack:crossbowmanAnimation.idle;
