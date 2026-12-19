@@ -1027,8 +1027,10 @@
   });
   byId("mode-stage-back").addEventListener("click", showModePicker);
   byId("hub-back").addEventListener("click", returnToMenu);
-  document.querySelectorAll("[data-hub-view]").forEach(button => {
-    button.addEventListener("click", () => showHubView(button.dataset.hubView));
+  document.addEventListener("click", event => {
+    const button = event.target.closest?.("[data-hub-view]");
+    if (!button || !hubScreen || hubScreen.hidden) return;
+    showHubView(button.dataset.hubView);
   });
   byId("hub-play").addEventListener("click", openModeSelector);
   byId("tower-options")?.addEventListener("click", event => {
