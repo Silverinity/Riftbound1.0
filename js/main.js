@@ -1012,17 +1012,17 @@
     byId("rift-draft-best-wave").textContent = "BEST WAVE · " + (Number(best[event.target.value]) || 0);
   });
   byId("rift-draft-start").addEventListener("click", () => {
-    if (window.isRiftboundRunActive?.() && !window.confirm("Starting Rift Draft will abandon your current expedition. Continue?")) return;
+    if (window.isRiftboundRunActive?.() && !window.confirm("Starting Rifts will abandon your current expedition. Continue?")) return;
     try {
       const started = window.startRiftboundRiftDraftRun?.(byId("rift-draft-commander").value);
-      if (started !== true) { window.alert("Rift Draft could not start. Make sure you own at least one tower."); return; }
+      if (started !== true) { window.alert("Rifts could not start. Make sure you own at least one tower."); return; }
       modeScreen.hidden = true; stopMenuMusic(); setMusicTrack("battle"); hideScreens();
       gameScreen.hidden = false;
       document.documentElement.classList.add("expedition-active"); document.body.classList.add("expedition-active");
       initBattlefield();
     } catch (error) {
-      console.error("Could not start Rift Draft:", error);
-      window.alert("Rift Draft could not start. Check the console for details.");
+      console.error("Could not start Rifts:", error);
+      window.alert("Rifts could not start. Check the console for details.");
     }
   });
   byId("mode-stage-back").addEventListener("click", showModePicker);
