@@ -404,3 +404,20 @@ html body :is(
   font-feature-settings:"tnum" 1,"lnum" 1!important;
   letter-spacing:normal;
 }
+
+/* Commander selection: show all six commanders as three columns on desktop. */
+#hub-commanders-view .commander-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+@media(max-width:760px){
+  #hub-commanders-view .commander-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:520px){
+  #hub-commanders-view .commander-grid{
+    grid-template-columns:1fr;
+  }
+}
