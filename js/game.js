@@ -3233,7 +3233,7 @@ function handleBattlefieldClick(e){
   // than the old oversized rectangle. Other towers retain the existing target area.
   const touchMode=window.matchMedia("(pointer: coarse)").matches;
   const rect=canvas.getBoundingClientRect();
-  const touchPadding=touchMode&&rect.width?8*canvas.width/rect.width:0;
+  const touchPadding=touchMode&&rect.width?5*canvas.width/rect.width:0;
   const hit=[...currentRun.towers].map(t=>{
     if(t.type==="bank"||t.type==="skyscraper")return {tower:t,distance:isEconomyTowerSpriteHit(t,p)?0:Infinity};
     // Tight selection bounds: keep clicks close to the visible tower sprite.
