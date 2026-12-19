@@ -1092,3 +1092,29 @@
     grid-template-rows:repeat(3,minmax(112px,auto))!important;
   }
 }
+
+
+/* Sprite scale refinement — give portrait art more vertical room */
+#hub-home-view .hub-overview-loadout .hub-loadout-slot{
+  grid-template-rows:minmax(112px,1fr) auto!important;
+  min-height:150px!important;
+  padding:6px!important;
+  gap:5px!important;
+}
+#hub-home-view .hub-overview-loadout .hub-loadout-slot img{
+  min-height:112px!important;
+  max-height:145px!important;
+}
+@media(max-width:980px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-rows:repeat(2,minmax(150px,auto))!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{min-height:150px!important}
+}
+@media(max-width:680px){
+  #hub-home-view .hub-overview-loadout .hub-loadout-slots{
+    grid-template-rows:repeat(3,minmax(142px,auto))!important;
+  }
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot{min-height:142px!important}
+  #hub-home-view .hub-overview-loadout .hub-loadout-slot img{min-height:105px!important}
+}
